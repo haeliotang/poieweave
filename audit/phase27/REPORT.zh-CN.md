@@ -6,9 +6,9 @@
 Gate 0  HISTORY/DEFECTS           VERIFIED
 Gate 1  PREFLIGHT                 VERIFIED
 Gate 2  DURABLE TRANSACTION       VERIFIED
-Gate 3  CAUSAL OUTCOME            NOT ESTABLISHED
-Gate 4  EXECUTABLE MUTANTS        NOT ESTABLISHED
-Gate 5  CERTIFICATE/CI            NOT ESTABLISHED
+Gate 3  CAUSAL OUTCOME            VERIFIED (SCOPED) — 64 cases, unresolved 0
+Gate 4  EXECUTABLE MUTANTS        VERIFIED — 6/6, executable 6
+Gate 5  CERTIFICATE/CI            PARTIAL — final clean pending
 ```
 
 ## P0 复现
@@ -25,3 +25,11 @@ registry，导致合法执行被阻止。commit 未 fsync 文件/目录，且无
 - ledger 增加 `FAILED_CLOSED`、文件+目录 fsync、原子 rename；
 - commit 绑定 execution_id | checkpoint_hash | proposal_hash | survived_s；
 - 8 进程并发 claim 恰好一个成功（沿用并通过的测试）。
+
+## P3/P4
+
+- 64 held-out（4 seeds）由独立 expected 裁决：ACCEPTED 48 / REJECTED 16 / UNRESOLVED 0；
+- 比较 task start/end、completed、restored、event time monotonic、continuation failure time、survived_s；
+- robot/tool/dependency/inventory 在当前 FMI 不可观测，显式记录为 NOT_OBSERVED；
+- 6/6 negatives detected（6 executable）；reducer 真实修改 task C duration 并保持签名；
+- C/fmpy divergence 0（沿用 N24/N26 严格比较）。
