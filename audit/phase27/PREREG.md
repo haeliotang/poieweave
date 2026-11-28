@@ -6,7 +6,7 @@ Baseline `0529cba7`.
 Gate 0  history freeze / defect reproduction       IN PROGRESS
 Gate 1  side-effect-free preflight                 IN PROGRESS
 Gate 2  durable authorization transaction          IN PROGRESS
-Gate 3  causal outcome adjudication                NOT ESTABLISHED
-Gate 4  executable mutants / reducer                NOT ESTABLISHED
-Gate 5  certificate / CI / clean check             NOT ESTABLISHED
+Gate 3  causal outcome adjudication                VERIFIED (SCOPED)
+Gate 4  executable mutants / reducer                VERIFIED
+Gate 5  certificate / CI / clean check             PARTIAL
 ```

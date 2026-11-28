@@ -1,0 +1,6 @@
+{
+  "schema": "poie.s5v-n27-fmpy/1",
+  "source": "audit/phase24/external/fmpy-n24.json",
+  "divergence_count": 0,
+  "conforms": true
+}

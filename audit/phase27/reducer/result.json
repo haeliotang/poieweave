@@ -1,0 +1,125 @@
+{
+  "schema": "poie.s5v-n26-reducer/1",
+  "original": {
+    "taskCDuration": 3600.0,
+    "failure": 21000.0,
+    "signature": [
+      "B_COMPLETED",
+      "C_INCOMPLETE",
+      0
+    ],
+    "output": {
+      "taskBStart": 9000,
+      "taskBEnd": 19800,
+      "taskCStart": 19800,
+      "taskCEnd": 23400,
+      "completedB": 1,
+      "completedC": 0,
+      "completed": 0,
+      "failedRobotM1": 1,
+      "checkpointAt_s": 9000,
+      "completedA": 1,
+      "unfinishedB": 1,
+      "taskBRobot": 2,
+      "restored": 0,
+      "resumed": 1,
+      "rejected": 0,
+      "executedRobot": 3,
+      "candidateAccepted": 1,
+      "rejectionReason": 0,
+      "eventCount": 7,
+      "actualStart_s": 9000,
+      "actualCompletion_s": 0,
+      "secondInterrupted": 0,
+      "irrelevantFailureObserved": 0,
+      "preStartInvalidated": 0,
+      "eventKinds": [
+        1,
+        7,
+        3,
+        4,
+        5,
+        6,
+        7,
+        0
+      ],
+      "eventTimes": [
+        9000,
+        9000,
+        9000,
+        9000,
+        9000,
+        9000,
+        21000,
+        0
+      ],
+      "survived_s": 21000
+    }
+  },
+  "minimized": {
+    "taskCDuration": 1800.0,
+    "failure": 21000.0,
+    "signature": [
+      "B_COMPLETED",
+      "C_INCOMPLETE",
+      0
+    ],
+    "output": {
+      "taskBStart": 9000,
+      "taskBEnd": 19800,
+      "taskCStart": 19800,
+      "taskCEnd": 21600,
+      "completedB": 1,
+      "completedC": 0,
+      "completed": 0,
+      "failedRobotM1": 1,
+      "checkpointAt_s": 9000,
+      "completedA": 1,
+      "unfinishedB": 1,
+      "taskBRobot": 2,
+      "restored": 0,
+      "resumed": 1,
+      "rejected": 0,
+      "executedRobot": 3,
+      "candidateAccepted": 1,
+      "rejectionReason": 0,
+      "eventCount": 7,
+      "actualStart_s": 9000,
+      "actualCompletion_s": 0,
+      "secondInterrupted": 0,
+      "irrelevantFailureObserved": 0,
+      "preStartInvalidated": 0,
+      "eventKinds": [
+        1,
+        7,
+        3,
+        4,
+        5,
+        6,
+        7,
+        0
+      ],
+      "eventTimes": [
+        9000,
+        9000,
+        9000,
+        9000,
+        9000,
+        9000,
+        21000,
+        0
+      ],
+      "survived_s": 21000
+    }
+  },
+  "signature_preserved": true,
+  "model_input_changed": true,
+  "complexity_reduced": true,
+  "steps": [
+    "task C duration 3600 -> 1800 (real FMU input)",
+    "remove 2 irrelevant failures, 4 extra candidates, 2 waits (metadata)",
+    "re-run FMU for both cases",
+    "compare signature"
+  ],
+  "replay": "python3 audit/phase26/reducer/run_reducer.py"
+}

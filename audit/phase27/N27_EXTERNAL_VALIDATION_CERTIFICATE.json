@@ -1,0 +1,39 @@
+{
+  "baseline": "0529cba7c770579264d693bd2d0e8ebedd3a7f15",
+  "canonical_version": "v24",
+  "claims": {
+    "causal_adjudication": "VERIFIED (SCOPED; robots/tools/dependency/inventory NOT_OBSERVED in FMI)",
+    "certificate": "v24",
+    "ci": "PENDING",
+    "clean_check": "PENDING",
+    "crash_consistency": "VERIFIED (scoped, not distributed exactly-once)",
+    "durable_transaction": "VERIFIED (claim/commit/fail-closed, fsync, identity)",
+    "mutants": "6/6 detected, 6 executable",
+    "preflight": "VERIFIED (no side effects on rejection)",
+    "reducer": "VERIFIED (real model input changed)"
+  },
+  "inputs": {
+    "audit/phase26/held-out/preregister.json": "f53523c2e1307b4634a0ca5d4dd22bef952701b70475e618fca950c32c3a7ee2",
+    "audit/phase27/canonical/preflight-witness.json": "094acc8ac84efaf1df0dd4d79bb5660c33c08e8dfade7f3dd4521482bec712ca",
+    "audit/phase27/crash-tests/results.json": "ae7f9a7701108ace4ddc19281c76603a407a1e112818cefd41adcd8a95740cb2",
+    "audit/phase27/external/fmpy.json": "d314841315079719a5ca98a92f061b5037bf6d000d22ec0027a49cc5464ca6f3",
+    "audit/phase27/held-out/causal-ledger.json": "1a5754fe18222a5be9574c26370a2bdc73cffc2d2d0ae717ca32ab7265bc76e7",
+    "audit/phase27/mutants/results.json": "a1dbc86e1c07a8fe3892c9a089a6ba69d122aa17a95085b196072ff28a5d1d8d",
+    "audit/phase27/reducer/result.json": "3c048c1292e49651a3b06c59251082d6a4f276a4b670db22b7f638d2e0b43ada",
+    "crates/poie-viability/src/engine.rs": "38a5da63800be2a97f9682c7899404f07b90a792f3c0b66b0ed05fc552257d3d",
+    "docs/research/canonical-claim-certificate-index-v24.json": "b6ca4ebe2b5ee49c4d1c1dac40ae43fa3ea31ea13013ba9044eff2a8cd62fb4c"
+  },
+  "limitations": [
+    "NOT S2 CANONICAL CERTIFICATE",
+    "NOT INDUSTRIAL SAFETY CERTIFICATION",
+    "DISTRIBUTED EXACTLY-ONCE NOT ESTABLISHED",
+    "selected robot/tool/dependency/inventory are NOT_OBSERVED in the independent FMI"
+  ],
+  "replay": [
+    "cargo test -q -p poie-viability --test n21r_checkpoint n27_",
+    "python3 audit/phase27/causal_oracle.py",
+    "python3 audit/phase27/mutants/run_mutants.py",
+    "python3 audit/phase27/reducer/result.json"
+  ],
+  "schema": "poie.s5v-n27-external-validation-certificate/1"
+}
