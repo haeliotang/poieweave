@@ -4,7 +4,7 @@
   "claims": {
     "c_fmpy": "VERIFIED (0 divergence)",
     "certificate": "v22",
-    "ci": "DEDICATED_REPLAY_GREEN",
+    "ci": "DEDICATED_REPLAY_GREEN; clean check e2ac47d4 PASS",
     "fixed_matrix": "VERIFIED (22/22, sources FMI/CANONICAL/REFERENCE)",
     "full_schedule_enforcement": "VERIFIED",
     "held_out": "EXECUTED (64)",
