@@ -1,0 +1,12 @@
+{
+  "baseline": "8adbb1f3",
+  "files": {
+    "audit/phase27/CAUSAL_OUTCOME_CONTRACT.md": "1aacb3062a538ee2aba01ec94b1288eac4c8a2e68613ec0263ab5994b4de282b",
+    "audit/phase27/CLAIMS.json": "177d89c3f44415b6ac5a3c198699cb77e30b82ae1436bea223704ea0903ad181",
+    "audit/phase27/N27_EXTERNAL_VALIDATION_CERTIFICATE.json": "5c0f7829bc74b1cd1c4a701fa24bafc18eb21f2192b3db2c3f87b5a28f15dffd",
+    "audit/phase27/REPORT.zh-CN.md": "f50889469a13d72786e43a257e4152a7556c48ee03c372a66026e71135cc8480",
+    "audit/phase27/held-out/causal-ledger.json": "1a5754fe18222a5be9574c26370a2bdc73cffc2d2d0ae717ca32ab7265bc76e7",
+    "docs/research/canonical-claim-certificate-index-v24.json": "b6ca4ebe2b5ee49c4d1c1dac40ae43fa3ea31ea13013ba9044eff2a8cd62fb4c"
+  },
+  "schema": "poie.s5v-n28-n27-freeze/1"
+}
