@@ -1,0 +1,15 @@
+{
+  "baseline": "234af0c73edb252d02f4e2e003cac2753ce1cfba",
+  "files": {
+    "audit/phase25/CLAIMS.json": "f1f0d4cfa28045b3026778515dbc864cd4d575b166c94bc371b27d103199eacf",
+    "audit/phase25/N25_EXTERNAL_VALIDATION_CERTIFICATE.json": "aba6fc24ce7547b0024b3df4c92634a613cd27d9fd9cc627e1f7615b7d349b0d",
+    "audit/phase25/REPORT.zh-CN.md": "0523cc65da1ada461a3432cce47514c9ab0fcd63f1a46c35b5738b68fe36f3af",
+    "audit/phase25/canonical/baseline-trajectory.json": "35106a215019b68134258cd2e2fed20969fbfa6c054701c9a7466963ac4e1cf3",
+    "audit/phase25/fixed-cases/matrix.json": "328c5c4614f0926f41dfcf860a6a8c6cf6f143a6729451dc531728266f2cb8db",
+    "audit/phase25/held-out/ledger.json": "453f5ffdfd3033d0738fe241e30e17099dd104ad14ab693f4c8d639177723e8a",
+    "audit/phase25/minimized-counterexamples/reducer.json": "8de990c316b345141c1233884aedcb816f8827475e05dbb8991e5d17fd2dcc00",
+    "audit/phase25/mutants/results.json": "c2d991070a6f19e46d2a76b141dc63400a5eebcb60abb7705b93dedc82661514",
+    "docs/research/canonical-claim-certificate-index-v22.json": "189cf44c2ba91d2b57363607b3d42ec9cb276f72f311b7061361aa2a23e18f24"
+  },
+  "schema": "poie.s5v-n26-n25-freeze/1"
+}

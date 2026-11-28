@@ -91,8 +91,15 @@ fmi3Status fmi3DoStep(fmi3Instance i, fmi3Float64 current, fmi3Float64 step, fmi
             int par = val(s, 110) >= 0.5;
             double cstart = par ? bstart : bend;
             double cend = cstart + cdur;
+#ifdef MUT_DOUBLE_BOOK
+            cstart = bstart;
+            cend = cstart + cdur;
+#endif
             double overall_end = fmax(bend, cend);
             double cf = val(s, 39);
+#ifdef MUT_IGNORE_FAILURE
+            cf = 0.0;
+#endif
             if ((int)val(s, 47) != 1) { set(s, 45, 1); cf = 0.0; }
             double target = current + step;
             if (target > overall_end) target = overall_end;
@@ -106,10 +113,18 @@ fmi3Status fmi3DoStep(fmi3Instance i, fmi3Float64 current, fmi3Float64 step, fmi
                 int b_done = cf >= bend - 1e-9;
                 int c_done = cf >= cend - 1e-9;
                 set(s, 105, b_done); set(s, 100, c_done);
-                set(s, 20, 0); set(s, 28, 0); set(s, 46, 1); event(s, 7); s->phase = 3;
+                set(s, 20, 0); set(s, 28, 0); set(s, 46, 1);
+#ifdef MUT_EARLY_RESTORE
+                set(s, 28, 1);
+#endif
+                event(s, 7); s->phase = 3;
             }
             if (s->phase == 2 && s->time >= overall_end - 1e-9) {
-                set(s, 105, 1); set(s, 100, 1); set(s, 20, 1); set(s, 28, 1); set(s, 38, overall_end); event(s, 9); event(s, 8); s->phase = 3;
+                set(s, 105, 1); set(s, 100, 1); set(s, 20, 1); set(s, 28, 1); set(s, 38, overall_end);
+#ifdef MUT_COMPLETED_REPLAY
+                set(s, 25, 0);
+#endif
+                event(s, 9); event(s, 8); s->phase = 3;
             }
             if (term) *term = (s->phase == 3); if (eh) *eh = 0; if (early) *early = 0; if (last) *last = s->time;
             return fmi3OK;

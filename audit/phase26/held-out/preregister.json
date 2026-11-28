@@ -1,0 +1,837 @@
+{
+  "schema": "poie.s5v-n26-heldout-preregister/1",
+  "contracts": [
+    {
+      "id": "s0-0",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 0.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-1",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-2",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 23400.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-3",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-4",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 12000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-5",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-6",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-7",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-8",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-9",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-10",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 12000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-11",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-12",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-13",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-14",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s0-15",
+      "seed": 0,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-0",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-1",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 23400.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-2",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-3",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-4",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-5",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-6",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-7",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 0.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-8",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 12000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-9",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-10",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 12000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-11",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-12",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-13",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-14",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s1-15",
+      "seed": 1,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-0",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-1",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 12000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-2",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-3",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-4",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 0.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-5",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 23400.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-6",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-7",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 23400.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-8",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 12000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-9",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-10",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-11",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-12",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-13",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-14",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s2-15",
+      "seed": 2,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-0",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-1",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-2",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-3",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 23400.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-4",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-5",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-6",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 21000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-7",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 0.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-8",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 0.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-9",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": true,
+      "failure_time": 15000.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-10",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 23400.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-11",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 9000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-12",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-13",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 10800.0
+      },
+      "parallel": false,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-14",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    },
+    {
+      "id": "s3-15",
+      "seed": 3,
+      "checkpoint": 9000.0,
+      "task_start": 10000.0,
+      "durations": {
+        "B": 10800.0,
+        "C": 3600.0
+      },
+      "parallel": true,
+      "failure_time": 9500.0,
+      "horizon": 72000.0
+    }
+  ]
+}
