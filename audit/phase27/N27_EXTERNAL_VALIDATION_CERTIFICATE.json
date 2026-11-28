@@ -4,8 +4,8 @@
   "claims": {
     "causal_adjudication": "VERIFIED (SCOPED; robots/tools/dependency/inventory NOT_OBSERVED in FMI)",
     "certificate": "v24",
-    "ci": "PENDING",
-    "clean_check": "PENDING",
+    "ci": "DEDICATED_REPLAY_GREEN",
+    "clean_check": "clean de7a6f87 PASS",
     "crash_consistency": "VERIFIED (scoped, not distributed exactly-once)",
     "durable_transaction": "VERIFIED (claim/commit/fail-closed, fsync, identity)",
     "mutants": "6/6 detected, 6 executable",
