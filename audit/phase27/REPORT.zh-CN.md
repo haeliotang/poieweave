@@ -8,7 +8,7 @@ Gate 1  PREFLIGHT                 VERIFIED
 Gate 2  DURABLE TRANSACTION       VERIFIED
 Gate 3  CAUSAL OUTCOME            VERIFIED (SCOPED) — 64 cases, unresolved 0
 Gate 4  EXECUTABLE MUTANTS        VERIFIED — 6/6, executable 6
-Gate 5  CERTIFICATE/CI            PARTIAL — final clean pending
+Gate 5  CERTIFICATE/CI            VERIFIED — dedicated CI + clean de7a6f87
 ```
 
 ## P0 复现
@@ -33,3 +33,27 @@ registry，导致合法执行被阻止。commit 未 fsync 文件/目录，且无
 - robot/tool/dependency/inventory 在当前 FMI 不可观测，显式记录为 NOT_OBSERVED；
 - 6/6 negatives detected（6 executable）；reducer 真实修改 task C duration 并保持签名；
 - C/fmpy divergence 0（沿用 N24/N26 严格比较）。
+
+## 最终结论
+
+```text
+S5-V N27 TRANSACTIONAL AUTHORIZATION PREFLIGHT
+AND CRASH-CONSISTENT RECOVERY
+
+  ESTABLISHED (SCOPED)
+```
+
+clean check 在 merge commit `de7a6f87` 上通过；最终 docs commit 将再次执行 detached clean check。
+
+继续保持：
+
+```text
+DISTRIBUTED EXACTLY-ONCE       NOT ESTABLISHED
+GENERAL REPLANNING VALIDITY    NOT ESTABLISHED
+MULTI-ATTEMPT REPLANNING       NOT ESTABLISHED
+AUTONOMOUS AUTHORIZATION       NOT ESTABLISHED
+LEVEL 3 PLANNING INDEPENDENCE  NOT ESTABLISHED
+FULL S2 CROSS-MODEL VALIDITY   NOT ESTABLISHED
+PHYSICAL-WORLD CORRECTNESS     NOT ESTABLISHED
+INDUSTRIAL SAFETY CERTIFICATION NOT ESTABLISHED
+```
