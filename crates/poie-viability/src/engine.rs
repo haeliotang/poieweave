@@ -902,6 +902,7 @@ pub struct FileAuthorizationLedger {
 pub enum LedgerClaim {
     Claimed,
     AlreadyCommitted,
+    FailedClosed,
     InProgressOrFailedClosed,
 }
 impl FileAuthorizationLedger {
@@ -916,12 +917,15 @@ impl FileAuthorizationLedger {
                 use std::io::Write;
                 file.write_all(b"CLAIMED\n").map_err(|e| e.to_string())?;
                 file.sync_all().map_err(|e| e.to_string())?;
+                Self::sync_dir(&self.directory)?;
                 Ok(LedgerClaim::Claimed)
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
                 let text = std::fs::read_to_string(&path).unwrap_or_default();
                 if text.starts_with("COMMITTED") {
                     Ok(LedgerClaim::AlreadyCommitted)
+                } else if text.starts_with("FAILED_CLOSED") {
+                    Ok(LedgerClaim::FailedClosed)
                 } else {
                     Ok(LedgerClaim::InProgressOrFailedClosed)
                 }
@@ -929,11 +933,24 @@ impl FileAuthorizationLedger {
             Err(e) => Err(e.to_string()),
         }
     }
-    pub fn commit_id(&self, authorization_id: &str, result_identity: &str) -> Result<(), String> {
+    fn sync_dir(directory: &std::path::Path) -> Result<(), String> {
+        std::fs::File::open(directory).and_then(|dir| dir.sync_all()).map_err(|e| e.to_string())
+    }
+    fn replace_claim(&self, authorization_id: &str, contents: String) -> Result<(), String> {
+        use std::io::Write;
         let path = self.directory.join(format!("{authorization_id}.claim"));
         let tmp = path.with_extension("tmp");
-        std::fs::write(&tmp, format!("COMMITTED|{result_identity}\n")).map_err(|e| e.to_string())?;
-        std::fs::rename(&tmp, &path).map_err(|e| e.to_string())
+        let mut file = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
+        file.write_all(contents.as_bytes()).map_err(|e| e.to_string())?;
+        file.sync_all().map_err(|e| e.to_string())?;
+        std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+        Self::sync_dir(&self.directory)
+    }
+    pub fn commit_id(&self, authorization_id: &str, result_identity: &str) -> Result<(), String> {
+        self.replace_claim(authorization_id, format!("COMMITTED|{result_identity}\n"))
+    }
+    pub fn fail_closed(&self, authorization_id: &str, reason: &str) -> Result<(), String> {
+        self.replace_claim(authorization_id, format!("FAILED_CLOSED|{reason}\n"))
     }
 }
 /// One explicit task in a canonical repair group.
@@ -1375,6 +1392,32 @@ pub fn resume_engine_with_authorization(
     authorization: &ReplanAuthorization,
     proposal: &ReplanProposal,
 ) -> Result<EngineOutcome, EngineError> {
+    resume_engine_with_authorization_inner(model, options, group, checkpoint, authorization, proposal, true)
+}
+
+/// Side-effect-free preflight for a protected resume. Validates every binding,
+/// certificate, protected schedule, resource, replay and horizon condition and
+/// simulates the plan without consuming the in-memory authorization registry.
+pub fn preflight_resume_authorization(
+    model: &Model,
+    options: &EngineOptions<'_>,
+    group: &ExplicitRepairGroup,
+    checkpoint: &RepairCheckpoint,
+    authorization: &ReplanAuthorization,
+    proposal: &ReplanProposal,
+) -> Result<EngineOutcome, EngineError> {
+    resume_engine_with_authorization_inner(model, options, group, checkpoint, authorization, proposal, false)
+}
+
+fn resume_engine_with_authorization_inner(
+    model: &Model,
+    options: &EngineOptions<'_>,
+    group: &ExplicitRepairGroup,
+    checkpoint: &RepairCheckpoint,
+    authorization: &ReplanAuthorization,
+    proposal: &ReplanProposal,
+    consume_authorization: bool,
+) -> Result<EngineOutcome, EngineError> {
     if authorization.verify(checkpoint, proposal, checkpoint.at_s).is_err() {
         return Ok(EngineOutcome {
             termination: EngineTermination::Blocked("replan_rejected: invalid authorization".into()),
@@ -1396,7 +1439,7 @@ pub fn resume_engine_with_authorization(
             });
         }
     }
-    {
+    if consume_authorization {
         let mut consumed =
             CONSUMED_AUTHORIZATIONS.lock().map_err(|_| EngineError("authorization registry poisoned".into()))?;
         if !consumed.insert(authorization.authorization_id.clone()) {
@@ -2026,13 +2069,28 @@ pub fn resume_engine_with_durable_authorization(
     ledger: &FileAuthorizationLedger,
 ) -> Result<EngineOutcome, EngineError> {
     authorization.verify(checkpoint, proposal, checkpoint.at_s).map_err(EngineError)?;
+    // Dry-run preflight: all bindings, certificate, protected schedule, resources,
+    // replay and horizon checks run before any ledger mutation. Rejections return
+    // the checkpoint state and never consume the authorization.
+    let preflight = preflight_resume_authorization(model, options, group, checkpoint, authorization, proposal)?;
+    if !matches!(preflight.termination, EngineTermination::CompletedHorizon) {
+        return Ok(preflight);
+    }
     match ledger.claim_id(&authorization.authorization_id).map_err(EngineError)? {
         LedgerClaim::Claimed => {
             let outcome = resume_engine_with_authorization(model, options, group, checkpoint, authorization, proposal)?;
             if matches!(outcome.termination, EngineTermination::CompletedHorizon) {
-                ledger
-                    .commit_id(&authorization.authorization_id, &format!("{:.6}", outcome.survived_s))
-                    .map_err(EngineError)?;
+                let identity = format!(
+                    "{}|{}|{}|{:.6}",
+                    checkpoint.execution_id,
+                    checkpoint.compute_state_hash(),
+                    proposal.compute_hash(),
+                    outcome.survived_s
+                );
+                ledger.commit_id(&authorization.authorization_id, &identity).map_err(EngineError)?;
+            } else {
+                let reason = format!("{:?}", outcome.termination);
+                ledger.fail_closed(&authorization.authorization_id, &reason).map_err(EngineError)?;
             }
             Ok(outcome)
         }
@@ -2042,7 +2100,7 @@ pub fn resume_engine_with_durable_authorization(
             trace: checkpoint.trace_history.clone(),
             final_inventory: checkpoint.inventory.clone(),
         }),
-        LedgerClaim::InProgressOrFailedClosed => Ok(EngineOutcome {
+        LedgerClaim::FailedClosed | LedgerClaim::InProgressOrFailedClosed => Ok(EngineOutcome {
             termination: EngineTermination::Blocked("replan_rejected: authorization claimed or failed closed".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),

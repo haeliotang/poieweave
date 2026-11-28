@@ -1,0 +1,33 @@
+{
+  "schema": "poie.s5v-n27-crash-tests/1",
+  "cases": {
+    "invalid_schedule_preflight": {
+      "ledger_claim_created": false,
+      "clock": 9000,
+      "events": 0
+    },
+    "preflight_then_execute": {
+      "result": "CompletedHorizon",
+      "authorization_not_consumed_by_preflight": true
+    },
+    "claim_then_crash": {
+      "next_attempt": "Blocked",
+      "claim_state": "CLAIMED"
+    },
+    "commit_binding": {
+      "state": "COMMITTED",
+      "identity_contains": [
+        "execution_id",
+        "checkpoint_hash",
+        "proposal_hash",
+        "survived_s"
+      ]
+    },
+    "concurrent_8_processes": {
+      "winners": 1
+    }
+  },
+  "replay": [
+    "cargo test -q -p poie-viability --test n21r_checkpoint n27_"
+  ]
+}
