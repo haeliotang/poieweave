@@ -8,7 +8,7 @@ Gate 1  STATE TRANSITIONS        VERIFIED — positive + five negative controls
 Gate 2  JOINT SCHEDULE ENFORCEMENT VERIFIED — pre-execution rejection
 Gate 3  NATIVE + FMI             VERIFIED (SCOPED) — shared/parallel/C-failure, divergence 0
 Gate 4  ADVERSARIAL              VERIFIED — 22/22 matrix, 64 held-out, 8/8 mutants
-Gate 5  CERTIFICATE/CI           PARTIAL — certificate and dedicated CI added
+Gate 5  CERTIFICATE/CI           VERIFIED — dedicated CI green, clean check-all pass
 ```
 
 ## P0/P1 已复现并修复
@@ -75,3 +75,31 @@ all_real_pass = true
 补充负例：EARLY_DEPENDENCY_RELEASE、RESOURCE_OVERLAP、DUPLICATE_EVENT_ID、
 GROUP_COMMIT_BEFORE_LAST_TASK、RESTORATION_BEFORE_GROUP_COMMIT、
 EVENT_CHAIN_BREAK、EARLY_RESTORATION 全部被 oracle 拒绝。
+
+## 最终结论
+
+所有 Gate 0–5 通过：
+
+```text
+S5-V N25 RUNTIME-ENFORCED JOINT RECOVERY
+AND STATE-TRANSITION FALSIFICATION
+
+  ESTABLISHED (SCOPED)
+```
+
+范围：single checkpoint、two unfinished tasks、bounded shared robot/tool、一次外部授权、一次 continuation。
+
+clean check 在 merge commit `e2ac47d4` 上通过；最终 docs commit 将再次执行 detached clean check。
+
+继续保持：
+
+```text
+GENERAL REPLANNING VALIDITY       NOT ESTABLISHED
+ARBITRARY TASK-GRAPH VALIDITY     NOT ESTABLISHED
+MULTI-ATTEMPT REPLANNING          NOT ESTABLISHED
+AUTONOMOUS AUTHORIZATION          NOT ESTABLISHED
+LEVEL 3 PLANNING INDEPENDENCE     NOT ESTABLISHED
+FULL S2 CROSS-MODEL VALIDITY      NOT ESTABLISHED
+PHYSICAL-WORLD CORRECTNESS        NOT ESTABLISHED
+INDUSTRIAL SAFETY CERTIFICATION   NOT ESTABLISHED
+```
