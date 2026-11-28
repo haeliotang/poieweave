@@ -1,0 +1,30 @@
+{
+  "append_only": true,
+  "disposition": "original bytes preserved; N28 supersedes observability and adjudication",
+  "findings": [
+    {
+      "detail": "selected_robot, tool_occupancy, dependency_closure, inventory_state are all NOT_OBSERVED in every row",
+      "evidence": "audit/phase27/held-out/causal-ledger.json",
+      "id": "FOUR_NOT_OBSERVED"
+    },
+    {
+      "detail": "unexplained_critical_divergence is set to 0 unconditionally",
+      "evidence": "audit/phase27/causal_oracle.py",
+      "id": "HARDCODED_ZERO_DIVERGENCE"
+    },
+    {
+      "detail": "contract says Gate 3 remains NOT ESTABLISHED while CLAIMS marks N27-3 VERIFIED",
+      "evidence": [
+        "audit/phase27/CAUSAL_OUTCOME_CONTRACT.md",
+        "audit/phase27/CLAIMS.json"
+      ],
+      "id": "CONTRACT_CLAIMS_MISMATCH"
+    },
+    {
+      "detail": "replay list includes `python3 audit/phase27/reducer/result.json`, which is not executable",
+      "evidence": "audit/phase27/N27_EXTERNAL_VALIDATION_CERTIFICATE.json",
+      "id": "NON_EXECUTABLE_REPLAY"
+    }
+  ],
+  "schema": "poie.s5v-n28-n27-errata/1"
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "poie.s5v-n28-claims/1",
+  "claims": [
+    {
+      "id": "N28-0",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "N28-1",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "N28-2",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "N28-3",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "N28-4",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "N28-5",
+      "status": "NOT ESTABLISHED"
+    }
+  ]
+}
