@@ -1,0 +1,51 @@
+{
+  "schema": "poie.s5v-n25-state-negative-controls/1",
+  "cases": {
+    "EARLY_RESTORATION": {
+      "problems": [
+        "PREMATURE_RESTORATION_STATE@12600:C"
+      ],
+      "rejected": true
+    },
+    "DUPLICATE_EVENT_ID": {
+      "problems": [
+        "EVENT_ID_DUPLICATE"
+      ],
+      "rejected": true
+    },
+    "EVENT_CHAIN_BREAK": {
+      "problems": [
+        "EVENT_SEQUENCE_GAP"
+      ],
+      "rejected": true
+    },
+    "GROUP_COMMIT_BEFORE_LAST_TASK": {
+      "problems": [
+        "EVENT_TIME_DECREASE",
+        "GROUP_COMMIT_BEFORE_LAST_TASK"
+      ],
+      "rejected": true
+    },
+    "RESTORATION_BEFORE_GROUP_COMMIT": {
+      "problems": [
+        "EVENT_TIME_DECREASE",
+        "RESTORATION_BEFORE_GROUP_COMMIT",
+        "RESTORATION_BEFORE_LAST_TASK"
+      ],
+      "rejected": true
+    },
+    "EARLY_DEPENDENCY_RELEASE": {
+      "problems": [
+        "EARLY_DEPENDENCY_RELEASE"
+      ],
+      "rejected": true
+    },
+    "RESOURCE_OVERLAP": {
+      "problems": [
+        "RESOURCE_OVERLAP"
+      ],
+      "rejected": true
+    }
+  },
+  "all_rejected": true
+}

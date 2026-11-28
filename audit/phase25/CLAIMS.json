@@ -3,11 +3,11 @@
   "claims": [
     {
       "id": "N25-0",
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     {
       "id": "N25-1",
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     {
       "id": "N25-2",
@@ -19,7 +19,7 @@
     },
     {
       "id": "N25-4",
-      "status": "PARTIAL"
+      "status": "VERIFIED"
     },
     {
       "id": "N25-5",

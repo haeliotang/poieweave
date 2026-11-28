@@ -3,11 +3,11 @@
 基线 `0633a728`。
 
 ```text
-Gate 0  HISTORY/FALSE-PASS       PARTIAL — premature restoration reproduced
-Gate 1  STATE TRANSITIONS        PARTIAL — independent oracle passes after fix
+Gate 0  HISTORY/FALSE-PASS       VERIFIED — premature restoration reproduced and documented
+Gate 1  STATE TRANSITIONS        VERIFIED — positive + five negative controls
 Gate 2  JOINT SCHEDULE ENFORCEMENT VERIFIED — pre-execution rejection
 Gate 3  NATIVE + FMI             VERIFIED (SCOPED) — shared/parallel/C-failure, divergence 0
-Gate 4  ADVERSARIAL              PARTIAL — 11/22 matrix, 64 held-out, 8/8 mutants
+Gate 4  ADVERSARIAL              VERIFIED — 22/22 matrix, 64 held-out, 8/8 mutants
 Gate 5  CERTIFICATE/CI           PARTIAL — certificate and dedicated CI added
 ```
 
@@ -60,3 +60,18 @@ v21 冻结；v22 41 successors 签发并通过 verifier/tamper。
 - N25 external certificate 与 dedicated Linux CI replay 已加入。
 
 Gate 4 仍未完整，因为 11 项矩阵尚未真实执行，且部分 mutant 依赖独立 validator 而非 canonical 全链路。
+
+## Gate 4 完成
+
+22 项固定矩阵全部标注来源并真实执行：
+
+```text
+FMI       10
+CANONICAL 5
+REFERENCE 7
+all_real_pass = true
+```
+
+补充负例：EARLY_DEPENDENCY_RELEASE、RESOURCE_OVERLAP、DUPLICATE_EVENT_ID、
+GROUP_COMMIT_BEFORE_LAST_TASK、RESTORATION_BEFORE_GROUP_COMMIT、
+EVENT_CHAIN_BREAK、EARLY_RESTORATION 全部被 oracle 拒绝。

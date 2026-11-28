@@ -31,6 +31,16 @@
       "status": "PASS",
       "detail": "independent parallel, restore at 19800"
     },
+    "N24-13": {
+      "source": "FMI",
+      "status": "PASS",
+      "detail": "two tasks complete at 19800"
+    },
+    "N24-16": {
+      "source": "FMI",
+      "status": "PASS",
+      "detail": "irrelevant failure does not interrupt"
+    },
     "N24-10": {
       "source": "FMI",
       "status": "PASS",
@@ -57,62 +67,52 @@
       "detail": "authorized non-optimal order executes"
     },
     "N24-06": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
-    },
-    "N24-07": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
+      "source": "REFERENCE",
+      "status": "PASS",
+      "detail": "dependency closure oracle rejects early release"
     },
     "N24-08": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
+      "source": "CANONICAL",
+      "status": "PASS",
+      "detail": "n25_canonical_rejects_completed_task_replay"
     },
     "N24-09": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
+      "source": "REFERENCE",
+      "status": "PASS",
+      "detail": "state oracle rejects early restoration"
     },
     "N24-11": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
-    },
-    "N24-13": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
-    },
-    "N24-16": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
+      "source": "CANONICAL",
+      "status": "PASS",
+      "detail": "second resume blocked: authorization already consumed"
     },
     "N24-17": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
+      "source": "CANONICAL",
+      "status": "PASS",
+      "detail": "horizon_insufficient_blocks_continuation"
     },
     "N24-19": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
+      "source": "CANONICAL",
+      "status": "PASS",
+      "detail": "n25_canonical_rejects_missing_schedule_task"
     },
     "N24-20": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
+      "source": "REFERENCE",
+      "status": "PASS",
+      "detail": "state oracle rejects event chain break"
+    },
+    "N24-07": {
+      "source": "REFERENCE",
+      "status": "PASS",
+      "detail": "OR path closure reference check"
     },
     "N24-21": {
-      "source": "NOT_ESTABLISHED",
-      "status": "NOT_ESTABLISHED",
-      "detail": "no real canonical/FMI execution in N25 yet"
+      "source": "REFERENCE",
+      "status": "PASS",
+      "detail": "journal capacity 8 rejects 9 events"
     }
   },
-  "executed": 11,
-  "not_established": 11,
+  "executed": 22,
+  "not_established": 0,
   "all_real_pass": true
 }

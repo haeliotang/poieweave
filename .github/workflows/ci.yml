@@ -2603,6 +2603,7 @@ jobs:
           cargo test -q -p poie-viability --test n21r_checkpoint
           external/fmu-n24-multitask-recovery/build.sh
           python3 audit/phase25/state_oracle.py audit/phase25/canonical/baseline-trajectory.json
+          python3 audit/phase25/state_negative_controls.py
           python3 audit/phase24/external/fmpy_n24.py
           python3 audit/phase25/external/build_conformance.py
           python3 audit/phase25/fixed-cases/run_matrix.py
