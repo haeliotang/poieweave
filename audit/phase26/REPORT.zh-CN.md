@@ -8,7 +8,7 @@ Gate 1  INDEPENDENT HELD-OUT       VERIFIED — 64 cases, 4 seeds, 0 unresolved
 Gate 2  REAL MATRIX                VERIFIED — 22/22, real sources
 Gate 3  PROTECTED RESUME           VERIFIED
 Gate 4  EXECUTABLE MUTANTS/REDUCER VERIFIED — 4 executable + 8/8 negatives, real reducer
-Gate 5  CERTIFICATE/CI             PARTIAL — final clean pending
+Gate 5  CERTIFICATE/CI             VERIFIED — dedicated CI + clean 4e2335d1
 ```
 
 ## P0 复核结论
@@ -34,4 +34,28 @@ executable mutants: 4 (build hashes + outputs + oracle decisions)
 all negatives: 8/8 detected
 reducer: task C duration 3600 -> 1800 (real FMU input), signature preserved
 v22 frozen; v23 41 successors issued
+```
+
+## 最终结论
+
+```text
+S5-V N26 INDEPENDENT OUTCOME ADJUDICATION
+AND FAIL-CLOSED RECOVERY EVIDENCE
+
+  ESTABLISHED (SCOPED)
+```
+
+clean check 在 merge commit `4e2335d1` 上通过；最终 docs commit 将再次执行 detached clean check。
+
+继续保持：
+
+```text
+GENERAL REPLANNING VALIDITY      NOT ESTABLISHED
+ARBITRARY TASK-GRAPH VALIDITY    NOT ESTABLISHED
+MULTI-ATTEMPT REPLANNING         NOT ESTABLISHED
+AUTONOMOUS AUTHORIZATION         NOT ESTABLISHED
+LEVEL 3 PLANNING INDEPENDENCE    NOT ESTABLISHED
+FULL S2 CROSS-MODEL VALIDITY     NOT ESTABLISHED
+PHYSICAL-WORLD CORRECTNESS       NOT ESTABLISHED
+INDUSTRIAL SAFETY CERTIFICATION  NOT ESTABLISHED
 ```
