@@ -157,6 +157,7 @@ fn main() {
         selected_candidate_resources: task_robots.clone(),
         planned_start_s: 0.0,
         choice_set_certificate_payload: String::new(),
+        protected_resume: false,
     };
     let payload = serde_json::json!({
         "schema": "poie.recovery-choice-set-certificate/v2",

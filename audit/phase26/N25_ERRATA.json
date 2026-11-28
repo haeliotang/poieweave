@@ -1,0 +1,49 @@
+{
+  "append_only": true,
+  "baseline": "234af0c73edb252d02f4e2e003cac2753ce1cfba",
+  "disposition": "original N25 bytes preserved; N26 supersedes the affected acceptance logic",
+  "findings": [
+    {
+      "detail": "expected classification derived from actual FMU output",
+      "file": "audit/phase25/held-out/run_heldout.py",
+      "id": "HELDOUT_EXPECTED_FROM_ACTUAL",
+      "line": "accepted=o[\"completed\"]==1 or o[\"preStartInvalidated\"]==1"
+    },
+    {
+      "detail": "seven rows pass literal True or label-only checks",
+      "file": "audit/phase25/fixed-cases/run_matrix.py",
+      "id": "MATRIX_HARDCODED_TRUE",
+      "lines": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ]
+    },
+    {
+      "detail": "M2/M7/M8 set detected from flags or prior evidence; M1/M4/M6 modify output JSON",
+      "file": "audit/phase25/mutants/run_mutants.py",
+      "id": "MUTANT_OUTPUT_EDIT_OR_FLAG",
+      "lines": [
+        17,
+        31,
+        33
+      ]
+    },
+    {
+      "detail": "reduced failures/candidates/waits are not passed to the FMU; cf/par unchanged",
+      "file": "audit/phase25/minimized-counterexamples/reducer.py",
+      "id": "REDUCER_NO_MODEL_INPUT_CHANGE",
+      "line": 10
+    },
+    {
+      "detail": "certificate limitations say Gate 4 partial/11 cases and clean pending while CLAIMS marks all VERIFIED and REPORT says ESTABLISHED",
+      "file": "audit/phase25/N25_EXTERNAL_VALIDATION_CERTIFICATE.json",
+      "id": "CERT_REPORT_CLAIMS_INCONSISTENT"
+    }
+  ],
+  "schema": "poie.s5v-n26-n25-errata/1"
+}

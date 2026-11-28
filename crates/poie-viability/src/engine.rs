@@ -724,6 +724,7 @@ pub struct ReplanProposal {
     pub selected_candidate_resources: BTreeMap<String, Vec<String>>,
     pub planned_start_s: f64,
     pub choice_set_certificate_payload: String,
+    pub protected_resume: bool,
 }
 
 impl ReplanProposal {
@@ -1548,6 +1549,25 @@ pub fn resume_engine_with_authorization(
                 trace: checkpoint.trace_history.clone(),
                 final_inventory: inventory,
             });
+        }
+        if proposal.protected_resume {
+            let protected = certificate.get("protected_full_schedule").and_then(|v| v.as_bool()) == Some(true);
+            let has_schedule = certificate
+                .get("payloads")
+                .and_then(|v| v.get(proposal.selected_candidate_hash.as_str()))
+                .and_then(|payload| payload.get("task_schedule"))
+                .and_then(|v| v.as_object())
+                .is_some_and(|schedule| !schedule.is_empty());
+            if !protected || !has_schedule {
+                return Ok(EngineOutcome {
+                    termination: EngineTermination::Blocked(
+                        "replan_rejected: protected resume requires a frozen full schedule".into(),
+                    ),
+                    survived_s: checkpoint.at_s,
+                    trace: checkpoint.trace_history.clone(),
+                    final_inventory: inventory,
+                });
+            }
         }
         let selected_ok = certificate
             .get("feasible_candidates")

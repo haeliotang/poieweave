@@ -235,6 +235,7 @@ fn make_proposal(cp: &RepairCheckpoint, id: &str) -> ReplanProposal {
         selected_candidate_resources: task_robots,
         planned_start_s: 0.0,
         choice_set_certificate_payload: String::new(),
+        protected_resume: false,
     };
     refresh_choice_set_certificate(cp, &mut proposal);
     proposal
@@ -990,5 +991,91 @@ fn n25_canonical_rejects_missing_schedule_task() {
         matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("missing task C")),
         "missing schedule task must be rejected: {:?}",
         out.termination
+    );
+}
+fn mark_protected(proposal: &mut ReplanProposal, schedule: serde_json::Value) {
+    use sha2::{Digest, Sha256};
+    let mut payload: serde_json::Value = serde_json::from_str(&proposal.choice_set_certificate_payload).unwrap();
+    payload["protected_full_schedule"] = serde_json::Value::Bool(true);
+    payload["payloads"][proposal.selected_candidate_hash.clone()]["task_schedule"] = schedule;
+    let payload = payload.to_string();
+    let mut hasher = Sha256::new();
+    hasher.update(b"poie.choice-set-certificate/v1\x1f");
+    hasher.update(payload.as_bytes());
+    let certificate_hash = format!("{:x}", hasher.finalize());
+    proposal.choice_set_certificate_hash = certificate_hash.clone();
+    proposal.choice_set_certificate_payload = payload;
+    poie_viability::engine::register_trusted_choice_set_for_research(&certificate_hash);
+}
+
+#[test]
+fn n26_protected_resume_rejects_schedule_downgrade() {
+    let (model, mut options, base_group, _cp, _) = fixtures();
+    options.resources = vec!["robot-m1".into(), "robot-m2".into()];
+    options.alternative_pool = vec!["robot-m1".into(), "robot-m2".into()];
+    let group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![
+            base_group.tasks[0].clone(),
+            base_group.tasks[1].clone(),
+            ExplicitRepairTask {
+                task_id: "C".into(),
+                process: "n24-task-c".into(),
+                duration_s: 3600.0,
+                robot_alternatives: vec!["robot-m2".into()],
+            },
+        ],
+    };
+    let (_, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "n26-protected").unwrap();
+    let cp = checkpoint.unwrap();
+    let schedule = serde_json::json!({
+        "B": {"start_s": 9000.0, "end_s": 19800.0},
+        "C": {"start_s": 19800.0, "end_s": 23400.0}
+    });
+    // 1. protected with full schedule executes
+    let mut p1 = make_proposal(&cp, "protected-ok");
+    p1.task_robots.insert("B".into(), vec!["robot-m2".into()]);
+    p1.task_robots.insert("C".into(), vec!["robot-m2".into()]);
+    p1.selected_candidate_resources = p1.task_robots.clone();
+    p1.unfinished_task_ids = cp.unfinished_tasks.clone();
+    refresh_choice_set_certificate(&cp, &mut p1);
+    mark_protected(&mut p1, schedule.clone());
+    p1.protected_resume = true;
+    let a1 = unique_auth(&cp, &p1);
+    let ok = resume_engine_with_authorization(&model, &options, &group, &cp, &a1, &p1).unwrap();
+    assert!(
+        matches!(ok.termination, poie_viability::engine::EngineTermination::CompletedHorizon),
+        "{:?}",
+        ok.termination
+    );
+    // 2. protected but task_schedule removed
+    let mut p2 = make_proposal(&cp, "protected-no-schedule");
+    p2.task_robots = p1.task_robots.clone();
+    p2.selected_candidate_resources = p2.task_robots.clone();
+    p2.unfinished_task_ids = cp.unfinished_tasks.clone();
+    refresh_choice_set_certificate(&cp, &mut p2);
+    p2.protected_resume = true;
+    let a2 = unique_auth(&cp, &p2);
+    let rejected = resume_engine_with_authorization(&model, &options, &group, &cp, &a2, &p2).unwrap();
+    assert!(
+        matches!(rejected.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("protected resume requires a frozen full schedule")),
+        "{:?}",
+        rejected.termination
+    );
+    assert!((rejected.survived_s - 9000.0).abs() < 1e-9);
+    // 3. legacy payload cannot be used by a protected proposal
+    let mut p3 = p1.clone();
+    p3.unfinished_task_ids = cp.unfinished_tasks.clone();
+    refresh_choice_set_certificate(&cp, &mut p3);
+    p3.protected_resume = true;
+    let a3 = unique_auth(&cp, &p3);
+    let legacy = resume_engine_with_authorization(&model, &options, &group, &cp, &a3, &p3).unwrap();
+    assert!(
+        matches!(legacy.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("protected resume requires a frozen full schedule")),
+        "{:?}",
+        legacy.termination
     );
 }
