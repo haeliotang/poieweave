@@ -93,6 +93,7 @@ fmi3Status fmi3DoStep(fmi3Instance i, fmi3Float64 current, fmi3Float64 step, fmi
             double cend = cstart + cdur;
             double overall_end = fmax(bend, cend);
             double cf = val(s, 39);
+            if ((int)val(s, 47) != 1) { set(s, 45, 1); cf = 0.0; }
             double target = current + step;
             if (target > overall_end) target = overall_end;
             if (cf > current + 1e-9 && cf < target) target = cf;

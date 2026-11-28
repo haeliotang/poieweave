@@ -938,3 +938,57 @@ fn n25_canonical_rejects_unauthorized_full_schedule() {
     );
     assert!((rejected.survived_s - 9000.0).abs() < 1e-9, "rejection must not advance the clock");
 }
+#[test]
+fn n25_canonical_rejects_completed_task_replay() {
+    let (model, options, group, cp, _) = fixtures();
+    let mut proposal = make_proposal(&cp, "replay-completed");
+    proposal.task_robots.insert("A".into(), vec!["robot-m2".into()]);
+    proposal.selected_candidate_resources = proposal.task_robots.clone();
+    refresh_choice_set_certificate(&cp, &mut proposal);
+    let auth = unique_auth(&cp, &proposal);
+    let out = resume_engine_with_authorization(&model, &options, &group, &cp, &auth, &proposal).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("completed task A")),
+        "completed task replay must be rejected: {:?}",
+        out.termination
+    );
+}
+
+#[test]
+fn n25_canonical_rejects_missing_schedule_task() {
+    let (model, mut options, base_group, _cp, _) = fixtures();
+    options.resources = vec!["robot-m1".into(), "robot-m2".into()];
+    options.alternative_pool = vec!["robot-m1".into(), "robot-m2".into()];
+    let group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![
+            base_group.tasks[0].clone(),
+            base_group.tasks[1].clone(),
+            ExplicitRepairTask {
+                task_id: "C".into(),
+                process: "n24-task-c".into(),
+                duration_s: 3600.0,
+                robot_alternatives: vec!["robot-m2".into()],
+            },
+        ],
+    };
+    let (_, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "n25-missing-schedule").unwrap();
+    let cp = checkpoint.unwrap();
+    let mut proposal = make_proposal(&cp, "missing-schedule");
+    proposal.task_robots.insert("B".into(), vec!["robot-m2".into()]);
+    proposal.task_robots.insert("C".into(), vec!["robot-m2".into()]);
+    proposal.selected_candidate_resources = proposal.task_robots.clone();
+    proposal.unfinished_task_ids = cp.unfinished_tasks.clone();
+    refresh_choice_set_certificate(&cp, &mut proposal);
+    set_authorized_schedule(&mut proposal, serde_json::json!({"B": {"start_s": 9000.0, "end_s": 19800.0}}));
+    let auth = unique_auth(&cp, &proposal);
+    let out = resume_engine_with_authorization(&model, &options, &group, &cp, &auth, &proposal).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("missing task C")),
+        "missing schedule task must be rejected: {:?}",
+        out.termination
+    );
+}
