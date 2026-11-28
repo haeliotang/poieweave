@@ -1,0 +1,15 @@
+{
+  "baseline": "0529cba7",
+  "schema": "poie.s5v-n27-n26-input-freeze/1",
+  "sha256": {
+    "audit/phase26/N25_ERRATA.json": "2cc3997d9db654ba027e649a2a046a4cf8ba6c8926c6dcf162c1b4f2fbb8f43a",
+    "audit/phase26/fixed-cases/matrix.json": "2f6288a74d5d32cac3f73525aec7e2a47af731c53b77edad26693cad2dbe696c",
+    "audit/phase26/held-out/ledger.json": "5d354963e62d0a187a940940b22e7b4b5fd94ea3c38494908f0833fb01431c8f",
+    "audit/phase26/held-out/preregister.json": "f53523c2e1307b4634a0ca5d4dd22bef952701b70475e618fca950c32c3a7ee2",
+    "audit/phase26/manifests/n25-freeze.json": "94271fa9de9cb166320f28a0514a02fd64d7214d52daaaa3faacbdc8435f6110",
+    "audit/phase26/mutants/executable.json": "214194654cf89407464609e7ef12ec40c8ceda3c2e31f92a4e889f8bde55664c",
+    "audit/phase26/reducer/result.json": "3c048c1292e49651a3b06c59251082d6a4f276a4b670db22b7f638d2e0b43ada",
+    "crates/poie-viability/src/engine.rs": "a4f4df5b2f33359a366a69650fa144053fd5b209bc808219b5618239c201c6b6",
+    "docs/research/canonical-claim-certificate-index-v23.json": "8bf610ae32855dd8e8e8cbc7859c75a45c7cfdac72bee5e843d16bd429d8ffcb"
+  }
+}

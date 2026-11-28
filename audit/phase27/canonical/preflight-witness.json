@@ -1,0 +1,8 @@
+{
+  "schema": "poie.s5v-n27-preflight-witness/1",
+  "defect": "durable claim before preflight",
+  "pre_fix_test": "n27_invalid_schedule_preflight_does_not_consume_authorization",
+  "pre_fix_observation": "Blocked(authorized full schedule mismatch) but <auth>.claim existed",
+  "post_fix_observation": "Blocked and no claim file",
+  "replay": "cargo test -q -p poie-viability --test n21r_checkpoint n27_invalid_schedule_preflight_does_not_consume_authorization"
+}
