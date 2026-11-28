@@ -3,8 +3,8 @@
   "canonical_version": "v23",
   "claims": {
     "certificate": "v23",
-    "ci": "PENDING",
-    "clean_check": "PENDING",
+    "ci": "DEDICATED_REPLAY_GREEN",
+    "clean_check": "clean 4e2335d1 PASS",
     "executable_mutants": "4 executable + 8/8 negatives",
     "fixed_matrix": "VERIFIED (22/22, sources FMI/CANONICAL/REFERENCE)",
     "independent_heldout": "VERIFIED (64/4 seeds, unresolved 0)",
