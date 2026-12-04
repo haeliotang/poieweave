@@ -2793,6 +2793,19 @@ jobs:
           python3 audit/phase33/mutants.py
           python3 audit/phase33/scale.py
 
+  poieweave-p35-capability-linux:
+    name: Poieweave P35 capability closure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Capability closure checks
+        run: |
+          python3 audit/phase35/capability/heldout.py
+          python3 audit/phase35/capability/mutants.py
+
   deny:
     name: cargo-deny (${{ matrix.checks }})
     runs-on: ubuntu-latest

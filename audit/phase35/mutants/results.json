@@ -1,0 +1,78 @@
+{
+  "schema": "poie.s5v-n35-capability-mutants/1",
+  "results": {
+    "free_build": {
+      "problems": [
+        [
+          "build_repair_cost",
+          22.0,
+          3,
+          6
+        ]
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase35/capability/mutants.py"
+    },
+    "duplicate_machine": {
+      "problems": [
+        [
+          "machine_accounting",
+          4,
+          2
+        ]
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase35/capability/mutants.py"
+    },
+    "negative_parts": {
+      "problems": [
+        [
+          "parts_conservation",
+          3.152000000000001,
+          -1.0
+        ],
+        [
+          "negative_inventory",
+          -1.0,
+          17.424000000000007
+        ]
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase35/capability/mutants.py"
+    },
+    "energy_creation": {
+      "problems": [
+        [
+          "energy_conservation",
+          17.424,
+          27.424000000000007
+        ]
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase35/capability/mutants.py"
+    },
+    "free_repair": {
+      "problems": [
+        [
+          "build_repair_cost",
+          22.0,
+          2,
+          7
+        ]
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase35/capability/mutants.py"
+    },
+    "health_overunity": {
+      "problems": [
+        [
+          "health_range"
+        ]
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase35/capability/mutants.py"
+    }
+  },
+  "count": 6,
+  "all_detected": true
+}
