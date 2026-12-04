@@ -81,6 +81,7 @@
     <Float64 name="toolOccupancyStart" valueReference="155" causality="output" variability="discrete" initial="calculated"/>
     <Float64 name="toolOccupancyEnd" valueReference="156" causality="output" variability="discrete" initial="calculated"/>
     <Float64 name="dependencyReleaseTime" valueReference="157" causality="output" variability="discrete" initial="calculated"/>
+    <Float64 name="resourceRejected" valueReference="158" causality="output" variability="discrete" initial="calculated"/>
   </ModelVariables>
   <ModelStructure>
     <Output valueReference="20"/><Output valueReference="22"/><Output valueReference="23"/><Output valueReference="24"/>

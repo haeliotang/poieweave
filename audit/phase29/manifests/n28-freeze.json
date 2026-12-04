@@ -1,0 +1,13 @@
+{
+  "baseline": "7ffcd035",
+  "files": {
+    "audit/phase28/CLAIMS.json": "01586947bbd49b5d0b82d3e653dbdbaa44e3a15b5090d73610f884b54393b2c5",
+    "audit/phase28/N28_EXTERNAL_VALIDATION_CERTIFICATE.json": "fc8aa2b175d21c01abbbcbd046db135bde842091d59f3e9a8c74a290e1a85010",
+    "audit/phase28/REPORT.zh-CN.md": "0717129dd56be5738ef63e9922d5a146601e75aeba259338354d07c5e3e884a7",
+    "audit/phase28/check_certificate.py": "dfb252b25fc7105f654d55ce86889432918412aad09978bec2d089eac78f7e01",
+    "audit/phase28/held-out/ledger.json": "3672c51ffd7d5c644e199cfd9f2f40eab474eda521a64286bed4c701bc76649d",
+    "audit/phase28/held-out/preregister.json": "6a30c88217190fc95fe07a259829f194301213771bb0c8fb72ce44bab8250bc1",
+    "docs/research/canonical-claim-certificate-index-v24.json": "b6ca4ebe2b5ee49c4d1c1dac40ae43fa3ea31ea13013ba9044eff2a8cd62fb4c"
+  },
+  "schema": "poie.s5v-n29-n28-freeze/1"
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "poie.s5v-n26-fixed-matrix/1",
+  "rows": {
+    "N24-00": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-01": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-02": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-03": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-04": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-13": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-16": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-10": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-14": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-15": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-12": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-18": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-05": {
+      "source": "FMI",
+      "status": "PASS",
+      "evidence": "FMU actual vs expected"
+    },
+    "N24-06": {
+      "source": "REFERENCE",
+      "status": "PASS",
+      "evidence": "state negative control"
+    },
+    "N24-07": {
+      "source": "REFERENCE",
+      "status": "PASS",
+      "evidence": "OR path reference: bus-2 usable by B and C"
+    },
+    "N24-08": {
+      "source": "CANONICAL",
+      "status": "PASS",
+      "evidence": "rust test"
+    },
+    "N24-09": {
+      "source": "REFERENCE",
+      "status": "PASS",
+      "evidence": "state negative control"
+    },
+    "N24-11": {
+      "source": "CANONICAL",
+      "status": "PASS",
+      "evidence": "rust test"
+    },
+    "N24-17": {
+      "source": "CANONICAL",
+      "status": "PASS",
+      "evidence": "rust test"
+    },
+    "N24-19": {
+      "source": "CANONICAL",
+      "status": "PASS",
+      "evidence": "rust test"
+    },
+    "N24-20": {
+      "source": "REFERENCE",
+      "status": "PASS",
+      "evidence": "state negative control"
+    },
+    "N24-21": {
+      "source": "REFERENCE",
+      "status": "PASS",
+      "evidence": "journal capacity reference"
+    }
+  },
+  "executed": 22,
+  "all_pass": true,
+  "sources": {
+    "FMI": 13,
+    "CANONICAL": 4,
+    "REFERENCE": 5
+  }
+}
