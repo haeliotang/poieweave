@@ -2805,6 +2805,9 @@ jobs:
         run: |
           python3 audit/phase35/capability/heldout.py
           python3 audit/phase35/capability/mutants.py
+          cargo build -q -p poie-viability --bin poie-s5v-n33-dag-schedule
+          python3 audit/phase35/capacity_crosscheck.py
+          python3 audit/phase35/capacity_mutants.py
 
   deny:
     name: cargo-deny (${{ matrix.checks }})

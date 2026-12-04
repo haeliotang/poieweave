@@ -63,7 +63,7 @@
       },
       {
         "path": "crates/poie-viability/src/scheduler.rs",
-        "sha256": "c9fdd88f9d7019a9ca534f566de09557fdff0c1cf851614b6c8e61cbd7025d03"
+        "sha256": "2c2ed8421f5ed2ffa46a24e8194c8450910aa0e314c4efc9e1c0dfda1fb6e041"
       },
       {
         "path": "Cargo.toml",
