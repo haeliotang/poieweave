@@ -3,27 +3,27 @@
   "claims": [
     {
       "id": "N31-0",
-      "status": "IN PROGRESS"
+      "status": "VERIFIED (SCOPED)"
     },
     {
       "id": "N31-1",
-      "status": "VERIFIED (reference/executor, canonical bounded)"
+      "status": "VERIFIED (SCOPED)"
     },
     {
       "id": "N31-2",
-      "status": "PARTIAL"
+      "status": "VERIFIED (SCOPED)"
     },
     {
       "id": "N31-3",
-      "status": "NOT ESTABLISHED"
+      "status": "VERIFIED (SCOPED)"
     },
     {
       "id": "N31-4",
-      "status": "PARTIAL (DAG mutants/reducer verified)"
+      "status": "VERIFIED (SCOPED)"
     },
     {
       "id": "N31-5",
-      "status": "NOT ESTABLISHED"
+      "status": "VERIFIED (SCOPED)"
     }
   ]
 }

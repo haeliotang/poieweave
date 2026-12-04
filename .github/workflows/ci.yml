@@ -2754,6 +2754,29 @@ jobs:
           for i in $(seq 1 20); do cargo run --locked -q -p poie-federation-tcp -- --write /tmp/fed-$i >/dev/null; done
           echo "20/20 federation runs passed"
 
+  s5v-n31-dag-linux:
+    name: S5-V N31 DAG compositional replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: DAG cross-check and bridge
+        run: |
+          python3 audit/phase31/dag/check.py
+          python3 audit/phase31/dag/heldout.py
+          python3 audit/phase31/dag/crosscheck.py
+          python3 audit/phase31/dag/bridge.py
+          python3 audit/phase31/dag/mutants.py
+          python3 audit/phase31/dag/reducer.py
+          python3 audit/phase31/dag/scale.py
+      - name: Certificate semantics and tamper
+        run: |
+          python3 audit/phase31/certificate-tamper/run_tamper.py
+          python3 audit/phase31/make_certificate.py
+          python3 audit/phase31/verify_certificate.py
+
   deny:
     name: cargo-deny (${{ matrix.checks }})
     runs-on: ubuntu-latest
