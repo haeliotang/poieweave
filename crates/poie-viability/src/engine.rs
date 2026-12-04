@@ -97,12 +97,22 @@ pub struct RepairObservation {
 
 /// Observation-only per-plan resource assignment derived from the actual schedule.
 #[derive(Clone, Debug, PartialEq)]
+pub struct TaskStepObservation {
+    pub step_index: usize,
+    pub process: String,
+    pub resources: Vec<String>,
+    pub start_s: f64,
+    pub end_s: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct TaskResourceObservation {
     pub plan_index: usize,
     pub task_id: Option<String>,
     pub resources: Vec<String>,
     pub start_s: f64,
     pub end_s: f64,
+    pub steps: Vec<TaskStepObservation>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1157,6 +1167,13 @@ fn start_repair(
                 }
                 entry.start_s = entry.start_s.min(step.start_s);
                 entry.end_s = entry.end_s.max(step.end_s);
+                entry.steps.push(TaskStepObservation {
+                    step_index: step.step_index,
+                    process: step.process.clone(),
+                    resources: step.resources.clone(),
+                    start_s: step.start_s,
+                    end_s: step.end_s,
+                });
             }
             None => task_resources.push(TaskResourceObservation {
                 plan_index: step.plan_index,
@@ -1164,6 +1181,13 @@ fn start_repair(
                 resources: step.resources.clone(),
                 start_s: step.start_s,
                 end_s: step.end_s,
+                steps: vec![TaskStepObservation {
+                    step_index: step.step_index,
+                    process: step.process.clone(),
+                    resources: step.resources.clone(),
+                    start_s: step.start_s,
+                    end_s: step.end_s,
+                }],
             }),
         }
     }
@@ -1327,6 +1351,13 @@ fn start_explicit_repair(
                 }
                 entry.start_s = entry.start_s.min(step.start_s);
                 entry.end_s = entry.end_s.max(step.end_s);
+                entry.steps.push(TaskStepObservation {
+                    step_index: step.step_index,
+                    process: step.process.clone(),
+                    resources: step.resources.clone(),
+                    start_s: step.start_s,
+                    end_s: step.end_s,
+                });
             }
             None => task_resources.push(TaskResourceObservation {
                 plan_index: step.plan_index,
@@ -1334,6 +1365,13 @@ fn start_explicit_repair(
                 resources: step.resources.clone(),
                 start_s: step.start_s,
                 end_s: step.end_s,
+                steps: vec![TaskStepObservation {
+                    step_index: step.step_index,
+                    process: step.process.clone(),
+                    resources: step.resources.clone(),
+                    start_s: step.start_s,
+                    end_s: step.end_s,
+                }],
             }),
         }
     }
@@ -2469,13 +2507,21 @@ fn run_engine_inner(
                 let mut needed = BTreeSet::new();
                 let mut needed_deps = BTreeSet::new();
                 for index in &unfinished {
-                    needed.extend(repair.task_resources[*index].resources.iter().cloned());
+                    let task = &repair.task_resources[*index];
+                    for step in &task.steps {
+                        if step.end_s > clock.now_s() + 1e-9 {
+                            needed.extend(step.resources.iter().cloned());
+                        }
+                    }
                     if let Some(deps) = repair.task_dependencies.get(*index) {
                         needed_deps.extend(deps.iter().cloned());
                     }
                 }
-                let all_resources: BTreeSet<String> =
-                    repair.task_resources.iter().flat_map(|task| task.resources.iter().cloned()).collect();
+                let all_resources: BTreeSet<String> = repair
+                    .task_resources
+                    .iter()
+                    .flat_map(|task| task.steps.iter().flat_map(|step| step.resources.iter().cloned()))
+                    .collect();
                 for resource in all_resources {
                     if !needed.contains(&resource) && repair.execution_dependencies.remove(&resource) {
                         repair.released_resources.insert(resource.clone());

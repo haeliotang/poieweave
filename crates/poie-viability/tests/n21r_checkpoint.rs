@@ -1450,3 +1450,40 @@ fn n34_canonical_multi_step_task_completes() {
         out.termination
     );
 }
+
+#[test]
+fn n34_step_level_resource_release_is_visible_at_checkpoint() {
+    use poie_viability::engine::ExplicitTaskStep;
+    let model = model();
+    let group = ExplicitRepairGroup {
+        group_id: "g-step".into(),
+        restoration_target: "a-lathe".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "B".into(),
+            process: "n14-task-b".into(),
+            duration_s: 10800.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: Vec::new(),
+            steps: vec![
+                ExplicitTaskStep { process: "n10-repair-a-lathe".into(), duration_s: 3600.0 },
+                ExplicitTaskStep { process: "n24-task-b-tool".into(), duration_s: 10800.0 },
+            ],
+        }],
+    };
+    let options = EngineOptions {
+        services: vec!["svc"],
+        horizon_s: 72000.0,
+        failures: vec![FailureEvent { at_s: 13000.0, asset: "robot-m1".into() }],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into(), "robot-m3".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into(), "robot-m3".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let (_out, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "n34-step-release").unwrap();
+    let cp = checkpoint.expect("failure checkpoint");
+    assert!(!cp.active_dependencies.iter().any(|resource| resource == "robot-m2"), "{:?}", cp.active_dependencies);
+    assert!(cp.active_dependencies.iter().any(|resource| resource == "robot-m1"), "{:?}", cp.active_dependencies);
+}
