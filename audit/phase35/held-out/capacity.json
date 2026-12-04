@@ -1,0 +1,616 @@
+{
+  "schema": "poie.s5v-p35-capacity-crosscheck/1",
+  "cases": 64,
+  "rows": [
+    {
+      "seed": 35064,
+      "capacities": [
+        1,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35065,
+      "capacities": [
+        1,
+        1,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35066,
+      "capacities": [
+        2,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35067,
+      "capacities": [
+        1,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35068,
+      "capacities": [
+        1,
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35069,
+      "capacities": [
+        1,
+        2,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35070,
+      "capacities": [
+        1,
+        3,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35071,
+      "capacities": [
+        3,
+        2,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35072,
+      "capacities": [
+        3,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35073,
+      "capacities": [
+        1,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35074,
+      "capacities": [
+        3,
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35075,
+      "capacities": [
+        1,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35076,
+      "capacities": [
+        3,
+        3,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35077,
+      "capacities": [
+        3,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35078,
+      "capacities": [
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35079,
+      "capacities": [
+        3,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35080,
+      "capacities": [
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35081,
+      "capacities": [
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35082,
+      "capacities": [
+        1,
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35083,
+      "capacities": [
+        2,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35084,
+      "capacities": [
+        1,
+        2,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35085,
+      "capacities": [
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35086,
+      "capacities": [
+        1,
+        2,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35087,
+      "capacities": [
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35088,
+      "capacities": [
+        3,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35089,
+      "capacities": [
+        1,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35090,
+      "capacities": [
+        3,
+        1,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35091,
+      "capacities": [
+        2,
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35092,
+      "capacities": [
+        3,
+        3,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35093,
+      "capacities": [
+        2,
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35094,
+      "capacities": [
+        2,
+        2,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35095,
+      "capacities": [
+        1,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35096,
+      "capacities": [
+        2,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35097,
+      "capacities": [
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35098,
+      "capacities": [
+        2,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35099,
+      "capacities": [
+        2,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35100,
+      "capacities": [
+        3,
+        1,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35101,
+      "capacities": [
+        1,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35102,
+      "capacities": [
+        1,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35103,
+      "capacities": [
+        3,
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35104,
+      "capacities": [
+        1,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35105,
+      "capacities": [
+        1,
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35106,
+      "capacities": [
+        1,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35107,
+      "capacities": [
+        3,
+        2,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35108,
+      "capacities": [
+        3,
+        1,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35109,
+      "capacities": [
+        1,
+        2,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35110,
+      "capacities": [
+        1,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35111,
+      "capacities": [
+        3,
+        1,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35112,
+      "capacities": [
+        1,
+        3,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35113,
+      "capacities": [
+        1,
+        2,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35114,
+      "capacities": [
+        2,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35115,
+      "capacities": [
+        2,
+        2,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35116,
+      "capacities": [
+        1,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35117,
+      "capacities": [
+        1,
+        2,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35118,
+      "capacities": [
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35119,
+      "capacities": [
+        1,
+        2,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35120,
+      "capacities": [
+        2,
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35121,
+      "capacities": [
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35122,
+      "capacities": [
+        1,
+        1,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35123,
+      "capacities": [
+        1,
+        2,
+        1
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35124,
+      "capacities": [
+        3,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35125,
+      "capacities": [
+        2,
+        3,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35126,
+      "capacities": [
+        2,
+        1,
+        2
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 35127,
+      "capacities": [
+        3,
+        2,
+        3
+      ],
+      "diffs": [],
+      "classification": "ACCEPTED"
+    }
+  ],
+  "unresolved": 0
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "poie.s5v-p35-capacity-mutants/1",
+  "results": {
+    "capacity_ignored": {
+      "detected": true,
+      "actual": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 2.0
+        },
+        "makespan_s": 2.0
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 4.0
+        },
+        "makespan_s": 4.0
+      }
+    },
+    "capacity_doubled": {
+      "detected": true,
+      "actual": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 2.0
+        },
+        "makespan_s": 2.0
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 4.0
+        },
+        "makespan_s": 4.0
+      }
+    },
+    "negative_capacity": {
+      "detected": true,
+      "actual": {
+        "ok": false,
+        "error": "InvalidCapacity"
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 4.0
+        },
+        "makespan_s": 4.0
+      }
+    },
+    "double_reserve": {
+      "detected": true,
+      "actual": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 2.0
+        },
+        "makespan_s": 2.0
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 4.0
+        },
+        "makespan_s": 4.0
+      }
+    }
+  },
+  "all_detected": true
+}

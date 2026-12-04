@@ -48,3 +48,11 @@ health_overunity
 
 这是**会计级**模型：证明在该模型内“零件/能量守恒 + 维修成本 + 建造消耗”
 下可以实现净产能扩张，不证明物理可行性、制造工艺、供应链或工业安全。
+
+## P35b — Shared Capacity Scheduler
+
+- 新增 `schedule_tasks_with_capacity`，支持每资源容量 >1；
+- canonical DAG adapter 接受可选 `capacities`；
+- 64 个随机容量图（1–3）与独立 capacity oracle 比较：UNRESOLVED 0；
+- 4 个 capacity 负例全部检出；
+- 旧 `schedule_tasks` 保持容量 1 行为，canonical 语义未改变，v26 继续有效。

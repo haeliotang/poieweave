@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! N33 canonical DAG scheduler adapter: JSON in, JSON schedule out.
 
-use poie_viability::scheduler::{schedule_tasks, ResourceRequirement, SchedulableTask};
+use poie_viability::scheduler::{schedule_tasks, schedule_tasks_with_capacity, ResourceRequirement, SchedulableTask};
 use serde_json::json;
 
 fn main() {
@@ -49,7 +49,14 @@ fn main() {
             predecessors,
         });
     }
-    match schedule_tasks(&schedulable, &resources) {
+    let capacities = input["capacities"]
+        .as_array()
+        .map(|values| values.iter().map(|value| value.as_u64().unwrap_or(1) as usize).collect::<Vec<_>>());
+    let scheduled = match capacities {
+        Some(capacities) => schedule_tasks_with_capacity(&schedulable, &resources, &capacities),
+        None => schedule_tasks(&schedulable, &resources),
+    };
+    match scheduled {
         Ok(report) => {
             let steps = report
                 .steps

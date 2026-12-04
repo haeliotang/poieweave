@@ -441,3 +441,135 @@ mod multistep_tests {
         assert_eq!(dependent.start_s, 5.0);
     }
 }
+
+/// Schedules tasks over resources with per-resource capacity. The legacy
+/// `schedule_tasks` is capacity 1 and remains unchanged.
+pub fn schedule_tasks_with_capacity(
+    tasks: &[SchedulableTask],
+    resource_ids: &[String],
+    capacities: &[usize],
+) -> Result<ScheduleReport, ScheduleError> {
+    if resource_ids.is_empty() || capacities.len() != resource_ids.len() {
+        return Err(ScheduleError::NoResources);
+    }
+    let mut plan_ready = vec![0.0_f64; 0];
+    for task in tasks {
+        if task.plan_index >= plan_ready.len() {
+            plan_ready.resize(task.plan_index + 1, 0.0);
+        }
+    }
+    let mut task_end = vec![0.0_f64; tasks.len()];
+    let mut scheduled = vec![false; tasks.len()];
+    let mut intervals: Vec<Vec<(f64, f64)>> = vec![Vec::new(); resource_ids.len()];
+    let mut steps = Vec::with_capacity(tasks.len());
+    for _ in 0..tasks.len() {
+        let candidate = (0..tasks.len())
+            .filter(|index| !scheduled[*index])
+            .filter(|index| tasks[*index].predecessors.iter().all(|pred| scheduled[*pred]))
+            .min_by(|left, right| {
+                plan_ready[tasks[*left].plan_index]
+                    .total_cmp(&plan_ready[tasks[*right].plan_index])
+                    .then_with(|| left.cmp(right))
+            })
+            .ok_or(ScheduleError::DependencyCycle)?;
+        let task = &tasks[candidate];
+        let mut start = plan_ready[task.plan_index];
+        for pred in &task.predecessors {
+            start = start.max(task_end[*pred]);
+        }
+        let mut required = Vec::new();
+        for resource in &task.requirement.required {
+            required.push(index_of(resource_ids, resource)?);
+        }
+        required.sort_unstable();
+        required.dedup();
+        let mut chosen = task.requirement.required.clone();
+        for group in &task.requirement.alternatives {
+            if group.is_empty() {
+                return Err(ScheduleError::EmptyAlternativeGroup);
+            }
+            let (index, resource) = group
+                .iter()
+                .map(|resource| Ok((index_of(resource_ids, resource)?, resource.clone())))
+                .collect::<Result<Vec<_>, ScheduleError>>()?
+                .into_iter()
+                .min_by(|left, right| {
+                    let free_at = |index: usize| intervals[index].last().map(|(_, end)| *end).unwrap_or(0.0);
+                    free_at(left.0).total_cmp(&free_at(right.0)).then_with(|| left.0.cmp(&right.0))
+                })
+                .expect("group is non-empty");
+            required.push(index);
+            chosen.push(resource);
+        }
+        required.sort_unstable();
+        required.dedup();
+        loop {
+            let end = start + task.duration_s;
+            let mut blocked_until: Option<f64> = None;
+            for index in &required {
+                let overlapping =
+                    intervals[*index].iter().filter(|(s, e)| *s < end - 1e-9 && start < *e - 1e-9).count();
+                if overlapping >= capacities[*index] {
+                    let earliest = intervals[*index]
+                        .iter()
+                        .filter(|(s, e)| *s < end - 1e-9 && start < *e - 1e-9)
+                        .map(|(_, e)| *e)
+                        .fold(f64::INFINITY, f64::min);
+                    blocked_until = Some(blocked_until.map_or(earliest, |current: f64| current.min(earliest)));
+                }
+            }
+            match blocked_until {
+                None => break,
+                Some(next) if next > start => start = next,
+                Some(_) => start += 1e-6,
+            }
+        }
+        let end = start + task.duration_s;
+        for index in &required {
+            intervals[*index].push((start, end));
+        }
+        plan_ready[task.plan_index] = end;
+        task_end[candidate] = end;
+        scheduled[candidate] = true;
+        steps.push(ScheduledStep {
+            plan_index: task.plan_index,
+            step_index: task.step_index,
+            process: task.process.clone(),
+            start_s: start,
+            end_s: end,
+            resources: chosen,
+        });
+    }
+    let makespan_s = steps.iter().map(|step| step.end_s).fold(0.0_f64, f64::max);
+    let resource_available_s =
+        intervals.iter().map(|list| list.iter().map(|(_, e)| *e).fold(0.0_f64, f64::max)).collect();
+    Ok(ScheduleReport { steps, makespan_s, plan_end_s: plan_ready, resource_available_s })
+}
+
+#[cfg(test)]
+mod capacity_tests {
+    use super::*;
+
+    fn task(plan: usize, duration: f64) -> SchedulableTask {
+        SchedulableTask {
+            plan_index: plan,
+            step_index: 0,
+            process: "p".into(),
+            duration_s: duration,
+            requirement: ResourceRequirement::required(&["r1".into()]),
+            predecessors: vec![],
+        }
+    }
+
+    #[test]
+    fn capacity_two_allows_overlap() {
+        let report = schedule_tasks_with_capacity(&[task(0, 2.0), task(1, 2.0)], &["r1".into()], &[2]).unwrap();
+        assert_eq!(report.makespan_s, 2.0);
+    }
+
+    #[test]
+    fn capacity_one_serializes() {
+        let report = schedule_tasks_with_capacity(&[task(0, 2.0), task(1, 2.0)], &["r1".into()], &[1]).unwrap();
+        assert_eq!(report.makespan_s, 4.0);
+    }
+}
