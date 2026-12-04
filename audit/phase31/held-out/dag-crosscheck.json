@@ -1,0 +1,1162 @@
+{
+  "schema": "poie.s5v-n31-dag-crosscheck/1",
+  "cases": 128,
+  "reference": "audit/phase31/dag/model.py",
+  "executor": "audit/phase31/dag/executor.py",
+  "rows": [
+    {
+      "seed": 31000,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31001,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31002,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31003,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31004,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31005,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31006,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31007,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31008,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31009,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31010,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31011,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31012,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31013,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31014,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31015,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31016,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31017,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31018,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31019,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31020,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31021,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31022,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31023,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31024,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31025,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31026,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31027,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31028,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31029,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31030,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31031,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31032,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31033,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31034,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31035,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31036,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31037,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31038,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31039,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31040,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31041,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31042,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31043,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31044,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31045,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31046,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31047,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31048,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31049,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31050,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31051,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31052,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31053,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31054,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31055,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31056,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31057,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31058,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31059,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31060,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31061,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31062,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31063,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31064,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31065,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31066,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31067,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31068,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31069,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31070,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31071,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31072,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31073,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31074,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31075,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31076,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31077,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31078,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31079,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31080,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31081,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31082,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31083,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31084,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31085,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31086,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31087,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31088,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31089,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31090,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31091,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31092,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31093,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31094,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31095,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31096,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31097,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31098,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31099,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31100,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31101,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31102,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31103,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31104,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31105,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31106,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31107,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31108,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31109,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31110,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31111,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31112,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31113,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31114,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31115,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31116,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31117,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31118,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31119,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31120,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31121,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31122,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31123,
+      "tasks": 4,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31124,
+      "tasks": 3,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31125,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31126,
+      "tasks": 8,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 31127,
+      "tasks": 6,
+      "trace_equal": true,
+      "diff_fields": [],
+      "reference_problems": [],
+      "executor_problems": [],
+      "classification": "ACCEPTED"
+    }
+  ],
+  "unresolved": 0,
+  "max_tasks": 8
+}

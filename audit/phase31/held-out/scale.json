@@ -1,0 +1,53 @@
+{
+  "schema": "poie.s5v-n31-scalability/1",
+  "rows": [
+    {
+      "tasks": 4,
+      "reference_s": 2.6e-05,
+      "executor_s": 2e-05,
+      "completed": true,
+      "trace_equal": true,
+      "reference_problems": [],
+      "executor_problems": []
+    },
+    {
+      "tasks": 8,
+      "reference_s": 2.6e-05,
+      "executor_s": 2.5e-05,
+      "completed": true,
+      "trace_equal": true,
+      "reference_problems": [],
+      "executor_problems": []
+    },
+    {
+      "tasks": 16,
+      "reference_s": 5.2e-05,
+      "executor_s": 5.7e-05,
+      "completed": true,
+      "trace_equal": true,
+      "reference_problems": [],
+      "executor_problems": []
+    },
+    {
+      "tasks": 32,
+      "reference_s": 0.000147,
+      "executor_s": 0.000177,
+      "completed": true,
+      "trace_equal": true,
+      "reference_problems": [],
+      "executor_problems": []
+    },
+    {
+      "tasks": 64,
+      "reference_s": 0.000465,
+      "executor_s": 0.000766,
+      "completed": true,
+      "trace_equal": true,
+      "reference_problems": [],
+      "executor_problems": []
+    }
+  ],
+  "verified_max_tasks": 64,
+  "conditions": "acyclic parameterized DAG, exclusive robot/tool capacity, static durations, deterministic greedy priority",
+  "undecidable": "arbitrary dynamic task graphs and unbounded resource topologies remain out of scope"
+}

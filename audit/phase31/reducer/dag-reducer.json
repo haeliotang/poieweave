@@ -1,0 +1,12 @@
+{
+  "schema": "poie.s5v-n31-dag-reducer/1",
+  "original_tasks": 6,
+  "failing_tasks": 6,
+  "minimized_tasks": 1,
+  "minimized_ids": [
+    "t5"
+  ],
+  "violation": [],
+  "real_input_changed": true,
+  "signature_preserved": true
+}
