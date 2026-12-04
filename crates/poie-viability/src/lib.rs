@@ -18,6 +18,7 @@ pub mod clock;
 pub mod closure;
 pub mod distributed;
 pub mod dynamic_graph;
+pub mod dynamic_resume;
 pub mod engine;
 pub mod method;
 pub mod metrics;
