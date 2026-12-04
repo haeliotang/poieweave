@@ -1,0 +1,19 @@
+{
+  "schema": "poie.s5v-n32-canonical-dag-tests/1",
+  "tests": {
+    "n32_canonical_rejects_unknown_task_dependency": {
+      "exit_code": 0,
+      "passed": true
+    },
+    "n32_canonical_rejects_cyclic_task_dependency": {
+      "exit_code": 0,
+      "passed": true
+    },
+    "n32_canonical_chain_dependencies_complete": {
+      "exit_code": 0,
+      "passed": true
+    }
+  },
+  "all_passed": true,
+  "runner_tests": 2
+}
