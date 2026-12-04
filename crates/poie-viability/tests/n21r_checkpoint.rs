@@ -1586,3 +1586,46 @@ fn n38_multi_holder_capacity_failure_interrupts_all_holders() {
     assert!(cp.unfinished_tasks.iter().any(|task| task == "Y"), "{:?}", cp.unfinished_tasks);
     assert!(cp.applied_failures.iter().any(|failure| failure.asset == "robot-m1"), "{:?}", cp.applied_failures);
 }
+
+#[test]
+fn n41_bounded_attempts_allow_second_attempt_after_crash() {
+    use poie_viability::engine::{resume_engine_with_bounded_attempts, AttemptClaim, FileAttemptLedger};
+    let (model, options, group, cp, proposal) = fixtures();
+    let auth = unique_auth(&cp, &proposal);
+    let dir = std::env::temp_dir().join(format!("poie-n41-attempts-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let ledger = FileAttemptLedger::new(&dir);
+    assert_eq!(ledger.claim_attempt(&cp.execution_id, "crashed-authorization", 2).unwrap(), AttemptClaim::Granted(1));
+    let out = resume_engine_with_bounded_attempts(&model, &options, &group, &cp, &auth, &proposal, &ledger, 2).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::CompletedHorizon),
+        "{:?}",
+        out.termination
+    );
+    let again =
+        resume_engine_with_bounded_attempts(&model, &options, &group, &cp, &auth, &proposal, &ledger, 2).unwrap();
+    assert!(
+        matches!(again.termination, poie_viability::engine::EngineTermination::Blocked(ref reason) if reason.contains("already committed")),
+        "{:?}",
+        again.termination
+    );
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn n41_bounded_attempts_exhaust_budget() {
+    use poie_viability::engine::{resume_engine_with_bounded_attempts, AttemptClaim, FileAttemptLedger};
+    let (model, options, group, cp, proposal) = fixtures();
+    let auth = unique_auth(&cp, &proposal);
+    let dir = std::env::temp_dir().join(format!("poie-n41-exhaust-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let ledger = FileAttemptLedger::new(&dir);
+    assert_eq!(ledger.claim_attempt(&cp.execution_id, "other", 1).unwrap(), AttemptClaim::Granted(1));
+    let out = resume_engine_with_bounded_attempts(&model, &options, &group, &cp, &auth, &proposal, &ledger, 1).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref reason) if reason.contains("attempt budget exhausted")),
+        "{:?}",
+        out.termination
+    );
+    std::fs::remove_dir_all(&dir).ok();
+}

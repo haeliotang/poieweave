@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p41-claims/1","claims":[{"id":"bounded_multi_attempt_authorization","status":"VERIFIED (SCOPED)"},{"id":"dynamic_task_graph_replanning","status":"NOT ESTABLISHED"},{"id":"unbounded_retry","status":"NOT ESTABLISHED"}]}
