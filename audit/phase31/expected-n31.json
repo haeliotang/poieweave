@@ -1,10 +1,10 @@
 {
-  "certificate_sha256": "fcf841378a4346d607963ec136c3533315c8384683ccb355811ed215444c69cd",
+  "certificate_sha256": "4ae66c4dee482f9b122d611b62d044f8b389b054b86430042ceb75caf3bbfbef",
   "claims": {
     "bounded_bridge": "VERIFIED (45 accepted + 19 rejected, 0 unresolved)",
     "certificate": "v24",
     "ci": "DEDICATED_REPLAY_GREEN",
-    "clean_check": "PENDING",
+    "clean_check": "clean 3f7497e2 PASS",
     "dag_cross_implementation": "VERIFIED (128 graphs, 0 unresolved)",
     "federation_port_race": "FIXED (20/20)",
     "mutants": "VERIFIED (6/6)",
