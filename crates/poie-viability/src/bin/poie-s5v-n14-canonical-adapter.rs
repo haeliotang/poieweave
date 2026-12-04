@@ -145,6 +145,7 @@ fn main() {
             duration_s: duration,
             robot_alternatives,
             requires: Vec::new(),
+            steps: Vec::new(),
         });
     }
     let failures: Vec<FailureEvent> = c["failures"]

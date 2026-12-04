@@ -104,6 +104,7 @@ fn group() -> ExplicitRepairGroup {
                 duration_s: 7200.0,
                 robot_alternatives: vec!["robot-m2".into()],
                 requires: Vec::new(),
+                steps: Vec::new(),
             },
             ExplicitRepairTask {
                 task_id: "B".into(),
@@ -111,6 +112,7 @@ fn group() -> ExplicitRepairGroup {
                 duration_s: 10800.0,
                 robot_alternatives: vec!["robot-m1".into()],
                 requires: Vec::new(),
+                steps: Vec::new(),
             },
             ExplicitRepairTask {
                 task_id: "C".into(),
@@ -118,6 +120,7 @@ fn group() -> ExplicitRepairGroup {
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
                 requires: Vec::new(),
+                steps: Vec::new(),
             },
         ],
     }
