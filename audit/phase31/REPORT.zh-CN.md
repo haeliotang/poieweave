@@ -14,3 +14,17 @@ certificate / CI                                          NOT ESTABLISHED
 DAG 参考模型支持串行、并行、分叉、汇合、多级依赖、循环拒绝、robot/tool
 独占、库存消耗；64 个预注册图中 property checker 报告 0 失败。该模型目前
 不是 canonical/FMI 的第二实现，因此不构成跨实现一致性结论。
+
+## 本轮新增
+
+- 独立 DAG executor（list scheduling）与参考模型 128 图逐 trace 比较：UNRESOLVED 0；
+- DAG mutants 6/6 检出（依赖删除、robot/tool 双占用、库存不可行、提前恢复、循环）；
+- reducer 将 6-task 失败图缩减为 1-task 最小反例，失败签名保持；
+- 规模测试 4/8/16/32/64 tasks，reference 与 executor trace 一致，64-task 约 0.5–0.8 ms；
+- N30 verifier 精确断言、无 shell replay、federation 20/20 已合入。
+
+## 仍缺口
+
+- canonical/FMI 未扩展为 DAG，库存语义仍未与 canonical 统一；
+- 未签发 N31 证书；
+- N31 不能声明 ESTABLISHED。

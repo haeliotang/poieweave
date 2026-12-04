@@ -1,0 +1,65 @@
+{
+  "schema": "poie.s5v-n31-dag-mutants/1",
+  "results": {
+    "drop_dependency": {
+      "detected": true,
+      "detail": [
+        [
+          "dependency",
+          "b",
+          "a"
+        ]
+      ],
+      "replay": "python3 audit/phase31/dag/mutants.py"
+    },
+    "duplicate_robot": {
+      "detected": true,
+      "detail": [
+        [
+          "robot_exclusivity",
+          "a",
+          "b"
+        ],
+        [
+          "robot_exclusivity",
+          "a",
+          "c"
+        ],
+        [
+          "robot_exclusivity",
+          "b",
+          "c"
+        ]
+      ],
+      "replay": "python3 audit/phase31/dag/mutants.py"
+    },
+    "duplicate_tool": {
+      "detected": true,
+      "detail": [
+        [
+          "tool_exclusivity",
+          "b",
+          "c"
+        ]
+      ],
+      "replay": "python3 audit/phase31/dag/mutants.py"
+    },
+    "inventory_creation": {
+      "detected": true,
+      "detail": "deadlock",
+      "replay": "python3 audit/phase31/dag/mutants.py"
+    },
+    "early_restoration": {
+      "detected": true,
+      "detail": "deadlock",
+      "replay": "python3 audit/phase31/dag/mutants.py"
+    },
+    "cycle": {
+      "detected": true,
+      "detail": "cycle at a",
+      "replay": "python3 audit/phase31/dag/mutants.py"
+    }
+  },
+  "count": 6,
+  "all_detected": true
+}
