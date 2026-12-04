@@ -1,0 +1,54 @@
+{
+  "schema": "poie.s5v-n29-cert-semantic-tamper/1",
+  "results": {
+    "CLAIM_DOWNGRADE": {
+      "problems": [
+        "CLAIMS"
+      ],
+      "rejected": true
+    },
+    "LIMITATION_REMOVED": {
+      "problems": [
+        "LIMITATIONS"
+      ],
+      "rejected": true
+    },
+    "VERSION_CHANGE": {
+      "problems": [
+        "VERSION"
+      ],
+      "rejected": true
+    },
+    "PREDECESSOR_REMOVED": {
+      "problems": [
+        "PREDECESSOR_INDEX"
+      ],
+      "rejected": true
+    },
+    "REPLAY_NONEXEC": {
+      "problems": [
+        "REPLAY:python3 audit/phase29/reducer/result.json"
+      ],
+      "rejected": true
+    },
+    "REPLAY_EMPTY": {
+      "problems": [
+        "REPLAY_MISSING"
+      ],
+      "rejected": true
+    },
+    "HASH_TAMPER": {
+      "problems": [
+        "HASH:audit/phase29/held-out/ledger.json"
+      ],
+      "rejected": true
+    },
+    "EVIDENCE_PATH_SWAP": {
+      "problems": [
+        "HASH:audit/phase29/held-out/ledger.json"
+      ],
+      "rejected": true
+    }
+  },
+  "all_rejected": true
+}

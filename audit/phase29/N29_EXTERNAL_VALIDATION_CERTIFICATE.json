@@ -1,0 +1,42 @@
+{
+  "baseline": "7ffcd035b54265f7d1af8d6946b37371ab97f8c6",
+  "canonical_version": "v24",
+  "claims": {
+    "c_fmpy": "VERIFIED (divergence 0, survived compared)",
+    "certificate": "v24",
+    "ci": "PENDING",
+    "clean_check": "PENDING",
+    "fixed_matrix": "VERIFIED (22/22 re-executed)",
+    "mutants": "8/8 detected (6 FMU executable + 2 canonical)",
+    "reducer": "VERIFIED (real input changed)",
+    "resource_causal_admissibility": "VERIFIED (34 accepted / 30 rejected / 0 unresolved)",
+    "semantic_verifier": "VERIFIED (8 semantic tamper negatives rejected)"
+  },
+  "inputs": {
+    "audit/phase29/N28_ERRATA.json": "790317f9e626c8cf1e062176c0f494ec0b9093fcebed1d5865400f7acc0a79db",
+    "audit/phase29/canonical/resource-false-pass.json": "75fd744e31355e3e71ac25fd4126cef797e1536f8b366e0d2882e7b84d42b25b",
+    "audit/phase29/external/fmpy.json": "2166f1d890e8092f0b58887dbf40cce78d1759552229f73db1b0d8ea439b0089",
+    "audit/phase29/fixed-cases/matrix.json": "2f6288a74d5d32cac3f73525aec7e2a47af731c53b77edad26693cad2dbe696c",
+    "audit/phase29/held-out/ledger.json": "3bc5fbd1c469cabcc585e25abbfb08fa921dcae07be96c0a222c0e583e44eff6",
+    "audit/phase29/mutants/results.json": "a24fcd808579947e6516c776201563ebb2fe46da9492174e8905bdf514a6f80e",
+    "audit/phase29/reducer/result.json": "4564cd5971db58b4da58dbeb81c76deab6b192e042012de9e5bd5e8fd0a82d59",
+    "crates/poie-viability/src/engine.rs": "38a5da63800be2a97f9682c7899404f07b90a792f3c0b66b0ed05fc552257d3d",
+    "docs/research/canonical-claim-certificate-index-v24.json": "b6ca4ebe2b5ee49c4d1c1dac40ae43fa3ea31ea13013ba9044eff2a8cd62fb4c"
+  },
+  "limitations": [
+    "NOT S2 CANONICAL CERTIFICATE",
+    "NOT INDUSTRIAL SAFETY CERTIFICATION",
+    "bounded two-task research scenario",
+    "federation flaky history retained separately"
+  ],
+  "replay": [
+    "cargo test -q -p poie-viability --test n21r_checkpoint",
+    "external/fmu-n28-state/build.sh",
+    "python3 audit/phase29/external/fmpy_n29.py",
+    "python3 audit/phase29/held-out/run_heldout.py",
+    "python3 audit/phase26/fixed-cases/run_matrix.py",
+    "python3 audit/phase29/certificate-tamper/run_tamper.py",
+    "python3 audit/phase29/reducer/run_reducer.py"
+  ],
+  "schema": "poie.s5v-n29-external-validation-certificate/1"
+}

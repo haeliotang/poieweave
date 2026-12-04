@@ -1,0 +1,32 @@
+{
+  "append_only": true,
+  "disposition": "N28 bytes preserved; N29 supersedes resource legality and certificate verification",
+  "findings": [
+    {
+      "detail": "s0-0 parallel=true tools=true accepted despite shared exclusive tool",
+      "evidence": "audit/phase29/canonical/resource-false-pass.json",
+      "id": "RESOURCE_FALSE_PASS"
+    },
+    {
+      "detail": "expected derived from N26 time oracle without resource legality",
+      "evidence": "audit/phase28/held-out/run_heldout.py",
+      "id": "ORACLE_TIME_ONLY"
+    },
+    {
+      "detail": "survived_s absent from strict field list",
+      "evidence": "audit/phase28/external/fmpy_n28.py",
+      "id": "SURVIVED_NOT_COMPARED"
+    },
+    {
+      "detail": "certificate verifier checks only SHA-256",
+      "evidence": "audit/phase28/check_certificate.py",
+      "id": "HASH_ONLY_VERIFIER"
+    },
+    {
+      "detail": "22-case matrix copied from N26, not re-run by N28 CI",
+      "evidence": "audit/phase28/fixed-cases-matrix.json",
+      "id": "MATRIX_NOT_REEXECUTED"
+    }
+  ],
+  "schema": "poie.s5v-n29-n28-errata/1"
+}

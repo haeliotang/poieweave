@@ -99,6 +99,12 @@ fmi3Status fmi3DoStep(fmi3Instance i, fmi3Float64 current, fmi3Float64 step, fmi
             double cf = val(s, 39);
             int tools_shared = val(s, 130) >= 0.5;
             double inventory0 = val(s, 132) > 0 ? val(s, 132) : 100.0;
+            set(s, 158, 0);
+            if (par && tools_shared) {
+                set(s, 158, 1); set(s, 20, 0); set(s, 28, 0); set(s, 30, 1); s->phase = 3;
+                if (term) *term = 1; if (eh) *eh = 0; if (early) *early = 0; if (last) *last = s->time;
+                return fmi3OK;
+            }
             set(s, 140, 3); set(s, 141, 2);
 #ifdef MUT_WRONG_ROBOT
             set(s, 140, 2);
@@ -109,12 +115,14 @@ fmi3Status fmi3DoStep(fmi3Instance i, fmi3Float64 current, fmi3Float64 step, fmi
             set(s, 144, 0); set(s, 157, bstart);
 #endif
             set(s, 145, inventory0);
-            set(s, 146, inventory0 - 10.0);
-            set(s, 147, inventory0 - 15.0);
+            set(s, 146, inventory0);
+            set(s, 147, inventory0);
+            set(s, 148, 0);
+            if (s->time >= bstart - 1e-9) { set(s, 146, inventory0 - 10.0); if (s->time < cstart - 1e-9) set(s, 147, inventory0 - 10.0); }
+            if (s->time >= cstart - 1e-9) set(s, 147, inventory0 - 15.0);
 #ifdef MUT_INVENTORY
             set(s, 147, inventory0 + 5.0);
 #endif
-            set(s, 148, 0);
             set(s, 151, bstart); set(s, 152, bend);
             set(s, 153, cstart); set(s, 154, cend);
             set(s, 155, bstart); set(s, 156, overall_end);
