@@ -58,6 +58,7 @@ pub enum ScheduleError {
     UnknownProcess(String),
     MissingResource(String),
     EmptyAlternativeGroup,
+    DependencyCycle,
 }
 
 /// A step ready for scheduling.
@@ -68,6 +69,8 @@ pub struct SchedulableTask {
     pub process: String,
     pub duration_s: f64,
     pub requirement: ResourceRequirement,
+    /// Indices of tasks that must finish before this task may start.
+    pub predecessors: Vec<usize>,
 }
 
 fn index_of(pool: &[String], resource: &str) -> Result<usize, ScheduleError> {
@@ -97,15 +100,24 @@ pub fn schedule_tasks(tasks: &[SchedulableTask], resource_ids: &[String]) -> Res
     let mut plan_end: Vec<f64> = vec![0.0; plan_ready.len()];
     let mut next = vec![0usize; plan_ready.len()];
     let mut steps = Vec::with_capacity(tasks.len());
+    let mut task_end: Vec<f64> = vec![0.0; tasks.len()];
+    let mut scheduled = vec![false; tasks.len()];
     for _ in 0..tasks.len() {
-        let plan_index = (0..plan_ready.len())
-            .filter(|index| next[*index] < plan_next[*index])
-            .min_by(|left, right| plan_ready[*left].total_cmp(&plan_ready[*right]).then_with(|| left.cmp(right)))
-            .expect("a plan has a remaining task");
-        let task = tasks
-            .iter()
-            .find(|task| task.plan_index == plan_index && task.step_index == next[plan_index])
-            .expect("task exists");
+        let candidate = (0..tasks.len())
+            .filter(|index| !scheduled[*index])
+            .filter(|index| tasks[*index].predecessors.iter().all(|pred| scheduled[*pred]))
+            .min_by(|left, right| {
+                plan_ready[tasks[*left].plan_index]
+                    .total_cmp(&plan_ready[tasks[*right].plan_index])
+                    .then_with(|| left.cmp(right))
+            })
+            .ok_or(ScheduleError::DependencyCycle)?;
+        let task = &tasks[candidate];
+        let plan_index = task.plan_index;
+        let mut start = plan_ready[plan_index];
+        for pred in &task.predecessors {
+            start = start.max(task_end[*pred]);
+        }
         let mut required = task
             .requirement
             .required
@@ -115,7 +127,6 @@ pub fn schedule_tasks(tasks: &[SchedulableTask], resource_ids: &[String]) -> Res
         required.sort_unstable();
         required.dedup();
         let mut chosen = Vec::new();
-        let mut start = plan_ready[plan_index];
         for index in &required {
             start = start.max(available[*index]);
             chosen.push(resource_ids[*index].clone());
@@ -141,6 +152,8 @@ pub fn schedule_tasks(tasks: &[SchedulableTask], resource_ids: &[String]) -> Res
         plan_end[plan_index] = end;
         plan_ready[plan_index] = end;
         next[plan_index] += 1;
+        task_end[candidate] = end;
+        scheduled[candidate] = true;
         steps.push(ScheduledStep {
             plan_index,
             step_index: task.step_index,
@@ -173,6 +186,7 @@ pub fn schedule_plans(model: &Model, plans: &[Plan], resource_ids: &[String]) ->
                 process: step.process.clone(),
                 duration_s: step.duration_s,
                 requirement: ResourceRequirement::required(&process.occupies),
+                predecessors: Vec::new(),
             });
         }
     }
@@ -205,6 +219,7 @@ pub fn schedule_plans_with_requirement(
                 process: step.process.clone(),
                 duration_s: step.duration_s,
                 requirement: requirement.clone(),
+                predecessors: Vec::new(),
             });
         }
     }
@@ -243,6 +258,7 @@ pub fn schedule_plans_with_alternatives(
                 process: step.process.clone(),
                 duration_s: step.duration_s,
                 requirement: ResourceRequirement { required, alternatives: groups.to_vec() },
+                predecessors: Vec::new(),
             });
         }
     }
@@ -350,5 +366,37 @@ mod tests {
         let report = schedule_plans_with_requirement(&model, &[multi], &robots(2), &requirement).unwrap();
         assert_eq!(report.makespan_s, 7200.0);
         assert_eq!(report.steps[1].start_s, 3600.0);
+    }
+}
+
+#[cfg(test)]
+mod dag_tests {
+    use super::*;
+
+    fn task(plan: usize, duration: f64, preds: Vec<usize>) -> SchedulableTask {
+        SchedulableTask {
+            plan_index: plan,
+            step_index: 0,
+            process: "p".into(),
+            duration_s: duration,
+            requirement: ResourceRequirement::required(&["r1".into()]),
+            predecessors: preds,
+        }
+    }
+
+    #[test]
+    fn predecessor_orders_start_times() {
+        let report = schedule_tasks(&[task(0, 5.0, vec![]), task(1, 3.0, vec![0])], &["r1".into()]).unwrap();
+        let first = report.steps.iter().find(|step| step.plan_index == 0).unwrap();
+        let second = report.steps.iter().find(|step| step.plan_index == 1).unwrap();
+        assert_eq!(first.start_s, 0.0);
+        assert_eq!(second.start_s, 5.0);
+        assert_eq!(report.makespan_s, 8.0);
+    }
+
+    #[test]
+    fn dependency_cycle_is_rejected() {
+        let error = schedule_tasks(&[task(0, 1.0, vec![1]), task(1, 1.0, vec![0])], &["r1".into()]).unwrap_err();
+        assert_eq!(error, ScheduleError::DependencyCycle);
     }
 }

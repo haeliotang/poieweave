@@ -962,6 +962,9 @@ pub struct ExplicitRepairTask {
     /// Optional task-specific robot alternative group. When non-empty the
     /// scheduler chooses exactly one of these resources for this task.
     pub robot_alternatives: Vec<String>,
+    /// Optional explicit task-level predecessors by task_id. Empty means no
+    /// task dependency; the scheduler must finish every predecessor first.
+    pub requires: Vec<String>,
 }
 
 /// Versioned explicit repair-group input. Tasks are scheduled by the canonical
@@ -1188,7 +1191,25 @@ fn start_explicit_repair(
     let mut restoration_targets = BTreeSet::new();
     let mut schedulable = Vec::new();
     let mut has_task_alternatives = false;
-    for task in &group.tasks {
+    let task_index_by_id: BTreeMap<&str, usize> =
+        group.tasks.iter().enumerate().map(|(index, task)| (task.task_id.as_str(), index)).collect();
+    for (task_position, task) in group.tasks.iter().enumerate() {
+        let mut predecessors = Vec::new();
+        for required_task in &task.requires {
+            let Some(index) = task_index_by_id.get(required_task.as_str()) else {
+                return Err(StartError::Blocked(format!(
+                    "task {} requires unknown task {required_task}",
+                    task.task_id
+                )));
+            };
+            if *index >= task_position {
+                return Err(StartError::Blocked(format!(
+                    "task {} has a cyclic or forward dependency on {required_task}",
+                    task.task_id
+                )));
+            }
+            predecessors.push(*index);
+        }
         let process = current
             .processes
             .iter()
@@ -1224,6 +1245,7 @@ fn start_explicit_repair(
             process: process.id.clone(),
             duration_s: task.duration_s,
             requirement: ResourceRequirement { required, alternatives },
+            predecessors,
         });
     }
     let mut pool = resources.to_vec();

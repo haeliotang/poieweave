@@ -126,12 +126,14 @@ fn group() -> ExplicitRepairGroup {
                 process: "n10-repair-a-lathe".into(),
                 duration_s: 7200.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
             ExplicitRepairTask {
                 task_id: "B".into(),
                 process: "n14-task-b".into(),
                 duration_s: 10800.0,
                 robot_alternatives: vec!["robot-m1".into()],
+                requires: Vec::new(),
             },
         ],
     }
@@ -667,6 +669,7 @@ fn n24_canonical_two_unfinished_tasks_can_resume() {
                 process: "n24-task-c".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -718,6 +721,7 @@ fn n24_same_robot_two_tasks_do_not_overlap() {
                 process: "n24-task-c".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -766,12 +770,14 @@ fn n24_shared_tool_two_tasks_do_not_overlap() {
                 process: "n24-task-b-tool".into(),
                 duration_s: 10800.0,
                 robot_alternatives: vec!["robot-m3".into()],
+                requires: Vec::new(),
             },
             ExplicitRepairTask {
                 task_id: "C".into(),
                 process: "n24-task-c-tool".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -820,12 +826,14 @@ fn n24_b_done_c_interrupted_no_restoration_no_second_replan() {
                 process: "n24-task-b-tool".into(),
                 duration_s: 10800.0,
                 robot_alternatives: vec!["robot-m3".into()],
+                requires: Vec::new(),
             },
             ExplicitRepairTask {
                 task_id: "C".into(),
                 process: "n24-task-c-tool".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -896,6 +904,7 @@ fn n25_canonical_rejects_unauthorized_full_schedule() {
                 process: "n24-task-c".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -972,6 +981,7 @@ fn n25_canonical_rejects_missing_schedule_task() {
                 process: "n24-task-c".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -1025,6 +1035,7 @@ fn n26_protected_resume_rejects_schedule_downgrade() {
                 process: "n24-task-c".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -1097,6 +1108,7 @@ fn n27_invalid_schedule_preflight_does_not_consume_authorization() {
                 process: "n24-task-c".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -1145,6 +1157,7 @@ fn n27_preflight_does_not_consume_authorization_registry() {
                 process: "n24-task-c".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -1213,12 +1226,14 @@ fn n30_tool_scenario() -> (Model, EngineOptions<'static>, ExplicitRepairGroup, R
                 process: "n24-task-b-tool".into(),
                 duration_s: 10800.0,
                 robot_alternatives: vec!["robot-m3".into()],
+                requires: Vec::new(),
             },
             ExplicitRepairTask {
                 task_id: "C".into(),
                 process: "n24-task-c-tool".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -1294,6 +1309,7 @@ fn n30_canonical_rejects_duplicate_robot_parallel_schedule() {
                 process: "n24-task-c".into(),
                 duration_s: 3600.0,
                 robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
             },
         ],
     };
@@ -1317,6 +1333,76 @@ fn n30_canonical_rejects_duplicate_robot_parallel_schedule() {
     let out = resume_engine_with_authorization(&model, &options, &group, &cp, &auth, &proposal).unwrap();
     assert!(
         matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("full schedule mismatch")),
+        "{:?}",
+        out.termination
+    );
+}
+
+#[test]
+fn n32_canonical_rejects_unknown_task_dependency() {
+    let model = model();
+    let mut group = group();
+    group.tasks[1].requires = vec!["does-not-exist".into()];
+    let options = EngineOptions {
+        services: vec!["svc"],
+        horizon_s: 72000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let out = poie_viability::engine::run_engine_with_repair_group(&model, &options, &group).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("unknown task")),
+        "{:?}",
+        out.termination
+    );
+}
+
+#[test]
+fn n32_canonical_rejects_cyclic_task_dependency() {
+    let model = model();
+    let mut group = group();
+    group.tasks[0].requires = vec!["B".into()];
+    group.tasks[1].requires = vec!["A".into()];
+    let options = EngineOptions {
+        services: vec!["svc"],
+        horizon_s: 72000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let out = poie_viability::engine::run_engine_with_repair_group(&model, &options, &group).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("cyclic")),
+        "{:?}",
+        out.termination
+    );
+}
+
+#[test]
+fn n32_canonical_chain_dependencies_complete() {
+    let model = model();
+    let mut group = group();
+    group.tasks[1].requires = vec!["A".into()];
+    let options = EngineOptions {
+        services: vec!["svc"],
+        horizon_s: 72000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let out = poie_viability::engine::run_engine_with_repair_group(&model, &options, &group).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::CompletedHorizon),
         "{:?}",
         out.termination
     );

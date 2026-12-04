@@ -144,6 +144,7 @@ fn main() {
             process: process_id,
             duration_s: duration,
             robot_alternatives,
+            requires: Vec::new(),
         });
     }
     let failures: Vec<FailureEvent> = c["failures"]
