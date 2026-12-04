@@ -4,8 +4,8 @@
   "claims": {
     "c_fmpy": "VERIFIED (divergence 0, survived compared)",
     "certificate": "v24",
-    "ci": "PENDING",
-    "clean_check": "PENDING",
+    "ci": "DEDICATED_REPLAY_GREEN",
+    "clean_check": "clean a485a673 PASS",
     "fixed_matrix": "VERIFIED (22/22 re-executed)",
     "mutants": "8/8 detected (6 FMU executable + 2 canonical)",
     "reducer": "VERIFIED (real input changed)",
