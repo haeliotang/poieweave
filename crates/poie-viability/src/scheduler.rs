@@ -400,3 +400,44 @@ mod dag_tests {
         assert_eq!(error, ScheduleError::DependencyCycle);
     }
 }
+
+#[cfg(test)]
+mod multistep_tests {
+    use super::*;
+
+    #[test]
+    fn plan_steps_are_sequential_and_predecessor_sees_last_step() {
+        let tasks = vec![
+            SchedulableTask {
+                plan_index: 0,
+                step_index: 0,
+                process: "p".into(),
+                duration_s: 2.0,
+                requirement: ResourceRequirement::required(&["r1".into()]),
+                predecessors: vec![],
+            },
+            SchedulableTask {
+                plan_index: 0,
+                step_index: 1,
+                process: "p".into(),
+                duration_s: 3.0,
+                requirement: ResourceRequirement::required(&["r1".into()]),
+                predecessors: vec![],
+            },
+            SchedulableTask {
+                plan_index: 1,
+                step_index: 0,
+                process: "p".into(),
+                duration_s: 1.0,
+                requirement: ResourceRequirement::required(&["r1".into()]),
+                predecessors: vec![1],
+            },
+        ];
+        let report = schedule_tasks(&tasks, &["r1".into()]).unwrap();
+        let second = report.steps.iter().find(|step| step.plan_index == 0 && step.step_index == 1).unwrap();
+        let dependent = report.steps.iter().find(|step| step.plan_index == 1).unwrap();
+        assert_eq!(second.start_s, 2.0);
+        assert_eq!(second.end_s, 5.0);
+        assert_eq!(dependent.start_s, 5.0);
+    }
+}

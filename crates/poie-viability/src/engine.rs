@@ -953,6 +953,13 @@ impl FileAuthorizationLedger {
         self.replace_claim(authorization_id, format!("FAILED_CLOSED|{reason}\n"))
     }
 }
+/// One ordered process step inside an explicit repair task.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ExplicitTaskStep {
+    pub process: String,
+    pub duration_s: f64,
+}
+
 /// One explicit task in a canonical repair group.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ExplicitRepairTask {
@@ -965,6 +972,9 @@ pub struct ExplicitRepairTask {
     /// Optional explicit task-level predecessors by task_id. Empty means no
     /// task dependency; the scheduler must finish every predecessor first.
     pub requires: Vec<String>,
+    /// Optional ordered process steps. Empty means the legacy single-step
+    /// task formed from `process` and `duration_s`.
+    pub steps: Vec<ExplicitTaskStep>,
 }
 
 /// Versioned explicit repair-group input. Tasks are scheduled by the canonical
@@ -1145,6 +1155,8 @@ fn start_repair(
                         entry.resources.push(resource.clone());
                     }
                 }
+                entry.start_s = entry.start_s.min(step.start_s);
+                entry.end_s = entry.end_s.max(step.end_s);
             }
             None => task_resources.push(TaskResourceObservation {
                 plan_index: step.plan_index,
@@ -1193,6 +1205,7 @@ fn start_explicit_repair(
     let mut has_task_alternatives = false;
     let task_index_by_id: BTreeMap<&str, usize> =
         group.tasks.iter().enumerate().map(|(index, task)| (task.task_id.as_str(), index)).collect();
+    let mut task_last_step: Vec<usize> = vec![0; group.tasks.len()];
     for (task_position, task) in group.tasks.iter().enumerate() {
         let mut predecessors = Vec::new();
         for required_task in &task.requires {
@@ -1210,43 +1223,58 @@ fn start_explicit_repair(
             }
             predecessors.push(*index);
         }
-        let process = current
-            .processes
-            .iter()
-            .find(|process| process.id == task.process)
-            .ok_or_else(|| StartError::Blocked(format!("unknown explicit task process {}", task.process)))?;
-        for asset in &process.occupies {
-            if !alternative_pool.contains(asset) {
-                execution_dependencies.insert(asset.clone());
-            }
+        let task_steps: Vec<(String, f64)> = if task.steps.is_empty() {
+            vec![(task.process.clone(), task.duration_s)]
+        } else {
+            task.steps.iter().map(|step| (step.process.clone(), step.duration_s)).collect()
+        };
+        if task_steps.is_empty() {
+            return Err(StartError::Blocked(format!("task {} has no steps", task.task_id)));
         }
-        restoration_targets.insert(group.restoration_target.clone());
-        plans.push(Plan {
-            steps: vec![Step {
+        let mut plan_steps = Vec::new();
+        let mut total_duration_s = 0.0;
+        for (step_index, (process_id, duration_s)) in task_steps.iter().enumerate() {
+            let process = current
+                .processes
+                .iter()
+                .find(|process| process.id == *process_id)
+                .ok_or_else(|| StartError::Blocked(format!("unknown explicit task process {process_id}")))?;
+            for asset in &process.occupies {
+                if !alternative_pool.contains(asset) {
+                    execution_dependencies.insert(asset.clone());
+                }
+            }
+            total_duration_s += *duration_s;
+            plan_steps.push(Step {
                 process: process.id.clone(),
                 action: StepAction::Restore(group.restoration_target.clone()),
-                duration_s: task.duration_s,
-            }],
-            total_duration_s: task.duration_s,
-            remaining_inventory: planning_base.clone(),
-        });
-        let required = process
-            .occupies
-            .iter()
-            .filter(|asset| !task.robot_alternatives.contains(asset))
-            .cloned()
-            .collect::<Vec<_>>();
-        let alternatives =
-            if task.robot_alternatives.is_empty() { Vec::new() } else { vec![task.robot_alternatives.clone()] };
-        has_task_alternatives |= !alternatives.is_empty();
-        schedulable.push(SchedulableTask {
-            plan_index: plans.len() - 1,
-            step_index: 0,
-            process: process.id.clone(),
-            duration_s: task.duration_s,
-            requirement: ResourceRequirement { required, alternatives },
-            predecessors,
-        });
+                duration_s: *duration_s,
+            });
+            let required = process
+                .occupies
+                .iter()
+                .filter(|asset| !task.robot_alternatives.contains(asset))
+                .cloned()
+                .collect::<Vec<_>>();
+            let alternatives =
+                if task.robot_alternatives.is_empty() { Vec::new() } else { vec![task.robot_alternatives.clone()] };
+            has_task_alternatives |= !alternatives.is_empty();
+            schedulable.push(SchedulableTask {
+                plan_index: plans.len(),
+                step_index,
+                process: process.id.clone(),
+                duration_s: *duration_s,
+                requirement: ResourceRequirement { required, alternatives },
+                predecessors: if step_index == 0 {
+                    predecessors.iter().map(|index| task_last_step[*index]).collect()
+                } else {
+                    Vec::new()
+                },
+            });
+        }
+        task_last_step[task_position] = schedulable.len() - 1;
+        restoration_targets.insert(group.restoration_target.clone());
+        plans.push(Plan { steps: plan_steps, total_duration_s, remaining_inventory: planning_base.clone() });
     }
     let mut pool = resources.to_vec();
     for asset in &execution_dependencies {
@@ -1297,6 +1325,8 @@ fn start_explicit_repair(
                         entry.resources.push(resource.clone());
                     }
                 }
+                entry.start_s = entry.start_s.min(step.start_s);
+                entry.end_s = entry.end_s.max(step.end_s);
             }
             None => task_resources.push(TaskResourceObservation {
                 plan_index: step.plan_index,
