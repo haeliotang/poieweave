@@ -3,8 +3,8 @@
   "rows": [
     {
       "tasks": 4,
-      "reference_s": 2.6e-05,
-      "executor_s": 2e-05,
+      "reference_ops": 1,
+      "executor_ops": 1,
       "completed": true,
       "trace_equal": true,
       "reference_problems": [],
@@ -12,8 +12,8 @@
     },
     {
       "tasks": 8,
-      "reference_s": 2.6e-05,
-      "executor_s": 2.5e-05,
+      "reference_ops": 1,
+      "executor_ops": 1,
       "completed": true,
       "trace_equal": true,
       "reference_problems": [],
@@ -21,8 +21,8 @@
     },
     {
       "tasks": 16,
-      "reference_s": 5.2e-05,
-      "executor_s": 5.7e-05,
+      "reference_ops": 1,
+      "executor_ops": 1,
       "completed": true,
       "trace_equal": true,
       "reference_problems": [],
@@ -30,8 +30,8 @@
     },
     {
       "tasks": 32,
-      "reference_s": 0.000147,
-      "executor_s": 0.000177,
+      "reference_ops": 1,
+      "executor_ops": 1,
       "completed": true,
       "trace_equal": true,
       "reference_problems": [],
@@ -39,8 +39,8 @@
     },
     {
       "tasks": 64,
-      "reference_s": 0.000465,
-      "executor_s": 0.000766,
+      "reference_ops": 1,
+      "executor_ops": 1,
       "completed": true,
       "trace_equal": true,
       "reference_problems": [],

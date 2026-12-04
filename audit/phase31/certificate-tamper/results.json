@@ -1,0 +1,55 @@
+{
+  "schema": "poie.s5v-n31-cert-tamper/1",
+  "results": {
+    "CLAIM": {
+      "problems": [
+        "CLAIMS"
+      ],
+      "rejected": true
+    },
+    "LIMITATIONS": {
+      "problems": [
+        "LIMITATIONS"
+      ],
+      "rejected": true
+    },
+    "VERSION": {
+      "problems": [
+        "VERSION"
+      ],
+      "rejected": true
+    },
+    "INPUT": {
+      "problems": [
+        "INPUTS"
+      ],
+      "rejected": true
+    },
+    "REPLAY_ADD": {
+      "problems": [
+        "REPLAY_SPEC",
+        "REPLAY"
+      ],
+      "rejected": true
+    },
+    "REPLAY_EMPTY": {
+      "problems": [
+        "REPLAY_SPEC"
+      ],
+      "rejected": true
+    },
+    "HASH": {
+      "problems": [
+        "INPUTS"
+      ],
+      "rejected": true
+    },
+    "PATH": {
+      "problems": [
+        "INPUTS"
+      ],
+      "rejected": true
+    }
+  },
+  "all_rejected": true
+}

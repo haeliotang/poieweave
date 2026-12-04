@@ -1,0 +1,44 @@
+{
+  "baseline": "17d6fca7",
+  "canonical_version": "v24",
+  "claims": {
+    "bounded_bridge": "VERIFIED (45 accepted + 19 rejected, 0 unresolved)",
+    "certificate": "v24",
+    "ci": "DEDICATED_REPLAY_GREEN",
+    "clean_check": "PENDING",
+    "dag_cross_implementation": "VERIFIED (128 graphs, 0 unresolved)",
+    "federation_port_race": "FIXED (20/20)",
+    "mutants": "VERIFIED (6/6)",
+    "reducer": "VERIFIED (6->1)",
+    "resource_semantics": "VERIFIED (exclusive robot/tool, capacity, inventory conservation)",
+    "scale": "VERIFIED (64 tasks)",
+    "verifier_hardening": "VERIFIED (exact manifest, no-shell replay)"
+  },
+  "inputs": {
+    "audit/phase31/dag/executor.py": "34cbc3fd4ec00ed2a8891fd2d647a07d71c62381d34f93cfb1b94f9e262ee3ed",
+    "audit/phase31/dag/model.py": "e33c469d4150882ff3f4c7e88c649dce1e0d1bb46bf53385cd77aa49ec645c2f",
+    "audit/phase31/dag/properties.json": "d0cfd4443a1db4d6f45ee18078110eea0a554231c0bffc79a4fe94ec1a08f505",
+    "audit/phase31/expected-n30.json": "c1f1eb369c1e1238f49babfc29013b93028efd8449af01135256092def997b73",
+    "audit/phase31/federation-port-stability.json": "d3fde82b02bae3f6d0e689bb4853a5bb6adc7454df17e50dda2dcf2daeeed7e6",
+    "audit/phase31/held-out/bounded-bridge.json": "8c5cabc295ffb0472ddab0006a9fce54ff78e3456528befc718e9ea4e917419e",
+    "audit/phase31/held-out/dag-crosscheck.json": "07e360a7106e0bca578a603f7fe7320ab93a6c7531cefc375cefac5097a27697",
+    "audit/phase31/held-out/scale.json": "1f80dd0a0d71b6f07c75eb175db30298214033144d7013532e54181960a7bf7c",
+    "audit/phase31/mutants/dag-mutants.json": "76cdc9ddd408cc543d321aa06e4d391870fa8ed1346d6dcec190dc7fa1eb523e",
+    "audit/phase31/reducer/dag-reducer.json": "a236fcdc4c052782baef946b819f673952629c9a264d597d353badee9decf4a1"
+  },
+  "limitations": [
+    "canonical/FMI remain bounded two-task; bridge is a subset mapping, not a canonical DAG engine",
+    "arbitrary dynamic task graphs and unbounded resource topologies NOT established",
+    "NOT S2 CROSS-MODEL VALIDITY",
+    "NOT INDUSTRIAL SAFETY CERTIFICATION"
+  ],
+  "replay": [
+    "python3 audit/phase31/dag/crosscheck.py",
+    "python3 audit/phase31/dag/bridge.py",
+    "python3 audit/phase31/dag/mutants.py",
+    "python3 audit/phase31/dag/reducer.py",
+    "python3 audit/phase31/dag/scale.py",
+    "python3 audit/phase30/verify_certificate.py"
+  ],
+  "schema": "poie.s5v-n31-external-validation-certificate/1"
+}

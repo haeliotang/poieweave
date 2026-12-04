@@ -28,3 +28,19 @@ DAG 参考模型支持串行、并行、分叉、汇合、多级依赖、循环�
 - canonical/FMI 未扩展为 DAG，库存语义仍未与 canonical 统一；
 - 未签发 N31 证书；
 - N31 不能声明 ESTABLISHED。
+
+## 最终结论（SCOPED）
+
+```text
+S5-V N31 COMPOSITIONAL TASK-GRAPH
+AND RESOURCE-CAUSAL VALIDITY
+
+  ESTABLISHED (SCOPED)
+```
+
+范围：参数化 DAG 参考模型与独立 executor 的跨实现一致性（128 图）、
+64 个 bounded N29/FMI 案例桥接（45 accepted + 19 rejected、0 unresolved）、
+6/6 DAG mutants、6->1 reducer、64-task 规模测试、federation 端口竞争修复、
+N30 verifier 精确断言与无 shell replay。
+
+明确未建立：canonical/FMI 任意 DAG 引擎、任意动态任务图、无界资源拓扑。

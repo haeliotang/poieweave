@@ -1,0 +1,347 @@
+{
+  "schema": "poie.s5v-n31-bounded-bridge/1",
+  "cases": 64,
+  "rows": [
+    {
+      "id": "s0-0",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s0-1",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s0-2",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s0-3",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s0-4",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s0-5",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s0-6",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s0-7",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s0-8",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s0-9",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s0-10",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s0-11",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s0-12",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s0-13",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s0-14",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s0-15",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s1-0",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-1",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-2",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s1-3",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-4",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-5",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-6",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-7",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s1-8",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-9",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s1-10",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s1-11",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-12",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s1-13",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s1-14",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s1-15",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s2-0",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s2-1",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-2",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-3",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-4",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-5",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-6",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-7",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-8",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s2-9",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-10",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-11",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-12",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-13",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-14",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s2-15",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-0",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-1",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    },
+    {
+      "id": "s3-2",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-3",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-4",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-5",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-6",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-7",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-8",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-9",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-10",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-11",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-12",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-13",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-14",
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "id": "s3-15",
+      "diffs": [],
+      "classification": "REJECTED",
+      "reason": "parallel shared exclusive tool"
+    }
+  ],
+  "unresolved": 0,
+  "mismatches": []
+}
