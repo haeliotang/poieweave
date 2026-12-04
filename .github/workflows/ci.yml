@@ -2702,6 +2702,32 @@ jobs:
           python3 audit/phase29/make_certificate.py
           python3 audit/phase29/verify_certificate.py
 
+  s5v-n30-replay-linux:
+    name: S5-V N30 dedicated replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@1.94.0
+      - name: Install dependencies
+        run: python3 -m pip install -q fmpy==0.3.32 numpy
+      - name: Prepare replay environment
+        run: external/fmu-n24-multitask-recovery/build.sh
+      - name: Execute frozen replay commands
+        run: python3 audit/phase30/replay_verify.py
+      - name: Rebuild mutants from current source
+        run: |
+          external/fmu-n28-state/build.sh
+          python3 audit/phase30/mutants/rebuild_mutants.py
+      - name: Canonical resource tests and certificate semantics
+        run: |
+          cargo test -q -p poie-viability --test n21r_checkpoint n30_canonical
+          python3 audit/phase30/certificate-tamper/run_tamper.py
+          python3 audit/phase30/make_certificate.py
+          python3 audit/phase30/verify_certificate.py
+
   deny:
     name: cargo-deny (${{ matrix.checks }})
     runs-on: ubuntu-latest

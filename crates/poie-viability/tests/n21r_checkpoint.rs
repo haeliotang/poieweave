@@ -1198,3 +1198,126 @@ fn n27_claim_crash_is_fail_closed_and_commit_is_bound() {
     assert!(committed.contains(&proposal.compute_hash()));
     std::fs::remove_dir_all(&dir2).ok();
 }
+fn n30_tool_scenario() -> (Model, EngineOptions<'static>, ExplicitRepairGroup, RepairCheckpoint) {
+    let (model, mut options, base_group, _cp, _) = fixtures();
+    options.resources.push("robot-m3".into());
+    options.alternative_pool.push("robot-m3".into());
+    let group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![
+            base_group.tasks[0].clone(),
+            ExplicitRepairTask {
+                task_id: "B".into(),
+                process: "n24-task-b-tool".into(),
+                duration_s: 10800.0,
+                robot_alternatives: vec!["robot-m3".into()],
+            },
+            ExplicitRepairTask {
+                task_id: "C".into(),
+                process: "n24-task-c-tool".into(),
+                duration_s: 3600.0,
+                robot_alternatives: vec!["robot-m2".into()],
+            },
+        ],
+    };
+    let (_, checkpoint) = run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "n30-tool").unwrap();
+    (model, options, group, checkpoint.unwrap())
+}
+
+#[test]
+fn n30_canonical_accepts_serial_shared_tool_schedule() {
+    let (model, options, group, cp) = n30_tool_scenario();
+    let mut proposal = make_proposal(&cp, "n30-serial-tool");
+    proposal.task_robots.insert("B".into(), vec!["robot-m3".into()]);
+    proposal.task_robots.insert("C".into(), vec!["robot-m2".into()]);
+    proposal.selected_candidate_resources = proposal.task_robots.clone();
+    proposal.unfinished_task_ids = cp.unfinished_tasks.clone();
+    refresh_choice_set_certificate(&cp, &mut proposal);
+    set_authorized_schedule(
+        &mut proposal,
+        serde_json::json!({
+            "B": {"start_s": 9000.0, "end_s": 19800.0},
+            "C": {"start_s": 19800.0, "end_s": 23400.0}
+        }),
+    );
+    let auth = unique_auth(&cp, &proposal);
+    let out = resume_engine_with_authorization(&model, &options, &group, &cp, &auth, &proposal).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::CompletedHorizon),
+        "{:?}",
+        out.termination
+    );
+}
+
+#[test]
+fn n30_canonical_rejects_parallel_shared_tool_schedule() {
+    let (model, options, group, cp) = n30_tool_scenario();
+    let mut proposal = make_proposal(&cp, "n30-parallel-tool");
+    proposal.task_robots.insert("B".into(), vec!["robot-m3".into()]);
+    proposal.task_robots.insert("C".into(), vec!["robot-m2".into()]);
+    proposal.selected_candidate_resources = proposal.task_robots.clone();
+    proposal.unfinished_task_ids = cp.unfinished_tasks.clone();
+    refresh_choice_set_certificate(&cp, &mut proposal);
+    set_authorized_schedule(
+        &mut proposal,
+        serde_json::json!({
+            "B": {"start_s": 9000.0, "end_s": 19800.0},
+            "C": {"start_s": 9000.0, "end_s": 12600.0}
+        }),
+    );
+    let auth = unique_auth(&cp, &proposal);
+    let out = resume_engine_with_authorization(&model, &options, &group, &cp, &auth, &proposal).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("full schedule mismatch")),
+        "{:?}",
+        out.termination
+    );
+    assert!((out.survived_s - 9000.0).abs() < 1e-9);
+}
+
+#[test]
+fn n30_canonical_rejects_duplicate_robot_parallel_schedule() {
+    let (model, mut options, base_group, _cp, _) = fixtures();
+    options.resources = vec!["robot-m1".into(), "robot-m2".into()];
+    options.alternative_pool = vec!["robot-m1".into(), "robot-m2".into()];
+    let group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![
+            base_group.tasks[0].clone(),
+            base_group.tasks[1].clone(),
+            ExplicitRepairTask {
+                task_id: "C".into(),
+                process: "n24-task-c".into(),
+                duration_s: 3600.0,
+                robot_alternatives: vec!["robot-m2".into()],
+            },
+        ],
+    };
+    let (_, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "n30-dup-robot").unwrap();
+    let cp = checkpoint.unwrap();
+    let mut proposal = make_proposal(&cp, "n30-dup-robot");
+    proposal.task_robots.insert("B".into(), vec!["robot-m2".into()]);
+    proposal.task_robots.insert("C".into(), vec!["robot-m2".into()]);
+    proposal.selected_candidate_resources = proposal.task_robots.clone();
+    proposal.unfinished_task_ids = cp.unfinished_tasks.clone();
+    refresh_choice_set_certificate(&cp, &mut proposal);
+    set_authorized_schedule(
+        &mut proposal,
+        serde_json::json!({
+            "B": {"start_s": 9000.0, "end_s": 19800.0},
+            "C": {"start_s": 9000.0, "end_s": 12600.0}
+        }),
+    );
+    let auth = unique_auth(&cp, &proposal);
+    let out = resume_engine_with_authorization(&model, &options, &group, &cp, &auth, &proposal).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref r) if r.contains("full schedule mismatch")),
+        "{:?}",
+        out.termination
+    );
+}

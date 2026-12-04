@@ -1,0 +1,38 @@
+{
+  "baseline": "31ba4161",
+  "canonical_version": "v24",
+  "claims": {
+    "canonical_resource_tests": "VERIFIED (3/3)",
+    "certificate": "v24",
+    "ci": "PENDING",
+    "clean_check": "PENDING",
+    "federation_flaky": "TRACKED (attempt 1 failure, attempt 2 rerun)",
+    "mutants_rebuilt": "VERIFIED (6 FMU from current source + 2 canonical)",
+    "replay_execution": "VERIFIED (7/7 exit 0, evidence unchanged)"
+  },
+  "inputs": {
+    "audit/phase29/N29_EXTERNAL_VALIDATION_CERTIFICATE.json": "3b16db970133f063a74f056f5f108a30ec928be232d3e82b5c8cf87df646c4f9",
+    "audit/phase30/canonical/resource-tests.json": "81bc9952c437b130aba31c0482f2861a3201d919a0ec1830eac32190d655d997",
+    "audit/phase30/flaky/federation-flaky.json": "d05039ea87da849faaed2b5d8b54c5fc8ecee6416819b30102816ed7e017d881",
+    "audit/phase30/mutants/results.json": "4079a79f312da987463762d418abc8fe8a33da4585437575847473a8746cba8e",
+    "audit/phase30/replay/results.json": "1c4716f1fb8b3aa7a96c6c3363de65bddbb2a8ddb7787e0f01db1821d2b2530e",
+    "crates/poie-viability/src/engine.rs": "38a5da63800be2a97f9682c7899404f07b90a792f3c0b66b0ed05fc552257d3d",
+    "docs/research/canonical-claim-certificate-index-v24.json": "b6ca4ebe2b5ee49c4d1c1dac40ae43fa3ea31ea13013ba9044eff2a8cd62fb4c",
+    "external/fmu-n28-state/build_fmu.sh": "211ce308d8ce154c8f74d86f3b72d348b79839def22c37dcfef255d70b48d914",
+    "external/fmu-n28-state/model.c": "71ff066f1ae67b1e61c9036b9b9eef60faa1d2ccdf4f712ab554b2b701a3ac9b",
+    "external/fmu-n28-state/modelDescription.xml": "fd980199120de7dc09bca2e0ff2d03f7466d0f6cae8baa7fb72dd96503398b7a"
+  },
+  "limitations": [
+    "NOT S2 CANONICAL CERTIFICATE",
+    "NOT INDUSTRIAL SAFETY CERTIFICATION",
+    "federation flaky is tracked, not fixed",
+    "research-scoped two-task scenario"
+  ],
+  "replay": [
+    "python3 audit/phase30/replay_verify.py",
+    "python3 audit/phase30/mutants/rebuild_mutants.py",
+    "python3 audit/phase30/certificate-tamper/run_tamper.py",
+    "python3 audit/phase30/verify_certificate.py"
+  ],
+  "schema": "poie.s5v-n30-external-validation-certificate/1"
+}
