@@ -1537,3 +1537,52 @@ fn n37_canonical_capacity_two_allows_parallel_tasks() {
     assert_eq!(completions.len(), 2);
     assert!((completions[0].1 - completions[1].1).abs() < 1e-9, "{completions:?}");
 }
+
+#[test]
+fn n38_multi_holder_capacity_failure_interrupts_all_holders() {
+    let mut model = model();
+    model.assets.get_mut("robot-m1").unwrap().capacity = 2;
+    let group = ExplicitRepairGroup {
+        group_id: "g-capfail".into(),
+        restoration_target: "a-lathe".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![
+            ExplicitRepairTask {
+                task_id: "X".into(),
+                process: "n24-task-b-tool".into(),
+                duration_s: 10800.0,
+                robot_alternatives: Vec::new(),
+                requires: Vec::new(),
+                steps: Vec::new(),
+            },
+            ExplicitRepairTask {
+                task_id: "Y".into(),
+                process: "n24-task-b-tool".into(),
+                duration_s: 10800.0,
+                robot_alternatives: Vec::new(),
+                requires: Vec::new(),
+                steps: Vec::new(),
+            },
+        ],
+    };
+    let options = EngineOptions {
+        services: vec!["svc"],
+        horizon_s: 72000.0,
+        failures: vec![FailureEvent { at_s: 12000.0, asset: "robot-m1".into() }],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "tool-t1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let (out, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "n38-cap-fail").unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref reason) if reason.contains("robot-m1 failed")),
+        "{:?}",
+        out.termination
+    );
+    let cp = checkpoint.expect("interrupted checkpoint");
+    assert!(cp.unfinished_tasks.iter().any(|task| task == "Y"), "{:?}", cp.unfinished_tasks);
+    assert!(cp.applied_failures.iter().any(|failure| failure.asset == "robot-m1"), "{:?}", cp.applied_failures);
+}
