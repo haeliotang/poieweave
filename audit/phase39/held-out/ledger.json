@@ -1,0 +1,584 @@
+{
+  "schema": "poie.s5v-p39-uncertainty-heldout/1",
+  "cases": 64,
+  "rows": [
+    {
+      "seed": 39000,
+      "interval_capacity": 3.473503594903339,
+      "oracle_capacity": 3.6100076872193902,
+      "noop_capacity": 3.6100076872193902,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39001,
+      "interval_capacity": 3.2468637757352874,
+      "oracle_capacity": 2.507745073612025,
+      "noop_capacity": 2.507745073612025,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39002,
+      "interval_capacity": 3.4217038264073962,
+      "oracle_capacity": 2.7718755574776353,
+      "noop_capacity": 2.7718755574776353,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39003,
+      "interval_capacity": 3.0411644192000327,
+      "oracle_capacity": 3.0236872418611513,
+      "noop_capacity": 3.0236872418611513,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39004,
+      "interval_capacity": 2.705297606631149,
+      "oracle_capacity": 3.4926449040391674,
+      "noop_capacity": 3.4926449040391674,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39005,
+      "interval_capacity": 3.6667461472472533,
+      "oracle_capacity": 2.7687507757447056,
+      "noop_capacity": 2.7687507757447056,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39006,
+      "interval_capacity": 2.704991147082323,
+      "oracle_capacity": 2.704991147082323,
+      "noop_capacity": 2.704991147082323,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39007,
+      "interval_capacity": 2.665665156894374,
+      "oracle_capacity": 3.4167343401729795,
+      "noop_capacity": 3.4167343401729795,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39008,
+      "interval_capacity": 3.378053172986214,
+      "oracle_capacity": 2.7817387227695316,
+      "noop_capacity": 2.7817387227695316,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39009,
+      "interval_capacity": 2.5707716539867316,
+      "oracle_capacity": 3.482795266200811,
+      "noop_capacity": 3.482795266200811,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39010,
+      "interval_capacity": 3.5220180862505304,
+      "oracle_capacity": 2.8606591165226294,
+      "noop_capacity": 2.8606591165226294,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39011,
+      "interval_capacity": 3.055736092775397,
+      "oracle_capacity": 3.4082657497433835,
+      "noop_capacity": 3.4082657497433835,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39012,
+      "interval_capacity": 2.7188749531126417,
+      "oracle_capacity": 3.6682490577002183,
+      "noop_capacity": 3.6682490577002183,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39013,
+      "interval_capacity": 2.702817791728546,
+      "oracle_capacity": 2.7652979827199946,
+      "noop_capacity": 2.7652979827199946,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39014,
+      "interval_capacity": 3.2376363535006143,
+      "oracle_capacity": 3.0685484209260947,
+      "noop_capacity": 3.0685484209260947,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39015,
+      "interval_capacity": 3.712119681349287,
+      "oracle_capacity": 2.976434092161541,
+      "noop_capacity": 2.976434092161541,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39016,
+      "interval_capacity": 3.327684624647139,
+      "oracle_capacity": 2.7547666155318766,
+      "noop_capacity": 2.7547666155318766,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39017,
+      "interval_capacity": 3.179037021634003,
+      "oracle_capacity": 2.7872683628045,
+      "noop_capacity": 2.7872683628045,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39018,
+      "interval_capacity": 2.8963833439100712,
+      "oracle_capacity": 2.7308287936272793,
+      "noop_capacity": 2.7308287936272793,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39019,
+      "interval_capacity": 2.6879255950373935,
+      "oracle_capacity": 3.474735704149608,
+      "noop_capacity": 3.474735704149608,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39020,
+      "interval_capacity": 3.3476337883016223,
+      "oracle_capacity": 2.5821667574685403,
+      "noop_capacity": 2.5821667574685403,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39021,
+      "interval_capacity": 3.7727294607129753,
+      "oracle_capacity": 3.1812766162175423,
+      "noop_capacity": 3.1812766162175423,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39022,
+      "interval_capacity": 3.5455169008058154,
+      "oracle_capacity": 2.7806875982619434,
+      "noop_capacity": 2.7806875982619434,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39023,
+      "interval_capacity": 2.999821059369683,
+      "oracle_capacity": 2.7787933996416707,
+      "noop_capacity": 2.7787933996416707,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39024,
+      "interval_capacity": 2.860947461591076,
+      "oracle_capacity": 2.874871500773003,
+      "noop_capacity": 2.874871500773003,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39025,
+      "interval_capacity": 2.643520189264047,
+      "oracle_capacity": 3.492680848787073,
+      "noop_capacity": 3.492680848787073,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39026,
+      "interval_capacity": 2.503897954793894,
+      "oracle_capacity": 2.728175995714983,
+      "noop_capacity": 2.728175995714983,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39027,
+      "interval_capacity": 2.4921025779960475,
+      "oracle_capacity": 2.5055527843569894,
+      "noop_capacity": 2.5055527843569894,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39028,
+      "interval_capacity": 2.6203338291358613,
+      "oracle_capacity": 3.4778458444187637,
+      "noop_capacity": 3.4778458444187637,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39029,
+      "interval_capacity": 2.8342351806854333,
+      "oracle_capacity": 3.6851650847343493,
+      "noop_capacity": 3.6851650847343493,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39030,
+      "interval_capacity": 2.6771354310014646,
+      "oracle_capacity": 2.650030147061276,
+      "noop_capacity": 2.650030147061276,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39031,
+      "interval_capacity": 3.606714990394079,
+      "oracle_capacity": 2.673380479165032,
+      "noop_capacity": 2.673380479165032,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39032,
+      "interval_capacity": 2.7699515481001247,
+      "oracle_capacity": 3.4776453398761062,
+      "noop_capacity": 3.4776453398761062,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39033,
+      "interval_capacity": 2.360263114472219,
+      "oracle_capacity": 3.374923095706108,
+      "noop_capacity": 3.374923095706108,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39034,
+      "interval_capacity": 2.880813229954178,
+      "oracle_capacity": 2.6325234519423084,
+      "noop_capacity": 2.6325234519423084,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39035,
+      "interval_capacity": 2.7553703477565366,
+      "oracle_capacity": 2.8398519506660653,
+      "noop_capacity": 2.8398519506660653,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39036,
+      "interval_capacity": 3.531495402488898,
+      "oracle_capacity": 2.8379188598589336,
+      "noop_capacity": 2.8379188598589336,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39037,
+      "interval_capacity": 3.626833663823539,
+      "oracle_capacity": 2.7373747907691808,
+      "noop_capacity": 2.7373747907691808,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39038,
+      "interval_capacity": 2.531381665348977,
+      "oracle_capacity": 2.793299196713188,
+      "noop_capacity": 2.793299196713188,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39039,
+      "interval_capacity": 2.9066453118657356,
+      "oracle_capacity": 2.690001847995903,
+      "noop_capacity": 2.690001847995903,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39040,
+      "interval_capacity": 3.6919400481531897,
+      "oracle_capacity": 3.0416678247000104,
+      "noop_capacity": 3.0416678247000104,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39041,
+      "interval_capacity": 3.4695259368199634,
+      "oracle_capacity": 2.7518694655292713,
+      "noop_capacity": 2.7518694655292713,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39042,
+      "interval_capacity": 2.896038760250488,
+      "oracle_capacity": 2.5312352994986624,
+      "noop_capacity": 2.5312352994986624,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39043,
+      "interval_capacity": 2.7693141422222993,
+      "oracle_capacity": 3.3861271821875043,
+      "noop_capacity": 3.3861271821875043,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39044,
+      "interval_capacity": 3.5715593647198007,
+      "oracle_capacity": 2.8202996030062857,
+      "noop_capacity": 2.8202996030062857,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39045,
+      "interval_capacity": 3.323825833786252,
+      "oracle_capacity": 2.7250655140152764,
+      "noop_capacity": 2.7250655140152764,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39046,
+      "interval_capacity": 2.9331066098925564,
+      "oracle_capacity": 2.624379879588608,
+      "noop_capacity": 2.624379879588608,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39047,
+      "interval_capacity": 2.969077552860974,
+      "oracle_capacity": 3.030538689882399,
+      "noop_capacity": 3.030538689882399,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39048,
+      "interval_capacity": 3.0007707355372117,
+      "oracle_capacity": 2.7366748897845956,
+      "noop_capacity": 2.7366748897845956,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39049,
+      "interval_capacity": 2.7607250467876314,
+      "oracle_capacity": 2.802538074417303,
+      "noop_capacity": 2.802538074417303,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39050,
+      "interval_capacity": 3.318789921174341,
+      "oracle_capacity": 2.57511374059267,
+      "noop_capacity": 2.57511374059267,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39051,
+      "interval_capacity": 3.041047667076592,
+      "oracle_capacity": 2.6714457016292177,
+      "noop_capacity": 2.6714457016292177,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39052,
+      "interval_capacity": 3.562592493486163,
+      "oracle_capacity": 2.814394664695069,
+      "noop_capacity": 2.814394664695069,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39053,
+      "interval_capacity": 3.2480804547993163,
+      "oracle_capacity": 2.9099901257881498,
+      "noop_capacity": 2.9099901257881498,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39054,
+      "interval_capacity": 3.0503283528925778,
+      "oracle_capacity": 3.618356641319726,
+      "noop_capacity": 3.618356641319726,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39055,
+      "interval_capacity": 2.911584876311542,
+      "oracle_capacity": 3.544052303150109,
+      "noop_capacity": 3.544052303150109,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39056,
+      "interval_capacity": 3.5975246016971747,
+      "oracle_capacity": 3.5297419311832914,
+      "noop_capacity": 3.5297419311832914,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39057,
+      "interval_capacity": 3.397101938801874,
+      "oracle_capacity": 2.6429484189352763,
+      "noop_capacity": 2.6429484189352763,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39058,
+      "interval_capacity": 2.7860918209759045,
+      "oracle_capacity": 3.472149602466072,
+      "noop_capacity": 3.472149602466072,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39059,
+      "interval_capacity": 3.49083707628611,
+      "oracle_capacity": 3.5563370571363957,
+      "noop_capacity": 3.5563370571363957,
+      "repairs": 9,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39060,
+      "interval_capacity": 3.680402550057727,
+      "oracle_capacity": 2.6224635787402426,
+      "noop_capacity": 2.6224635787402426,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39061,
+      "interval_capacity": 2.687045019665882,
+      "oracle_capacity": 3.5217048914021976,
+      "noop_capacity": 3.5217048914021976,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39062,
+      "interval_capacity": 2.720190590199043,
+      "oracle_capacity": 2.7231871910204424,
+      "noop_capacity": 2.7231871910204424,
+      "repairs": 8,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 39063,
+      "interval_capacity": 3.288924151061726,
+      "oracle_capacity": 3.0939974390622327,
+      "noop_capacity": 3.0939974390622327,
+      "repairs": 7,
+      "problems": [],
+      "classification": "ACCEPTED"
+    }
+  ],
+  "unresolved": 0,
+  "capacity_gap_mean": -0.08987957478861652
+}
