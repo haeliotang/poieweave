@@ -1,0 +1,23 @@
+{
+  "schema": "poie.s5v-p40-mutants/1",
+  "results": {
+    "no_replan": {
+      "detected": true,
+      "replay": "python3 audit/phase40/dynamic/mutants.py"
+    },
+    "free_repair": {
+      "detected": true,
+      "replay": "python3 audit/phase40/dynamic/mutants.py"
+    },
+    "parts_creation": {
+      "detected": true,
+      "replay": "python3 audit/phase40/dynamic/mutants.py"
+    },
+    "negative_time": {
+      "detected": true,
+      "replay": "python3 audit/phase40/dynamic/mutants.py"
+    }
+  },
+  "count": 4,
+  "all_detected": true
+}
