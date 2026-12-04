@@ -1,0 +1,35 @@
+{
+  "schema": "poie.s5v-p39-uncertainty-mutants/1",
+  "results": {
+    "free_build": {
+      "problems": [
+        "repair_cost"
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase39/uncertainty/mutants.py"
+    },
+    "duplicate_machine": {
+      "problems": [
+        "machine_accounting"
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase39/uncertainty/mutants.py"
+    },
+    "negative_parts": {
+      "problems": [
+        "negative_inventory"
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase39/uncertainty/mutants.py"
+    },
+    "health_overunity": {
+      "problems": [
+        "health_bounds"
+      ],
+      "detected": true,
+      "replay": "python3 audit/phase39/uncertainty/mutants.py"
+    }
+  },
+  "count": 4,
+  "all_detected": true
+}

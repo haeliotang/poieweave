@@ -2809,6 +2809,19 @@ jobs:
           python3 audit/phase35/capacity_crosscheck.py
           python3 audit/phase35/capacity_mutants.py
 
+  poieweave-p39-uncertainty-linux:
+    name: Poieweave P39 bounded observation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bounded observation checks
+        run: |
+          python3 audit/phase39/uncertainty/heldout.py
+          python3 audit/phase39/uncertainty/mutants.py
+
   deny:
     name: cargo-deny (${{ matrix.checks }})
     runs-on: ubuntu-latest
