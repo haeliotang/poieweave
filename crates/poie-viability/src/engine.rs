@@ -3595,3 +3595,134 @@ mod tests {
         assert!(!repair.witness.is_empty());
     }
 }
+
+/// File-backed bounded-attempt ledger. Each attempt is a distinct
+/// authorization id; one execution may consume at most `max_attempts`.
+#[derive(Clone, Debug)]
+pub struct FileAttemptLedger {
+    directory: std::path::PathBuf,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttemptClaim {
+    Granted(u32),
+    Exhausted(u32),
+    AlreadyCommitted,
+    Duplicate,
+}
+
+impl FileAttemptLedger {
+    pub fn new(directory: impl AsRef<std::path::Path>) -> Self {
+        Self { directory: directory.as_ref().to_path_buf() }
+    }
+    fn commit_path(&self, execution_id: &str) -> std::path::PathBuf {
+        self.directory.join(format!("{execution_id}.attempt.commit"))
+    }
+    fn attempt_path(&self, execution_id: &str, attempt: u32) -> std::path::PathBuf {
+        self.directory.join(format!("{execution_id}.attempt.{attempt}"))
+    }
+    pub fn claim_attempt(
+        &self,
+        execution_id: &str,
+        authorization_id: &str,
+        max_attempts: u32,
+    ) -> Result<AttemptClaim, String> {
+        if self.commit_path(execution_id).exists() {
+            return Ok(AttemptClaim::AlreadyCommitted);
+        }
+        for attempt in 1..=max_attempts {
+            let path = self.attempt_path(execution_id, attempt);
+            match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+                Ok(mut file) => {
+                    use std::io::Write;
+                    file.write_all(authorization_id.as_bytes()).map_err(|error| error.to_string())?;
+                    file.sync_all().map_err(|error| error.to_string())?;
+                    FileAuthorizationLedger::sync_dir(&self.directory)?;
+                    return Ok(AttemptClaim::Granted(attempt));
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                    if std::fs::read_to_string(&path).unwrap_or_default() == authorization_id {
+                        return Ok(AttemptClaim::Duplicate);
+                    }
+                    continue;
+                }
+                Err(error) => return Err(error.to_string()),
+            }
+        }
+        Ok(AttemptClaim::Exhausted(max_attempts))
+    }
+    pub fn commit_attempt(&self, execution_id: &str, attempt: u32, identity: &str) -> Result<(), String> {
+        let tmp = self.directory.join(format!("{execution_id}.attempt.commit.tmp"));
+        use std::io::Write;
+        let mut file = std::fs::File::create(&tmp).map_err(|error| error.to_string())?;
+        file.write_all(format!("{attempt}|{identity}\n").as_bytes()).map_err(|error| error.to_string())?;
+        file.sync_all().map_err(|error| error.to_string())?;
+        std::fs::rename(&tmp, self.commit_path(execution_id)).map_err(|error| error.to_string())?;
+        FileAuthorizationLedger::sync_dir(&self.directory)
+    }
+}
+
+/// Executes at most `max_attempts` distinct authorizations for one checkpoint.
+#[allow(clippy::too_many_arguments)]
+pub fn resume_engine_with_bounded_attempts(
+    model: &Model,
+    options: &EngineOptions<'_>,
+    group: &ExplicitRepairGroup,
+    checkpoint: &RepairCheckpoint,
+    authorization: &ReplanAuthorization,
+    proposal: &ReplanProposal,
+    attempts: &FileAttemptLedger,
+    max_attempts: u32,
+) -> Result<EngineOutcome, EngineError> {
+    authorization.verify(checkpoint, proposal, checkpoint.at_s).map_err(EngineError)?;
+    let preflight = preflight_resume_authorization(model, options, group, checkpoint, authorization, proposal)?;
+    if !matches!(preflight.termination, EngineTermination::CompletedHorizon) {
+        return Ok(preflight);
+    }
+    let claim = attempts
+        .claim_attempt(&checkpoint.execution_id, &authorization.authorization_id, max_attempts)
+        .map_err(EngineError)?;
+    let attempt = match claim {
+        AttemptClaim::Granted(attempt) => attempt,
+        AttemptClaim::Exhausted(maximum) => {
+            return Ok(EngineOutcome {
+                termination: EngineTermination::Blocked(format!(
+                    "replan_rejected: attempt budget exhausted ({maximum})"
+                )),
+                survived_s: checkpoint.at_s,
+                trace: checkpoint.trace_history.clone(),
+                final_inventory: checkpoint.inventory.clone(),
+            })
+        }
+        AttemptClaim::AlreadyCommitted => {
+            return Ok(EngineOutcome {
+                termination: EngineTermination::Blocked("replan_rejected: execution already committed".into()),
+                survived_s: checkpoint.at_s,
+                trace: checkpoint.trace_history.clone(),
+                final_inventory: checkpoint.inventory.clone(),
+            })
+        }
+        AttemptClaim::Duplicate => {
+            return Ok(EngineOutcome {
+                termination: EngineTermination::Blocked(
+                    "replan_rejected: authorization already used for an attempt".into(),
+                ),
+                survived_s: checkpoint.at_s,
+                trace: checkpoint.trace_history.clone(),
+                final_inventory: checkpoint.inventory.clone(),
+            })
+        }
+    };
+    let outcome = resume_engine_with_authorization(model, options, group, checkpoint, authorization, proposal)?;
+    if matches!(outcome.termination, EngineTermination::CompletedHorizon) {
+        let identity = format!(
+            "{}|{}|{}|{:.6}",
+            checkpoint.execution_id,
+            checkpoint.compute_state_hash(),
+            proposal.compute_hash(),
+            outcome.survived_s
+        );
+        attempts.commit_attempt(&checkpoint.execution_id, attempt, &identity).map_err(EngineError)?;
+    }
+    Ok(outcome)
+}
