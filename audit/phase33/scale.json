@@ -1,0 +1,34 @@
+{
+  "schema": "poie.s5v-n33-scale/1",
+  "rows": [
+    {
+      "tasks": 16,
+      "oracle_s": 5.3e-05,
+      "canonical_s": 0.003671,
+      "canonical_ok": true,
+      "makespan_match": true
+    },
+    {
+      "tasks": 32,
+      "oracle_s": 0.000151,
+      "canonical_s": 0.003872,
+      "canonical_ok": true,
+      "makespan_match": true
+    },
+    {
+      "tasks": 64,
+      "oracle_s": 0.000499,
+      "canonical_s": 0.004558,
+      "canonical_ok": true,
+      "makespan_match": true
+    },
+    {
+      "tasks": 128,
+      "oracle_s": 0.001816,
+      "canonical_s": 0.005984,
+      "canonical_ok": true,
+      "makespan_match": true
+    }
+  ],
+  "verified_max_tasks": 128
+}

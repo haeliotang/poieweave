@@ -2777,6 +2777,22 @@ jobs:
           python3 audit/phase31/make_certificate.py
           python3 audit/phase31/verify_certificate.py
 
+  s5v-n33-canonical-dag-linux:
+    name: S5-V N33 canonical DAG conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@1.94.0
+      - name: Build adapter and compare
+        run: |
+          cargo build -q -p poie-viability --bin poie-s5v-n33-dag-schedule
+          python3 audit/phase33/crosscheck.py
+          python3 audit/phase33/mutants.py
+          python3 audit/phase33/scale.py
+
   deny:
     name: cargo-deny (${{ matrix.checks }})
     runs-on: ubuntu-latest

@@ -1,0 +1,172 @@
+{
+  "schema": "poie.s5v-n33-mutants/1",
+  "results": {
+    "ignore_predecessor": {
+      "detected": true,
+      "actual": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 1.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 1.0,
+          "c": 2.0
+        },
+        "makespan_s": 2.0
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 1.0,
+          "c": 3.0
+        },
+        "makespan_s": 3.0
+      }
+    },
+    "ignore_resource": {
+      "detected": true,
+      "actual": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 3.0,
+          "c": 3.0
+        }
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 1.0,
+          "c": 3.0
+        },
+        "makespan_s": 3.0
+      }
+    },
+    "reverse_priority": {
+      "detected": true,
+      "actual": {
+        "ok": false,
+        "error": "DependencyCycle"
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 1.0,
+          "c": 3.0
+        },
+        "makespan_s": 3.0
+      }
+    },
+    "double_book": {
+      "detected": true,
+      "actual": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 0.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 1.0,
+          "c": 1.0
+        },
+        "makespan_s": 3.0
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 1.0,
+          "c": 3.0
+        },
+        "makespan_s": 3.0
+      }
+    },
+    "wrong_duration": {
+      "detected": true,
+      "actual": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 5.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 5.0,
+          "c": 6.0
+        },
+        "makespan_s": 6.0
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 1.0,
+          "c": 3.0
+        },
+        "makespan_s": 3.0
+      }
+    },
+    "allow_cycle": {
+      "detected": true,
+      "actual": {
+        "ok": false,
+        "error": "DependencyCycle"
+      },
+      "expected": {
+        "ok": true,
+        "start": {
+          "a": 0.0,
+          "b": 0.0,
+          "c": 2.0
+        },
+        "end": {
+          "a": 2.0,
+          "b": 1.0,
+          "c": 3.0
+        },
+        "makespan_s": 3.0
+      }
+    }
+  },
+  "count": 6,
+  "all_detected": true
+}
