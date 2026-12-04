@@ -4,8 +4,8 @@
   "claims": {
     "canonical_resource_tests": "VERIFIED (3/3)",
     "certificate": "v24",
-    "ci": "PENDING",
-    "clean_check": "PENDING",
+    "ci": "DEDICATED_REPLAY_GREEN",
+    "clean_check": "clean 09a03789 PASS",
     "federation_flaky": "TRACKED (attempt 1 failure, attempt 2 rerun)",
     "mutants_rebuilt": "VERIFIED (6 FMU from current source + 2 canonical)",
     "replay_execution": "VERIFIED (7/7 exit 0, evidence unchanged)"

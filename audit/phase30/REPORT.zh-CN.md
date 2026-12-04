@@ -7,7 +7,7 @@ Replay execution + fail-closed        VERIFIED (7/7 commands exit 0, evidence un
 Mutants rebuilt from fixed source     VERIFIED (6 FMU + 2 canonical)
 Canonical resource-conflict tests     VERIFIED (3 native tests)
 Federation flaky tracking             VERIFIED (attempt 1 failure + attempt 2 rerun)
-Certificate / CI                      PARTIAL
+Certificate / CI                      VERIFIED — dedicated CI + clean 09a03789
 ```
 
 ## Federation flaky 根因
@@ -25,3 +25,30 @@ canonical resource tests: 3/3
 flaky: attempt 1 failure + attempt 2 rerun + root cause retained
 N30 certificate: 8 semantic tamper negatives rejected
 ```
+
+## 最终结论
+
+```text
+S5-V N30 EVIDENCE CLOSURE
+AND ADVERSARIAL REVALIDATION
+
+  COMPLETED (SCOPED)
+```
+
+clean check 在 `09a03789` 通过；最终 docs commit 将再次 detached clean check。
+
+保留边界：
+
+```text
+GENERAL REPLANNING VALIDITY       NOT ESTABLISHED
+ARBITRARY TASK-GRAPH VALIDITY     NOT ESTABLISHED
+MULTI-ATTEMPT REPLANNING          NOT ESTABLISHED
+AUTONOMOUS AUTHORIZATION          NOT ESTABLISHED
+LEVEL 3 PLANNING INDEPENDENCE     NOT ESTABLISHED
+DISTRIBUTED EXACTLY-ONCE         NOT ESTABLISHED
+FULL S2 CROSS-MODEL VALIDITY      NOT ESTABLISHED
+PHYSICAL-WORLD CORRECTNESS        NOT ESTABLISHED
+INDUSTRIAL SAFETY CERTIFICATION   NOT ESTABLISHED
+```
+
+federation flaky 已记录但未修复，作为独立已知问题保留。
