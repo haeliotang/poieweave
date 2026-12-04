@@ -1487,3 +1487,53 @@ fn n34_step_level_resource_release_is_visible_at_checkpoint() {
     assert!(!cp.active_dependencies.iter().any(|resource| resource == "robot-m2"), "{:?}", cp.active_dependencies);
     assert!(cp.active_dependencies.iter().any(|resource| resource == "robot-m1"), "{:?}", cp.active_dependencies);
 }
+
+#[test]
+fn n37_canonical_capacity_two_allows_parallel_tasks() {
+    use poie_viability::engine::run_engine_with_repair_group_event_observed;
+    let mut model = model();
+    model.assets.get_mut("robot-m2").unwrap().capacity = 2;
+    let group = ExplicitRepairGroup {
+        group_id: "g-cap".into(),
+        restoration_target: "a-lathe".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![
+            ExplicitRepairTask {
+                task_id: "X".into(),
+                process: "n24-task-c".into(),
+                duration_s: 3600.0,
+                robot_alternatives: Vec::new(),
+                requires: Vec::new(),
+                steps: Vec::new(),
+            },
+            ExplicitRepairTask {
+                task_id: "Y".into(),
+                process: "n24-task-c".into(),
+                duration_s: 3600.0,
+                robot_alternatives: Vec::new(),
+                requires: Vec::new(),
+                steps: Vec::new(),
+            },
+        ],
+    };
+    let options = EngineOptions {
+        services: vec!["svc"],
+        horizon_s: 72000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let observed = run_engine_with_repair_group_event_observed(&model, &options, &group).unwrap();
+    let mut completions = observed
+        .events
+        .iter()
+        .filter(|event| matches!(event.kind, poie_viability::engine::EventKind::TaskCompleted))
+        .map(|event| (event.target_asset.clone().unwrap_or_default(), event.at_s))
+        .collect::<Vec<_>>();
+    completions.sort_by(|left, right| left.1.total_cmp(&right.1));
+    assert_eq!(completions.len(), 2);
+    assert!((completions[0].1 - completions[1].1).abs() < 1e-9, "{completions:?}");
+}

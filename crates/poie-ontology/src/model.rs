@@ -146,6 +146,13 @@ pub struct AssetDoc {
     pub degraded: Option<DegradedPolicy>,
     #[serde(default)]
     pub description: String,
+    /// Concurrent capacity of the asset. Default 1.
+    #[serde(default = "one_capacity")]
+    pub capacity: u32,
+}
+
+fn one_capacity() -> u32 {
+    1
 }
 
 /// When a `degraded` asset may still be occupied (§3.1, §6.3 rule 11).
@@ -279,6 +286,8 @@ pub struct Asset {
     /// Declared verification level per capability; undeclared means `declared`.
     pub capability_verification: BTreeMap<String, Verification>,
     pub degraded: Option<DegradedPolicy>,
+    /// Number of concurrent holders this asset supports. Default 1.
+    pub capacity: u32,
 }
 
 impl Asset {
@@ -448,6 +457,7 @@ impl Model {
                 provides: a.provides.clone(),
                 capability_verification: a.capability_verification.clone(),
                 degraded: a.degraded.clone(),
+                capacity: a.capacity.max(1),
             };
             if assets.insert(a.id.clone(), asset).is_some() {
                 bail!("duplicate asset id {:?}", a.id);

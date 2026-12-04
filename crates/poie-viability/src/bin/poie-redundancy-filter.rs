@@ -39,6 +39,7 @@ fn main() -> ExitCode {
                     provides: Vec::new(),
                     capability_verification: BTreeMap::new(),
                     degraded: None,
+                    capacity: 1,
                 },
             );
             let service = model.services.get_mut("potable-water").unwrap();
