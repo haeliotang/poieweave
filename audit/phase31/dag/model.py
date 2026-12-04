@@ -27,7 +27,7 @@ def validate(g:Graph):
         state[n]=1
         for r in next(t for t in g.tasks if t.id==n).requires: visit(r)
         state[n]=2; order.append(n)
-    for n in ids: visit(n)
+    for n in sorted(ids): visit(n)
     return order
 
 def run(g:Graph, fail:str|None=None, fail_at:float|None=None, max_time:float=1e9):

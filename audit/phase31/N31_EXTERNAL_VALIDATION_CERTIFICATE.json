@@ -15,8 +15,8 @@
     "verifier_hardening": "VERIFIED (exact manifest, no-shell replay)"
   },
   "inputs": {
-    "audit/phase31/dag/executor.py": "34cbc3fd4ec00ed2a8891fd2d647a07d71c62381d34f93cfb1b94f9e262ee3ed",
-    "audit/phase31/dag/model.py": "e33c469d4150882ff3f4c7e88c649dce1e0d1bb46bf53385cd77aa49ec645c2f",
+    "audit/phase31/dag/executor.py": "bd9c44dfcc09b0dec61a4b392daea190d4766f5b1ba1bf69017e9ccce2d6d9e3",
+    "audit/phase31/dag/model.py": "1a1978175c4dea48aafee61604c4e830260fa44c97f5c19bd9a11d399d840ddd",
     "audit/phase31/dag/properties.json": "d0cfd4443a1db4d6f45ee18078110eea0a554231c0bffc79a4fe94ec1a08f505",
     "audit/phase31/expected-n30.json": "c1f1eb369c1e1238f49babfc29013b93028efd8449af01135256092def997b73",
     "audit/phase31/federation-port-stability.json": "d3fde82b02bae3f6d0e689bb4853a5bb6adc7454df17e50dda2dcf2daeeed7e6",
