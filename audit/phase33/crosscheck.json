@@ -1,0 +1,775 @@
+{
+  "schema": "poie.s5v-n33-canonical-dag-crosscheck/1",
+  "cases": 128,
+  "rows": [
+    {
+      "seed": 33000,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33001,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33002,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33003,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33004,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33005,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33006,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33007,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33008,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33009,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33010,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33011,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33012,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33013,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33014,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33015,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33016,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33017,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33018,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33019,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33020,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33021,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33022,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33023,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33024,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33025,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33026,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33027,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33028,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33029,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33030,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33031,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33032,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33033,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33034,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33035,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33036,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33037,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33038,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33039,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33040,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33041,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33042,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33043,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33044,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33045,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33046,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33047,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33048,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33049,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33050,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33051,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33052,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33053,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33054,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33055,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33056,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33057,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33058,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33059,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33060,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33061,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33062,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33063,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33064,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33065,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33066,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33067,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33068,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33069,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33070,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33071,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33072,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33073,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33074,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33075,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33076,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33077,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33078,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33079,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33080,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33081,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33082,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33083,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33084,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33085,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33086,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33087,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33088,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33089,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33090,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33091,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33092,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33093,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33094,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33095,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33096,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33097,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33098,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33099,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33100,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33101,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33102,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33103,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33104,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33105,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33106,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33107,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33108,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33109,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33110,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33111,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33112,
+      "tasks": 4,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33113,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33114,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33115,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33116,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33117,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33118,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33119,
+      "tasks": 3,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33120,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33121,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33122,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33123,
+      "tasks": 10,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33124,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33125,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33126,
+      "tasks": 8,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 33127,
+      "tasks": 6,
+      "diffs": [],
+      "classification": "ACCEPTED"
+    }
+  ],
+  "unresolved": 0
+}
