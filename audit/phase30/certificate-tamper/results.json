@@ -21,31 +21,32 @@
     },
     "PREDECESSOR_REMOVED": {
       "problems": [
-        "PREDECESSOR_CERT"
+        "INPUTS"
       ],
       "rejected": true
     },
     "REPLAY_NONEXEC": {
       "problems": [
+        "REPLAY_SPEC",
         "REPLAY:python3 audit/phase30/replay/results.json"
       ],
       "rejected": true
     },
     "REPLAY_EMPTY": {
       "problems": [
-        "REPLAY_MISSING"
+        "REPLAY_SPEC"
       ],
       "rejected": true
     },
     "HASH_TAMPER": {
       "problems": [
-        "HASH:audit/phase30/replay/results.json"
+        "INPUTS"
       ],
       "rejected": true
     },
     "EVIDENCE_PATH_SWAP": {
       "problems": [
-        "HASH:audit/phase30/replay/results.json"
+        "INPUTS"
       ],
       "rejected": true
     }

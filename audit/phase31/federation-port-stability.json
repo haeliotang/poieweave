@@ -1,0 +1,8 @@
+{
+  "schema": "poie.s5v-n31-federation-port-stability/1",
+  "runs": 20,
+  "successes": 20,
+  "failed": 0,
+  "fix": "parent holds ephemeral listeners until both children spawn; children retry bind; no fixed ports",
+  "all_passed": true
+}

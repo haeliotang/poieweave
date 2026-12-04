@@ -1,0 +1,47 @@
+{
+  "certificate": "audit/phase30/N30_EXTERNAL_VALIDATION_CERTIFICATE.json",
+  "certificate_sha256": "791b453e8079ca80e69bbc99fb32946b1aff2d48d26fbc7074fd5284877ad03c",
+  "claims": {
+    "canonical_resource_tests": "VERIFIED (3/3)",
+    "certificate": "v24",
+    "ci": "DEDICATED_REPLAY_GREEN",
+    "clean_check": "clean 09a03789 PASS",
+    "federation_flaky": "TRACKED (attempt 1 failure, attempt 2 rerun)",
+    "mutants_rebuilt": "VERIFIED (6 FMU from current source + 2 canonical)",
+    "replay_execution": "VERIFIED (7/7 exit 0, evidence unchanged)"
+  },
+  "expected": {
+    "canonical_mutants": 2,
+    "canonical_tests": 3,
+    "flaky_rerun": "success",
+    "fmu_mutants": 6,
+    "mutants_all_detected": true,
+    "replay_commands": 7,
+    "replay_fail_closed": true
+  },
+  "inputs": {
+    "audit/phase29/N29_EXTERNAL_VALIDATION_CERTIFICATE.json": "3b16db970133f063a74f056f5f108a30ec928be232d3e82b5c8cf87df646c4f9",
+    "audit/phase30/canonical/resource-tests.json": "81bc9952c437b130aba31c0482f2861a3201d919a0ec1830eac32190d655d997",
+    "audit/phase30/flaky/federation-flaky.json": "d05039ea87da849faaed2b5d8b54c5fc8ecee6416819b30102816ed7e017d881",
+    "audit/phase30/mutants/results.json": "4079a79f312da987463762d418abc8fe8a33da4585437575847473a8746cba8e",
+    "audit/phase30/replay/results.json": "afff49e9ab025f3fee0eb34fe5b2e1f5bfedf38730b88a5723b9c0edabf075d5",
+    "crates/poie-viability/src/engine.rs": "38a5da63800be2a97f9682c7899404f07b90a792f3c0b66b0ed05fc552257d3d",
+    "docs/research/canonical-claim-certificate-index-v24.json": "b6ca4ebe2b5ee49c4d1c1dac40ae43fa3ea31ea13013ba9044eff2a8cd62fb4c",
+    "external/fmu-n28-state/build_fmu.sh": "211ce308d8ce154c8f74d86f3b72d348b79839def22c37dcfef255d70b48d914",
+    "external/fmu-n28-state/model.c": "71ff066f1ae67b1e61c9036b9b9eef60faa1d2ccdf4f712ab554b2b701a3ac9b",
+    "external/fmu-n28-state/modelDescription.xml": "fd980199120de7dc09bca2e0ff2d03f7466d0f6cae8baa7fb72dd96503398b7a"
+  },
+  "limitations": [
+    "NOT S2 CANONICAL CERTIFICATE",
+    "NOT INDUSTRIAL SAFETY CERTIFICATION",
+    "federation flaky is tracked, not fixed",
+    "research-scoped two-task scenario"
+  ],
+  "replay": [
+    "python3 audit/phase30/replay_verify.py",
+    "python3 audit/phase30/mutants/rebuild_mutants.py",
+    "python3 audit/phase30/certificate-tamper/run_tamper.py",
+    "python3 audit/phase30/verify_certificate.py"
+  ],
+  "schema": "poie.s5v-n31-expected-n30/1"
+}

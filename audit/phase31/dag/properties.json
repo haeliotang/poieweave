@@ -1,0 +1,214 @@
+{
+  "schema": "poie.s5v-n31-dag-properties/1",
+  "results": {
+    "serial": {
+      "completed": true,
+      "problems": [],
+      "accepted": true,
+      "events": [
+        [
+          "start",
+          "a",
+          0.0
+        ],
+        [
+          "end",
+          "a",
+          1.0
+        ],
+        [
+          "start",
+          "b",
+          1.0
+        ],
+        [
+          "end",
+          "b",
+          2.0
+        ],
+        [
+          "start",
+          "c",
+          2.0
+        ],
+        [
+          "end",
+          "c",
+          3.0
+        ]
+      ]
+    },
+    "parallel": {
+      "completed": true,
+      "problems": [],
+      "accepted": true,
+      "events": [
+        [
+          "start",
+          "a",
+          0.0
+        ],
+        [
+          "end",
+          "a",
+          1.0
+        ],
+        [
+          "start",
+          "b",
+          0.0
+        ],
+        [
+          "end",
+          "b",
+          1.0
+        ]
+      ]
+    },
+    "fork_join": {
+      "completed": true,
+      "problems": [],
+      "accepted": true,
+      "events": [
+        [
+          "start",
+          "a",
+          0.0
+        ],
+        [
+          "end",
+          "a",
+          1.0
+        ],
+        [
+          "start",
+          "b",
+          1.0
+        ],
+        [
+          "end",
+          "b",
+          3.0
+        ],
+        [
+          "start",
+          "c",
+          1.0
+        ],
+        [
+          "end",
+          "c",
+          4.0
+        ],
+        [
+          "start",
+          "d",
+          4.0
+        ],
+        [
+          "end",
+          "d",
+          5.0
+        ]
+      ]
+    },
+    "multilevel": {
+      "completed": true,
+      "problems": [],
+      "accepted": true,
+      "events": [
+        [
+          "start",
+          "n0",
+          0.0
+        ],
+        [
+          "end",
+          "n0",
+          1.0
+        ],
+        [
+          "start",
+          "n1",
+          1.0
+        ],
+        [
+          "end",
+          "n1",
+          2.0
+        ],
+        [
+          "start",
+          "n2",
+          2.0
+        ],
+        [
+          "end",
+          "n2",
+          3.0
+        ],
+        [
+          "start",
+          "n3",
+          3.0
+        ],
+        [
+          "end",
+          "n3",
+          4.0
+        ],
+        [
+          "start",
+          "n4",
+          4.0
+        ],
+        [
+          "end",
+          "n4",
+          5.0
+        ],
+        [
+          "start",
+          "n5",
+          5.0
+        ],
+        [
+          "end",
+          "n5",
+          6.0
+        ]
+      ]
+    },
+    "shared_tool": {
+      "completed": true,
+      "problems": [],
+      "accepted": true,
+      "events": [
+        [
+          "start",
+          "a",
+          0.0
+        ],
+        [
+          "end",
+          "a",
+          2.0
+        ],
+        [
+          "start",
+          "b",
+          2.0
+        ],
+        [
+          "end",
+          "b",
+          4.0
+        ]
+      ]
+    },
+    "cycle_rejection": {
+      "cycle_rejected": true
+    }
+  },
+  "all_accepted": true
+}

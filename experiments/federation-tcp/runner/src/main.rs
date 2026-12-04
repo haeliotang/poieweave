@@ -117,12 +117,23 @@ fn read_message(stream: &mut TcpStream) -> std::io::Result<Message> {
 }
 
 fn serve(site: &str, listen: u16, peer: u16) -> ExitCode {
-    let listener = match TcpListener::bind(("127.0.0.1", listen)) {
-        Ok(listener) => listener,
-        Err(error) => {
-            eprintln!("{site}: cannot bind loopback port: {error}");
-            return ExitCode::FAILURE;
+    let mut listener = None;
+    let mut last_error = None;
+    for _ in 0..200 {
+        match TcpListener::bind(("127.0.0.1", listen)) {
+            Ok(bound) => {
+                listener = Some(bound);
+                break;
+            }
+            Err(error) => {
+                last_error = Some(error);
+                std::thread::sleep(Duration::from_millis(25));
+            }
         }
+    }
+    let Some(listener) = listener else {
+        eprintln!("{site}: cannot bind loopback port: {}", last_error.map(|e| e.to_string()).unwrap_or_default());
+        return ExitCode::FAILURE;
     };
     // Connect to the peer (retry while it binds), and accept the peer's connection.
     let mut outgoing = None;
@@ -190,13 +201,11 @@ fn serve(site: &str, listen: u16, peer: u16) -> ExitCode {
 
 fn parent(write_dir: Option<PathBuf>) -> ExitCode {
     let exe = std::env::current_exe().expect("current executable");
-    // Bind two loopback ports, then release them for the children.
-    let ports: Vec<u16> = (0..2)
-        .map(|_| {
-            let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind ephemeral port");
-            listener.local_addr().expect("local addr").port()
-        })
-        .collect();
+    // Reserve two ephemeral ports. The listeners are held until both children
+    // have spawned, and children retry binding, so startup cannot lose a port.
+    let reserved: Vec<TcpListener> =
+        (0..2).map(|_| TcpListener::bind(("127.0.0.1", 0)).expect("bind ephemeral port")).collect();
+    let ports: Vec<u16> = reserved.iter().map(|listener| listener.local_addr().expect("local addr").port()).collect();
     let mut children = Vec::new();
     for (index, site) in ["site-a", "site-b"].iter().enumerate() {
         let peer = ports[1 - index];
@@ -213,6 +222,7 @@ fn parent(write_dir: Option<PathBuf>) -> ExitCode {
             .expect("spawn child");
         children.push((site.to_string(), child));
     }
+    drop(reserved);
     let expected: Vec<String> = vec!["double_ownership", "duplicate_idempotency_key", "over_reservation"]
         .into_iter()
         .map(str::to_string)

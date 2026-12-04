@@ -32,4 +32,4 @@ for name,test in [('C1_WRONG_ROBOT_CANONICAL','failed_robot_alternative_is_rejec
  canon[name]={'source':'canonical_test','test':test,'detected':r.returncode==0,'replay':f'cargo test ... {test}'}
 allrows={**rows,**canon}
 out={'schema':'poie.s5v-n30-mutants/1','source_hashes':source_hashes,'results':allrows,'fmu_mutants':len(rows),'canonical_mutants':len(canon),'all_detected':all(v['detected'] for v in allrows.values())}
-(R/'audit/phase30/mutants/results.json').write_text(json.dumps(out,indent=2)+'\n'); print(out['all_detected'],len(rows),len(canon))
+Path(os.environ.get('N30_MUTANTS_PATH',str(R/'audit/phase30/mutants/results.json'))).write_text(json.dumps(out,indent=2)+'\n'); print(out['all_detected'],len(rows),len(canon))

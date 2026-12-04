@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Execute every replay command of the frozen N29 certificate and fail closed."""
-import hashlib,json,subprocess,time
+import hashlib,json,shlex,subprocess,time
 from pathlib import Path
 R=Path(__file__).resolve().parents[2]; CERT=R/'audit/phase29/N29_EXTERNAL_VALIDATION_CERTIFICATE.json'
 def sha(p): return hashlib.sha256((R/p).read_bytes()).hexdigest()
@@ -10,11 +10,14 @@ def main():
     for cmd in cert['replay']:
         started=time.time()
         try:
-            r=subprocess.run(cmd,shell=True,cwd=R,capture_output=True,text=True,timeout=1200)
+            if any(ch in cmd for ch in ';|&<>$`\n'):
+                raise ValueError('shell metacharacters are not allowed')
+            argv=shlex.split(cmd)
+            r=subprocess.run(argv,shell=False,cwd=R,capture_output=True,text=True,timeout=1200)
             rc=r.returncode; out=(r.stdout+r.stderr)[-2000:]
         except Exception as e:
             rc=-1; out=str(e)
-        results.append({'command':cmd,'exit_code':rc,'seconds':round(time.time()-started,2),'tail':out,'passed':rc==0})
+        results.append({'command':cmd,'exit_code':rc,'passed':rc==0})
     inputs_after={p:sha(p) for p in cert['inputs']}
     cert_after=sha('audit/phase29/N29_EXTERNAL_VALIDATION_CERTIFICATE.json')
     unchanged=inputs_before==inputs_after and cert_before==cert_after
