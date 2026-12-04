@@ -1,0 +1,649 @@
+{
+  "schema": "poie.s5v-p40-dynamic-heldout/1",
+  "cases": 64,
+  "rows": [
+    {
+      "seed": 40000,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40001,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40002,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40003,
+      "dynamic_repaired": 6,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40004,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40005,
+      "dynamic_repaired": 6,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 3,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40006,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40007,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40008,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40009,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40010,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40011,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40012,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40013,
+      "dynamic_repaired": 6,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40014,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40015,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40016,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40017,
+      "dynamic_repaired": 6,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 3,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40018,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40019,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40020,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40021,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40022,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40023,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40024,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40025,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40026,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40027,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40028,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40029,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40030,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40031,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40032,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40033,
+      "dynamic_repaired": 6,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40034,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40035,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40036,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40037,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40038,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40039,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40040,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40041,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40042,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40043,
+      "dynamic_repaired": 6,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 3,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40044,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40045,
+      "dynamic_repaired": 6,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 3,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40046,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40047,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40048,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40049,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40050,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40051,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40052,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40053,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40054,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 1,
+      "dynamic_energy": 15.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40055,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40056,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40057,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40058,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40059,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40060,
+      "dynamic_repaired": 6,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40061,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40062,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 4,
+      "dynamic_parts": 0,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    },
+    {
+      "seed": 40063,
+      "dynamic_repaired": 7,
+      "static_repaired": 4,
+      "replans": 5,
+      "dynamic_parts": 2,
+      "dynamic_energy": 16.0,
+      "problems": [],
+      "classification": "ACCEPTED"
+    }
+  ],
+  "unresolved": 0,
+  "dynamic_total": 440,
+  "static_total": 256
+}
