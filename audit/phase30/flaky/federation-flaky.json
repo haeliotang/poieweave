@@ -1,0 +1,7 @@
+{"schema":"poie.s5v-n30-federation-flaky/1",
+ "first_failure":{"run":46195868886,"attempt":1,"job":"fmt, clippy, test, Base-01","step":"Localhost TCP federation demo","exit_code":1,
+  "observed":["site-b: cannot bind loopback port: Address already in use (os error 98)","site-a: peer append failed: site \"site-a\": sequence 1 is not after 1","site-a/site-b summary empty -> EOF while parsing a value"],
+  "root_cause":"two local processes race for the same fixed loopback port; one loses bind, the other receives an incomplete/duplicate sequence, so the generated demo report is empty and the diff fails"},
+ "rerun":{"run":46195868886,"attempt":2,"status":"success","commands":["gh run rerun --failed","gh run watch --exit-status"]},
+ "disposition":"retained as a known flaky network harness issue; not related to the N29 resource work; a future fix should allocate an ephemeral port and synchronize startup",
+ "log_artifact":"GitHub Actions attempt-1 log downloaded while available; excerpt above"}

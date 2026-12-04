@@ -1,0 +1,21 @@
+{
+  "schema": "poie.s5v-n30-canonical-resource-tests/1",
+  "tests": {
+    "n30_canonical_accepts_serial_shared_tool_schedule": {
+      "exit_code": 0,
+      "passed": true,
+      "replay": "cargo test -q -p poie-viability --test n21r_checkpoint n30_canonical_accepts_serial_shared_tool_schedule"
+    },
+    "n30_canonical_rejects_parallel_shared_tool_schedule": {
+      "exit_code": 0,
+      "passed": true,
+      "replay": "cargo test -q -p poie-viability --test n21r_checkpoint n30_canonical_rejects_parallel_shared_tool_schedule"
+    },
+    "n30_canonical_rejects_duplicate_robot_parallel_schedule": {
+      "exit_code": 0,
+      "passed": true,
+      "replay": "cargo test -q -p poie-viability --test n21r_checkpoint n30_canonical_rejects_duplicate_robot_parallel_schedule"
+    }
+  },
+  "all_passed": true
+}
