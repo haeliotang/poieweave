@@ -19,6 +19,7 @@ pub mod closure;
 pub mod distributed;
 pub mod dynamic_engine;
 pub mod dynamic_graph;
+pub mod dynamic_lineage;
 pub mod dynamic_resume;
 pub mod engine;
 pub mod method;

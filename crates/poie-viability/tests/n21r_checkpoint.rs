@@ -1668,3 +1668,53 @@ fn n46_canonical_dynamic_graph_executes_new_task() {
     let bad = DynamicResumeAuthorization::issue("dynamic-bad", &cp.state_hash, "0".repeat(64).as_str());
     assert!(resume_dynamic_graph(&model, &options, &dynamic_group, &cp, &bad).is_err());
 }
+
+#[test]
+fn n47_dynamic_lineage_persists_two_rounds_and_rejects_old_authorization() {
+    use poie_viability::dynamic_engine::resume_dynamic_graph;
+    use poie_viability::dynamic_lineage::{next_checkpoint, round_record, verify_link};
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    let (model, options, base_group, cp, _) = fixtures();
+    let round1 = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "C".into(),
+            process: "n24-task-c".into(),
+            duration_s: 3600.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth1 = DynamicResumeAuthorization::issue("lineage-1", &cp.state_hash, &group_hash(&round1));
+    let out1 = resume_dynamic_graph(&model, &options, &round1, &cp, &auth1).unwrap();
+    let cp2 = next_checkpoint(&cp, &out1, &round1);
+    verify_link(&cp, &cp2).unwrap();
+    assert_eq!(round_record(1, &cp, &cp2, &group_hash(&round1), &out1).from_checkpoint_hash, cp.state_hash);
+    let round2 = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "D".into(),
+            process: "n24-task-c".into(),
+            duration_s: 1800.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth2 = DynamicResumeAuthorization::issue("lineage-2", &cp2.state_hash, &group_hash(&round2));
+    let out2 = resume_dynamic_graph(&model, &options, &round2, &cp2, &auth2).unwrap();
+    assert!(
+        matches!(out2.termination, poie_viability::engine::EngineTermination::CompletedHorizon),
+        "{:?}",
+        out2.termination
+    );
+    let cp3 = next_checkpoint(&cp2, &out2, &round2);
+    assert_eq!(cp3.predecessor_hash, cp2.state_hash);
+    // The round-1 authorization must not execute against the persisted round-2 checkpoint.
+    assert!(resume_dynamic_graph(&model, &options, &round1, &cp2, &auth1).is_err());
+}
