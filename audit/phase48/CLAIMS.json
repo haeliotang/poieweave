@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p48-claims/1","claims":[{"id":"persisted_dynamic_lineage_metadata","status":"VERIFIED (SCOPED)"},{"id":"crash_recovery_of_full_checkpoint","status":"NOT ESTABLISHED"},{"id":"concurrent_lineage_writer_safety","status":"NOT ESTABLISHED"}]}
