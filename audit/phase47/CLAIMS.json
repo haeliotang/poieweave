@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p47-claims/1","claims":[{"id":"in_memory_multi_round_dynamic_lineage","status":"VERIFIED (SCOPED)"},{"id":"persisted_lineage_replay","status":"NOT ESTABLISHED"},{"id":"crash_recovery_of_dynamic_lineage","status":"NOT ESTABLISHED"}]}
