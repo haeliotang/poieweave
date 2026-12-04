@@ -1629,3 +1629,42 @@ fn n41_bounded_attempts_exhaust_budget() {
     );
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n46_canonical_dynamic_graph_executes_new_task() {
+    use poie_viability::dynamic_engine::resume_dynamic_graph;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    let (model, options, base_group, cp, _) = fixtures();
+    let dynamic_group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![
+            ExplicitRepairTask {
+                task_id: "B".into(),
+                process: "n14-task-b".into(),
+                duration_s: 10800.0,
+                robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
+                steps: Vec::new(),
+            },
+            ExplicitRepairTask {
+                task_id: "C".into(),
+                process: "n24-task-c".into(),
+                duration_s: 3600.0,
+                robot_alternatives: vec!["robot-m2".into()],
+                requires: vec!["B".into()],
+                steps: Vec::new(),
+            },
+        ],
+    };
+    let auth = DynamicResumeAuthorization::issue("dynamic-1", &cp.state_hash, &group_hash(&dynamic_group));
+    let out = resume_dynamic_graph(&model, &options, &dynamic_group, &cp, &auth).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::CompletedHorizon),
+        "{:?}",
+        out.termination
+    );
+    let bad = DynamicResumeAuthorization::issue("dynamic-bad", &cp.state_hash, "0".repeat(64).as_str());
+    assert!(resume_dynamic_graph(&model, &options, &dynamic_group, &cp, &bad).is_err());
+}
