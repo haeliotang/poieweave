@@ -18,7 +18,8 @@ use poie_ontology::model::{Asset, AssetStatus, Model, Service};
 use crate::clock::EventClock;
 use crate::closure::{analyze, ClosureOutcome, Plan, Step, StepAction};
 use crate::scheduler::{
-    schedule_plans, schedule_plans_with_alternatives, schedule_tasks, ResourceRequirement, SchedulableTask,
+    schedule_plans, schedule_plans_with_alternatives, schedule_tasks, schedule_tasks_with_capacity,
+    ResourceRequirement, SchedulableTask,
 };
 use crate::survival::{
     apply_energy_interval_ledger, apply_plans, energy, initial_inventory, model_with_inventory, BatteryLimits,
@@ -1306,7 +1307,16 @@ fn start_explicit_repair(
             pool.push(asset.clone());
         }
     }
-    let schedule = if has_task_alternatives {
+    let capacities: Vec<usize> = pool
+        .iter()
+        .map(|resource| current.assets.get(resource).map_or(1, |asset| asset.capacity.max(1) as usize))
+        .collect();
+    let schedule = if capacities.iter().any(|capacity| *capacity > 1) {
+        match schedule_tasks_with_capacity(&schedulable, &pool, &capacities) {
+            Ok(schedule) => schedule,
+            Err(error) => return Err(StartError::Blocked(format!("schedule failed: {error:?}"))),
+        }
+    } else if has_task_alternatives {
         match schedule_tasks(&schedulable, &pool) {
             Ok(schedule) => schedule,
             Err(error) => return Err(StartError::Blocked(format!("schedule failed: {error:?}"))),
@@ -3374,6 +3384,7 @@ mod tests {
                 provides: Vec::new(),
                 capability_verification: BTreeMap::new(),
                 degraded: None,
+                capacity: 1,
             },
         );
         let service = model.services.get_mut("potable-water").unwrap();
