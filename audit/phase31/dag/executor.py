@@ -3,13 +3,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Independent list-scheduling executor for parameterized DAGs."""
 def execute(g):
-    by={t.id:t for t in g.tasks}; remaining=set(by); started={}; ended={}; inventory=g.inventory
+    by={t.id:t for t in g.tasks}; remaining=set(by); order=sorted(by); started={}; ended={}; inventory=g.inventory
     spans={'robot':[],'tool':[]}; events=[]; now=0.0
     iterations=0
     while remaining:
         iterations+=1
         if iterations>200000: raise ValueError('deadlock')
-        ready=[by[i] for i in by if i in remaining and all(r in ended and ended[r]<=now+1e-9 for r in by[i].requires)]
+        ready=[by[i] for i in order if i in remaining and all(r in ended and ended[r]<=now+1e-9 for r in by[i].requires)]
         if not ready:
             future=[ended[r] for r in ended if ended[r]>now+1e-9]
             if not future: raise ValueError('deadlock')
