@@ -2720,13 +2720,39 @@ jobs:
       - name: Rebuild mutants from current source
         run: |
           external/fmu-n28-state/build.sh
-          python3 audit/phase30/mutants/rebuild_mutants.py
+          N30_MUTANTS_PATH=/tmp/n30-mutants.json python3 audit/phase30/mutants/rebuild_mutants.py
       - name: Canonical resource tests and certificate semantics
         run: |
           cargo test -q -p poie-viability --test n21r_checkpoint n30_canonical
           python3 audit/phase30/certificate-tamper/run_tamper.py
-          python3 audit/phase30/make_certificate.py
+          N30_MUTANTS_PATH=/tmp/n30-mutants.json python3 audit/phase30/verify_certificate.py
+
+  s5v-n31-compositional-linux:
+    name: S5-V N31 compositional validity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@1.94.0
+      - name: Install dependencies
+        run: python3 -m pip install -q fmpy==0.3.32 numpy
+      - name: Verify N30 replay and strict certificate semantics
+        run: |
+          external/fmu-n24-multitask-recovery/build.sh
+          python3 audit/phase30/replay_verify.py
           python3 audit/phase30/verify_certificate.py
+      - name: Reject semantic tampering
+        run: python3 audit/phase30/certificate-tamper/run_tamper.py
+      - name: DAG properties and held-out
+        run: |
+          python3 audit/phase31/dag/check.py
+          python3 audit/phase31/dag/heldout.py
+      - name: Federation port stability
+        run: |
+          for i in $(seq 1 20); do cargo run --locked -q -p poie-federation-tcp -- --write /tmp/fed-$i >/dev/null; done
+          echo "20/20 federation runs passed"
 
   deny:
     name: cargo-deny (${{ matrix.checks }})

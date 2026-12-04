@@ -1,0 +1,455 @@
+{
+  "schema": "poie.s5v-n31-dag-heldout/1",
+  "cases": 64,
+  "rows": [
+    {
+      "seed": 31000,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31001,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31002,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31003,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31004,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31005,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31006,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31007,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31008,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31009,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31010,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31011,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31012,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31013,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31014,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31015,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31016,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31017,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31018,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31019,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31020,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31021,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31022,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31023,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31024,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31025,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31026,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31027,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31028,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31029,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31030,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31031,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31032,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31033,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31034,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31035,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31036,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31037,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31038,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31039,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31040,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31041,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31042,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31043,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31044,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31045,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31046,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31047,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31048,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31049,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31050,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31051,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31052,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31053,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31054,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31055,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31056,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31057,
+      "tasks": 3,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31058,
+      "tasks": 6,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31059,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31060,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31061,
+      "tasks": 4,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31062,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    },
+    {
+      "seed": 31063,
+      "tasks": 8,
+      "problems": [],
+      "classification": "ACCEPTED",
+      "completed": true
+    }
+  ],
+  "unresolved": 0
+}
