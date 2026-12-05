@@ -1962,3 +1962,80 @@ fn n71_three_round_dynamic_replanning_loop_persists_journal_and_bundles() {
     assert_eq!(bundles[2].1.to_checkpoint_hash, checkpoint.state_hash);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n76_end_to_end_audit_chain_lease_gate_round_journal_bundle() {
+    use poie_viability::dynamic_attempts::run_dynamic_round;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    use poie_viability::engine::FileAttemptLedger;
+    use poie_viability::gate_recovery;
+    use poie_viability::lease_gate;
+    use poie_viability::round_bundle;
+    use poie_viability::round_commit::RoundCommit;
+    use poie_viability::round_journal::{append, load as load_journal, verify, RoundJournalEntry};
+    use poie_viability::writer_lease_expiry;
+    let (model, options, base_group, cp0, _) = fixtures();
+    let dir = std::env::temp_dir().join(format!("poie-n76-chain-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let lease = writer_lease_expiry::acquire(&dir, "writer-a", 0, 10_000).unwrap();
+    std::fs::create_dir_all(dir.join("attempts")).unwrap();
+    let ledger = FileAttemptLedger::new(dir.join("attempts"));
+    let group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "C".into(),
+            process: "n24-task-c".into(),
+            duration_s: 3600.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth = DynamicResumeAuthorization::issue("n76-auth", &cp0.state_hash, &group_hash(&group));
+    assert!(lease_gate::claim(&lease, dir.join("gate"), &auth.authorization_id, 1, 0, 10_000).unwrap());
+    let result = match run_dynamic_round(&model, &options, &group, &cp0, &auth, &ledger, 1) {
+        Ok(value) => value,
+        Err(error) => panic!(
+            "run error: {error:?} dir={:?}",
+            std::fs::read_dir(&dir).map(|d| d.map(|e| e.unwrap().file_name()).collect::<Vec<_>>())
+        ),
+    };
+    lease_gate::complete(&lease, dir.join("gate"), &auth.authorization_id, "completed").unwrap();
+    let journal_entry = RoundJournalEntry {
+        execution_id: cp0.execution_id.clone(),
+        attempt: 1,
+        authorization_id: auth.authorization_id.clone(),
+        graph_hash: group_hash(&group),
+        from_checkpoint_hash: cp0.state_hash.clone(),
+        to_checkpoint_hash: result.next_checkpoint.state_hash.clone(),
+        survived_s: result.outcome.survived_s,
+    };
+    append(dir.join("journal"), &journal_entry).unwrap();
+    let commit = RoundCommit {
+        attempt: 1,
+        authorization_id: auth.authorization_id.clone(),
+        graph_hash: group_hash(&group),
+        from_checkpoint_hash: cp0.state_hash.clone(),
+        to_checkpoint_hash: result.next_checkpoint.state_hash.clone(),
+        survived_s: result.outcome.survived_s,
+    };
+    let staged = round_bundle::stage(dir.join("bundle"), 1, &result.next_checkpoint, &commit).unwrap();
+    round_bundle::commit(&staged).unwrap();
+    let journal = load_journal(dir.join("journal"), Some(&cp0.state_hash)).unwrap();
+    assert_eq!(journal.len(), 1);
+    assert_eq!(journal[0].to_checkpoint_hash, result.next_checkpoint.state_hash);
+    let bundles = round_bundle::load(dir.join("bundle")).unwrap();
+    assert_eq!(bundles.len(), 1);
+    assert_eq!(bundles[0].1.to_checkpoint_hash, result.next_checkpoint.state_hash);
+    assert_eq!(gate_recovery::load(dir.join("gate"), &auth.authorization_id).unwrap().unwrap().outcome, "completed");
+    assert!(!lease_gate::claim(&lease, dir.join("gate"), &auth.authorization_id, 2, 0, 10_000).unwrap());
+    assert!(verify(
+        &[RoundJournalEntry { from_checkpoint_hash: "wrong".into(), ..journal_entry.clone() }],
+        Some(&cp0.state_hash)
+    )
+    .is_err());
+    std::fs::remove_dir_all(&dir).ok();
+}
