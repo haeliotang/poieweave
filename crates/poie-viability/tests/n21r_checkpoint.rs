@@ -2205,3 +2205,49 @@ fn n83_recovery_switch_drill_prefers_longer_chain_and_fences_old_site() {
     active_gate::complete(&lease, &active, active.join("gate"), Site::A, "auth-new", "completed").unwrap();
     std::fs::remove_dir_all(&base).ok();
 }
+
+#[test]
+fn n86_engine_energy_ledger_exposes_unreconciled_residual() {
+    use poie_ontology::model::Model;
+    use poie_viability::energy_decomposition::reconcile;
+    use poie_viability::energy_material_plan::initial_inventory;
+    let model =
+        Model::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/base-08/model.toml"))
+            .unwrap();
+    let group = ExplicitRepairGroup {
+        group_id: "g-energy-ledger".into(),
+        restoration_target: "pump-p1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "T".into(),
+            process: "replace-sleeve-p1".into(),
+            duration_s: 10800.0,
+            robot_alternatives: Vec::new(),
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 72000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let initial = initial_inventory(&model);
+    let before = initial.get("electric-energy").copied().unwrap_or(0.0);
+    let out = poie_viability::engine::run_engine_with_repair_group(&model, &options, &group).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::CompletedHorizon),
+        "{:?}",
+        out.termination
+    );
+    let after = out.final_inventory.get("electric-energy").copied().unwrap_or(0.0);
+    assert!(out.energy_ledger.is_nonnegative(), "{:?}", out.energy_ledger);
+    assert_eq!(out.energy_ledger.generated_j, 333000000.0);
+    let residual = reconcile(before, after, &out.energy_ledger, 1e-6).unwrap_err();
+    assert!((residual + 153000000.0).abs() < 1e-6, "unexpected residual {residual}");
+}

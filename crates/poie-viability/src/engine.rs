@@ -66,6 +66,7 @@ pub struct EngineOutcome {
     pub survived_s: f64,
     pub trace: Vec<EngineTrace>,
     pub final_inventory: BTreeMap<String, f64>,
+    pub energy_ledger: crate::energy_decomposition::EnergyLedger,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -1620,6 +1621,7 @@ fn resume_engine_with_authorization_inner(
 ) -> Result<EngineOutcome, EngineError> {
     if authorization.verify(checkpoint, proposal, checkpoint.at_s).is_err() {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: invalid authorization".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1629,6 +1631,7 @@ fn resume_engine_with_authorization_inner(
     for failure in &checkpoint.applied_failures {
         if checkpoint.asset_statuses.get(&failure.asset) != Some(&AssetStatus::Failed) {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(format!(
                     "replan_rejected: checkpoint lost failure history for {}",
                     failure.asset
@@ -1644,6 +1647,7 @@ fn resume_engine_with_authorization_inner(
             CONSUMED_AUTHORIZATIONS.lock().map_err(|_| EngineError("authorization registry poisoned".into()))?;
         if !consumed.insert(authorization.authorization_id.clone()) {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked("replan_rejected: authorization already consumed".into()),
                 survived_s: checkpoint.at_s,
                 trace: checkpoint.trace_history.clone(),
@@ -1653,6 +1657,7 @@ fn resume_engine_with_authorization_inner(
     }
     if group.group_id != checkpoint.group_id {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: group mismatch".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1668,6 +1673,7 @@ fn resume_engine_with_authorization_inner(
     let mut inventory = checkpoint.inventory.clone();
     if !proposal.execution_id.is_empty() && proposal.execution_id != checkpoint.execution_id {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: proposal execution mismatch".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1676,6 +1682,7 @@ fn resume_engine_with_authorization_inner(
     }
     if !proposal.checkpoint_hash.is_empty() && proposal.checkpoint_hash != checkpoint.compute_state_hash() {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: proposal checkpoint mismatch".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1684,6 +1691,7 @@ fn resume_engine_with_authorization_inner(
     }
     if !proposal.group_id.is_empty() && proposal.group_id != checkpoint.group_id {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: proposal group mismatch".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1698,6 +1706,7 @@ fn resume_engine_with_authorization_inner(
         a != b
     } {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: proposal unfinished tasks mismatch".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1706,6 +1715,7 @@ fn resume_engine_with_authorization_inner(
     }
     if proposal.selected_candidate_hash.is_empty() || proposal.choice_set_certificate_hash.is_empty() {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(
                 "replan_rejected: proposal not bound to choice-set candidate".into(),
             ),
@@ -1716,6 +1726,7 @@ fn resume_engine_with_authorization_inner(
     }
     if !proposal.choice_set_candidates.iter().any(|candidate| candidate == &proposal.selected_candidate_hash) {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(
                 "replan_rejected: selected candidate not in frozen choice set".into(),
             ),
@@ -1726,6 +1737,7 @@ fn resume_engine_with_authorization_inner(
     }
     if proposal.task_robots != proposal.selected_candidate_resources {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(
                 "replan_rejected: selected candidate resources do not match proposal".into(),
             ),
@@ -1739,6 +1751,7 @@ fn resume_engine_with_authorization_inner(
             || proposal.planned_start_s > checkpoint.at_s + checkpoint.remaining_horizon_s + 1e-9)
     {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: planned start outside checkpoint horizon".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1747,6 +1760,7 @@ fn resume_engine_with_authorization_inner(
     }
     if proposal.choice_set_certificate_payload.is_empty() {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: missing trusted choice-set certificate".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1761,6 +1775,7 @@ fn resume_engine_with_authorization_inner(
         let certificate_hash = format!("{:x}", hasher.finalize());
         if certificate_hash != proposal.choice_set_certificate_hash {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(
                     "replan_rejected: choice-set certificate commitment mismatch".into(),
                 ),
@@ -1773,6 +1788,7 @@ fn resume_engine_with_authorization_inner(
             TRUSTED_CHOICE_SETS.lock().map_err(|_| EngineError("choice-set trust registry poisoned".into()))?;
         if !trusted.contains(&certificate_hash) {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked("replan_rejected: untrusted choice-set certificate".into()),
                 survived_s: checkpoint.at_s,
                 trace: checkpoint.trace_history.clone(),
@@ -1785,6 +1801,7 @@ fn resume_engine_with_authorization_inner(
             || certificate.get("execution_id").and_then(|v| v.as_str()) != Some(checkpoint.execution_id.as_str())
         {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(
                     "replan_rejected: choice-set certificate identity mismatch".into(),
                 ),
@@ -1803,6 +1820,7 @@ fn resume_engine_with_authorization_inner(
                 .is_some_and(|schedule| !schedule.is_empty());
             if !protected || !has_schedule {
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(
                         "replan_rejected: protected resume requires a frozen full schedule".into(),
                     ),
@@ -1818,6 +1836,7 @@ fn resume_engine_with_authorization_inner(
             .is_some_and(|items| items.iter().any(|v| v.as_str() == Some(proposal.selected_candidate_hash.as_str())));
         if !selected_ok {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(
                     "replan_rejected: selected candidate not in verified certificate".into(),
                 ),
@@ -1840,6 +1859,7 @@ fn resume_engine_with_authorization_inner(
         });
         if !payload_ok {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(
                     "replan_rejected: authorized candidate payload mismatch".into(),
                 ),
@@ -1859,6 +1879,7 @@ fn resume_engine_with_authorization_inner(
                     }
                     _ => {
                         return Ok(EngineOutcome {
+                            energy_ledger: Default::default(),
                             termination: EngineTermination::Blocked(
                                 "replan_rejected: authorized full schedule malformed".into(),
                             ),
@@ -1875,6 +1896,7 @@ fn resume_engine_with_authorization_inner(
     for (task_id, robots) in &proposal.task_robots {
         if !checkpoint.unfinished_tasks.contains(task_id) {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(format!(
                     "replan_rejected: completed task {task_id} cannot be replayed"
                 )),
@@ -1886,6 +1908,7 @@ fn resume_engine_with_authorization_inner(
         for robot in robots {
             if current.assets.get(robot).is_none_or(|asset| asset.status != AssetStatus::Available) {
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(format!("replan_rejected: robot {robot} is not available")),
                     survived_s: checkpoint.at_s,
                     trace: checkpoint.trace_history.clone(),
@@ -1908,6 +1931,7 @@ fn resume_engine_with_authorization_inner(
         .collect();
     if remaining_tasks.is_empty() {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: no unfinished tasks".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -1932,6 +1956,7 @@ fn resume_engine_with_authorization_inner(
         Ok(repair) => repair,
         Err(StartError::Blocked(reason)) => {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(format!("replan_rejected: {reason}")),
                 survived_s: checkpoint.at_s,
                 trace: checkpoint.trace_history.clone(),
@@ -1940,6 +1965,7 @@ fn resume_engine_with_authorization_inner(
         }
         Err(StartError::Incomplete) => {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::IncompleteAtHorizon("replan".into()),
                 survived_s: checkpoint.at_s + checkpoint.remaining_horizon_s,
                 trace: checkpoint.trace_history.clone(),
@@ -1953,6 +1979,7 @@ fn resume_engine_with_authorization_inner(
             let Some(task_id) = task.task_id.as_ref() else { continue };
             let Some((committed_start, committed_end)) = schedule.get(task_id) else {
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(format!(
                         "replan_rejected: authorized full schedule missing task {task_id}"
                     )),
@@ -1964,6 +1991,7 @@ fn resume_engine_with_authorization_inner(
             if (base + task.start_s - committed_start).abs() > 1e-9 || (base + task.end_s - committed_end).abs() > 1e-9
             {
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(format!(
                         "replan_rejected: authorized full schedule mismatch for task {task_id}"
                     )),
@@ -1975,6 +2003,7 @@ fn resume_engine_with_authorization_inner(
         }
         if running.task_resources.iter().filter(|task| task.task_id.is_some()).count() != schedule.len() {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(
                     "replan_rejected: authorized full schedule task-set mismatch".into(),
                 ),
@@ -1988,6 +2017,7 @@ fn resume_engine_with_authorization_inner(
     let horizon_s = checkpoint.at_s + checkpoint.remaining_horizon_s;
     if end_s > horizon_s + 1e-9 {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::IncompleteAtHorizon("replan at horizon".into()),
             survived_s: horizon_s,
             trace: checkpoint.trace_history.clone(),
@@ -2124,6 +2154,7 @@ fn resume_engine_with_authorization_inner(
                     Some(&running),
                 );
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(format!(
                         "continuation interrupted at {:.0}s: {} failed",
                         failure.at_s, failure.asset
@@ -2144,6 +2175,7 @@ fn resume_engine_with_authorization_inner(
         &checkpoint.completed_planning_base,
     ) {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(format!("replan_commit_failed: {reason}")),
             survived_s: checkpoint.at_s,
             trace,
@@ -2152,6 +2184,7 @@ fn resume_engine_with_authorization_inner(
     }
     if let Err(reason) = apply_all_step_materials(&current, &mut committed_inventory, &mut running) {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(format!("replan_commit_failed: {reason}")),
             survived_s: checkpoint.at_s,
             trace,
@@ -2160,6 +2193,7 @@ fn resume_engine_with_authorization_inner(
     }
     if let Err(reason) = apply_plans(&mut committed, &mut committed_inventory, &running.plans, &running.planning_base) {
         return Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(format!("replan_commit_failed: {reason}")),
             survived_s: checkpoint.at_s,
             trace,
@@ -2241,6 +2275,7 @@ fn resume_engine_with_authorization_inner(
         energy_curtailed_j: 0.0,
     });
     Ok(EngineOutcome {
+        energy_ledger: Default::default(),
         termination: EngineTermination::CompletedHorizon,
         survived_s: end_s,
         trace,
@@ -2303,12 +2338,14 @@ pub fn resume_engine_with_durable_authorization(
             Ok(outcome)
         }
         LedgerClaim::AlreadyCommitted => Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: authorization already committed".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
             final_inventory: checkpoint.inventory.clone(),
         }),
         LedgerClaim::FailedClosed | LedgerClaim::InProgressOrFailedClosed => Ok(EngineOutcome {
+            energy_ledger: Default::default(),
             termination: EngineTermination::Blocked("replan_rejected: authorization claimed or failed closed".into()),
             survived_s: checkpoint.at_s,
             trace: checkpoint.trace_history.clone(),
@@ -2344,6 +2381,7 @@ fn run_engine_inner(
     let mut clock = EventClock::new(options.horizon_s);
     let mut trace = Vec::new();
     let mut interval_flow = crate::survival::EnergyFlow::default();
+    let mut energy_ledger = crate::energy_decomposition::EnergyLedger::default();
     let mut event_sequence = 0usize;
     let mut event_batch = 0usize;
 
@@ -2423,6 +2461,7 @@ fn run_engine_inner(
             }
             Err(StartError::Blocked(reason)) => {
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(reason),
                     survived_s: 0.0,
                     trace,
@@ -2431,6 +2470,7 @@ fn run_engine_inner(
             }
             Err(StartError::Incomplete) => {
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::IncompleteAtHorizon("initial repair".into()),
                     survived_s: options.horizon_s,
                     trace,
@@ -2499,6 +2539,7 @@ fn run_engine_inner(
                 }
                 Err(StartError::Blocked(reason)) => {
                     return Ok(EngineOutcome {
+                        energy_ledger: Default::default(),
                         termination: EngineTermination::Blocked(reason),
                         survived_s: clock.now_s(),
                         trace,
@@ -2507,6 +2548,7 @@ fn run_engine_inner(
                 }
                 Err(StartError::Incomplete) => {
                     return Ok(EngineOutcome {
+                        energy_ledger: Default::default(),
                         termination: EngineTermination::IncompleteAtHorizon("repair in flight".into()),
                         survived_s: options.horizon_s,
                         trace,
@@ -2558,6 +2600,9 @@ fn run_engine_inner(
                 interval_flow.generated_j += flow.generated_j;
                 interval_flow.load_j += flow.load_j;
                 interval_flow.curtailed_j += flow.curtailed_j;
+                energy_ledger.generated_j += flow.generated_j;
+                energy_ledger.load_j += flow.load_j;
+                energy_ledger.curtailed_j += flow.curtailed_j;
             }
             Err(offset) => {
                 let assets = asset_status_snapshot(&current.assets);
@@ -2577,6 +2622,7 @@ fn run_engine_inner(
                     running.as_ref(),
                 );
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked("energy_depleted".into()),
                     survived_s: clock.now_s() - gap + offset,
                     trace,
@@ -2587,6 +2633,7 @@ fn run_engine_inner(
         if let Some(repair) = running.as_mut() {
             if let Err(reason) = apply_due_step_materials(&current, &mut inventory, repair, clock.now_s()) {
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(reason),
                     survived_s: clock.now_s(),
                     trace,
@@ -2718,6 +2765,7 @@ fn run_engine_inner(
                 let assets_before = asset_status_snapshot(&current.assets);
                 if let Err(reason) = apply_plans(&mut current, &mut inventory, &repair.plans, &repair.planning_base) {
                     return Ok(EngineOutcome {
+                        energy_ledger: Default::default(),
                         termination: EngineTermination::Blocked(reason),
                         survived_s: clock.now_s(),
                         trace,
@@ -2789,6 +2837,7 @@ fn run_engine_inner(
             );
             if running.is_some() {
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::IncompleteAtHorizon("repair at horizon".into()),
                     survived_s: options.horizon_s,
                     trace,
@@ -2863,6 +2912,7 @@ fn run_engine_inner(
                     Some(asset) => asset.status = AssetStatus::Failed,
                     None => {
                         return Ok(EngineOutcome {
+                            energy_ledger: Default::default(),
                             termination: EngineTermination::Blocked(format!("unknown asset {}", failure.asset)),
                             survived_s: clock.now_s(),
                             trace,
@@ -3048,6 +3098,7 @@ fn run_engine_inner(
                     );
                 }
                 return Ok(EngineOutcome {
+                    energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(format!(
                         "repair interrupted at {:.0}s: {} failed",
                         clock.now_s(),
@@ -3080,6 +3131,7 @@ fn run_engine_inner(
         }
         Err(offset) => {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked("energy_depleted".into()),
                 survived_s: clock.now_s() - tail + offset,
                 trace,
@@ -3088,6 +3140,9 @@ fn run_engine_inner(
         }
     }
     let flow = std::mem::take(&mut interval_flow);
+    energy_ledger.generated_j += flow.generated_j;
+    energy_ledger.load_j += flow.load_j;
+    energy_ledger.curtailed_j += flow.curtailed_j;
     let horizon_assets = asset_status_snapshot(&current.assets);
     event_sequence += 1;
     event_batch += 1;
@@ -3129,6 +3184,7 @@ fn run_engine_inner(
         &asset_status_snapshot(&current.assets),
     );
     Ok(EngineOutcome {
+        energy_ledger,
         termination: EngineTermination::CompletedHorizon,
         survived_s: clock.now_s(),
         trace,
@@ -3804,6 +3860,7 @@ pub fn resume_engine_with_bounded_attempts(
         AttemptClaim::Granted(attempt) => attempt,
         AttemptClaim::Exhausted(maximum) => {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(format!(
                     "replan_rejected: attempt budget exhausted ({maximum})"
                 )),
@@ -3814,6 +3871,7 @@ pub fn resume_engine_with_bounded_attempts(
         }
         AttemptClaim::AlreadyCommitted => {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked("replan_rejected: execution already committed".into()),
                 survived_s: checkpoint.at_s,
                 trace: checkpoint.trace_history.clone(),
@@ -3822,6 +3880,7 @@ pub fn resume_engine_with_bounded_attempts(
         }
         AttemptClaim::Duplicate => {
             return Ok(EngineOutcome {
+                energy_ledger: Default::default(),
                 termination: EngineTermination::Blocked(
                     "replan_rejected: authorization already used for an attempt".into(),
                 ),
