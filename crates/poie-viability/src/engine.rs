@@ -3128,6 +3128,9 @@ fn run_engine_inner(
             interval_flow.generated_j += flow.generated_j;
             interval_flow.load_j += flow.load_j;
             interval_flow.curtailed_j += flow.curtailed_j;
+            energy_ledger.generated_j += flow.generated_j;
+            energy_ledger.load_j += flow.load_j;
+            energy_ledger.curtailed_j += flow.curtailed_j;
         }
         Err(offset) => {
             return Ok(EngineOutcome {
@@ -3140,9 +3143,6 @@ fn run_engine_inner(
         }
     }
     let flow = std::mem::take(&mut interval_flow);
-    energy_ledger.generated_j += flow.generated_j;
-    energy_ledger.load_j += flow.load_j;
-    energy_ledger.curtailed_j += flow.curtailed_j;
     let horizon_assets = asset_status_snapshot(&current.assets);
     event_sequence += 1;
     event_batch += 1;

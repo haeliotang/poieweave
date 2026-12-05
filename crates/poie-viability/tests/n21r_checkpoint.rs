@@ -2207,7 +2207,7 @@ fn n83_recovery_switch_drill_prefers_longer_chain_and_fences_old_site() {
 }
 
 #[test]
-fn n86_engine_energy_ledger_exposes_unreconciled_residual() {
+fn n86_engine_energy_ledger_reconciles_inventory_delta() {
     use poie_ontology::model::Model;
     use poie_viability::energy_decomposition::reconcile;
     use poie_viability::energy_material_plan::initial_inventory;
@@ -2251,11 +2251,9 @@ fn n86_engine_energy_ledger_exposes_unreconciled_residual() {
         out.trace.first().and_then(|entry| entry.inventory_before.get("electric-energy").copied()).unwrap_or(0.0);
     assert_eq!(engine_before, 171000000.0);
     assert_eq!(before, 144000000.0);
-    assert_eq!(out.energy_ledger.generated_j, 333000000.0);
-    // `inventory_before` of the first trace is recorded after the first energy
-    // interval, so reconciliation must start from the model initial inventory.
-    let residual = reconcile(before, after, &out.energy_ledger, 1e-6).unwrap_err();
-    assert!((residual + 153000000.0).abs() < 1e-6, "unexpected residual {residual}");
+    assert_eq!(after, 324000000.0);
+    assert_eq!(out.energy_ledger.generated_j, 180000000.0);
+    reconcile(before, after, &out.energy_ledger, 1e-6).unwrap();
 }
 
 #[test]
