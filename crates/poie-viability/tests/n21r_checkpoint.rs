@@ -1823,3 +1823,42 @@ fn n65_canonical_material_commit_changes_inventory() {
         );
     }
 }
+
+#[test]
+fn n66_step_timed_material_flow_visible_at_interruption() {
+    use poie_ontology::model::Model;
+    let model =
+        Model::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/base-08/model.toml"))
+            .unwrap();
+    let group = ExplicitRepairGroup {
+        group_id: "g-stepmaterial".into(),
+        restoration_target: "pump-p1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "T".into(),
+            process: "replace-sleeve-p1".into(),
+            duration_s: 14400.0,
+            robot_alternatives: Vec::new(),
+            requires: Vec::new(),
+            steps: vec![
+                poie_viability::engine::ExplicitTaskStep { process: "replace-sleeve-p1".into(), duration_s: 3600.0 },
+                poie_viability::engine::ExplicitTaskStep { process: "replace-sleeve-p1".into(), duration_s: 10800.0 },
+            ],
+        }],
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 72000.0,
+        failures: vec![FailureEvent { at_s: 12000.0, asset: "robot-m1".into() }],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let (out, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "n66-step-material").unwrap();
+    assert!(matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(_)), "{:?}", out.termination);
+    let cp = checkpoint.expect("interruption checkpoint");
+    assert!(cp.inventory.get("worn-sleeve-p1").copied().unwrap_or(0.0) > 0.0, "{:?}", cp.inventory);
+}
