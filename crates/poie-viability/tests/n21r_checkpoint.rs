@@ -2252,6 +2252,8 @@ fn n86_engine_energy_ledger_exposes_unreconciled_residual() {
     assert_eq!(engine_before, 171000000.0);
     assert_eq!(before, 144000000.0);
     assert_eq!(out.energy_ledger.generated_j, 333000000.0);
-    let residual = reconcile(engine_before, after, &out.energy_ledger, 1e-6).unwrap_err();
-    assert!((residual + 180000000.0).abs() < 1e-6, "unexpected residual {residual}");
+    // `inventory_before` of the first trace is recorded after the first energy
+    // interval, so reconciliation must start from the model initial inventory.
+    let residual = reconcile(before, after, &out.energy_ledger, 1e-6).unwrap_err();
+    assert!((residual + 153000000.0).abs() < 1e-6, "unexpected residual {residual}");
 }

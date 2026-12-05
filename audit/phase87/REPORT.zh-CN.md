@@ -31,3 +31,15 @@ residual      == -180000000
 ```
 
 未来修复会使测试失败并提示更新证据。
+
+## 勘误（P87 后续审计）
+
+进一步检查发现 trace 的第一条 `inventory_before` 已经是**第一个 energy interval 之后**的值
+（144 MJ + 27 MJ 首段发电 = 171 MJ），不是 engine 的初始库存。因此：
+
+- engine 初始库存仍应为 model `initial_inventory` = 144 MJ；
+- 正确 residual 仍为 **-153 MJ**（不是 P87 中的 -180 MJ）；
+- 未记录项仍为 153 MJ。
+
+n86 已恢复为以 model initial 对账，并固定 residual = -153000000 J；同时保留对
+trace first `inventory_before` = 171000000 J 的观察，用于说明该值不是初始库存。
