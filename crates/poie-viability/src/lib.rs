@@ -31,6 +31,7 @@ pub mod engine;
 pub mod exactly_once_gate;
 pub mod gate_recovery;
 pub mod lease_bundle;
+pub mod lease_gate;
 pub mod material_plan;
 pub mod method;
 pub mod metrics;

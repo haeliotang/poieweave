@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p74-claims/1","claims":[{"id":"lease_bound_exactly_once_gate","status":"VERIFIED (SCOPED)"},{"id":"distributed_lease_bound_exactly_once","status":"NOT ESTABLISHED"},{"id":"multi_host_fencing","status":"NOT ESTABLISHED"}]}
