@@ -12,6 +12,7 @@
 //! Metrics (VEC §4), machine/human reports (§7), the structural/temporal bridge
 //! (§3.3) and the set-method exploration (§3.2) are the remaining M6 packages.
 
+pub mod active_gate;
 pub mod audit;
 pub mod audit_chain_verify;
 pub mod bridge;
