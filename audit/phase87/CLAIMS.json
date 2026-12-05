@@ -1,1 +1,17 @@
-{"schema":"poie.s5v-p87-claims/1","claims":[{"id":"engine_initial_inventory_mismatch","status":"OBSERVED"},{"id":"energy_ledger_unrecorded_residual","status":"OBSERVED (-180 MJ)"},{"id":"engine_energy_ledger_reconciliation","status":"NOT ESTABLISHED"}]}
+{
+  "schema": "poie.s5v-p87-claims/1",
+  "claims": [
+    {
+      "id": "trace_first_inventory_is_post_interval",
+      "status": "OBSERVED (171 MJ)"
+    },
+    {
+      "id": "energy_ledger_unrecorded_residual",
+      "status": "OBSERVED (-153 MJ)"
+    },
+    {
+      "id": "engine_energy_ledger_reconciliation",
+      "status": "NOT ESTABLISHED"
+    }
+  ]
+}
