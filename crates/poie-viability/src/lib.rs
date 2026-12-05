@@ -15,6 +15,7 @@
 pub mod active_gate;
 pub mod audit;
 pub mod audit_chain_verify;
+pub mod belief;
 pub mod bridge;
 pub mod bundle_audit;
 pub mod chain_compare;
