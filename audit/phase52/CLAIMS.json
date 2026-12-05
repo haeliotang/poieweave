@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p52-claims/1","claims":[{"id":"concurrent_writer_atomicity_observation","status":"VERIFIED (SCOPED)"},{"id":"coordinated_concurrent_writer_safety","status":"NOT ESTABLISHED"}]}
