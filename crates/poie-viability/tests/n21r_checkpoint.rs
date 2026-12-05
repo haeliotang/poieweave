@@ -2743,3 +2743,80 @@ fn n104_observation_strength_sensitivity() {
     assert_eq!(first_crossing, Some(0.9));
     assert!(observe(&prior, &[0.0, 0.0]).is_err());
 }
+
+#[test]
+fn n105_belief_multi_objective_closed_loop_with_audit_chain() {
+    use poie_viability::audit_chain_verify;
+    use poie_viability::belief::{observe, Belief};
+    use poie_viability::dynamic_attempts::run_dynamic_round;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    use poie_viability::engine::FileAttemptLedger;
+    use poie_viability::multi_objective::{self, Weights};
+    use poie_viability::round_bundle;
+    use poie_viability::round_commit::RoundCommit;
+    use poie_viability::round_journal::{append, RoundJournalEntry};
+    let (mut model, options, base_group, mut cp, _) = fixtures();
+    {
+        let process = model.processes.iter_mut().find(|process| process.id == "n24-task-c").unwrap();
+        process.inputs = vec![];
+    }
+    cp.inventory.insert("electric-energy".into(), 100.0);
+    cp.state_hash = cp.compute_state_hash();
+    let dir = std::env::temp_dir().join(format!("poie-n105-loop-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("attempts")).unwrap();
+    let ledger = FileAttemptLedger::new(dir.join("attempts"));
+    let mut belief = Belief::uniform(vec!["available".into(), "failed".into()]).unwrap();
+    let observations = [[0.9, 0.1], [0.1, 0.9], [0.9, 0.1]];
+    let weights = Weights { energy: 1.0, duration: 1.0, material: 0.0 };
+    let initial_hash = cp.state_hash.clone();
+    let mut previous = initial_hash.clone();
+    for (index, observation) in observations.iter().enumerate() {
+        let attempt = (index + 1) as u32;
+        belief = observe(&belief, observation).unwrap();
+        let group = |task_id: &str| ExplicitRepairGroup {
+            group_id: base_group.group_id.clone(),
+            restoration_target: base_group.restoration_target.clone(),
+            lifecycle: base_group.lifecycle,
+            tasks: vec![ExplicitRepairTask {
+                task_id: task_id.into(),
+                process: "n24-task-c".into(),
+                duration_s: 1800.0,
+                robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
+                steps: Vec::new(),
+            }],
+        };
+        let candidates = [group(&format!("C{attempt}"))];
+        let chosen = multi_objective::choose(&model, &candidates, &cp.inventory, weights).unwrap();
+        let selected = &candidates[chosen.index];
+        let auth = DynamicResumeAuthorization::issue(&format!("n105-{attempt}"), &cp.state_hash, &group_hash(selected));
+        let result = run_dynamic_round(&model, &options, selected, &cp, &auth, &ledger, 3).unwrap();
+        let entry = RoundJournalEntry {
+            execution_id: cp.execution_id.clone(),
+            attempt,
+            authorization_id: auth.authorization_id.clone(),
+            graph_hash: group_hash(selected),
+            from_checkpoint_hash: previous.clone(),
+            to_checkpoint_hash: result.next_checkpoint.state_hash.clone(),
+            survived_s: result.outcome.survived_s,
+        };
+        append(dir.join("journal"), &entry).unwrap();
+        let commit = RoundCommit {
+            attempt,
+            authorization_id: auth.authorization_id.clone(),
+            graph_hash: group_hash(selected),
+            from_checkpoint_hash: previous.clone(),
+            to_checkpoint_hash: result.next_checkpoint.state_hash.clone(),
+            survived_s: result.outcome.survived_s,
+        };
+        let staged = round_bundle::stage(dir.join("bundle"), attempt, &result.next_checkpoint, &commit).unwrap();
+        round_bundle::commit(&staged).unwrap();
+        previous = result.next_checkpoint.state_hash.clone();
+        cp = result.next_checkpoint;
+    }
+    let report = audit_chain_verify::verify(&dir, &initial_hash).unwrap();
+    assert_eq!(report.attempts, 3);
+    assert_eq!(report.final_checkpoint_hash, cp.state_hash);
+    std::fs::remove_dir_all(&dir).ok();
+}

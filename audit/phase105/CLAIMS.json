@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p105-claims/1","claims":[{"id":"belief_multi_objective_closed_loop","status":"VERIFIED (SCOPED)"},{"id":"independent_audit_chain_verification_of_loop","status":"VERIFIED (SCOPED)"},{"id":"pomdp_optimality","status":"NOT ESTABLISHED"},{"id":"distributed_loop","status":"NOT ESTABLISHED"}]}
