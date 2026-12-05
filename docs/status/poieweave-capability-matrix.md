@@ -1,6 +1,6 @@
 # Poieweave Capability and Evidence Matrix
 
-Baseline: S5-V N31 `80b21230`; current main: `36f16e20`.
+Baseline: S5-V N31 `80b21230`; current main: `d43f1063`.
 
 This matrix is the single index for what is executable, what is independently
 verified, what is explicitly not established, and what is externally blocked.
@@ -18,19 +18,41 @@ verified, what is explicitly not established, and what is externally blocked.
 | round journal, atomic attempt record, two-phase round | VERIFIED (SCOPED) | `audit/phase57`–`audit/phase59` |
 | checkpoint/round bundle, lease+bundle commit | VERIFIED (SCOPED) | `audit/phase60`–`audit/phase61` |
 | controlled crash-point bundle audit | VERIFIED (SCOPED) | `audit/phase62` |
+| lease/gate/journal/bundle audit chain + verifier | VERIFIED (SCOPED) | `audit/phase76`–`audit/phase77` |
+| cross-site chain comparison + recovery decision/execution | VERIFIED (SCOPED) | `audit/phase78`–`audit/phase80` |
+| single active-site switch + active-site-bound gate | VERIFIED (SCOPED) | `audit/phase81`–`audit/phase82` |
+| recovery switch drills (file + localhost TCP) | VERIFIED (SCOPED) | `audit/phase83`–`audit/phase84` |
 | full checkpoint serialization/recovery | VERIFIED (SCOPED) | `audit/phase50` |
 | SIGKILL crash audit, concurrent writer observation | VERIFIED (SCOPED) | `audit/phase51`–`audit/phase52` |
 | fenced writer lease, expiry/takeover | VERIFIED (SCOPED) | `audit/phase53`–`audit/phase54` |
 | two-site lease partition safety | VERIFIED (SCOPED) | `audit/phase42`, `audit/phase55` |
+| local + expiry-aware + lease-bound exactly-once gate | VERIFIED (SCOPED) | `audit/phase72`–`audit/phase74` |
+| two-site lease-bound gate over localhost TCP | VERIFIED (SCOPED) | `audit/phase75` |
 | bounded recursive production accounting | VERIFIED (SCOPED) | `audit/phase35` |
 | bounded-observation maintenance | VERIFIED (SCOPED) | `audit/phase39` |
 | state-driven DAG replanning simulation | VERIFIED (SCOPED) | `audit/phase40` |
 | bounded multi-attempt authorization | VERIFIED (SCOPED) | `audit/phase41` |
 | independent step inventory ledger | VERIFIED (SCOPED) | `audit/phase45` |
-| canonical DAG scheduler conformance (128 graphs) | VERIFIED (SCOPED) | `audit/phase33` |
 | step-timed material flow (explicit groups) | VERIFIED (SCOPED) | `audit/phase66` |
+| dynamic graph material flow | VERIFIED (SCOPED) | `audit/phase68` |
+| step process energy accounting | VERIFIED (SCOPED) | `audit/phase91` |
+| resume fast-path process energy | VERIFIED (SCOPED) | `audit/phase92` |
+| energy ledger/inventory reconciliation | VERIFIED (SCOPED) | `audit/phase90` |
+| joint step energy/material planning | VERIFIED (SCOPED) | `audit/phase69` |
+| minimum-energy feasible group selection | VERIFIED (SCOPED) | `audit/phase93` |
+| energy-optimal dynamic round | VERIFIED (SCOPED) | `audit/phase94` |
+| cross-round energy accumulation + scarcity switch | VERIFIED (SCOPED) | `audit/phase95` |
+| weighted multi-objective selection | VERIFIED (SCOPED) | `audit/phase96` |
+| multi-objective choice in dynamic round | VERIFIED (SCOPED) | `audit/phase97` |
+| 3-round / 10-round multi-objective accumulation | VERIFIED (SCOPED) | `audit/phase98`–`audit/phase99` |
+| weight sensitivity sweep | VERIFIED (SCOPED) | `audit/phase100` |
+| dynamic-round weight sensitivity | VERIFIED (SCOPED) | `audit/phase101` |
+| discrete belief-state estimation | VERIFIED (SCOPED) | `audit/phase102` |
+| belief-driven dynamic round selection | VERIFIED (SCOPED) | `audit/phase103` |
+| observation strength sensitivity | VERIFIED (SCOPED) | `audit/phase104` |
+| canonical DAG scheduler conformance (128 graphs) | VERIFIED (SCOPED) | `audit/phase33` |
 | strict certificate / replay verification | VERIFIED | `audit/phase29`–`audit/phase30` |
-| v1–v29 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v29.json` |
+| v1–v36 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v36.json` |
 
 ## Explicitly not established
 
@@ -44,8 +66,10 @@ DISTRIBUTED EXACTLY-ONCE
 FULL S2 CROSS-MODEL VALIDITY
 PHYSICAL-WORLD CORRECTNESS
 INDUSTRIAL SAFETY CERTIFICATION
-dynamic graph material flow
-real distributed consensus / network partition transport
+real distributed consensus / multi-host partition transport
+global or Pareto multi-objective optimality
+POMDP optimal policy / learned observation model
+continuous / correlated uncertainty
 ```
 
 ## Externally blocked
@@ -56,6 +80,7 @@ real distributed consensus / network partition transport
 | hardware power-loss durability | no controlled power-loss/block-device fault rig |
 | physical industrial validation | no hardware-in-the-loop or testbed |
 | industrial safety certification | no external certification body |
+| external benchmark dataset | no local dataset; CI is offline |
 
 These are recorded as BLOCKED, not as PASS. No hardware, physical, external
 review or certification result is claimed.
