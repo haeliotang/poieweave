@@ -40,7 +40,8 @@ fn checkpoint(at_s: f64) -> RepairCheckpoint {
 fn main() {
     let dir = std::env::args().nth(1).unwrap_or_else(|| "/tmp/poie-checkpoint".into());
     let mode = std::env::args().nth(2).unwrap_or_else(|| "ready".into());
-    let cp = checkpoint(100.0);
+    let at_s = std::env::args().nth(3).and_then(|value| value.parse::<f64>().ok()).unwrap_or(100.0);
+    let cp = checkpoint(at_s);
     match mode.as_str() {
         "ready" => {
             save(&dir, &cp).unwrap();

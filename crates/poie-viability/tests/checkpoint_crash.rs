@@ -53,3 +53,41 @@ fn sigkill_before_rename_leaves_no_loadable_checkpoint() {
     assert!(poie_viability::checkpoint_full::load(&path, None).is_err());
     std::fs::remove_dir_all(&path).ok();
 }
+
+#[test]
+fn concurrent_writers_leave_one_complete_checkpoint() {
+    let path = dir("concurrent");
+    std::fs::create_dir_all(&path).unwrap();
+    let mut first = spawn("ready", &path);
+    // Give the first writer a head start, then race a second writer.
+    std::thread::sleep(Duration::from_millis(50));
+    let mut second = Command::new(env!("CARGO_BIN_EXE_poie-p50-checkpoint-writer"))
+        .arg(&path)
+        .arg("ready")
+        .arg("200")
+        .spawn()
+        .unwrap();
+    assert!(wait_for(&path.join("full-checkpoint.json")));
+    first.kill().unwrap();
+    second.kill().unwrap();
+    let _ = first.wait();
+    let _ = second.wait();
+    let checkpoint = poie_viability::checkpoint_full::load(&path, Some("prev")).unwrap();
+    assert!(checkpoint.at_s == 100.0 || checkpoint.at_s == 200.0, "{}", checkpoint.at_s);
+    assert_eq!(checkpoint.compute_state_hash(), checkpoint.state_hash);
+    std::fs::remove_dir_all(&path).ok();
+}
+
+#[test]
+fn repeated_reads_during_writes_never_see_partial_checkpoint() {
+    let path = dir("read-loop");
+    std::fs::create_dir_all(&path).unwrap();
+    let mut child = spawn("ready", &path);
+    assert!(wait_for(&path.join("full-checkpoint.json")));
+    for _ in 0..100 {
+        poie_viability::checkpoint_full::load(&path, Some("prev")).unwrap();
+    }
+    child.kill().unwrap();
+    let _ = child.wait();
+    std::fs::remove_dir_all(&path).ok();
+}
