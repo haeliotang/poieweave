@@ -6,6 +6,10 @@ use crate::engine::ExplicitRepairGroup;
 use poie_ontology::model::Model;
 use std::collections::BTreeMap;
 
+pub fn initial_inventory(model: &Model) -> BTreeMap<String, f64> {
+    crate::survival::initial_inventory(model)
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct StepEnergy {
     pub task_id: String,
