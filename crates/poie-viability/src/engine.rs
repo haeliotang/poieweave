@@ -1219,6 +1219,7 @@ fn apply_all_step_materials(
     model: &Model,
     inventory: &mut BTreeMap<String, f64>,
     repair: &mut RunningRepair,
+    energy_ledger: &mut crate::energy_decomposition::EnergyLedger,
 ) -> Result<(), String> {
     let due: Vec<(usize, usize, String)> = repair
         .task_resources
@@ -1234,6 +1235,12 @@ fn apply_all_step_materials(
             .ok_or_else(|| format!("unknown process {process_id}"))?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
+                let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
+                if available + 1e-9 < flow.si {
+                    return Err("insufficient electric-energy at step completion".into());
+                }
+                *inventory.entry(flow.resource.clone()).or_insert(0.0) -= flow.si;
+                energy_ledger.process_j += flow.si;
                 continue;
             }
             let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -1244,6 +1251,12 @@ fn apply_all_step_materials(
         }
         for flow in &process.outputs {
             if flow.resource == "electric-energy" {
+                let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
+                if available + 1e-9 < flow.si {
+                    return Err("insufficient electric-energy at step completion".into());
+                }
+                *inventory.entry(flow.resource.clone()).or_insert(0.0) -= flow.si;
+                energy_ledger.process_j += flow.si;
                 continue;
             }
             *inventory.entry(flow.resource.clone()).or_insert(0.0) +=
@@ -1259,6 +1272,7 @@ fn apply_due_step_materials(
     inventory: &mut BTreeMap<String, f64>,
     repair: &mut RunningRepair,
     now_s: f64,
+    energy_ledger: &mut crate::energy_decomposition::EnergyLedger,
 ) -> Result<(), String> {
     if !repair.step_material {
         return Ok(());
@@ -1282,6 +1296,12 @@ fn apply_due_step_materials(
             .ok_or_else(|| format!("unknown process {process_id}"))?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
+                let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
+                if available + 1e-9 < flow.si {
+                    return Err("insufficient electric-energy at step completion".into());
+                }
+                *inventory.entry(flow.resource.clone()).or_insert(0.0) -= flow.si;
+                energy_ledger.process_j += flow.si;
                 continue;
             }
             let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -1292,6 +1312,12 @@ fn apply_due_step_materials(
         }
         for flow in &process.outputs {
             if flow.resource == "electric-energy" {
+                let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
+                if available + 1e-9 < flow.si {
+                    return Err("insufficient electric-energy at step completion".into());
+                }
+                *inventory.entry(flow.resource.clone()).or_insert(0.0) -= flow.si;
+                energy_ledger.process_j += flow.si;
                 continue;
             }
             *inventory.entry(flow.resource.clone()).or_insert(0.0) +=
@@ -2182,7 +2208,12 @@ fn resume_engine_with_authorization_inner(
             final_inventory: inventory,
         });
     }
-    if let Err(reason) = apply_all_step_materials(&current, &mut committed_inventory, &mut running) {
+    if let Err(reason) = apply_all_step_materials(
+        &current,
+        &mut committed_inventory,
+        &mut running,
+        &mut crate::energy_decomposition::EnergyLedger::default(),
+    ) {
         return Ok(EngineOutcome {
             energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(format!("replan_commit_failed: {reason}")),
@@ -2631,7 +2662,9 @@ fn run_engine_inner(
             }
         }
         if let Some(repair) = running.as_mut() {
-            if let Err(reason) = apply_due_step_materials(&current, &mut inventory, repair, clock.now_s()) {
+            if let Err(reason) =
+                apply_due_step_materials(&current, &mut inventory, repair, clock.now_s(), &mut energy_ledger)
+            {
                 return Ok(EngineOutcome {
                     energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(reason),
