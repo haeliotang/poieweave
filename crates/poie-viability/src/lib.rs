@@ -19,6 +19,7 @@ pub mod checkpoint_store;
 pub mod clock;
 pub mod closure;
 pub mod distributed;
+pub mod dynamic_attempts;
 pub mod dynamic_engine;
 pub mod dynamic_graph;
 pub mod dynamic_lineage;

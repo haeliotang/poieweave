@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p56-claims/1","claims":[{"id":"dynamic_round_authorization_attempt_lineage_binding","status":"VERIFIED (SCOPED)"},{"id":"atomic_attempt_lineage_journal","status":"NOT ESTABLISHED"},{"id":"crash_recovery_across_dynamic_rounds","status":"NOT ESTABLISHED"}]}
