@@ -31,6 +31,7 @@ pub mod metrics;
 pub mod observer;
 pub mod query;
 pub mod report;
+pub mod round_journal;
 pub mod scheduler;
 pub mod self_sustain;
 pub mod site_lease;
