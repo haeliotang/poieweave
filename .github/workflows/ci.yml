@@ -2857,6 +2857,17 @@ jobs:
       - name: TCP gate checks
         run: python3 audit/phase75/tests.py
 
+  poieweave-p84-tcp-recovery-linux:
+    name: Poieweave P84 TCP recovery drill
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: TCP recovery checks
+        run: python3 audit/phase84/tests.py
+
   deny:
     name: cargo-deny (${{ matrix.checks }})
     runs-on: ubuntu-latest
