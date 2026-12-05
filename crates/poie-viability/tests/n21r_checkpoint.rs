@@ -2249,10 +2249,11 @@ fn n86_engine_energy_ledger_reconciles_inventory_delta() {
     assert!(out.energy_ledger.is_nonnegative(), "{:?}", out.energy_ledger);
     let engine_before =
         out.trace.first().and_then(|entry| entry.inventory_before.get("electric-energy").copied()).unwrap_or(0.0);
-    assert_eq!(engine_before, 171000000.0);
+    assert_eq!(engine_before, 169200000.0);
     assert_eq!(before, 144000000.0);
-    assert_eq!(after, 324000000.0);
+    assert_eq!(after, 322200000.0);
     assert_eq!(out.energy_ledger.generated_j, 180000000.0);
+    assert_eq!(out.energy_ledger.process_j, 1800000.0);
     reconcile(before, after, &out.energy_ledger, 1e-6).unwrap();
 }
 
