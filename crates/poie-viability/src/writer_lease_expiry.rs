@@ -73,6 +73,10 @@ pub fn acquire(directory: impl AsRef<Path>, token: &str, now_ms: u128, ttl_ms: u
     Ok(Lease { token: token.into(), generation, directory })
 }
 
+pub fn still_owned(lease: &Lease) -> bool {
+    owns(lease).is_ok()
+}
+
 fn owns(lease: &Lease) -> Result<(), LeaseError> {
     match read_record(&lease.directory)? {
         Some(record) if record.token == lease.token && record.generation == lease.generation => Ok(()),
