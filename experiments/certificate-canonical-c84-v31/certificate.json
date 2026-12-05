@@ -7,7 +7,7 @@
   ],
   "claims_sha256": "b5a41a8dac2f4a5199683a45b49e68393d9d185a3b3358d276f83e808c69b881",
   "engine": {
-    "sha256": "2d19f1d6db301266a040bb82812b7c4904883ca471c165b2e333b5ea83f980be",
+    "sha256": "f897d2a9e9dc3a0dd544f8a0e76e080b69c3b7acb70c625f47c517c44df97c5b",
     "source": "crates/poie-viability/src/engine.rs"
   },
   "experiment": {
@@ -55,7 +55,7 @@
     "files": [
       {
         "path": "crates/poie-viability/src/engine.rs",
-        "sha256": "2d19f1d6db301266a040bb82812b7c4904883ca471c165b2e333b5ea83f980be"
+        "sha256": "f897d2a9e9dc3a0dd544f8a0e76e080b69c3b7acb70c625f47c517c44df97c5b"
       },
       {
         "path": "crates/poie-viability/src/survival.rs",

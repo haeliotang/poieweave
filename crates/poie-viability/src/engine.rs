@@ -1231,6 +1231,9 @@ fn apply_due_step_materials(
             }
         }
     }
+    if std::env::var("POIE_DEBUG_STEP").is_ok() {
+        eprintln!("DUE {:?} now={} applied={:?}", due, now_s, repair.applied_steps);
+    }
     for (plan_index, step_index, process_id) in due {
         let process = model
             .processes
@@ -1268,6 +1271,13 @@ fn start_explicit_repair(
     resources: &[String],
     alternative_pool: &[String],
 ) -> Result<RunningRepair, StartError> {
+    if std::env::var("POIE_DEBUG_STEP").is_ok() {
+        eprintln!(
+            "START tasks={:?} tasksres={}",
+            group.tasks.iter().map(|t| (&t.task_id, &t.process)).collect::<Vec<_>>(),
+            group.tasks.len()
+        );
+    }
     if group.tasks.is_empty() {
         return Err(StartError::Blocked("explicit repair group has no tasks".into()));
     }
