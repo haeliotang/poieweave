@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p75-claims/1","claims":[{"id":"localhost_tcp_two_site_lease_bound_gate","status":"VERIFIED (SCOPED)"},{"id":"real_multihost_partition","status":"NOT ESTABLISHED"},{"id":"distributed_consensus","status":"NOT ESTABLISHED"}]}
