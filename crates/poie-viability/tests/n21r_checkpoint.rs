@@ -2445,3 +2445,56 @@ fn n95_cross_round_energy_accumulates_and_scarcity_switches_choice() {
     assert_eq!(checkpoint.inventory.get("rare").copied().unwrap_or(0.0), 0.0);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n97_multi_objective_choice_in_dynamic_round() {
+    use poie_ontology::model::Flow;
+    use poie_viability::dynamic_attempts::run_dynamic_round;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    use poie_viability::engine::FileAttemptLedger;
+    use poie_viability::multi_objective::{self, Weights};
+    let (mut model, options, base_group, mut cp, _) = fixtures();
+    {
+        let process = model.processes.iter_mut().find(|process| process.id == "n24-task-c").unwrap();
+        process.inputs = vec![Flow { resource: "electric-energy".into(), si: 1.0 }];
+        let mut fast = process.clone();
+        fast.id = "n24-task-c-fast".into();
+        fast.inputs = vec![Flow { resource: "electric-energy".into(), si: 2.0 }];
+        model.processes.push(fast);
+    }
+    cp.inventory.insert("electric-energy".into(), 100.0);
+    cp.state_hash = cp.compute_state_hash();
+    let group = |process: &str, task_id: &str, duration_s: f64| ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: task_id.into(),
+            process: process.into(),
+            duration_s,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let candidates = [group("n24-task-c", "slow", 10000.0), group("n24-task-c-fast", "fast", 1000.0)];
+    let chosen = multi_objective::choose(
+        &model,
+        &candidates,
+        &cp.inventory,
+        Weights { energy: 0.0, duration: 1.0, material: 0.0 },
+    )
+    .unwrap();
+    assert_eq!(chosen.index, 1);
+    let dir = std::env::temp_dir().join(format!("poie-n97-mo-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let ledger = FileAttemptLedger::new(&dir);
+    let selected = &candidates[chosen.index];
+    let auth = DynamicResumeAuthorization::issue("n97", &cp.state_hash, &group_hash(selected));
+    let result = run_dynamic_round(&model, &options, selected, &cp, &auth, &ledger, 1).unwrap();
+    assert_eq!(result.attempt, 1);
+    assert_eq!(result.round.from_checkpoint_hash, cp.state_hash);
+    assert_eq!(result.outcome.energy_ledger.process_j, 2.0);
+    std::fs::remove_dir_all(&dir).ok();
+}
