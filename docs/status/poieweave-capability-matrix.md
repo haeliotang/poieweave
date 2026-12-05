@@ -1,6 +1,6 @@
 # Poieweave Capability and Evidence Matrix
 
-Baseline: S5-V N31 `80b21230`; current main: `d43f1063`.
+Baseline: S5-V N31 `80b21230`; current main: `52cc7b27`.
 
 This matrix is the single index for what is executable, what is independently
 verified, what is explicitly not established, and what is externally blocked.
@@ -50,6 +50,8 @@ verified, what is explicitly not established, and what is externally blocked.
 | discrete belief-state estimation | VERIFIED (SCOPED) | `audit/phase102` |
 | belief-driven dynamic round selection | VERIFIED (SCOPED) | `audit/phase103` |
 | observation strength sensitivity | VERIFIED (SCOPED) | `audit/phase104` |
+| belief/multi-objective closed loop + audit chain | VERIFIED (SCOPED) | `audit/phase105` |
+| joint plan vs engine execution conformance | VERIFIED (SCOPED) | `audit/phase106` |
 | canonical DAG scheduler conformance (128 graphs) | VERIFIED (SCOPED) | `audit/phase33` |
 | strict certificate / replay verification | VERIFIED | `audit/phase29`–`audit/phase30` |
 | v1–v36 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v36.json` |
