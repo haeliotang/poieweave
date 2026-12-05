@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p54-claims/1","claims":[{"id":"lease_expiry_and_crash_takeover","status":"VERIFIED (SCOPED)"},{"id":"distributed_lease_synchronization","status":"NOT ESTABLISHED"},{"id":"clock_skew_tolerant_fencing","status":"NOT ESTABLISHED"}]}
