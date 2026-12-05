@@ -52,6 +52,7 @@ pub mod round_journal;
 pub mod round_transaction;
 pub mod scheduler;
 pub mod self_sustain;
+pub mod sensitivity;
 pub mod site_lease;
 pub mod step_ledger;
 pub mod survival;
