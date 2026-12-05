@@ -1,0 +1,15 @@
+{
+  "schema": "poie.s5v-p84-tcp-recovery/1",
+  "results": {
+    "recovery_selects_longer_and_activates": {
+      "detected": true
+    },
+    "old_site_fenced_after_activation": {
+      "detected": true
+    },
+    "partition_blocks_activation": {
+      "detected": true
+    }
+  },
+  "all_passed": true
+}
