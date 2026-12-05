@@ -31,6 +31,7 @@ pub mod metrics;
 pub mod observer;
 pub mod query;
 pub mod report;
+pub mod round_bundle;
 pub mod round_commit;
 pub mod round_journal;
 pub mod round_transaction;

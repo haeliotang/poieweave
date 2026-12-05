@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p60-claims/1","claims":[{"id":"checkpoint_round_cross_file_transaction","status":"VERIFIED (SCOPED)"},{"id":"power_loss_durability_proof","status":"NOT ESTABLISHED"},{"id":"lease_plus_bundle_atomic_protocol","status":"NOT ESTABLISHED"}]}
