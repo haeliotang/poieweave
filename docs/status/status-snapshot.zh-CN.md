@@ -116,3 +116,5 @@
 4. 按可获得的设备/网络安排 M9.2/M9.6/M10/M11.6/M12.6。
 
 > 本快照不替代各证据文档；如与提交内容不一致，以提交与 CI 为准。更新方式：在每个里程碑合并或外部事项状态变化后刷新本页，并同步 DEVELOPMENT 修订记录。
+
+统一能力与证据矩阵：[poieweave-capability-matrix.md](poieweave-capability-matrix.md)。
