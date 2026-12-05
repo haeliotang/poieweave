@@ -30,6 +30,7 @@ pub mod dynamic_graph;
 pub mod dynamic_lineage;
 pub mod dynamic_persist;
 pub mod dynamic_resume;
+pub mod energy_decomposition;
 pub mod energy_material_plan;
 pub mod engine;
 pub mod exactly_once_gate;
