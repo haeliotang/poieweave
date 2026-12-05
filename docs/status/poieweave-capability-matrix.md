@@ -52,6 +52,7 @@ real distributed consensus / network partition transport
 
 | Capability | Reason |
 | --- | --- |
+| cross-host real partition | no second host / isolated container network |
 | hardware power-loss durability | no controlled power-loss/block-device fault rig |
 | physical industrial validation | no hardware-in-the-loop or testbed |
 | industrial safety certification | no external certification body |
