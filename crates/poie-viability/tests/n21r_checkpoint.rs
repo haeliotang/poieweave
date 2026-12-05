@@ -2257,3 +2257,33 @@ fn n86_engine_energy_ledger_exposes_unreconciled_residual() {
     let residual = reconcile(before, after, &out.energy_ledger, 1e-6).unwrap_err();
     assert!((residual + 153000000.0).abs() < 1e-6, "unexpected residual {residual}");
 }
+
+#[test]
+fn n88_energy_ledger_residual_without_explicit_group() {
+    use poie_ontology::model::Model;
+    use poie_viability::energy_decomposition::reconcile;
+    use poie_viability::energy_material_plan::initial_inventory;
+    let model =
+        Model::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/base-08/model.toml"))
+            .unwrap();
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 72000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec![],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let initial = initial_inventory(&model);
+    let before = initial.get("electric-energy").copied().unwrap_or(0.0);
+    let out = poie_viability::engine::run_engine(&model, &options).unwrap();
+    let after = out.final_inventory.get("electric-energy").copied().unwrap_or(0.0);
+    let residual = reconcile(before, after, &out.energy_ledger, 1e-6).err().unwrap_or(0.0);
+    eprintln!(
+        "NOGROUP before={before} after={after} first={:?} ledger={:?} residual={residual}",
+        out.trace.first().and_then(|e| e.inventory_before.get("electric-energy")),
+        out.energy_ledger
+    );
+}
