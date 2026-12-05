@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p72-claims/1","claims":[{"id":"local_exactly_once_execution_gate","status":"VERIFIED (SCOPED)"},{"id":"distributed_exactly_once","status":"NOT ESTABLISHED"},{"id":"crash_recovery_of_gate_claims","status":"NOT ESTABLISHED"}]}

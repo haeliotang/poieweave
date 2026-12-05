@@ -28,6 +28,7 @@ pub mod dynamic_persist;
 pub mod dynamic_resume;
 pub mod energy_material_plan;
 pub mod engine;
+pub mod exactly_once_gate;
 pub mod lease_bundle;
 pub mod material_plan;
 pub mod method;
