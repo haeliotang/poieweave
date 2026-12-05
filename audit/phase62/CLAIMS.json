@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p62-claims/1","claims":[{"id":"controlled_crash_point_bundle_audit","status":"VERIFIED (SCOPED)"},{"id":"hardware_power_loss_durability","status":"BLOCKED (environment)"},{"id":"filesystem_ordering_proof","status":"NOT ESTABLISHED"}]}

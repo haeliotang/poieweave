@@ -14,6 +14,7 @@
 
 pub mod audit;
 pub mod bridge;
+pub mod bundle_audit;
 pub mod checkpoint_full;
 pub mod checkpoint_store;
 pub mod clock;
