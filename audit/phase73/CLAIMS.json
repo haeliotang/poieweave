@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p73-claims/1","claims":[{"id":"expiry_aware_exactly_once_gate","status":"VERIFIED (SCOPED)"},{"id":"distributed_exactly_once","status":"NOT ESTABLISHED"},{"id":"lease_token_gate_binding","status":"NOT ESTABLISHED"}]}
