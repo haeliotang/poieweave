@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p50-claims/1","claims":[{"id":"full_checkpoint_serialization_recovery","status":"VERIFIED (SCOPED)"},{"id":"power_loss_crash_recovery","status":"NOT ESTABLISHED"},{"id":"concurrent_checkpoint_writers","status":"NOT ESTABLISHED"}]}
