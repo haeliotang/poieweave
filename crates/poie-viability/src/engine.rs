@@ -1023,6 +1023,8 @@ struct RunningRepair {
     completed_tasks: BTreeSet<usize>,
     task_dependencies: Vec<BTreeSet<String>>,
     released_resources: BTreeSet<String>,
+    applied_steps: BTreeSet<(usize, usize)>,
+    step_material: bool,
 }
 
 enum StartError {
@@ -1207,7 +1209,54 @@ fn start_repair(
         completed_tasks: BTreeSet::new(),
         task_dependencies: Vec::new(),
         released_resources: BTreeSet::new(),
+        applied_steps: BTreeSet::new(),
+        step_material: false,
     })
+}
+
+fn apply_due_step_materials(
+    model: &Model,
+    inventory: &mut BTreeMap<String, f64>,
+    repair: &mut RunningRepair,
+    now_s: f64,
+) -> Result<(), String> {
+    if !repair.step_material {
+        return Ok(());
+    }
+    let mut due = Vec::new();
+    for task in &repair.task_resources {
+        for step in &task.steps {
+            if step.end_s <= now_s + 1e-9 && !repair.applied_steps.contains(&(task.plan_index, step.step_index)) {
+                due.push((task.plan_index, step.step_index, step.process.clone()));
+            }
+        }
+    }
+    for (plan_index, step_index, process_id) in due {
+        let process = model
+            .processes
+            .iter()
+            .find(|process| process.id == process_id)
+            .ok_or_else(|| format!("unknown process {process_id}"))?;
+        for flow in &process.inputs {
+            if flow.resource == "electric-energy" {
+                continue;
+            }
+            let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
+            if available + 1e-9 < flow.si {
+                return Err(format!("insufficient {} at step completion", flow.resource));
+            }
+            *inventory.entry(flow.resource.clone()).or_insert(0.0) -= flow.si;
+        }
+        for flow in &process.outputs {
+            if flow.resource == "electric-energy" {
+                continue;
+            }
+            *inventory.entry(flow.resource.clone()).or_insert(0.0) +=
+                flow.si * process.yield_fraction_for(&flow.resource);
+        }
+        repair.applied_steps.insert((plan_index, step_index));
+    }
+    Ok(())
 }
 
 fn start_explicit_repair(
@@ -1300,11 +1349,6 @@ fn start_explicit_repair(
         task_last_step[task_position] = schedulable.len() - 1;
         restoration_targets.insert(group.restoration_target.clone());
         plans.push(Plan { steps: plan_steps, total_duration_s, remaining_inventory: planning_base.clone() });
-    }
-    let material_final = crate::material_plan::material_inventory(current, group, &planning_base)
-        .map_err(|reason| StartError::Blocked(format!("material plan failed: {reason}")))?;
-    if let Some(last) = plans.last_mut() {
-        last.remaining_inventory = material_final;
     }
     let mut pool = resources.to_vec();
     for asset in &execution_dependencies {
@@ -1426,6 +1470,8 @@ fn start_explicit_repair(
         completed_tasks: BTreeSet::new(),
         task_dependencies,
         released_resources: BTreeSet::new(),
+        applied_steps: BTreeSet::new(),
+        step_material: true,
     })
 }
 
@@ -2476,6 +2522,16 @@ fn run_engine_inner(
                 return Ok(EngineOutcome {
                     termination: EngineTermination::Blocked("energy_depleted".into()),
                     survived_s: clock.now_s() - gap + offset,
+                    trace,
+                    final_inventory: inventory,
+                });
+            }
+        }
+        if let Some(repair) = running.as_mut() {
+            if let Err(reason) = apply_due_step_materials(&current, &mut inventory, repair, clock.now_s()) {
+                return Ok(EngineOutcome {
+                    termination: EngineTermination::Blocked(reason),
+                    survived_s: clock.now_s(),
                     trace,
                     final_inventory: inventory,
                 });
