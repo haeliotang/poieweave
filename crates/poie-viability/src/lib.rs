@@ -40,6 +40,7 @@ pub mod method;
 pub mod metrics;
 pub mod observer;
 pub mod query;
+pub mod recovery_apply;
 pub mod report;
 pub mod round_bundle;
 pub mod round_commit;
