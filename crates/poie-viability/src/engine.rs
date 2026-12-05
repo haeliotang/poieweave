@@ -1301,6 +1301,11 @@ fn start_explicit_repair(
         restoration_targets.insert(group.restoration_target.clone());
         plans.push(Plan { steps: plan_steps, total_duration_s, remaining_inventory: planning_base.clone() });
     }
+    let material_final = crate::material_plan::material_inventory(current, group, &planning_base)
+        .map_err(|reason| StartError::Blocked(format!("material plan failed: {reason}")))?;
+    if let Some(last) = plans.last_mut() {
+        last.remaining_inventory = material_final;
+    }
     let mut pool = resources.to_vec();
     for asset in &execution_dependencies {
         if !pool.contains(asset) && !alternative_pool.contains(asset) {
