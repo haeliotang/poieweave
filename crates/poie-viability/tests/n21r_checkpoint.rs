@@ -2039,3 +2039,69 @@ fn n76_end_to_end_audit_chain_lease_gate_round_journal_bundle() {
     .is_err());
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n77_independent_disk_audit_chain_verifier() {
+    use poie_viability::audit_chain_verify;
+    use poie_viability::dynamic_attempts::run_dynamic_round;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    use poie_viability::engine::FileAttemptLedger;
+    use poie_viability::lease_gate;
+    use poie_viability::round_bundle;
+    use poie_viability::round_commit::RoundCommit;
+    use poie_viability::round_journal::{append, RoundJournalEntry};
+    use poie_viability::writer_lease_expiry;
+    let (model, options, base_group, cp0, _) = fixtures();
+    let dir = std::env::temp_dir().join(format!("poie-n77-verify-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("attempts")).unwrap();
+    let lease = writer_lease_expiry::acquire(&dir, "writer", 0, 10_000).unwrap();
+    let ledger = FileAttemptLedger::new(dir.join("attempts"));
+    let group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "C".into(),
+            process: "n24-task-c".into(),
+            duration_s: 3600.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth = DynamicResumeAuthorization::issue("n77-auth", &cp0.state_hash, &group_hash(&group));
+    assert!(lease_gate::claim(&lease, dir.join("gate"), &auth.authorization_id, 1, 0, 10_000).unwrap());
+    let result = run_dynamic_round(&model, &options, &group, &cp0, &auth, &ledger, 1).unwrap();
+    lease_gate::complete(&lease, dir.join("gate"), &auth.authorization_id, "completed").unwrap();
+    let entry = RoundJournalEntry {
+        execution_id: cp0.execution_id.clone(),
+        attempt: 1,
+        authorization_id: auth.authorization_id.clone(),
+        graph_hash: group_hash(&group),
+        from_checkpoint_hash: cp0.state_hash.clone(),
+        to_checkpoint_hash: result.next_checkpoint.state_hash.clone(),
+        survived_s: result.outcome.survived_s,
+    };
+    append(dir.join("journal"), &entry).unwrap();
+    let commit = RoundCommit {
+        attempt: 1,
+        authorization_id: auth.authorization_id.clone(),
+        graph_hash: group_hash(&group),
+        from_checkpoint_hash: cp0.state_hash.clone(),
+        to_checkpoint_hash: result.next_checkpoint.state_hash.clone(),
+        survived_s: result.outcome.survived_s,
+    };
+    let staged = round_bundle::stage(dir.join("bundle"), 1, &result.next_checkpoint, &commit).unwrap();
+    round_bundle::commit(&staged).unwrap();
+    let report = audit_chain_verify::verify(&dir, &cp0.state_hash).unwrap();
+    assert_eq!(report.attempts, 1);
+    assert_eq!(report.gates_completed, 1);
+    assert_eq!(report.final_checkpoint_hash, result.next_checkpoint.state_hash);
+    let journal_path = dir.join("journal").join("round-journal.jsonl");
+    let raw = std::fs::read_to_string(&journal_path).unwrap();
+    let tampered = raw.replace(&result.next_checkpoint.state_hash, "tampered");
+    std::fs::write(&journal_path, tampered).unwrap();
+    assert!(audit_chain_verify::verify(&dir, &cp0.state_hash).is_err());
+    std::fs::remove_dir_all(&dir).ok();
+}
