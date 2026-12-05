@@ -28,6 +28,7 @@ pub mod dynamic_persist;
 pub mod dynamic_resume;
 pub mod engine;
 pub mod lease_bundle;
+pub mod material_plan;
 pub mod method;
 pub mod metrics;
 pub mod observer;
