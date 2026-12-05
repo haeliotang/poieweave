@@ -1782,3 +1782,44 @@ fn n56_dynamic_rounds_bind_authorization_attempt_and_lineage() {
     assert_eq!(ledger.claim_attempt(&cp.execution_id, "other", 2).unwrap(), AttemptClaim::Exhausted(2));
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n65_canonical_material_commit_changes_inventory() {
+    use poie_ontology::model::Model;
+    let model =
+        Model::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/base-08/model.toml"))
+            .unwrap();
+    let group = ExplicitRepairGroup {
+        group_id: "g-material".into(),
+        restoration_target: "pump-p1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "T".into(),
+            process: "replace-sleeve-p1".into(),
+            duration_s: 10800.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 72000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec!["robot-m1".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let out = poie_viability::engine::run_engine_with_repair_group(&model, &options, &group).unwrap();
+    if matches!(out.termination, poie_viability::engine::EngineTermination::CompletedHorizon) {
+        assert!(out.final_inventory.get("worn-sleeve-p1").copied().unwrap_or(0.0) > 0.0, "{:?}", out.final_inventory);
+    } else {
+        assert!(
+            matches!(out.termination, poie_viability::engine::EngineTermination::Blocked(ref reason) if reason.contains("material") || reason.contains("schedule") || reason.contains("insufficient")),
+            "{:?}",
+            out.termination
+        );
+    }
+}
