@@ -51,6 +51,7 @@ pub mod self_sustain;
 pub mod site_lease;
 pub mod step_ledger;
 pub mod survival;
+pub mod switch_protocol;
 pub mod verdict;
 pub mod writer_lease;
 pub mod writer_lease_expiry;
