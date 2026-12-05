@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p59-claims/1","claims":[{"id":"single_atomic_attempt_and_journal_record","status":"VERIFIED (SCOPED)"},{"id":"cross_file_checkpoint_round_transaction","status":"NOT ESTABLISHED"},{"id":"power_loss_fsync_durability","status":"NOT ESTABLISHED"}]}
