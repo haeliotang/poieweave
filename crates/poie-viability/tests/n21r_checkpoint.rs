@@ -2247,7 +2247,11 @@ fn n86_engine_energy_ledger_exposes_unreconciled_residual() {
     );
     let after = out.final_inventory.get("electric-energy").copied().unwrap_or(0.0);
     assert!(out.energy_ledger.is_nonnegative(), "{:?}", out.energy_ledger);
+    let engine_before =
+        out.trace.first().and_then(|entry| entry.inventory_before.get("electric-energy").copied()).unwrap_or(0.0);
+    assert_eq!(engine_before, 171000000.0);
+    assert_eq!(before, 144000000.0);
     assert_eq!(out.energy_ledger.generated_j, 333000000.0);
-    let residual = reconcile(before, after, &out.energy_ledger, 1e-6).unwrap_err();
-    assert!((residual + 153000000.0).abs() < 1e-6, "unexpected residual {residual}");
+    let residual = reconcile(engine_before, after, &out.energy_ledger, 1e-6).unwrap_err();
+    assert!((residual + 180000000.0).abs() < 1e-6, "unexpected residual {residual}");
 }
