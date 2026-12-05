@@ -14,6 +14,7 @@
 
 pub mod audit;
 pub mod bridge;
+pub mod checkpoint_store;
 pub mod clock;
 pub mod closure;
 pub mod distributed;

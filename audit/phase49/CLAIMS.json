@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p49-claims/1","claims":[{"id":"atomic_checkpoint_state_snapshot","status":"VERIFIED (SCOPED)"},{"id":"full_checkpoint_reconstruction","status":"NOT ESTABLISHED"},{"id":"crash_recovery_from_snapshot","status":"NOT ESTABLISHED"}]}
