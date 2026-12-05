@@ -2820,3 +2820,60 @@ fn n105_belief_multi_objective_closed_loop_with_audit_chain() {
     assert_eq!(report.final_checkpoint_hash, cp.state_hash);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n106_joint_plan_matches_engine_execution() {
+    use poie_ontology::model::Model;
+    use poie_viability::energy_material_plan::initial_inventory;
+    use poie_viability::joint_optimize;
+    let model =
+        Model::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/base-08/model.toml"))
+            .unwrap();
+    let group = |process: &str| ExplicitRepairGroup {
+        group_id: "g-plan-engine".into(),
+        restoration_target: "pump-p1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "T".into(),
+            process: process.into(),
+            duration_s: 10800.0,
+            robot_alternatives: Vec::new(),
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let candidates = vec![group("replace-sleeve-p1"), group("turn-sleeve-p1")];
+    let initial = initial_inventory(&model);
+    let chosen = joint_optimize::choose(&model, &candidates, &initial).unwrap();
+    assert_eq!(chosen.index, 0);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 72000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "lathe-1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let out =
+        poie_viability::engine::run_engine_with_repair_group(&model, &options, &candidates[chosen.index]).unwrap();
+    assert!(
+        matches!(out.termination, poie_viability::engine::EngineTermination::CompletedHorizon),
+        "{:?}",
+        out.termination
+    );
+    assert!(
+        (out.energy_ledger.process_j - chosen.plan.energy_required_j).abs() < 1e-6,
+        "{} vs {}",
+        out.energy_ledger.process_j,
+        chosen.plan.energy_required_j
+    );
+    for (resource, planned) in &chosen.plan.final_materials {
+        if resource == "electric-energy" {
+            continue;
+        }
+        let actual = out.final_inventory.get(resource).copied().unwrap_or(0.0);
+        assert!((actual - planned).abs() < 1e-6, "{resource}: actual {actual} planned {planned}");
+    }
+}
