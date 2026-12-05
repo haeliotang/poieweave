@@ -1,0 +1,15 @@
+{
+  "schema": "poie.s5v-p75-tcp-gate/1",
+  "results": {
+    "both_sites_gate_complete": {
+      "detected": true
+    },
+    "partition_blocks_claim": {
+      "detected": true
+    },
+    "takeover_fences_old_owner": {
+      "detected": true
+    }
+  },
+  "all_passed": true
+}
