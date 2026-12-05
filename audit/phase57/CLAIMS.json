@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p57-claims/1","claims":[{"id":"atomic_round_journal_record","status":"VERIFIED (SCOPED)"},{"id":"atomic_attempt_and_journal_transaction","status":"NOT ESTABLISHED"},{"id":"crash_recovery_from_journal","status":"NOT ESTABLISHED"}]}
