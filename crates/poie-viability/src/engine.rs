@@ -1214,6 +1214,45 @@ fn start_repair(
     })
 }
 
+fn apply_all_step_materials(
+    model: &Model,
+    inventory: &mut BTreeMap<String, f64>,
+    repair: &mut RunningRepair,
+) -> Result<(), String> {
+    let due: Vec<(usize, usize, String)> = repair
+        .task_resources
+        .iter()
+        .flat_map(|task| task.steps.iter().map(move |step| (task.plan_index, step.step_index, step.process.clone())))
+        .filter(|(plan_index, step_index, _)| !repair.applied_steps.contains(&(*plan_index, *step_index)))
+        .collect();
+    for (plan_index, step_index, process_id) in due {
+        let process = model
+            .processes
+            .iter()
+            .find(|process| process.id == process_id)
+            .ok_or_else(|| format!("unknown process {process_id}"))?;
+        for flow in &process.inputs {
+            if flow.resource == "electric-energy" {
+                continue;
+            }
+            let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
+            if available + 1e-9 < flow.si {
+                return Err(format!("insufficient {} at step completion", flow.resource));
+            }
+            *inventory.entry(flow.resource.clone()).or_insert(0.0) -= flow.si;
+        }
+        for flow in &process.outputs {
+            if flow.resource == "electric-energy" {
+                continue;
+            }
+            *inventory.entry(flow.resource.clone()).or_insert(0.0) +=
+                flow.si * process.yield_fraction_for(&flow.resource);
+        }
+        repair.applied_steps.insert((plan_index, step_index));
+    }
+    Ok(())
+}
+
 fn apply_due_step_materials(
     model: &Model,
     inventory: &mut BTreeMap<String, f64>,
@@ -1881,7 +1920,7 @@ fn resume_engine_with_authorization_inner(
         tasks: remaining_tasks,
         lifecycle: group.lifecycle,
     };
-    let running = match start_explicit_repair(
+    let mut running = match start_explicit_repair(
         &current,
         &subgroup,
         &inventory,
@@ -2104,6 +2143,14 @@ fn resume_engine_with_authorization_inner(
         &checkpoint.completed_plans,
         &checkpoint.completed_planning_base,
     ) {
+        return Ok(EngineOutcome {
+            termination: EngineTermination::Blocked(format!("replan_commit_failed: {reason}")),
+            survived_s: checkpoint.at_s,
+            trace,
+            final_inventory: inventory,
+        });
+    }
+    if let Err(reason) = apply_all_step_materials(&current, &mut committed_inventory, &mut running) {
         return Ok(EngineOutcome {
             termination: EngineTermination::Blocked(format!("replan_commit_failed: {reason}")),
             survived_s: checkpoint.at_s,

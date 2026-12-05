@@ -1864,8 +1864,7 @@ fn n66_step_timed_material_flow_visible_at_interruption() {
 }
 
 #[test]
-#[ignore = "known gap: dynamic resume does not yet apply step-time material flow"]
-fn n67_dynamic_graph_material_flow_known_gap() {
+fn n67_dynamic_graph_material_flow_applies() {
     use poie_ontology::model::Flow;
     use poie_viability::dynamic_engine::resume_dynamic_graph;
     use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
@@ -1890,8 +1889,6 @@ fn n67_dynamic_graph_material_flow_known_gap() {
     };
     let auth = DynamicResumeAuthorization::issue("n67", &cp.state_hash, &group_hash(&group));
     let out = resume_dynamic_graph(&model, &options, &group, &cp, &auth).unwrap();
-    assert!(
-        out.final_inventory.get("sleeve-x").copied().unwrap_or(0.0) > 0.0,
-        "gap closed: dynamic material now applies"
-    );
+    assert!(out.final_inventory.get("worn-x").copied().unwrap_or(0.0) > 0.0, "{:?}", out.final_inventory);
+    assert!(out.final_inventory.get("sleeve-x").copied().unwrap_or(1.0) < 1.0, "{:?}", out.final_inventory);
 }
