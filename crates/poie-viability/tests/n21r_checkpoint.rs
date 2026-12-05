@@ -1862,3 +1862,36 @@ fn n66_step_timed_material_flow_visible_at_interruption() {
     let cp = checkpoint.expect("interruption checkpoint");
     assert!(cp.inventory.get("worn-sleeve-p1").copied().unwrap_or(0.0) > 0.0, "{:?}", cp.inventory);
 }
+
+#[test]
+#[ignore = "known gap: dynamic resume does not yet apply step-time material flow"]
+fn n67_dynamic_graph_material_flow_known_gap() {
+    use poie_ontology::model::Flow;
+    use poie_viability::dynamic_engine::resume_dynamic_graph;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    let (mut model, options, base_group, mut cp, _) = fixtures();
+    let process = model.processes.iter_mut().find(|process| process.id == "n24-task-c").unwrap();
+    process.inputs = vec![Flow { resource: "sleeve-x".into(), si: 1.0 }];
+    process.outputs = vec![Flow { resource: "worn-x".into(), si: 1.0 }];
+    cp.inventory.insert("sleeve-x".into(), 1.0);
+    cp.state_hash = cp.compute_state_hash();
+    let group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "C".into(),
+            process: "n24-task-c".into(),
+            duration_s: 3600.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth = DynamicResumeAuthorization::issue("n67", &cp.state_hash, &group_hash(&group));
+    let out = resume_dynamic_graph(&model, &options, &group, &cp, &auth).unwrap();
+    assert!(
+        out.final_inventory.get("sleeve-x").copied().unwrap_or(0.0) > 0.0,
+        "gap closed: dynamic material now applies"
+    );
+}
