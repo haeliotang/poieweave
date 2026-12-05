@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p51-claims/1","claims":[{"id":"sigkill_checkpoint_crash_audit","status":"VERIFIED (SCOPED)"},{"id":"hardware_power_loss_recovery","status":"NOT ESTABLISHED"},{"id":"concurrent_checkpoint_writer_audit","status":"NOT ESTABLISHED"}]}
