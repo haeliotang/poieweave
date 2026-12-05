@@ -1,6 +1,6 @@
 # Poieweave Capability and Evidence Matrix
 
-Baseline: S5-V N31 `80b21230`; current main: `18c76f2b`.
+Baseline: S5-V N31 `80b21230`; current main: `36f16e20`.
 
 This matrix is the single index for what is executable, what is independently
 verified, what is explicitly not established, and what is externally blocked.
@@ -28,6 +28,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | bounded multi-attempt authorization | VERIFIED (SCOPED) | `audit/phase41` |
 | independent step inventory ledger | VERIFIED (SCOPED) | `audit/phase45` |
 | canonical DAG scheduler conformance (128 graphs) | VERIFIED (SCOPED) | `audit/phase33` |
+| step-timed material flow (explicit groups) | VERIFIED (SCOPED) | `audit/phase66` |
 | strict certificate / replay verification | VERIFIED | `audit/phase29`–`audit/phase30` |
 | v1–v29 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v29.json` |
 
@@ -43,7 +44,7 @@ DISTRIBUTED EXACTLY-ONCE
 FULL S2 CROSS-MODEL VALIDITY
 PHYSICAL-WORLD CORRECTNESS
 INDUSTRIAL SAFETY CERTIFICATION
-canonical runtime step inventory/energy
+dynamic graph material flow
 real distributed consensus / network partition transport
 ```
 
