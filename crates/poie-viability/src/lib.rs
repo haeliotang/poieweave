@@ -17,6 +17,7 @@ pub mod audit_chain_verify;
 pub mod bridge;
 pub mod bundle_audit;
 pub mod chain_compare;
+pub mod chain_recovery;
 pub mod checkpoint_full;
 pub mod checkpoint_store;
 pub mod clock;
