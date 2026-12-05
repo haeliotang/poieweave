@@ -1,0 +1,15 @@
+{
+  "schema": "poie.s5v-p63-tcp-lease/1",
+  "results": {
+    "both_sites_commit": {
+      "detected": true
+    },
+    "partition_secondary_blocks": {
+      "detected": true
+    },
+    "old_token_fenced": {
+      "detected": true
+    }
+  },
+  "all_passed": true
+}

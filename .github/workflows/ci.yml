@@ -2835,6 +2835,17 @@ jobs:
           python3 audit/phase40/dynamic/heldout.py
           python3 audit/phase40/dynamic/mutants.py
 
+  poieweave-p63-tcp-lease-linux:
+    name: Poieweave P63 TCP lease partition
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: TCP lease checks
+        run: python3 audit/phase63/tests.py
+
   deny:
     name: cargo-deny (${{ matrix.checks }})
     runs-on: ubuntu-latest
