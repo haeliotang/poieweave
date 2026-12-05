@@ -2208,12 +2208,10 @@ fn resume_engine_with_authorization_inner(
             final_inventory: inventory,
         });
     }
-    if let Err(reason) = apply_all_step_materials(
-        &current,
-        &mut committed_inventory,
-        &mut running,
-        &mut crate::energy_decomposition::EnergyLedger::default(),
-    ) {
+    let mut resume_energy_ledger = crate::energy_decomposition::EnergyLedger::default();
+    if let Err(reason) =
+        apply_all_step_materials(&current, &mut committed_inventory, &mut running, &mut resume_energy_ledger)
+    {
         return Ok(EngineOutcome {
             energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(format!("replan_commit_failed: {reason}")),
@@ -2306,7 +2304,7 @@ fn resume_engine_with_authorization_inner(
         energy_curtailed_j: 0.0,
     });
     Ok(EngineOutcome {
-        energy_ledger: Default::default(),
+        energy_ledger: resume_energy_ledger,
         termination: EngineTermination::CompletedHorizon,
         survived_s: end_s,
         trace,
