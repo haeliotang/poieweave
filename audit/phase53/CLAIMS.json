@@ -1,0 +1,1 @@
+{"schema":"poie.s5v-p53-claims/1","claims":[{"id":"fenced_single_writer_checkpoint_lease","status":"VERIFIED (SCOPED)"},{"id":"lease_expiry_and_crash_recovery","status":"NOT ESTABLISHED"},{"id":"distributed_lease_fencing","status":"NOT ESTABLISHED"}]}

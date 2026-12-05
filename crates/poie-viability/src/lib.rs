@@ -35,6 +35,7 @@ pub mod self_sustain;
 pub mod step_ledger;
 pub mod survival;
 pub mod verdict;
+pub mod writer_lease;
 
 pub use audit::{check_non_anticipation, AuditError, DecisionRecord};
 pub use bridge::{attach_recovery_paths, goal_label, recovery_path, recovery_path_for_goal};
