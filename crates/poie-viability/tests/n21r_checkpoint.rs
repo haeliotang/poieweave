@@ -2105,3 +2105,103 @@ fn n77_independent_disk_audit_chain_verifier() {
     assert!(audit_chain_verify::verify(&dir, &cp0.state_hash).is_err());
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n83_recovery_switch_drill_prefers_longer_chain_and_fences_old_site() {
+    use poie_viability::active_gate;
+    use poie_viability::chain_compare::{compare, ChainComparison};
+    use poie_viability::engine::RepairCheckpoint;
+    use poie_viability::recovery_apply::{apply, ActiveSite};
+    use poie_viability::round_bundle;
+    use poie_viability::round_commit::RoundCommit;
+    use poie_viability::round_journal::{append, RoundJournalEntry};
+    use poie_viability::switch_protocol::{self, Site};
+    use poie_viability::writer_lease_expiry;
+    use std::collections::BTreeMap;
+    fn synthetic_checkpoint(from: &str, seq: u64) -> RepairCheckpoint {
+        let mut cp = RepairCheckpoint {
+            execution_id: "exec".into(),
+            group_id: "g".into(),
+            checkpoint_sequence: seq,
+            at_s: 1.0,
+            asset_statuses: BTreeMap::new(),
+            inventory: BTreeMap::new(),
+            completed_tasks: vec![],
+            unfinished_tasks: vec![],
+            selected_resources: BTreeMap::new(),
+            active_dependencies: vec![],
+            applied_failures: vec![],
+            pending_failures: vec![],
+            remaining_failures: vec![],
+            group_status: "interrupted".into(),
+            restoration_target: "a-lathe".into(),
+            event_sequence: 0,
+            event_batch_sequence: 0,
+            remaining_horizon_s: 100.0,
+            trace_history: vec![],
+            completed_plans: vec![],
+            completed_planning_base: BTreeMap::new(),
+            source_environment: String::new(),
+            state_hash: String::new(),
+            predecessor_hash: from.into(),
+        };
+        cp.state_hash = cp.compute_state_hash();
+        cp
+    }
+    fn build_site(dir: &std::path::Path, rounds: usize) {
+        std::fs::create_dir_all(dir).unwrap();
+        let mut from = "init".to_string();
+        for round in 1..=rounds {
+            let cp = synthetic_checkpoint(&from, round as u64);
+            let to = cp.state_hash.clone();
+            let auth = format!("a{round}");
+            append(
+                dir.join("journal"),
+                &RoundJournalEntry {
+                    execution_id: "exec".into(),
+                    attempt: round as u32,
+                    authorization_id: auth.clone(),
+                    graph_hash: format!("g{round}"),
+                    from_checkpoint_hash: from.clone(),
+                    to_checkpoint_hash: to.clone(),
+                    survived_s: 1.0,
+                },
+            )
+            .unwrap();
+            let commit = RoundCommit {
+                attempt: round as u32,
+                authorization_id: auth,
+                graph_hash: format!("g{round}"),
+                from_checkpoint_hash: from.clone(),
+                to_checkpoint_hash: to.clone(),
+                survived_s: 1.0,
+            };
+            let staged = round_bundle::stage(dir.join("bundle"), round as u32, &cp, &commit).unwrap();
+            round_bundle::commit(&staged).unwrap();
+            from = to;
+        }
+    }
+    let base = std::env::temp_dir().join(format!("poie-n83-drill-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let site_a = base.join("site-a");
+    let site_b = base.join("site-b");
+    let active = base.join("active");
+    build_site(&site_a, 2);
+    build_site(&site_b, 1);
+    std::fs::create_dir_all(&active).unwrap();
+    let lease = writer_lease_expiry::acquire(&active, "writer", 0, 10_000).unwrap();
+    assert!(matches!(compare(&site_a, &site_b, "init").unwrap(), ChainComparison::Diverged { .. }));
+    let record = apply(&site_a, &site_b, ActiveSite::B, &lease, "init", active.join("records")).unwrap();
+    assert_eq!(record.decision, "use_site_a");
+    let marker = switch_protocol::activate(&lease, &active, Site::A).unwrap();
+    assert_eq!(marker.epoch, 1);
+    assert!(switch_protocol::is_active(&lease, &active, Site::A));
+    assert!(!switch_protocol::is_active(&lease, &active, Site::B));
+    assert!(active_gate::claim(&lease, &active, active.join("gate"), Site::A, "auth-new", 1, 0, 10_000).unwrap());
+    assert_eq!(
+        active_gate::claim(&lease, &active, active.join("gate"), Site::B, "auth-old", 1, 0, 10_000),
+        Err(active_gate::ActiveGateError::NotActive)
+    );
+    active_gate::complete(&lease, &active, active.join("gate"), Site::A, "auth-new", "completed").unwrap();
+    std::fs::remove_dir_all(&base).ok();
+}
