@@ -1892,3 +1892,73 @@ fn n67_dynamic_graph_material_flow_applies() {
     assert!(out.final_inventory.get("worn-x").copied().unwrap_or(0.0) > 0.0, "{:?}", out.final_inventory);
     assert!(out.final_inventory.get("sleeve-x").copied().unwrap_or(1.0) < 1.0, "{:?}", out.final_inventory);
 }
+
+#[test]
+fn n71_three_round_dynamic_replanning_loop_persists_journal_and_bundles() {
+    use poie_viability::dynamic_attempts::run_dynamic_round;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    use poie_viability::engine::FileAttemptLedger;
+    use poie_viability::round_bundle;
+    use poie_viability::round_commit::RoundCommit;
+    use poie_viability::round_journal::{append, load as load_journal, RoundJournalEntry};
+    let (model, options, base_group, cp0, _) = fixtures();
+    let dir = std::env::temp_dir().join(format!("poie-n71-rounds-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let ledger = FileAttemptLedger::new(&dir);
+    let mut checkpoint = cp0.clone();
+    for round in 1..=3u32 {
+        let task_id = format!("R{round}");
+        let group = ExplicitRepairGroup {
+            group_id: base_group.group_id.clone(),
+            restoration_target: base_group.restoration_target.clone(),
+            lifecycle: base_group.lifecycle,
+            tasks: vec![ExplicitRepairTask {
+                task_id: task_id.clone(),
+                process: "n24-task-c".into(),
+                duration_s: 1800.0,
+                robot_alternatives: vec!["robot-m2".into()],
+                requires: Vec::new(),
+                steps: Vec::new(),
+            }],
+        };
+        let auth =
+            DynamicResumeAuthorization::issue(&format!("n71-{round}"), &checkpoint.state_hash, &group_hash(&group));
+        let result = run_dynamic_round(&model, &options, &group, &checkpoint, &auth, &ledger, 3).unwrap();
+        assert_eq!(result.attempt, round);
+        assert_eq!(result.round.from_checkpoint_hash, checkpoint.state_hash);
+        assert_eq!(result.next_checkpoint.predecessor_hash, checkpoint.state_hash);
+        append(
+            &dir,
+            &RoundJournalEntry {
+                execution_id: checkpoint.execution_id.clone(),
+                attempt: round,
+                authorization_id: auth.authorization_id.clone(),
+                graph_hash: group_hash(&group),
+                from_checkpoint_hash: checkpoint.state_hash.clone(),
+                to_checkpoint_hash: result.next_checkpoint.state_hash.clone(),
+                survived_s: result.outcome.survived_s,
+            },
+        )
+        .unwrap();
+        let commit = RoundCommit {
+            attempt: round,
+            authorization_id: auth.authorization_id.clone(),
+            graph_hash: group_hash(&group),
+            from_checkpoint_hash: checkpoint.state_hash.clone(),
+            to_checkpoint_hash: result.next_checkpoint.state_hash.clone(),
+            survived_s: result.outcome.survived_s,
+        };
+        let staged = round_bundle::stage(&dir, round, &result.next_checkpoint, &commit).unwrap();
+        round_bundle::commit(&staged).unwrap();
+        checkpoint = result.next_checkpoint;
+    }
+    let journal = load_journal(&dir, Some(&cp0.state_hash)).unwrap();
+    assert_eq!(journal.len(), 3);
+    let bundles = round_bundle::load(&dir).unwrap();
+    assert_eq!(bundles.len(), 3);
+    assert_eq!(bundles[2].1.attempt, 3);
+    assert_eq!(journal[2].to_checkpoint_hash, checkpoint.state_hash);
+    assert_eq!(bundles[2].1.to_checkpoint_hash, checkpoint.state_hash);
+    std::fs::remove_dir_all(&dir).ok();
+}
