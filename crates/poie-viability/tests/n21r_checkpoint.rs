@@ -2313,3 +2313,32 @@ fn n89_one_hour_energy_ledger_probe() {
         out.trace.first().and_then(|e| e.inventory_before.get("electric-energy"))
     );
 }
+
+#[test]
+fn n92_dynamic_resume_counts_process_energy() {
+    use poie_ontology::model::Flow;
+    use poie_viability::dynamic_engine::resume_dynamic_graph;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    let (mut model, options, base_group, mut cp, _) = fixtures();
+    let process = model.processes.iter_mut().find(|process| process.id == "n24-task-c").unwrap();
+    process.inputs = vec![Flow { resource: "electric-energy".into(), si: 1.0 }];
+    cp.inventory.insert("electric-energy".into(), 100.0);
+    cp.state_hash = cp.compute_state_hash();
+    let group = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "C".into(),
+            process: "n24-task-c".into(),
+            duration_s: 3600.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth = DynamicResumeAuthorization::issue("n92", &cp.state_hash, &group_hash(&group));
+    let out = resume_dynamic_graph(&model, &options, &group, &cp, &auth).unwrap();
+    assert_eq!(out.energy_ledger.process_j, 1.0);
+    assert_eq!(out.final_inventory.get("electric-energy").copied().unwrap_or(0.0), 99.0);
+}
