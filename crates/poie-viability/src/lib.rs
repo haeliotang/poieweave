@@ -26,6 +26,7 @@ pub mod dynamic_graph;
 pub mod dynamic_lineage;
 pub mod dynamic_persist;
 pub mod dynamic_resume;
+pub mod energy_material_plan;
 pub mod engine;
 pub mod lease_bundle;
 pub mod material_plan;
