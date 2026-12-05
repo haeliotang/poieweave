@@ -1718,3 +1718,67 @@ fn n47_dynamic_lineage_persists_two_rounds_and_rejects_old_authorization() {
     // The round-1 authorization must not execute against the persisted round-2 checkpoint.
     assert!(resume_dynamic_graph(&model, &options, &round1, &cp2, &auth1).is_err());
 }
+
+#[test]
+fn n56_dynamic_rounds_bind_authorization_attempt_and_lineage() {
+    use poie_viability::dynamic_attempts::run_dynamic_round;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    use poie_viability::engine::{AttemptClaim, FileAttemptLedger};
+    let (model, options, base_group, cp, _) = fixtures();
+    let dir = std::env::temp_dir().join(format!("poie-n56-attempts-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let ledger = FileAttemptLedger::new(&dir);
+    let group1 = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "C".into(),
+            process: "n24-task-c".into(),
+            duration_s: 3600.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth1 = DynamicResumeAuthorization::issue("n56-1", &cp.state_hash, &group_hash(&group1));
+    let round1 = run_dynamic_round(&model, &options, &group1, &cp, &auth1, &ledger, 2).unwrap();
+    assert_eq!(round1.attempt, 1);
+    assert_eq!(round1.round.from_checkpoint_hash, cp.state_hash);
+    assert_eq!(round1.next_checkpoint.predecessor_hash, cp.state_hash);
+    let group2 = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "D".into(),
+            process: "n24-task-c".into(),
+            duration_s: 1800.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth2 = DynamicResumeAuthorization::issue("n56-2", &round1.next_checkpoint.state_hash, &group_hash(&group2));
+    let round2 = run_dynamic_round(&model, &options, &group2, &round1.next_checkpoint, &auth2, &ledger, 2).unwrap();
+    assert_eq!(round2.attempt, 2);
+    assert_eq!(round2.round.from_checkpoint_hash, round1.next_checkpoint.state_hash);
+    let group3 = ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: "C".into(),
+            process: "n24-task-c".into(),
+            duration_s: 3600.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let auth3 = DynamicResumeAuthorization::issue("n56-3", &round2.next_checkpoint.state_hash, &group_hash(&group3));
+    assert!(run_dynamic_round(&model, &options, &group3, &round2.next_checkpoint, &auth3, &ledger, 2).is_err());
+    assert!(run_dynamic_round(&model, &options, &group1, &round1.next_checkpoint, &auth1, &ledger, 2).is_err());
+    assert_eq!(ledger.claim_attempt(&cp.execution_id, "other", 2).unwrap(), AttemptClaim::Exhausted(2));
+    std::fs::remove_dir_all(&dir).ok();
+}
