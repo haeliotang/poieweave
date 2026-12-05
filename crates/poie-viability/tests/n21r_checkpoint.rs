@@ -2287,3 +2287,30 @@ fn n88_energy_ledger_residual_without_explicit_group() {
         out.energy_ledger
     );
 }
+
+#[test]
+fn n89_one_hour_energy_ledger_probe() {
+    use poie_ontology::model::Model;
+    use poie_viability::energy_material_plan::initial_inventory;
+    let model =
+        Model::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/base-08/model.toml"))
+            .unwrap();
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec![],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let before = initial_inventory(&model).get("electric-energy").copied().unwrap_or(0.0);
+    let out = poie_viability::engine::run_engine(&model, &options).unwrap();
+    let after = out.final_inventory.get("electric-energy").copied().unwrap_or(0.0);
+    eprintln!(
+        "HOUR before={before} after={after} ledger={:?} first={:?}",
+        out.energy_ledger,
+        out.trace.first().and_then(|e| e.inventory_before.get("electric-energy"))
+    );
+}
