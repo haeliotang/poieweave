@@ -2723,3 +2723,23 @@ fn n103_belief_driven_dynamic_round_selection() {
     assert_eq!(result.round.from_checkpoint_hash, cp.state_hash);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n104_observation_strength_sensitivity() {
+    use poie_viability::belief::{observe, Belief};
+    let prior = Belief::uniform(vec!["available".into(), "failed".into()]).unwrap();
+    let strengths = [0.5, 0.6, 0.7, 0.8, 0.9, 0.99];
+    let mut previous = 0.0;
+    let mut first_crossing = None;
+    for strength in strengths {
+        let posterior = observe(&prior, &[1.0 - strength, strength]).unwrap();
+        let failed = posterior.probabilities[1];
+        assert!(failed + 1e-9 >= previous, "posterior must be monotone");
+        previous = failed;
+        if first_crossing.is_none() && failed > 0.8 {
+            first_crossing = Some(strength);
+        }
+    }
+    assert_eq!(first_crossing, Some(0.9));
+    assert!(observe(&prior, &[0.0, 0.0]).is_err());
+}
