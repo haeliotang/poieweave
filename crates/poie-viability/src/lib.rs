@@ -13,6 +13,7 @@
 //! (§3.3) and the set-method exploration (§3.2) are the remaining M6 packages.
 
 pub mod audit;
+pub mod audit_chain_verify;
 pub mod bridge;
 pub mod bundle_audit;
 pub mod checkpoint_full;
