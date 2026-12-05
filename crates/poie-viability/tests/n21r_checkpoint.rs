@@ -2619,3 +2619,66 @@ fn n99_ten_round_multi_objective_stability() {
     assert_eq!(checkpoint.inventory.get("electric-energy").copied().unwrap_or(0.0), 80.0);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn n101_dynamic_round_weight_sensitivity_changes_cumulative_cost() {
+    use poie_ontology::model::Flow;
+    use poie_viability::dynamic_attempts::run_dynamic_round;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    use poie_viability::engine::FileAttemptLedger;
+    use poie_viability::multi_objective::{self, Weights};
+    let (mut model, options, base_group, mut cp0, _) = fixtures();
+    {
+        let process = model.processes.iter_mut().find(|process| process.id == "n24-task-c").unwrap();
+        process.inputs = vec![Flow { resource: "electric-energy".into(), si: 1.0 }];
+        let mut fast = process.clone();
+        fast.id = "n24-task-c-fast".into();
+        fast.inputs = vec![Flow { resource: "electric-energy".into(), si: 2.0 }];
+        model.processes.push(fast);
+    }
+    cp0.inventory.insert("electric-energy".into(), 100.0);
+    cp0.state_hash = cp0.compute_state_hash();
+    let run = |weights: Weights, tag: &str| -> f64 {
+        let dir = std::env::temp_dir().join(format!("poie-n101-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let ledger = FileAttemptLedger::new(&dir);
+        let mut checkpoint = cp0.clone();
+        let mut total = 0.0;
+        for attempt in 1..=3u32 {
+            let group = |process: &str, task_id: &str, duration_s: f64| ExplicitRepairGroup {
+                group_id: base_group.group_id.clone(),
+                restoration_target: base_group.restoration_target.clone(),
+                lifecycle: base_group.lifecycle,
+                tasks: vec![ExplicitRepairTask {
+                    task_id: task_id.into(),
+                    process: process.into(),
+                    duration_s,
+                    robot_alternatives: vec!["robot-m2".into()],
+                    requires: Vec::new(),
+                    steps: Vec::new(),
+                }],
+            };
+            let candidates = [
+                group("n24-task-c", &format!("slow-{attempt}"), 10000.0),
+                group("n24-task-c-fast", &format!("fast-{attempt}"), 1000.0),
+            ];
+            let chosen = multi_objective::choose(&model, &candidates, &checkpoint.inventory, weights).unwrap();
+            let selected = &candidates[chosen.index];
+            let auth = DynamicResumeAuthorization::issue(
+                &format!("n101-{tag}-{attempt}"),
+                &checkpoint.state_hash,
+                &group_hash(selected),
+            );
+            let result = run_dynamic_round(&model, &options, selected, &checkpoint, &auth, &ledger, 3).unwrap();
+            total += result.outcome.energy_ledger.process_j;
+            checkpoint = result.next_checkpoint;
+        }
+        std::fs::remove_dir_all(&dir).ok();
+        total
+    };
+    let duration_heavy = run(Weights { energy: 0.0, duration: 1.0, material: 0.0 }, "duration");
+    let energy_heavy = run(Weights { energy: 1.0, duration: 0.0, material: 0.0 }, "energy");
+    assert_eq!(duration_heavy, 6.0);
+    assert_eq!(energy_heavy, 3.0);
+}
