@@ -2682,3 +2682,44 @@ fn n101_dynamic_round_weight_sensitivity_changes_cumulative_cost() {
     assert_eq!(duration_heavy, 6.0);
     assert_eq!(energy_heavy, 3.0);
 }
+
+#[test]
+fn n103_belief_driven_dynamic_round_selection() {
+    use poie_viability::belief::{observe, Belief};
+    use poie_viability::dynamic_attempts::run_dynamic_round;
+    use poie_viability::dynamic_resume::{group_hash, DynamicResumeAuthorization};
+    use poie_viability::engine::FileAttemptLedger;
+    let (model, options, base_group, mut cp, _) = fixtures();
+    let prior = Belief::uniform(vec!["available".into(), "failed".into()]).unwrap();
+    let healthy = observe(&prior, &[0.95, 0.05]).unwrap();
+    let failed = observe(&prior, &[0.05, 0.95]).unwrap();
+    assert!(healthy.probabilities[1] < 0.2);
+    assert!(failed.probabilities[1] > 0.8);
+    let group = |process: &str, task_id: &str| ExplicitRepairGroup {
+        group_id: base_group.group_id.clone(),
+        restoration_target: base_group.restoration_target.clone(),
+        lifecycle: base_group.lifecycle,
+        tasks: vec![ExplicitRepairTask {
+            task_id: task_id.into(),
+            process: process.into(),
+            duration_s: 3600.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: Vec::new(),
+            steps: Vec::new(),
+        }],
+    };
+    let cheap = group("n24-task-c", "cheap");
+    let repair = group("n24-task-c", "repair");
+    let selected = if failed.probabilities[1] > 0.8 { &repair } else { &cheap };
+    let dir = std::env::temp_dir().join(format!("poie-n103-belief-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let ledger = FileAttemptLedger::new(&dir);
+    cp.inventory.insert("electric-energy".into(), 100.0);
+    cp.state_hash = cp.compute_state_hash();
+    let auth = DynamicResumeAuthorization::issue("n103", &cp.state_hash, &group_hash(selected));
+    let result = run_dynamic_round(&model, &options, selected, &cp, &auth, &ledger, 1).unwrap();
+    assert_eq!(result.attempt, 1);
+    assert_eq!(result.round.from_checkpoint_hash, cp.state_hash);
+    std::fs::remove_dir_all(&dir).ok();
+}
