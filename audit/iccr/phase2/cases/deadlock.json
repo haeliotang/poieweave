@@ -1,0 +1,61 @@
+{
+  "graph": {
+    "resources": [
+      "a",
+      "b"
+    ],
+    "equipment_types": {},
+    "equipment": [],
+    "recipes": [
+      {
+        "id": "a-from-b",
+        "inputs": [
+          {
+            "resource": "b",
+            "amount": 1.0
+          }
+        ],
+        "outputs": [
+          {
+            "resource": "a",
+            "amount": 1.0
+          }
+        ],
+        "outputs_equipment": [],
+        "requires_capabilities": [],
+        "requires_equipment": [],
+        "duration_s": 1.0,
+        "energy_j": 0.0,
+        "waste": [],
+        "verified": true
+      },
+      {
+        "id": "b-from-a",
+        "inputs": [
+          {
+            "resource": "a",
+            "amount": 1.0
+          }
+        ],
+        "outputs": [
+          {
+            "resource": "b",
+            "amount": 1.0
+          }
+        ],
+        "outputs_equipment": [],
+        "requires_capabilities": [],
+        "requires_equipment": [],
+        "duration_s": 1.0,
+        "energy_j": 0.0,
+        "waste": [],
+        "verified": true
+      }
+    ],
+    "initial_inventory": {}
+  },
+  "target_capabilities": [],
+  "candidates": [],
+  "max_subsets": 1000,
+  "max_iterations": 8
+}

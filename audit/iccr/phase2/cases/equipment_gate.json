@@ -1,0 +1,65 @@
+{
+  "graph": {
+    "resources": [
+      "bar",
+      "shaft"
+    ],
+    "equipment_types": {
+      "lathe": {
+        "id": "lathe",
+        "capabilities": [
+          "turn"
+        ],
+        "initial_health": 1.0,
+        "min_health": 0.2,
+        "wear_per_use": 0.1
+      }
+    },
+    "equipment": [],
+    "recipes": [
+      {
+        "id": "make-shaft",
+        "inputs": [
+          {
+            "resource": "bar",
+            "amount": 1.0
+          }
+        ],
+        "outputs": [
+          {
+            "resource": "shaft",
+            "amount": 1.0
+          }
+        ],
+        "outputs_equipment": [],
+        "requires_capabilities": [
+          "turn"
+        ],
+        "requires_equipment": [],
+        "duration_s": 1.0,
+        "energy_j": 0.0,
+        "waste": [],
+        "verified": true
+      }
+    ],
+    "initial_inventory": {
+      "bar": 1.0
+    }
+  },
+  "target_capabilities": [
+    "turn"
+  ],
+  "candidates": [
+    {
+      "id": "lathe-kit",
+      "items": [
+        {
+          "kind": "lathe",
+          "type": "equipment"
+        }
+      ]
+    }
+  ],
+  "max_subsets": 1000,
+  "max_iterations": 8
+}

@@ -1,0 +1,89 @@
+{
+  "graph": {
+    "resources": [
+      "ore",
+      "steel",
+      "press"
+    ],
+    "equipment_types": {
+      "press": {
+        "id": "press",
+        "capabilities": [
+          "stamp"
+        ],
+        "initial_health": 1.0,
+        "min_health": 0.2,
+        "wear_per_use": 0.1
+      }
+    },
+    "equipment": [],
+    "recipes": [
+      {
+        "id": "make-steel",
+        "inputs": [
+          {
+            "resource": "ore",
+            "amount": 1.0
+          }
+        ],
+        "outputs": [
+          {
+            "resource": "steel",
+            "amount": 1.0
+          }
+        ],
+        "outputs_equipment": [],
+        "requires_capabilities": [
+          "stamp"
+        ],
+        "requires_equipment": [],
+        "duration_s": 1.0,
+        "energy_j": 0.0,
+        "waste": [],
+        "verified": true
+      },
+      {
+        "id": "make-press",
+        "inputs": [
+          {
+            "resource": "steel",
+            "amount": 1.0
+          }
+        ],
+        "outputs": [],
+        "outputs_equipment": [
+          {
+            "kind": "press",
+            "count": 1,
+            "verified_on_completion": false
+          }
+        ],
+        "requires_capabilities": [],
+        "requires_equipment": [],
+        "duration_s": 1.0,
+        "energy_j": 0.0,
+        "waste": [],
+        "verified": true
+      }
+    ],
+    "initial_inventory": {
+      "ore": 1.0
+    }
+  },
+  "target_capabilities": [
+    "stamp"
+  ],
+  "candidates": [
+    {
+      "id": "press-kit",
+      "items": [
+        {
+          "kind": "press",
+          "type": "equipment"
+        }
+      ]
+    }
+  ],
+  "max_subsets": 1000,
+  "max_iterations": 8
+}
