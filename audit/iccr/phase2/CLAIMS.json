@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr-phase2-claims/1",
+  "claims": [
+    {"id": "independent_python_structural_oracle", "status": "VERIFIED (SCOPED)"},
+    {"id": "cross_implementation_closure_agreement", "status": "VERIFIED (SCOPED, 4 CASES)"},
+    {"id": "cross_implementation_bootstrap_agreement", "status": "VERIFIED (SCOPED, 4 CASES)"},
+    {"id": "executable_quantity_time_oracle", "status": "NOT ESTABLISHED"},
+    {"id": "property_or_mutation_oracle", "status": "NOT ESTABLISHED"}
+  ]
+}
