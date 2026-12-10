@@ -97,3 +97,85 @@ fn rust_matches_python_oracle_on_preregistered_cases() {
         assert_eq!(rust_executable, expected_executable, "{name}: executable");
     }
 }
+
+#[test]
+fn randomized_cross_implementation_agreement() {
+    let mut seed = 0x5eed_u64;
+    for case_index in 0..20 {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        let nodes = 2 + (seed % 4) as usize;
+        let mut resources = vec!["r0".to_string()];
+        let mut recipes = Vec::new();
+        for index in 0..nodes {
+            let next = format!("r{}", index + 1);
+            resources.push(next.clone());
+            recipes.push(serde_json::json!({
+                "id": format!("step{index}"),
+                "inputs": [{"resource": format!("r{index}"), "amount": 1.0}],
+                "outputs": [{"resource": next, "amount": 1.0}],
+                "outputs_equipment": [],
+                "requires_capabilities": [],
+                "requires_equipment": [],
+                "duration_s": 1.0,
+                "energy_j": 0.0,
+                "waste": [],
+                "verified": true
+            }));
+        }
+        let make_equipment = seed.is_multiple_of(2);
+        let equipment_types = if make_equipment {
+            serde_json::json!({"machine": {"id": "machine", "capabilities": ["make"], "initial_health": 1.0, "min_health": 0.2, "wear_per_use": 0.0}})
+        } else {
+            serde_json::json!({})
+        };
+        let equipment = if make_equipment && !seed.is_multiple_of(3) {
+            serde_json::json!([{"id": "m1", "kind": "machine", "health": 1.0, "verified": true}])
+        } else {
+            serde_json::json!([])
+        };
+        let candidates = if make_equipment {
+            serde_json::json!([{"id": "machine-kit", "items": [{"type": "equipment", "kind": "machine"}]}])
+        } else {
+            serde_json::json!([])
+        };
+        let target_capabilities = if make_equipment { serde_json::json!(["make"]) } else { serde_json::json!([]) };
+        let case = serde_json::json!({
+            "graph": {
+                "resources": resources,
+                "equipment_types": equipment_types,
+                "equipment": equipment,
+                "recipes": recipes,
+                "initial_inventory": {"r0": (seed % 3) as f64}
+            },
+            "target_capabilities": target_capabilities,
+            "candidates": candidates,
+            "max_subsets": 256,
+            "max_depth": 8,
+            "max_states": 20000
+        });
+        let path = std::env::temp_dir().join(format!("iccr-oracle-random-{}-{case_index}.json", std::process::id()));
+        std::fs::write(&path, serde_json::to_vec(&case).unwrap()).unwrap();
+        let expected = oracle(&path);
+        let parsed: Case = serde_json::from_value(case).unwrap();
+        let rust_closure = closure(&parsed.graph);
+        assert_eq!(rust_closure.capabilities, strings(&expected["closure"], "capabilities"), "case {case_index} caps");
+        assert_eq!(
+            rust_closure.producible_resources,
+            strings(&expected["closure"], "producible_resources"),
+            "case {case_index} resources"
+        );
+        let target: BTreeSet<String> = parsed.target_capabilities.iter().cloned().collect();
+        let report = minimal_bootstraps(&parsed.graph, &target, &parsed.candidates, parsed.max_subsets).unwrap();
+        let mut rust_solutions: Vec<Vec<String>> =
+            report.solutions.into_iter().map(|solution| solution.candidate_ids).collect();
+        rust_solutions.sort();
+        let expected_solutions: Vec<Vec<String>> = expected["bootstraps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|solution| solution.as_array().unwrap().iter().map(|id| id.as_str().unwrap().to_string()).collect())
+            .collect();
+        assert_eq!(rust_solutions, expected_solutions, "case {case_index} bootstraps");
+        let _ = std::fs::remove_file(&path);
+    }
+}
