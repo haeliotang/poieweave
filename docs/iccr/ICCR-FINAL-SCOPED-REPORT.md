@@ -48,6 +48,7 @@ network, no repair-policy synthesis, no physical calibration.
 | seeded stochastic failures + recovery | VERIFIED (SCOPED) | `audit/iccr/phase16` |
 | property/mutation/counterexample reduction | VERIFIED (SCOPED) | `audit/iccr/phase10`, `phase11` |
 | versioned report/certificate + CLI | VERIFIED (SCOPED) | `audit/iccr/phase9` |
+| planner compatibility of ICCR-derived Model | VERIFIED (SCOPED) | `audit/iccr/phase17` |
 
 ## 3. Verified scale
 
@@ -118,5 +119,5 @@ python3 scripts/verify-iccr-report.py experiments/iccr/gate3-case.json /tmp/repo
 
 ## 9. Certificate chain
 
-`v1`–`v39` canonical certificates are frozen and verified; `v39` is the current
+`v1`–`v40` canonical certificates are frozen and verified; `v40` is the current
 chain head. Historical hashes live under `audit/iccr/phase*/historical/`.

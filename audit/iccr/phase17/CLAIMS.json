@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr-phase17-claims/1",
+  "claims": [
+    {"id": "iccr_model_planner_compatibility", "status": "VERIFIED (SCOPED)"},
+    {"id": "planner_nonempty_action_plan", "status": "NOT ESTABLISHED"},
+    {"id": "full_plan_expansion_integration", "status": "NOT ESTABLISHED"}
+  ]
+}
