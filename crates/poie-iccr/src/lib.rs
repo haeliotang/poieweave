@@ -16,6 +16,7 @@ pub mod ecosystem;
 pub mod executable;
 pub mod expansion;
 pub mod model;
+pub mod mutation;
 pub mod properties;
 pub mod report;
 pub mod reproduction;

@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr-phase11-claims/1",
+  "claims": [
+    {"id": "semantic_mutation_campaign", "status": "VERIFIED (SCOPED, 5 MUTANTS)"},
+    {"id": "counterexample_reduction_structural_executable_mismatch", "status": "VERIFIED (SCOPED)"},
+    {"id": "minimizer_rejects_non_mismatch", "status": "VERIFIED (SCOPED)"},
+    {"id": "exhaustive_mutation_score", "status": "NOT ESTABLISHED"},
+    {"id": "all_depth_infeasibility_proof", "status": "NOT ESTABLISHED"}
+  ]
+}
