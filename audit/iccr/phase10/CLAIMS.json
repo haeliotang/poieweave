@@ -1,14 +1,41 @@
 {
   "schema": "poie.iccr-phase10-claims/1",
   "claims": [
-    {"id": "independent_executable_oracle_agreement", "status": "VERIFIED (SCOPED, 4 CASES)"},
-    {"id": "closure_monotonicity_property", "status": "VERIFIED (SCOPED)"},
-    {"id": "closure_idempotence_property", "status": "VERIFIED (SCOPED)"},
-    {"id": "seeded_randomized_monotonicity", "status": "VERIFIED (SCOPED, 20 CASES)"},
-    {"id": "executable_witness_replay", "status": "VERIFIED (SCOPED)"},
-    {"id": "verified_flag_mutation_detection", "status": "VERIFIED (SCOPED)"},
-    {"id": "positive_net_expansion_scoped", "status": "VERIFIED (SCOPED)"},
-    {"id": "mutation_score_campaign", "status": "NOT ESTABLISHED"},
-    {"id": "counterexample_minimizer", "status": "NOT ESTABLISHED"}
+    {
+      "id": "independent_executable_oracle_agreement",
+      "status": "VERIFIED (SCOPED, 4 CASES)"
+    },
+    {
+      "id": "closure_monotonicity_property",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "closure_idempotence_property",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "seeded_randomized_monotonicity",
+      "status": "VERIFIED (SCOPED, 20 CASES)"
+    },
+    {
+      "id": "executable_witness_replay",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "verified_flag_mutation_detection",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "positive_net_expansion_scoped",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "mutation_score_campaign",
+      "status": "PARTIAL (phase11 slice)"
+    },
+    {
+      "id": "counterexample_minimizer",
+      "status": "PARTIAL (phase11 slice)"
+    }
   ]
 }
