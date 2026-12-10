@@ -43,6 +43,7 @@ network, no repair-policy synthesis, no physical calibration.
 | parameterized ecosystem | VERIFIED (SCOPED) | `audit/iccr/phase7` |
 | canonical adapter bridge + ICCR preflight gate | VERIFIED (SCOPED) | `audit/iccr/phase8`, `phase13` |
 | failure loss + replacement recovery | VERIFIED (SCOPED) | `audit/iccr/phase14` |
+| deterministic recovery policy with trace | VERIFIED (SCOPED) | `audit/iccr/phase15` |
 | ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | property/mutation/counterexample reduction | VERIFIED (SCOPED) | `audit/iccr/phase10`, `phase11` |
 | versioned report/certificate + CLI | VERIFIED (SCOPED) | `audit/iccr/phase9` |

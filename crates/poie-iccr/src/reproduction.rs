@@ -123,6 +123,53 @@ pub fn fail_equipment(state: &mut crate::reproduction::RuntimeState, id: &str) -
     false
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RecoveryEvent {
+    pub cycle: u32,
+    pub recipe: String,
+}
+
+/// Deterministic recovery policy: after each cycle, if a required capability is
+/// missing, apply the first legal recipe that outputs verified equipment. If no
+/// such recipe is legal the capability remains lost and no event is recorded.
+pub fn run_with_recovery(
+    graph: &Hypergraph,
+    start: &RuntimeState,
+    cycles: u32,
+    max_firings: u32,
+    required: &BTreeSet<String>,
+) -> (ReproductionRun, Vec<RecoveryEvent>) {
+    let mut state = start.clone();
+    let mut records = Vec::new();
+    let mut recoveries = Vec::new();
+    // Normal production cycles exclude commissioning/replacement recipes; the
+    // recovery phase applies them explicitly when capability is missing.
+    let mut normal = graph.clone();
+    normal.recipes.retain(|recipe| !recipe.outputs_equipment.iter().any(|output| output.verified_on_completion));
+    for _ in 0..cycles {
+        let run = run_cycles(&normal, &state, 1, max_firings);
+        state = run.final_state;
+        let caps = capabilities(graph, &state);
+        if !required.is_subset(&caps) {
+            let equipment = available_equipment(graph, &state);
+            if let Some(recipe) = graph.recipes.iter().find(|recipe| {
+                recipe.outputs_equipment.iter().any(|output| output.verified_on_completion)
+                    && can_apply(recipe, &state, &caps, &equipment)
+            }) {
+                apply_recipe(graph, recipe, &mut state);
+                recoveries.push(RecoveryEvent { cycle: state.cycle, recipe: recipe.id.clone() });
+            }
+        }
+        records.push(CycleRecord {
+            cycle: state.cycle,
+            firings: state.firings.clone(),
+            inventory_after: state.inventory.clone(),
+            equipment_after: state.equipment.clone(),
+        });
+    }
+    (ReproductionRun { cycles: records, final_state: state }, recoveries)
+}
+
 pub fn initial_state(graph: &Hypergraph) -> RuntimeState {
     RuntimeState {
         cycle: 0,
@@ -289,5 +336,20 @@ mod tests {
         // converting graph reachability directly into capability.
         let run = run_cycles(&graph, &state, 1, 8);
         assert!(run.final_state.equipment.iter().any(|instance| instance.verified && instance.kind == "press"));
+    }
+
+    #[test]
+    fn recovery_policy_restores_missing_capability() {
+        let mut graph = graph();
+        graph.recipes.retain(|recipe| recipe.id == "commission-press");
+        graph.initial_inventory.insert("steel".into(), 2.0);
+        let mut state = initial_state(&graph);
+        let bootstrap = state.equipment[0].id.clone();
+        assert!(fail_equipment(&mut state, &bootstrap));
+        let required = BTreeSet::from(["stamp".to_string()]);
+        let (run, recoveries) = run_with_recovery(&graph, &state, 2, 4, &required);
+        assert_eq!(recoveries.len(), 1, "one replacement event expected");
+        assert!(recoveries[0].recipe == "commission-press");
+        assert!(capabilities(&graph, &run.final_state).contains("stamp"));
     }
 }

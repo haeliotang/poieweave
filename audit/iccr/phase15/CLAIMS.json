@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr-phase15-claims/1",
+  "claims": [
+    {"id": "deterministic_recovery_policy", "status": "VERIFIED (SCOPED)"},
+    {"id": "recovery_event_trace", "status": "VERIFIED (SCOPED)"},
+    {"id": "final_acceptance_audit", "status": "VERIFIED"},
+    {"id": "canonical_native_repair_scheduling", "status": "NOT ESTABLISHED"},
+    {"id": "stochastic_failure_ecosystem", "status": "NOT ESTABLISHED"}
+  ]
+}
