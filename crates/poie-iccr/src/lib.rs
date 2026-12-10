@@ -8,8 +8,12 @@
 //! inventory closure, blocked-why evidence and minimal external dependency
 //! candidates. Exact Pareto/optimal bootstrap search is a later slice.
 
+pub mod bootstrap;
 pub mod closure;
 pub mod model;
 
+pub use bootstrap::{
+    minimal_bootstraps, BootstrapCandidate, BootstrapError, BootstrapItem, BootstrapSolution, SearchReport,
+};
 pub use closure::{closure, executable_closure, external_dependencies, ClosureReport, ExecutableReport};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
