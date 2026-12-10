@@ -1,0 +1,14 @@
+{
+  "schema": "poie.iccr-phase4-claims/1",
+  "claims": [
+    {"id": "iccr_recursive_reproduction_semantic_core", "status": "VERIFIED (SCOPED)"},
+    {"id": "multi_level_equipment_manufacturing", "status": "VERIFIED (SCOPED)"},
+    {"id": "unverified_equipment_excluded_from_capability", "status": "VERIFIED (SCOPED)"},
+    {"id": "commissioning_creates_verified_equipment", "status": "VERIFIED (SCOPED)"},
+    {"id": "wear_capability_degradation", "status": "VERIFIED (SCOPED)"},
+    {"id": "finite_inventory_negative_control", "status": "VERIFIED (SCOPED)"},
+    {"id": "canonical_engine_integration", "status": "NOT ESTABLISHED"},
+    {"id": "exclusive_capacity_timed_runtime", "status": "NOT ESTABLISHED"},
+    {"id": "dynamic_failure_reproduction_replanning", "status": "NOT ESTABLISHED"}
+  ]
+}
