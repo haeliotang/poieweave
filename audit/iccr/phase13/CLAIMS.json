@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr-phase13-claims/1",
+  "claims": [
+    {"id": "adapter_preflight_capability_block", "status": "VERIFIED (SCOPED)"},
+    {"id": "final_scoped_report_with_boundaries", "status": "VERIFIED"},
+    {"id": "canonical_engine_native_enforcement", "status": "NOT ESTABLISHED"},
+    {"id": "physical_industrial_validation", "status": "BLOCKED"}
+  ]
+}

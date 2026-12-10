@@ -1,6 +1,6 @@
 # Poieweave Capability and Evidence Matrix
 
-Baseline: S5-V N31 `80b21230`; current main: `50dd6c61`.
+Baseline: S5-V N31 `80b21230`; current main: `5f413d9b`.
 
 This matrix is the single index for what is executable, what is independently
 verified, what is explicitly not established, and what is externally blocked.
@@ -63,6 +63,9 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR parameterized virtual ecosystem | VERIFIED (SCOPED) | `audit/iccr/phase7` |
 | ICCR canonical engine adapter bridge | VERIFIED (SCOPED) | `audit/iccr/phase8` |
 | ICCR versioned report / certificate | VERIFIED (SCOPED) | `audit/iccr/phase9` |
+| ICCR bounded inductive invariant | VERIFIED (SCOPED) | `audit/iccr/phase12` |
+| ICCR adapter preflight capability block | VERIFIED (SCOPED) | `audit/iccr/phase13` |
+| ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
 | v1–v39 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v39.json` |
 
 ## Explicitly not established

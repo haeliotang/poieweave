@@ -5,6 +5,7 @@
 //! ICCR remains the authority for equipment verification; the bridge transfers
 //! canonical inventory back into the ICCR runtime.
 
+use poie_iccr::closure::closure;
 use poie_iccr::model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe};
 use poie_iccr::reproduction::{initial_state, run_cycles};
 use poie_ontology::model::{
@@ -332,4 +333,21 @@ fn canonical_engine_does_not_enforce_iccr_capability_requirements() {
     graph.equipment.clear();
     let outcome = run_graph(&graph);
     assert!(matches!(outcome.termination, poie_viability::engine::EngineTermination::CompletedHorizon));
+}
+
+fn bridge_preflight(graph: &Hypergraph, required: &BTreeSet<String>) -> Result<(), String> {
+    let capabilities = closure(graph).capabilities;
+    if !required.is_subset(&capabilities) {
+        return Err("ICCR preflight: canonical execution blocked because recipe capabilities are missing".into());
+    }
+    Ok(())
+}
+
+#[test]
+fn bridge_preflight_blocks_missing_iccr_capabilities() {
+    let required = BTreeSet::from(["stamp".to_string()]);
+    let mut graph = graph();
+    assert!(bridge_preflight(&graph, &required).is_ok());
+    graph.equipment.clear();
+    assert!(bridge_preflight(&graph, &required).is_err());
 }
