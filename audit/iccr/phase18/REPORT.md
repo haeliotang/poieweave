@@ -8,3 +8,6 @@ Baseline `da22a395`.
 - Rust structural closure and inclusion-minimal bootstrap sets are compared
   against the independent Python oracle for every case; all 20 agree.
 - Temporary case files are removed after each check.
+
+Executable candidate sets are also compared on all 20 random graphs and agree;
+exact firing-sequence comparison is not claimed.

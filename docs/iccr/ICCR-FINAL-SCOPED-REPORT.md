@@ -35,7 +35,7 @@ network, no repair-policy synthesis, no physical calibration.
 | typed production hypergraph | VERIFIED (SCOPED) | `audit/iccr/phase1` |
 | structural closure / bootstrap / cut analysis | VERIFIED (SCOPED) | `audit/iccr/phase1`–`phase3` |
 | independent Python structural + executable oracle | VERIFIED (SCOPED, pre-registered cases) | `audit/iccr/phase2`, `phase10` |
-| randomized cross-implementation agreement (20 graphs) | VERIFIED (SCOPED) | `audit/iccr/phase18` |
+| randomized cross-implementation agreement (20 graphs, closure/bootstrap/executable) | VERIFIED (SCOPED) | `audit/iccr/phase18` |
 | recursive reproduction semantic core | VERIFIED (SCOPED) | `audit/iccr/phase4` |
 | finite-horizon cycle certificates | VERIFIED (SCOPED) | `audit/iccr/phase5` |
 | bounded inductive invariant | VERIFIED (SCOPED) | `audit/iccr/phase12` |
