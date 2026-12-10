@@ -20,6 +20,10 @@ pub struct EcosystemSpec {
     pub recycle: bool,
     pub wear_per_use: f64,
     pub sustain_loop: bool,
+    #[serde(default)]
+    pub transport: bool,
+    #[serde(default)]
+    pub repair: bool,
 }
 
 impl Default for EcosystemSpec {
@@ -33,6 +37,8 @@ impl Default for EcosystemSpec {
             recycle: false,
             wear_per_use: 0.0,
             sustain_loop: false,
+            transport: false,
+            repair: false,
         }
     }
 }
@@ -111,6 +117,46 @@ pub fn build(spec: &EcosystemSpec) -> Hypergraph {
             verified: true,
         });
     }
+    if spec.transport {
+        resources.insert("transport".to_string());
+        recipes.push(Recipe {
+            id: "transport-service".into(),
+            inputs: vec![
+                Quantity { resource: "part0".into(), amount: 1.0 },
+                Quantity { resource: "energy".into(), amount: 0.5 },
+            ],
+            outputs: vec![Quantity { resource: "part0".into(), amount: 1.0 }],
+            outputs_equipment: vec![],
+            requires_capabilities: BTreeSet::from(["make".to_string()]),
+            requires_equipment: vec![],
+            duration_s: 1.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        });
+    }
+    if spec.repair {
+        resources.insert("spares".to_string());
+        recipes.push(Recipe {
+            id: "repair-machine".into(),
+            inputs: vec![
+                Quantity { resource: "spares".into(), amount: 1.0 },
+                Quantity { resource: "energy".into(), amount: 1.0 },
+            ],
+            outputs: vec![],
+            outputs_equipment: vec![crate::model::AssetOutput {
+                kind: "machine".into(),
+                count: 1,
+                verified_on_completion: true,
+            }],
+            requires_capabilities: BTreeSet::new(),
+            requires_equipment: vec![],
+            duration_s: 1.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        });
+    }
     let machine = EquipmentType {
         id: "machine".into(),
         capabilities: BTreeSet::from(["make".to_string()]),
@@ -127,6 +173,8 @@ pub fn build(spec: &EcosystemSpec) -> Hypergraph {
             ("ore".to_string(), spec.initial_ore),
             ("energy".to_string(), spec.initial_energy),
             ("tooling".to_string(), spec.initial_ore.max(1.0)),
+            ("spares".to_string(), if spec.repair { spec.initial_ore.max(1.0) } else { 0.0 }),
+            ("transport".to_string(), if spec.transport { 1.0 } else { 0.0 }),
         ]),
     }
 }
@@ -228,5 +276,16 @@ mod tests {
             ..Default::default()
         };
         assert_ne!(classify(&build(&spec), 6, 4), Trajectory::Stable);
+    }
+
+    #[test]
+    fn transport_and_repair_layers_are_parameterized() {
+        let spec = EcosystemSpec { nodes: 8, transport: true, repair: true, ..Default::default() };
+        let graph = build(&spec);
+        assert!(graph.resources.contains("transport"));
+        assert!(graph.resources.contains("spares"));
+        assert!(graph.recipes.iter().any(|recipe| recipe.id == "transport-service"));
+        assert!(graph.recipes.iter().any(|recipe| recipe.id == "repair-machine"));
+        graph.validate().unwrap();
     }
 }

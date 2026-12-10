@@ -1,0 +1,11 @@
+{
+  "schema": "poie.iccr-phase14-claims/1",
+  "claims": [
+    {"id": "failed_equipment_capability_loss", "status": "VERIFIED (SCOPED)"},
+    {"id": "replacement_restores_capability", "status": "VERIFIED (SCOPED)"},
+    {"id": "ecosystem_transport_layer", "status": "VERIFIED (SCOPED)"},
+    {"id": "ecosystem_repair_layer", "status": "VERIFIED (SCOPED)"},
+    {"id": "canonical_native_repair_scheduling", "status": "NOT ESTABLISHED"},
+    {"id": "stochastic_failure_distribution", "status": "NOT ESTABLISHED"}
+  ]
+}
