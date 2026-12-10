@@ -20,3 +20,9 @@ rejection, external dependency candidate.
 
 Open: exact/Pareto bootstrap search, timed capacity, engine integration,
 independent oracle, scale gradient, sustainability proof, net expansion.
+
+Certificate impact: adding the crate changes `Cargo.lock`, which is in the
+canonical `RUNTIME` hash set. v36 certificates were frozen at
+`audit/iccr/phase1/historical/v36-certificate-hashes.json` and 41 v37
+successors were issued; v37 historical/active verifiers and tamper controls
+pass.
