@@ -1,6 +1,6 @@
 # Poieweave Capability and Evidence Matrix
 
-Baseline: S5-V N31 `80b21230`; current main: `52cc7b27`.
+Baseline: S5-V N31 `80b21230`; current main: `50dd6c61`.
 
 This matrix is the single index for what is executable, what is independently
 verified, what is explicitly not established, and what is externally blocked.
@@ -54,7 +54,16 @@ verified, what is explicitly not established, and what is externally blocked.
 | joint plan vs engine execution conformance | VERIFIED (SCOPED) | `audit/phase106` |
 | canonical DAG scheduler conformance (128 graphs) | VERIFIED (SCOPED) | `audit/phase33` |
 | strict certificate / replay verification | VERIFIED | `audit/phase29`–`audit/phase30` |
-| v1–v36 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v36.json` |
+| ICCR typed production hypergraph | VERIFIED (SCOPED) | `audit/iccr/phase1` |
+| ICCR structural closure / exact integer bootstrap | VERIFIED (SCOPED) | `audit/iccr/phase3` |
+| ICCR recursive reproduction semantic core | VERIFIED (SCOPED) | `audit/iccr/phase4` |
+| ICCR finite-horizon cycle certificate | VERIFIED (SCOPED) | `audit/iccr/phase5` |
+| ICCR net expansion component accounting | VERIFIED (SCOPED) | `audit/iccr/phase6` |
+| ICCR scale gradient 16/64/256/1024 | VERIFIED (DIAGNOSTIC) | `audit/iccr/phase7` |
+| ICCR parameterized virtual ecosystem | VERIFIED (SCOPED) | `audit/iccr/phase7` |
+| ICCR canonical engine adapter bridge | VERIFIED (SCOPED) | `audit/iccr/phase8` |
+| ICCR versioned report / certificate | VERIFIED (SCOPED) | `audit/iccr/phase9` |
+| v1–v39 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v39.json` |
 
 ## Explicitly not established
 

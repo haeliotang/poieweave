@@ -1,0 +1,11 @@
+{
+  "schema": "poie.iccr-phase9-claims/1",
+  "claims": [
+    {"id": "versioned_iccr_model_spec_v1", "status": "VERIFIED (SCOPED)"},
+    {"id": "machine_readable_iccr_report", "status": "VERIFIED (SCOPED)"},
+    {"id": "reproducible_certificate_entry", "status": "VERIFIED (SCOPED)"},
+    {"id": "independent_certificate_hash_check", "status": "VERIFIED (SCOPED)"},
+    {"id": "external_physical_certification", "status": "NOT ESTABLISHED"},
+    {"id": "canonical_engine_native_equipment_creation", "status": "NOT ESTABLISHED"}
+  ]
+}
