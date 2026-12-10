@@ -176,6 +176,19 @@ fn randomized_cross_implementation_agreement() {
             .map(|solution| solution.as_array().unwrap().iter().map(|id| id.as_str().unwrap().to_string()).collect())
             .collect();
         assert_eq!(rust_solutions, expected_solutions, "case {case_index} bootstraps");
+        let executable_target = Target { capabilities: target.clone(), resources: Default::default() };
+        let executable = executable_bootstraps(&parsed.graph, &executable_target, &parsed.candidates, 256, 8, 20_000)
+            .expect("executable search");
+        let mut rust_executable: Vec<Vec<String>> =
+            executable.solutions.into_iter().map(|witness| witness.candidate_ids).collect();
+        rust_executable.sort();
+        let expected_executable: Vec<Vec<String>> = expected["executable"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|solution| solution.as_array().unwrap().iter().map(|id| id.as_str().unwrap().to_string()).collect())
+            .collect();
+        assert_eq!(rust_executable, expected_executable, "case {case_index} executable");
         let _ = std::fs::remove_file(&path);
     }
 }
