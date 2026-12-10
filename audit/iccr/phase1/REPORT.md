@@ -26,3 +26,14 @@ canonical `RUNTIME` hash set. v36 certificates were frozen at
 `audit/iccr/phase1/historical/v36-certificate-hashes.json` and 41 v37
 successors were issued; v37 historical/active verifiers and tamper controls
 pass.
+
+## Gate 2 slice added
+
+`bootstrap.rs` implements exhaustive bootstrap search over candidate bundles:
+all inclusion-minimal structural solutions are returned (Pareto under subset
+inclusion), supersets pruned, and search-budget exhaustion returns
+`SearchLimit` rather than infeasibility. 4 tests cover single bootstrap,
+incomparable kits, no-solution, and budget exhaustion.
+
+Not yet established: quantities/time-aware executable bootstrap search,
+minimal external dependency set, critical cut sets, cyclic unlock analysis.

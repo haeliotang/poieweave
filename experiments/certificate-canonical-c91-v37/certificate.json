@@ -75,7 +75,7 @@
       },
       {
         "path": "Cargo.lock",
-        "sha256": "d2d01c644d413fe2c226d533334f48aed4ad8c5b09306573adde5d98fed56cce"
+        "sha256": "e98e1c77bf8d65d7e4b6b600ffd04d2d6975ccf0d9db56dfced2776c143b74b1"
       },
       {
         "path": "crates/poie-viability/src/bin/poie-migration-aux-batch15.rs",

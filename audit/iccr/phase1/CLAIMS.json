@@ -1,15 +1,57 @@
 {
   "schema": "poie.iccr-phase1-claims/1",
   "claims": [
-    {"id": "typed_production_hypergraph", "status": "VERIFIED (SCOPED)"},
-    {"id": "structural_least_fixed_point_closure", "status": "VERIFIED (SCOPED)"},
-    {"id": "cycle_without_bootstrap_is_blocked", "status": "VERIFIED (SCOPED)"},
-    {"id": "equipment_capability_gating", "status": "VERIFIED (SCOPED)"},
-    {"id": "manufactured_equipment_requires_verification", "status": "VERIFIED (SCOPED)"},
-    {"id": "executable_closure", "status": "SCOPED FEASIBLE WITNESS ONLY"},
-    {"id": "exact_minimal_bootstrap", "status": "NOT ESTABLISHED"},
-    {"id": "pareto_bootstrap_frontier", "status": "NOT ESTABLISHED"},
-    {"id": "sustainability_cycle_proof", "status": "NOT ESTABLISHED"},
-    {"id": "net_industrial_expansion", "status": "NOT ESTABLISHED"}
+    {
+      "id": "typed_production_hypergraph",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "structural_least_fixed_point_closure",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "cycle_without_bootstrap_is_blocked",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "equipment_capability_gating",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "manufactured_equipment_requires_verification",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "executable_closure",
+      "status": "SCOPED FEASIBLE WITNESS ONLY"
+    },
+    {
+      "id": "exact_minimal_bootstrap",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "pareto_bootstrap_frontier",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "sustainability_cycle_proof",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "net_industrial_expansion",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "exact_minimal_bootstrap_structural_search",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "pareto_bootstrap_set_under_inclusion",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "executable_bootstrap_search",
+      "status": "NOT ESTABLISHED"
+    }
   ]
 }
