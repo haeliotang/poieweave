@@ -1,0 +1,12 @@
+{
+  "schema": "poie.iccr-phase3-claims/1",
+  "claims": [
+    {"id": "exact_executable_bootstrap_integer_slice", "status": "VERIFIED (SCOPED)"},
+    {"id": "executable_witness_sequence", "status": "VERIFIED (SCOPED)"},
+    {"id": "state_budget_not_infeasibility", "status": "VERIFIED (SCOPED)"},
+    {"id": "single_point_failure_analysis", "status": "VERIFIED (SCOPED)"},
+    {"id": "general_minimal_cut_set", "status": "NOT ESTABLISHED"},
+    {"id": "timed_capacity_executable_search", "status": "NOT ESTABLISHED"},
+    {"id": "executable_oracle_cross_check", "status": "NOT ESTABLISHED"}
+  ]
+}
