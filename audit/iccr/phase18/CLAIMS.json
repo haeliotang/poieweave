@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr-phase18-claims/1",
+  "claims": [
+    {"id": "randomized_cross_implementation_closure_agreement", "status": "VERIFIED (SCOPED, 20 GRAPHS)"},
+    {"id": "randomized_cross_implementation_bootstrap_agreement", "status": "VERIFIED (SCOPED, 20 GRAPHS)"},
+    {"id": "randomized_executable_trajectory_comparison", "status": "NOT ESTABLISHED"}
+  ]
+}
