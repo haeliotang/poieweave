@@ -12,6 +12,7 @@ pub mod bootstrap;
 pub mod closure;
 pub mod critical;
 pub mod executable;
+pub mod expansion;
 pub mod model;
 pub mod reproduction;
 pub mod sustainability;
@@ -22,6 +23,7 @@ pub use bootstrap::{
 pub use closure::{closure, executable_closure, external_dependencies, ClosureReport, ExecutableReport};
 pub use critical::{single_point_failures, CutAnalysis};
 pub use executable::{executable_bootstraps, ExecutableBootstrapError, ExecutableSearch, ExecutableWitness, Target};
+pub use expansion::{measure, net_expansion, CycleMetrics, ExpansionReport, ExpansionVerdict};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
 pub use sustainability::{analyze, fresh_analysis, CycleCertificate, Invariants, SustainabilityReport};
