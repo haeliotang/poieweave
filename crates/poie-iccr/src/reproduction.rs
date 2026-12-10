@@ -110,6 +110,19 @@ fn apply_recipe(graph: &Hypergraph, recipe: &Recipe, state: &mut RuntimeState) {
     state.firings.push(recipe.id.clone());
 }
 
+/// Marks one equipment instance failed. Failure is state change only; capability
+/// is recomputed from remaining verified healthy equipment.
+pub fn fail_equipment(state: &mut crate::reproduction::RuntimeState, id: &str) -> bool {
+    for instance in &mut state.equipment {
+        if instance.id == id {
+            instance.health = 0.0;
+            instance.verified = false;
+            return true;
+        }
+    }
+    false
+}
+
 pub fn initial_state(graph: &Hypergraph) -> RuntimeState {
     RuntimeState {
         cycle: 0,
@@ -261,5 +274,20 @@ mod tests {
         let ore = run.final_state.inventory.get("ore").copied().unwrap_or(0.0);
         assert!(ore <= 1e-9, "ore must be exhausted");
         assert!(run.cycles.iter().all(|cycle| !cycle.firings.is_empty() || cycle.cycle > 1));
+    }
+
+    #[test]
+    fn failed_capability_can_be_restored_by_replacement() {
+        let mut graph = graph();
+        graph.recipes.retain(|recipe| recipe.id == "commission-press");
+        graph.initial_inventory.insert("steel".into(), 1.0);
+        let mut state = initial_state(&graph);
+        let bootstrap = state.equipment[0].id.clone();
+        assert!(fail_equipment(&mut state, &bootstrap));
+        assert!(!capabilities(&graph, &state).contains("stamp"));
+        // Replacement/commissioning recipe produces a verified press without
+        // converting graph reachability directly into capability.
+        let run = run_cycles(&graph, &state, 1, 8);
+        assert!(run.final_state.equipment.iter().any(|instance| instance.verified && instance.kind == "press"));
     }
 }
