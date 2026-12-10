@@ -68,9 +68,10 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR failure loss + replacement recovery | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR deterministic recovery policy | VERIFIED (SCOPED) | `audit/iccr/phase15` |
 | ICCR seeded stochastic failure ecosystem | VERIFIED (SCOPED) | `audit/iccr/phase16` |
+| ICCR model planner compatibility | VERIFIED (SCOPED) | `audit/iccr/phase17` |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v39 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v39.json` |
+| v1–v40 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v40.json` |
 
 ## Explicitly not established
 

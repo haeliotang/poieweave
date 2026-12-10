@@ -8,10 +8,12 @@
 use poie_iccr::closure::closure;
 use poie_iccr::model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe};
 use poie_iccr::reproduction::{initial_state, run_cycles};
+use poie_ontology::graph::Goal;
 use poie_ontology::model::{
     AssetDoc, AssetStatus, FlowDoc, LotDoc, LotQuality, Model, ModelDoc, ProcessDoc, ResourceDoc, Verification,
     MODEL_SCHEMA,
 };
+use poie_plan::{plan, PlanningGoal, PlanningRequest};
 use poie_viability::engine::{
     run_engine_with_repair_group, EngineOptions, ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
 };
@@ -350,4 +352,36 @@ fn bridge_preflight_blocks_missing_iccr_capabilities() {
     assert!(bridge_preflight(&graph, &required).is_ok());
     graph.equipment.clear();
     assert!(bridge_preflight(&graph, &required).is_err());
+}
+
+#[test]
+fn iccr_model_can_be_planned_by_poie_plan() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    // One ICCR process is exposed as a restoration action for the planner.
+    doc.processes[0].requires_capabilities.clear();
+    doc.resources.push(poie_ontology::model::ResourceDoc {
+        id: "widget".into(),
+        unit: "item".into(),
+        mass_per_unit: None,
+        description: String::new(),
+        quality: LotQuality::Accepted,
+    });
+    doc.processes[0].outputs = vec![FlowDoc { resource: "widget".into(), quantity: "1 item".into() }];
+    let model = Model::from_doc(doc).expect("model");
+    let request = PlanningRequest {
+        model: &model,
+        now_s: 0.0,
+        horizon_s: 3600.0,
+        goals: vec![PlanningGoal {
+            goal: Goal::Restore(graph.equipment[0].id.clone()),
+            deadline_s: None,
+            priority: 10,
+        }],
+        min_verification: Verification::Demonstrated,
+        max_actions: 4,
+    };
+    // The planner accepts the ICCR-derived model. An empty action list is a
+    // valid outcome when the composed goal is already satisfied by the model.
+    plan(&request).expect("ICCR-derived model must be planner-compatible");
 }
