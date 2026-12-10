@@ -118,7 +118,13 @@ python3 scripts/verify-iccr-report.py experiments/iccr/gate3-case.json /tmp/repo
 ./scripts/check-all.sh
 ```
 
-## 9. Certificate chain
+## 9. Scoped declaration
+
+The binding declaration is `audit/iccr/DECLARATION.md`. It records that the
+result is scoped to the implemented model and lists every unresolved item
+without promotion.
+
+## 10. Certificate chain
 
 `v1`–`v40` canonical certificates are frozen and verified; `v40` is the current
 chain head. Historical hashes live under `audit/iccr/phase*/historical/`.
