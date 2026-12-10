@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr-phase12-claims/1",
+  "claims": [
+    {"id": "bounded_inductive_invariant_check", "status": "VERIFIED (SCOPED)"},
+    {"id": "invariant_violation_detection", "status": "VERIFIED (SCOPED)"},
+    {"id": "truncation_and_limit_not_proof", "status": "VERIFIED (SCOPED)"},
+    {"id": "unbounded_symbolic_sustainability_proof", "status": "NOT ESTABLISHED"},
+    {"id": "nondeterministic_failure_invariant", "status": "NOT ESTABLISHED"}
+  ]
+}
