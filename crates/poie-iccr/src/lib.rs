@@ -8,20 +8,24 @@
 //! inventory closure, blocked-why evidence and minimal external dependency
 //! candidates. Exact Pareto/optimal bootstrap search is a later slice.
 
+pub mod bench;
 pub mod bootstrap;
 pub mod closure;
 pub mod critical;
+pub mod ecosystem;
 pub mod executable;
 pub mod expansion;
 pub mod model;
 pub mod reproduction;
 pub mod sustainability;
 
+pub use bench::{chain_graph, measure_scale, sweep, ScalePoint};
 pub use bootstrap::{
     minimal_bootstraps, BootstrapCandidate, BootstrapError, BootstrapItem, BootstrapSolution, SearchReport,
 };
 pub use closure::{closure, executable_closure, external_dependencies, ClosureReport, ExecutableReport};
 pub use critical::{single_point_failures, CutAnalysis};
+pub use ecosystem::{build, classify, EcosystemSpec, Trajectory};
 pub use executable::{executable_bootstraps, ExecutableBootstrapError, ExecutableSearch, ExecutableWitness, Target};
 pub use expansion::{measure, net_expansion, CycleMetrics, ExpansionReport, ExpansionVerdict};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};

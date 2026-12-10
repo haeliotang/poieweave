@@ -1,0 +1,11 @@
+{
+  "schema": "poie.iccr-phase7-claims/1",
+  "claims": [
+    {"id": "scale_gradient_16_64_256_1024", "status": "VERIFIED (DIAGNOSTIC)"},
+    {"id": "parameterized_ecosystem_generator", "status": "VERIFIED (SCOPED)"},
+    {"id": "deterministic_ecosystem_generation", "status": "VERIFIED (SCOPED)"},
+    {"id": "finite_horizon_trajectory_classification", "status": "VERIFIED (SCOPED)"},
+    {"id": "physical_or_economic_sustainability", "status": "NOT ESTABLISHED"},
+    {"id": "stochastic_failure_ecosystem", "status": "NOT ESTABLISHED"}
+  ]
+}
