@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr-phase16-claims/1",
+  "claims": [
+    {"id": "seeded_stochastic_failure_simulation", "status": "VERIFIED (SCOPED)"},
+    {"id": "stochastic_recovery_classification", "status": "VERIFIED (SCOPED)"},
+    {"id": "calibrated_failure_distribution", "status": "NOT ESTABLISHED"},
+    {"id": "canonical_native_stochastic_runtime", "status": "NOT ESTABLISHED"}
+  ]
+}

@@ -5,7 +5,7 @@
 //! maintenance loop) and never hard-codes a single scenario.
 
 use crate::model::{EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe};
-use crate::reproduction::{initial_state, run_cycles};
+use crate::reproduction::{fail_equipment, initial_state, run_cycles, run_with_recovery};
 use crate::sustainability::{analyze, Invariants};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -194,6 +194,43 @@ fn capabilities(graph: &Hypergraph, state: &crate::reproduction::RuntimeState) -
     out
 }
 
+/// Seeded stochastic failure simulation with the deterministic recovery policy.
+/// Failures are injected after each cycle; the next cycle's recovery phase may
+/// replace them through verified-equipment recipes.
+pub fn classify_with_failures(
+    graph: &Hypergraph,
+    cycles: u32,
+    max_firings: u32,
+    seed: u64,
+    failure_prob: f64,
+) -> Trajectory {
+    let mut rng = seed.max(1);
+    let required = BTreeSet::from(["make".to_string()]);
+    let mut state = initial_state(graph);
+    let mut recovered = false;
+    for _ in 0..cycles {
+        let (run, events) = run_with_recovery(graph, &state, 1, max_firings, &required);
+        state = run.final_state;
+        if !events.is_empty() {
+            recovered = true;
+        }
+        let ids: Vec<String> = state.equipment.iter().map(|instance| instance.id.clone()).collect();
+        for id in ids {
+            let roll = (lcg(&mut rng) % 10_000) as f64 / 10_000.0;
+            if roll < failure_prob {
+                fail_equipment(&mut state, &id);
+            }
+        }
+    }
+    if recovered {
+        Trajectory::Recovering
+    } else if capabilities(graph, &state).contains("make") {
+        Trajectory::Stable
+    } else {
+        Trajectory::Collapse
+    }
+}
+
 pub fn classify(graph: &Hypergraph, cycles: u32, max_firings: u32) -> Trajectory {
     let invariants = Invariants {
         required_capabilities: BTreeSet::from(["make".to_string()]),
@@ -287,5 +324,22 @@ mod tests {
         assert!(graph.recipes.iter().any(|recipe| recipe.id == "transport-service"));
         assert!(graph.recipes.iter().any(|recipe| recipe.id == "repair-machine"));
         graph.validate().unwrap();
+    }
+
+    #[test]
+    fn stochastic_failures_are_seeded_and_recoverable() {
+        let spec = EcosystemSpec {
+            nodes: 4,
+            sustain_loop: true,
+            repair: true,
+            energy_per_step: 0.0,
+            initial_energy: 16.0,
+            ..Default::default()
+        };
+        let graph = build(&spec);
+        let steady = classify_with_failures(&graph, 6, 4, 7, 0.0);
+        assert_eq!(steady, Trajectory::Stable);
+        let failing = classify_with_failures(&graph, 6, 4, 7, 1.0);
+        assert_eq!(failing, Trajectory::Recovering);
     }
 }

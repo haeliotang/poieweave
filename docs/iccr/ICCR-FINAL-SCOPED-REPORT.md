@@ -45,6 +45,7 @@ network, no repair-policy synthesis, no physical calibration.
 | failure loss + replacement recovery | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | deterministic recovery policy with trace | VERIFIED (SCOPED) | `audit/iccr/phase15` |
 | ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
+| seeded stochastic failures + recovery | VERIFIED (SCOPED) | `audit/iccr/phase16` |
 | property/mutation/counterexample reduction | VERIFIED (SCOPED) | `audit/iccr/phase10`, `phase11` |
 | versioned report/certificate + CLI | VERIFIED (SCOPED) | `audit/iccr/phase9` |
 
