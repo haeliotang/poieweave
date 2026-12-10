@@ -1,0 +1,102 @@
+{
+  "canonical_classification": "EXPECTED_AGREEMENT",
+  "certificate_id": "poie-s2-canonical-c69-v39",
+  "claim_statement": "Base-05 \u8d1f\u8f7d 0\u20134 kW \u4e94\u884c canonical \u4e00\u81f4",
+  "claims": [
+    "C69"
+  ],
+  "claims_sha256": "b5a41a8dac2f4a5199683a45b49e68393d9d185a3b3358d276f83e808c69b881",
+  "engine": {
+    "sha256": "4663348ed878de7f4e825018c3da2b2afd3fc30e66522b15ff20ca55286c4a41",
+    "source": "crates/poie-viability/src/engine.rs"
+  },
+  "experiment": {
+    "expected": "experiments/s2-canonical-load-base05/expected.txt",
+    "expected_sha256": "efd07629a3442b6ac1e71ab667b5ef1afb780d3ca08c6af05a6adaea2ee56d22",
+    "path": "experiments/s2-canonical-load-base05"
+  },
+  "models": [
+    {
+      "path": "scenarios/base-05/model.toml",
+      "sha256": "83b96a0293fb4bf5cc306158bd26bdd15899a8c09251ab746c2b544d5ca57150"
+    }
+  ],
+  "native_task_resource_observatory": {
+    "path": "audit/phase15/manifest.json",
+    "sha256": "57e07036af3cf376566e66314872bfd369459da1b993d1a8ed1d144bc1a8716a"
+  },
+  "predecessor": {
+    "path": "experiments/certificate-canonical-c69-v38/certificate.json",
+    "relation": "EXECUTION_SEMANTIC_EXTENSION",
+    "sha256": "2361c6e24ba4ff87b6eb914c27428ffffc7c4e5fa0e2b42d9e171095fa4392bd"
+  },
+  "replay": {
+    "command": "python3 scripts/check-experiment-replays.py",
+    "exit_code": 0,
+    "output_sha256": "1930f31941128dd308a7e17a440f9877b54adc690c49c555b9cf9676050c773c"
+  },
+  "runner": {
+    "binary": "poie-migration-s2-load-base05",
+    "sha256": "c61ae6a707e6b79b246968d1e3862a82ec475880f973861d1e68fd3bf4954ebf",
+    "source": "crates/poie-viability/src/bin/poie-migration-s2-load-base05.rs"
+  },
+  "schema": "poie.canonical-s2-certificate/39",
+  "scope": "model/simulation evidence only; canonical claim C69; explicit group extension does not alter legacy execution",
+  "semantics": "canonical event engine with observed legacy semantics; explicit repair-group tasks carry optional task-level predecessors; the deterministic scheduler enforces predecessor completion and rejects unknown or cyclic dependencies; legacy run_engine outcomes unchanged; arbitrary dynamic task graphs and autonomous recovery are not implemented; v39 separates preflight claim execute commit",
+  "source_environment": {
+    "files": [
+      {
+        "path": "crates/poie-viability/src/engine.rs",
+        "sha256": "4663348ed878de7f4e825018c3da2b2afd3fc30e66522b15ff20ca55286c4a41"
+      },
+      {
+        "path": "crates/poie-viability/src/survival.rs",
+        "sha256": "dd381901f288ece4109d0f6dfe1ea0fd7870ff16de59901c443060b39083e5d1"
+      },
+      {
+        "path": "crates/poie-viability/src/clock.rs",
+        "sha256": "4b8f2394da2feab5aeb9601f7fa8bd209bc436bfa3554b3338de62519ed05212"
+      },
+      {
+        "path": "crates/poie-viability/src/closure.rs",
+        "sha256": "f2e113d9bbf256bf1f6d89b6945b5f365d3685d54043c3a7d37ecb6e95097dd2"
+      },
+      {
+        "path": "crates/poie-viability/src/scheduler.rs",
+        "sha256": "2c2ed8421f5ed2ffa46a24e8194c8450910aa0e314c4efc9e1c0dfda1fb6e041"
+      },
+      {
+        "path": "Cargo.toml",
+        "sha256": "f6c88e2c991a32d6e6851f05f1efadf9693804f6df6348fdd3e559408713b157"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "745b7cd8a87bb5fd2bc6b5059cb4b8e0ae161e77b6d5655e37a7b38f4a356052"
+      },
+      {
+        "path": "crates/poie-viability/src/bin/poie-migration-s2-load-base05.rs",
+        "sha256": "c61ae6a707e6b79b246968d1e3862a82ec475880f973861d1e68fd3bf4954ebf"
+      },
+      {
+        "path": "scenarios/base-05/model.toml",
+        "sha256": "83b96a0293fb4bf5cc306158bd26bdd15899a8c09251ab746c2b544d5ca57150"
+      },
+      {
+        "path": "experiments/s2-canonical-load-base05/expected.txt",
+        "sha256": "efd07629a3442b6ac1e71ab667b5ef1afb780d3ca08c6af05a6adaea2ee56d22"
+      },
+      {
+        "path": "experiments/s2-canonical-load-base05/REPORT.md",
+        "sha256": "13e6a90adb80b88bd7b028f759b8d012aed63f1ada2078dad73ffa19d5322456"
+      },
+      {
+        "path": "experiments/s2-canonical-load-base05/PREREG.md",
+        "sha256": "fbdcfd802dd0cfaa1708d54ec2113fb029e17cf4c749e1ba8fddf895b5eedc07"
+      }
+    ]
+  },
+  "status": "CANONICAL_ISSUED_V39",
+  "successor_classification": "EXECUTION_SEMANTIC_EXTENSION",
+  "verifier": "poie-canonical-s2-certificate/15",
+  "version": 39
+}
