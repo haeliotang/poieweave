@@ -1,0 +1,12 @@
+{
+  "schema": "poie.iccr-phase5-claims/1",
+  "claims": [
+    {"id": "finite_horizon_cycle_certificate", "status": "VERIFIED (SCOPED)"},
+    {"id": "capability_degradation_detection", "status": "VERIFIED (SCOPED)"},
+    {"id": "inventory_floor_violation", "status": "VERIFIED (SCOPED)"},
+    {"id": "no_repeat_reported_not_sustainable", "status": "VERIFIED (SCOPED)"},
+    {"id": "infinite_horizon_sustainability_decision", "status": "NOT ESTABLISHED"},
+    {"id": "periodic_policy_synthesis", "status": "NOT ESTABLISHED"},
+    {"id": "nondeterministic_failure_dynamics", "status": "NOT ESTABLISHED"}
+  ]
+}

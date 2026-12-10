@@ -14,6 +14,7 @@ pub mod critical;
 pub mod executable;
 pub mod model;
 pub mod reproduction;
+pub mod sustainability;
 
 pub use bootstrap::{
     minimal_bootstraps, BootstrapCandidate, BootstrapError, BootstrapItem, BootstrapSolution, SearchReport,
@@ -23,3 +24,4 @@ pub use critical::{single_point_failures, CutAnalysis};
 pub use executable::{executable_bootstraps, ExecutableBootstrapError, ExecutableSearch, ExecutableWitness, Target};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
+pub use sustainability::{analyze, fresh_analysis, CycleCertificate, Invariants, SustainabilityReport};
