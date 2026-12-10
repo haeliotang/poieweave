@@ -1,11 +1,29 @@
 {
   "schema": "poie.iccr-phase6-claims/1",
   "claims": [
-    {"id": "net_expansion_component_accounting", "status": "VERIFIED (SCOPED)"},
-    {"id": "equipment_count_not_capability", "status": "VERIFIED (SCOPED)"},
-    {"id": "lost_capability_forces_negative", "status": "VERIFIED (SCOPED)"},
-    {"id": "inventory_drawdown_blocks_positive", "status": "VERIFIED (SCOPED)"},
-    {"id": "positive_net_expansion_under_fair_baseline", "status": "NOT ESTABLISHED"},
-    {"id": "full_economic_opportunity_cost", "status": "NOT ESTABLISHED"}
+    {
+      "id": "net_expansion_component_accounting",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "equipment_count_not_capability",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "lost_capability_forces_negative",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "inventory_drawdown_blocks_positive",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "positive_net_expansion_under_fair_baseline",
+      "status": "VERIFIED (SCOPED, phase10 counterexample)"
+    },
+    {
+      "id": "full_economic_opportunity_cost",
+      "status": "NOT ESTABLISHED"
+    }
   ]
 }
