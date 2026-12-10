@@ -1,0 +1,382 @@
+{
+  "schema": "poie.iccr-report/1",
+  "spec_version": "iccr-model/1",
+  "graph_fnv1a64": "6917a788c7b6e112",
+  "closure": {
+    "capabilities": [
+      "stamp"
+    ],
+    "producible_resources": [
+      "ore",
+      "steel"
+    ],
+    "producible_equipment": [
+      "press"
+    ],
+    "blocked": {}
+  },
+  "bootstrap": [
+    {
+      "candidate_indices": [],
+      "candidate_ids": [],
+      "closure": {
+        "capabilities": [
+          "stamp"
+        ],
+        "producible_resources": [
+          "ore",
+          "steel"
+        ],
+        "producible_equipment": [
+          "press"
+        ],
+        "blocked": {}
+      }
+    }
+  ],
+  "bootstrap_search_limit": null,
+  "executable_witnesses": [
+    {
+      "candidate_indices": [],
+      "candidate_ids": [],
+      "firings": [],
+      "final_inventory": {
+        "ore": 8
+      },
+      "capabilities": [
+        "stamp"
+      ]
+    }
+  ],
+  "executable_search_limit": null,
+  "reproduction": {
+    "cycles": [
+      {
+        "cycle": 1,
+        "firings": [
+          "make-steel",
+          "commission",
+          "make-steel",
+          "commission",
+          "make-steel",
+          "commission",
+          "make-steel",
+          "commission"
+        ],
+        "inventory_after": {
+          "ore": 4.0,
+          "steel": 0.0
+        },
+        "equipment_after": [
+          {
+            "id": "bootstrap",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-1",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-2",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-3",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-4",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          }
+        ]
+      },
+      {
+        "cycle": 2,
+        "firings": [
+          "make-steel",
+          "commission",
+          "make-steel",
+          "commission",
+          "make-steel",
+          "commission",
+          "make-steel",
+          "commission"
+        ],
+        "inventory_after": {
+          "ore": 0.0,
+          "steel": 0.0
+        },
+        "equipment_after": [
+          {
+            "id": "bootstrap",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-1",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-2",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-3",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-4",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-5",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-6",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-7",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-8",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          }
+        ]
+      },
+      {
+        "cycle": 3,
+        "firings": [],
+        "inventory_after": {
+          "ore": 0.0,
+          "steel": 0.0
+        },
+        "equipment_after": [
+          {
+            "id": "bootstrap",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-1",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-2",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-3",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-4",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-5",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-6",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-7",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-8",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          }
+        ]
+      },
+      {
+        "cycle": 4,
+        "firings": [],
+        "inventory_after": {
+          "ore": 0.0,
+          "steel": 0.0
+        },
+        "equipment_after": [
+          {
+            "id": "bootstrap",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-1",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-2",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-3",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-1-4",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-5",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-6",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-7",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          },
+          {
+            "id": "commission-2-8",
+            "kind": "press",
+            "health": 1.0,
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "final_state": {
+      "cycle": 4,
+      "inventory": {
+        "ore": 0.0,
+        "steel": 0.0
+      },
+      "equipment": [
+        {
+          "id": "bootstrap",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        },
+        {
+          "id": "commission-1-1",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        },
+        {
+          "id": "commission-1-2",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        },
+        {
+          "id": "commission-1-3",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        },
+        {
+          "id": "commission-1-4",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        },
+        {
+          "id": "commission-2-5",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        },
+        {
+          "id": "commission-2-6",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        },
+        {
+          "id": "commission-2-7",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        },
+        {
+          "id": "commission-2-8",
+          "kind": "press",
+          "health": 1.0,
+          "verified": true
+        }
+      ],
+      "firings": []
+    }
+  },
+  "sustainability": {
+    "cycles_run": 3,
+    "cycle_certificate": {
+      "start_cycle": 2,
+      "period": 1,
+      "state_signature": "[]|[(\"bootstrap\", \"press\", 1000, true), (\"commission-1-1\", \"press\", 1000, true), (\"commission-1-2\", \"press\", 1000, true), (\"commission-1-3\", \"press\", 1000, true), (\"commission-1-4\", \"press\", 1000, true), (\"commission-2-5\", \"press\", 1000, true), (\"commission-2-6\", \"press\", 1000, true), (\"commission-2-7\", \"press\", 1000, true), (\"commission-2-8\", \"press\", 1000, true)]|[\"stamp\"]"
+    },
+    "invariants_hold": true,
+    "inventory_exhausted": false,
+    "capability_degraded": false,
+    "max_depth_without_repeat": 2
+  }
+}
