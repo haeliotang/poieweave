@@ -15,6 +15,7 @@ members = [
     "crates/poie-plan",
     "crates/poie-runtime",
     "crates/poie-expansion",
+    "crates/poie-iccr",
     "crates/poie-federation",
     "crates/poie-exec",
     "crates/poie-process",
