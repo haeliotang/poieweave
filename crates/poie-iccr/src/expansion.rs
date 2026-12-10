@@ -253,4 +253,27 @@ mod tests {
         let report = net_expansion(&baseline, &expanded, 2, 4, &BTreeSet::from(["stamp".into()]));
         assert_ne!(report.verdict, ExpansionVerdict::Positive);
     }
+
+    #[test]
+    fn redundant_press_can_be_positive_when_total_inventory_is_preserved() {
+        let mut baseline = base_graph();
+        baseline.initial_inventory = BTreeMap::from([("ore".into(), 10.0)]);
+        baseline.equipment[0].health = 0.3;
+        for kind in baseline.equipment_types.values_mut() {
+            kind.wear_per_use = 0.1;
+            kind.min_health = 0.2;
+        }
+        let mut expanded = baseline.clone();
+        expanded.equipment.push(EquipmentInstance {
+            id: "p2".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        });
+        let report = net_expansion(&baseline, &expanded, 2, 2, &BTreeSet::from(["stamp".into()]));
+        assert_eq!(report.verdict, ExpansionVerdict::Positive);
+        assert!(report.capability_cycles_delta > 0);
+        assert!(report.inventory_delta >= -1e-9);
+        assert!(report.lost_capabilities.is_empty());
+    }
 }

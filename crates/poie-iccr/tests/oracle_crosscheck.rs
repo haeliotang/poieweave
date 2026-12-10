@@ -6,6 +6,7 @@
 
 use poie_iccr::bootstrap::{minimal_bootstraps, BootstrapCandidate};
 use poie_iccr::closure::closure;
+use poie_iccr::executable::{executable_bootstraps, Target};
 use poie_iccr::Hypergraph;
 use serde::Deserialize;
 use std::collections::BTreeSet;
@@ -80,5 +81,19 @@ fn rust_matches_python_oracle_on_preregistered_cases() {
             .map(|solution| solution.as_array().unwrap().iter().map(|id| id.as_str().unwrap().to_string()).collect())
             .collect();
         assert_eq!(rust_solutions, expected_solutions, "{name}: bootstraps");
+        let executable_target = Target { capabilities: target.clone(), resources: Default::default() };
+        let executable =
+            executable_bootstraps(&case.graph, &executable_target, &case.candidates, case.max_subsets, 8, 100_000)
+                .expect("executable search");
+        let mut rust_executable: Vec<Vec<String>> =
+            executable.solutions.into_iter().map(|witness| witness.candidate_ids).collect();
+        rust_executable.sort();
+        let expected_executable: Vec<Vec<String>> = expected["executable"]
+            .as_array()
+            .expect("executable")
+            .iter()
+            .map(|solution| solution.as_array().unwrap().iter().map(|id| id.as_str().unwrap().to_string()).collect())
+            .collect();
+        assert_eq!(rust_executable, expected_executable, "{name}: executable");
     }
 }
