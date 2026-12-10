@@ -1,0 +1,30 @@
+[
+  {
+    "nodes": 16,
+    "recipes": 16,
+    "elapsed_ms": 0.09691699999999999,
+    "producible_resources": 17,
+    "blocked_recipes": 0
+  },
+  {
+    "nodes": 64,
+    "recipes": 64,
+    "elapsed_ms": 0.390917,
+    "producible_resources": 65,
+    "blocked_recipes": 0
+  },
+  {
+    "nodes": 256,
+    "recipes": 256,
+    "elapsed_ms": 1.517542,
+    "producible_resources": 257,
+    "blocked_recipes": 0
+  },
+  {
+    "nodes": 1024,
+    "recipes": 1024,
+    "elapsed_ms": 6.634416,
+    "producible_resources": 1025,
+    "blocked_recipes": 0
+  }
+]
