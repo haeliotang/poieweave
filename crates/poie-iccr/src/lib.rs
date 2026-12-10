@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Industrial Capability Closure & Recursive Reproduction (ICCR).
+//!
+//! Gate 1: a typed production hypergraph with AND/OR recipes, co-products,
+//! equipment capability gating, wear/health and verified-asset requirements.
+//! Gate 2 (initial slice): least-fixed-point structural closure, executable
+//! inventory closure, blocked-why evidence and minimal external dependency
+//! candidates. Exact Pareto/optimal bootstrap search is a later slice.
+
+pub mod closure;
+pub mod model;
+
+pub use closure::{closure, executable_closure, external_dependencies, ClosureReport, ExecutableReport};
+pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};

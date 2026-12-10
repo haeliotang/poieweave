@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[package]
+name = "poie-iccr"
+version = "0.1.0"
+description = "Industrial Capability Closure & Recursive Reproduction (ICCR): typed production hypergraph, closure solver and reproduction analysis."
+edition.workspace = true
+license = "AGPL-3.0-or-later"
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
