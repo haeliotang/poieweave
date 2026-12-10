@@ -15,6 +15,7 @@ pub mod critical;
 pub mod ecosystem;
 pub mod executable;
 pub mod expansion;
+pub mod induction;
 pub mod model;
 pub mod mutation;
 pub mod properties;
