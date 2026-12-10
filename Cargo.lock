@@ -266,6 +266,8 @@ dependencies = [
 name = "poie-iccr"
 version = "0.1.0"
 dependencies = [
+ "poie-ontology",
+ "poie-viability",
  "serde",
  "serde_json",
 ]

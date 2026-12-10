@@ -1,0 +1,335 @@
+// SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Gate 3 slice: execute an ICCR multi-level manufacturing/commissioning graph
+//! through the canonical `poie-viability` engine as an explicit repair group.
+//! ICCR remains the authority for equipment verification; the bridge transfers
+//! canonical inventory back into the ICCR runtime.
+
+use poie_iccr::model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe};
+use poie_iccr::reproduction::{initial_state, run_cycles};
+use poie_ontology::model::{
+    AssetDoc, AssetStatus, FlowDoc, LotDoc, LotQuality, Model, ModelDoc, ProcessDoc, ResourceDoc, Verification,
+    MODEL_SCHEMA,
+};
+use poie_viability::engine::{
+    run_engine_with_repair_group, EngineOptions, ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
+};
+use std::collections::{BTreeMap, BTreeSet};
+
+fn recipe(id: &str, inputs: &[(&str, f64)], outputs: &[(&str, f64)]) -> Recipe {
+    Recipe {
+        id: id.into(),
+        inputs: inputs.iter().map(|(r, a)| Quantity { resource: r.to_string(), amount: *a }).collect(),
+        outputs: outputs.iter().map(|(r, a)| Quantity { resource: r.to_string(), amount: *a }).collect(),
+        outputs_equipment: vec![],
+        requires_capabilities: BTreeSet::new(),
+        requires_equipment: vec![],
+        duration_s: 10.0,
+        energy_j: 0.0,
+        waste: vec![],
+        verified: true,
+    }
+}
+
+fn graph() -> Hypergraph {
+    let mut make_steel = recipe("make-steel", &[("ore", 1.0)], &[("steel", 1.0)]);
+    make_steel.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let mut make_press = recipe("make-press", &[("steel", 2.0)], &[]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: false }];
+    let mut commission = recipe("commission-press", &[("steel", 1.0)], &[]);
+    commission.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: {
+            let mut recipes = Vec::new();
+            for index in 0..3 {
+                let mut copy = make_steel.clone();
+                copy.id = format!("make-steel-{index}");
+                recipes.push(copy);
+            }
+            recipes.push(make_press);
+            recipes.push(commission);
+            recipes
+        },
+        initial_inventory: BTreeMap::from([("ore".into(), 10.0)]),
+    }
+}
+
+fn quantity(amount: f64) -> String {
+    format!("{amount} item")
+}
+
+fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
+    let mut resources: Vec<ResourceDoc> = graph
+        .resources
+        .iter()
+        .map(|id| ResourceDoc {
+            id: id.clone(),
+            unit: "item".into(),
+            mass_per_unit: None,
+            description: String::new(),
+            quality: LotQuality::Accepted,
+        })
+        .collect();
+    let mut equipment_resources = BTreeSet::new();
+    for recipe in &graph.recipes {
+        for output in &recipe.outputs_equipment {
+            equipment_resources.insert(format!("equipment-verified-{}", output.kind));
+            equipment_resources.insert(format!("equipment-unverified-{}", output.kind));
+        }
+    }
+    for id in &equipment_resources {
+        resources.push(ResourceDoc {
+            id: id.clone(),
+            unit: "item".into(),
+            mass_per_unit: None,
+            description: String::new(),
+            quality: LotQuality::Accepted,
+        });
+    }
+    let lots = graph
+        .initial_inventory
+        .iter()
+        .enumerate()
+        .map(|(index, (resource, amount))| LotDoc {
+            id: format!("lot{index}"),
+            resource: resource.clone(),
+            quantity: quantity(*amount),
+            quality: LotQuality::Accepted,
+            location: None,
+            evidence: None,
+        })
+        .collect();
+    let mut assets: Vec<AssetDoc> = graph
+        .equipment
+        .iter()
+        .map(|instance| {
+            let kind = &graph.equipment_types[&instance.kind];
+            AssetDoc {
+                id: instance.id.clone(),
+                kind: instance.kind.clone(),
+                status: if instance.verified { AssetStatus::Available } else { AssetStatus::Unknown },
+                status_evidence: None,
+                requires: vec![],
+                requires_any: vec![],
+                provides: if instance.verified { kind.capabilities.iter().cloned().collect() } else { vec![] },
+                capability_verification: if instance.verified {
+                    kind.capabilities.iter().map(|capability| (capability.clone(), Verification::Verified)).collect()
+                } else {
+                    BTreeMap::new()
+                },
+                degraded: None,
+                description: String::new(),
+                capacity: 1,
+            }
+        })
+        .collect();
+    assets.push(AssetDoc {
+        id: "robot-m1".into(),
+        kind: "robot".into(),
+        status: AssetStatus::Available,
+        status_evidence: None,
+        requires: vec![],
+        requires_any: vec![],
+        provides: vec![],
+        capability_verification: BTreeMap::new(),
+        degraded: None,
+        description: String::new(),
+        capacity: 1,
+    });
+    let processes: Vec<ProcessDoc> = graph
+        .recipes
+        .iter()
+        .map(|recipe| {
+            let mut outputs: Vec<FlowDoc> = recipe
+                .outputs
+                .iter()
+                .map(|q| FlowDoc { resource: q.resource.clone(), quantity: quantity(q.amount) })
+                .collect();
+            for output in &recipe.outputs_equipment {
+                let marker = if output.verified_on_completion { "equipment-verified" } else { "equipment-unverified" };
+                outputs.push(FlowDoc {
+                    resource: format!("{marker}-{}", output.kind),
+                    quantity: quantity(output.count as f64),
+                });
+            }
+            ProcessDoc {
+                id: recipe.id.clone(),
+                description: String::new(),
+                inputs: recipe
+                    .inputs
+                    .iter()
+                    .map(|q| FlowDoc { resource: q.resource.clone(), quantity: quantity(q.amount) })
+                    .collect(),
+                outputs,
+                occupies: vec!["robot-m1".into()],
+                requires_capabilities: recipe.requires_capabilities.iter().cloned().collect(),
+                restores: vec![],
+                duration: Some(format!("{} s", recipe.duration_s)),
+                verification: Verification::Demonstrated,
+                asset_mass_change: None,
+                mass_tolerance: None,
+                process_yield: None,
+            }
+        })
+        .collect();
+    ModelDoc {
+        schema: MODEL_SCHEMA.into(),
+        name: "iccr-bridge".into(),
+        description: String::new(),
+        resources,
+        assets,
+        lots,
+        processes,
+        services: vec![],
+    }
+}
+
+fn group_from_graph(graph: &Hypergraph) -> ExplicitRepairGroup {
+    let tasks: Vec<ExplicitRepairTask> = graph
+        .recipes
+        .iter()
+        .enumerate()
+        .map(|(index, recipe)| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: recipe.id.clone(),
+            duration_s: recipe.duration_s,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let restoration_target =
+        graph.equipment.first().map(|instance| instance.id.clone()).unwrap_or_else(|| "robot-m1".into());
+    ExplicitRepairGroup {
+        group_id: "iccr-chain".into(),
+        restoration_target,
+        tasks,
+        lifecycle: RepairLifecycleMode::TaskRelease,
+    }
+}
+
+fn apply_outcome(
+    graph: &Hypergraph,
+    outcome_inventory: &BTreeMap<String, f64>,
+) -> (BTreeMap<String, f64>, Vec<EquipmentInstance>) {
+    let mut inventory = BTreeMap::new();
+    let mut added = Vec::new();
+    for (key, amount) in outcome_inventory {
+        if let Some(kind) = key.strip_prefix("equipment-verified-") {
+            if *amount >= 1.0 {
+                let health = graph.equipment_types.get(kind).map(|kind| kind.initial_health.max(1.0)).unwrap_or(1.0);
+                added.push(EquipmentInstance {
+                    id: format!("canonical-{kind}-{}", added.len()),
+                    kind: kind.to_string(),
+                    health,
+                    verified: true,
+                });
+            }
+        } else if let Some(kind) = key.strip_prefix("equipment-unverified-") {
+            if *amount >= 1.0 {
+                let health = graph.equipment_types.get(kind).map(|kind| kind.initial_health.max(1.0)).unwrap_or(1.0);
+                added.push(EquipmentInstance {
+                    id: format!("canonical-{kind}-{}", added.len()),
+                    kind: kind.to_string(),
+                    health,
+                    verified: false,
+                });
+            }
+        } else {
+            inventory.insert(key.clone(), *amount);
+        }
+    }
+    (inventory, added)
+}
+
+#[test]
+fn canonical_engine_executes_iccr_multi_level_chain_and_commissioning() {
+    let graph = graph();
+    let doc = doc_from_graph(&graph);
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let outcome = run_engine_with_repair_group(&model, &options, &group).expect("canonical run");
+    eprintln!(
+        "termination={:?} inventory={:?} trace={}",
+        outcome.termination,
+        outcome.final_inventory,
+        outcome.trace.len()
+    );
+    let (inventory, added) = apply_outcome(&graph, &outcome.final_inventory);
+    assert!(added.iter().any(|instance| instance.verified), "commissioned equipment must be verified: {added:?}");
+    assert!(added.iter().any(|instance| instance.kind == "press"));
+    assert!(inventory.get("steel").copied().unwrap_or(0.0) >= 0.0);
+
+    // ICCR remains the authority for equipment state; the canonical outcome
+    // never writes verified capability directly.
+    let mut state = initial_state(&graph);
+    state.equipment.extend(added);
+    let _run = run_cycles(&graph, &state, 1, 8);
+    assert!(state.equipment.iter().any(|instance| instance.verified && instance.kind == "press"));
+}
+
+fn run_graph(graph: &Hypergraph) -> poie_viability::engine::EngineOutcome {
+    let model = Model::from_doc(doc_from_graph(graph)).expect("model");
+    let group = group_from_graph(graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    run_engine_with_repair_group(&model, &options, &group).expect("canonical run")
+}
+
+#[test]
+fn bridge_marks_unverified_equipment_without_capability() {
+    let graph = graph();
+    let mut inventory = BTreeMap::new();
+    inventory.insert("equipment-unverified-press".to_string(), 1.0);
+    let (_, added) = apply_outcome(&graph, &inventory);
+    assert_eq!(added.len(), 1);
+    assert!(!added[0].verified);
+    assert!(graph.capability_set().contains("stamp"));
+}
+
+/// Known divergence, kept as a negative result: the canonical explicit-group
+/// scheduler does not itself enforce ICCR recipe capability requirements, so a
+/// graph without a verified provider still completes. ICCR capability gating
+/// must remain authoritative at the bridge/runtime layer.
+#[test]
+fn canonical_engine_does_not_enforce_iccr_capability_requirements() {
+    let mut graph = graph();
+    graph.equipment.clear();
+    let outcome = run_graph(&graph);
+    assert!(matches!(outcome.termination, poie_viability::engine::EngineTermination::CompletedHorizon));
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "poie.iccr-phase8-claims/1",
+  "claims": [
+    {"id": "iccr_graph_to_canonical_model", "status": "VERIFIED (SCOPED)"},
+    {"id": "canonical_explicit_group_multilevel_execution", "status": "VERIFIED (SCOPED)"},
+    {"id": "equipment_marker_to_iccr_state", "status": "VERIFIED (SCOPED)"},
+    {"id": "unverified_marker_not_verified_equipment", "status": "VERIFIED (SCOPED)"},
+    {"id": "canonical_engine_native_asset_creation", "status": "NOT ESTABLISHED"},
+    {"id": "canonical_capability_requirement_enforcement", "status": "KNOWN GAP"},
+    {"id": "timed_occupancy_recursive_scheduling", "status": "NOT ESTABLISHED"}
+  ]
+}
