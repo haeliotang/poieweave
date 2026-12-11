@@ -16,8 +16,10 @@ use poie_ontology::model::{
 };
 use poie_plan::{plan, PlanningGoal, PlanningRequest};
 use poie_viability::engine::{
-    rehydrate_created_assets, run_engine_with_repair_group, run_engine_with_repair_group_native, EngineOptions,
-    ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
+    register_trusted_choice_set_for_research, rehydrate_created_assets, resume_engine_with_authorization,
+    run_engine_with_repair_group, run_engine_with_repair_group_native, run_engine_with_repair_group_to_checkpoint,
+    EngineOptions, EngineTermination, ExplicitRepairGroup, ExplicitRepairTask, RepairCheckpoint, RepairLifecycleMode,
+    ReplanAuthorization, ReplanProposal,
 };
 use poie_viability::native_expansion::{compare_native_expansion, summarize_native_run, NativeVerdict};
 use serde_json::json;
@@ -1658,4 +1660,176 @@ fn repair_lifecycle_matches_independent_reference_executor() {
     let canonical = native.lifecycle_assets.iter().find(|asset| asset.id == "bootstrap").expect("repair lifecycle");
     assert_eq!(canonical.status, AssetStatus::Available);
     assert!((canonical.at_s - repaired[0]["at_s"].as_f64().unwrap()).abs() < 1e-9);
+}
+
+fn refresh_choice_set_certificate(cp: &RepairCheckpoint, proposal: &mut ReplanProposal) {
+    use sha2::{Digest, Sha256};
+    let feasible = serde_json::json!([proposal.selected_candidate_hash]);
+    let payload = serde_json::json!({
+        "schema": "poie.recovery-choice-set-certificate/v2",
+        "checkpoint_hash": cp.compute_state_hash(),
+        "execution_id": cp.execution_id,
+        "feasible_candidates": feasible,
+        "payloads": {
+            proposal.selected_candidate_hash.clone(): {
+                "resources": proposal.task_robots.clone(),
+                "planned_start_s": proposal.planned_start_s,
+            }
+        },
+    })
+    .to_string();
+    let mut hasher = Sha256::new();
+    hasher.update(b"poie.choice-set-certificate/v1\x1f");
+    hasher.update(payload.as_bytes());
+    let certificate_hash = format!("{:x}", hasher.finalize());
+    proposal.choice_set_certificate_hash = certificate_hash.clone();
+    proposal.choice_set_certificate_payload = payload;
+    register_trusted_choice_set_for_research(&certificate_hash);
+}
+
+#[test]
+fn native_creation_resume_matches_uninterrupted_execution() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut stamp_part = recipe("stamp-part", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp_part.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press, stamp_part],
+        initial_inventory: BTreeMap::from([("ore".into(), 2.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("resume-create".into()),
+        verified_on_completion: true,
+    }];
+    doc.assets.push(AssetDoc {
+        id: "robot-m2".into(),
+        kind: "robot".into(),
+        status: AssetStatus::Available,
+        status_evidence: None,
+        requires: vec![],
+        requires_any: vec![],
+        provides: vec![],
+        capability_verification: BTreeMap::new(),
+        degraded: None,
+        description: String::new(),
+        capacity: 1,
+    });
+    let model = Model::from_doc(doc).expect("model");
+    let processes = ["smelt", "smelt", "make-press", "stamp-part"];
+    let tasks: Vec<ExplicitRepairTask> = processes
+        .iter()
+        .enumerate()
+        .map(|(index, process)| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: process.to_string(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into(), "robot-m2".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let group = ExplicitRepairGroup {
+        group_id: "resume-native".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![poie_viability::survival::FailureEvent { at_s: 15.0, asset: "robot-m1".into() }],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let (interrupted, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "resume-native-exec")
+            .expect("checkpoint run");
+    let checkpoint = checkpoint.expect("checkpoint captured");
+    assert!(matches!(interrupted.termination, EngineTermination::Blocked(_)));
+    let mut proposal = ReplanProposal {
+        proposal_id: "resume-native-proposal".into(),
+        execution_id: checkpoint.execution_id.clone(),
+        checkpoint_hash: checkpoint.compute_state_hash(),
+        group_id: checkpoint.group_id.clone(),
+        unfinished_task_ids: checkpoint.unfinished_tasks.clone(),
+        task_robots: BTreeMap::new(),
+        proposal_constraints: vec!["one-shot".into()],
+        choice_set_certificate_hash: "cert".into(),
+        selected_candidate_hash: "cand".into(),
+        choice_set_candidates: vec!["cand".into()],
+        selected_candidate_resources: BTreeMap::new(),
+        planned_start_s: 0.0,
+        choice_set_certificate_payload: String::new(),
+        protected_resume: false,
+    };
+    for task in &checkpoint.unfinished_tasks {
+        proposal.task_robots.insert(task.clone(), vec!["robot-m2".into()]);
+    }
+    proposal.selected_candidate_resources = proposal.task_robots.clone();
+    refresh_choice_set_certificate(&checkpoint, &mut proposal);
+    let authorization = ReplanAuthorization::issue("resume-native-auth", &checkpoint, &proposal, "ONE_SHOT_REPLAN");
+    let resume_tasks: Vec<ExplicitRepairTask> = checkpoint
+        .unfinished_tasks
+        .iter()
+        .map(|task| ExplicitRepairTask {
+            task_id: task.clone(),
+            process: processes[task[1..].parse::<usize>().unwrap()].to_string(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: vec![],
+            steps: vec![],
+        })
+        .collect();
+    let resume_group = ExplicitRepairGroup {
+        group_id: group.group_id.clone(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: resume_tasks,
+    };
+    let resumed =
+        resume_engine_with_authorization(&model, &options, &resume_group, &checkpoint, &authorization, &proposal)
+            .expect("resume");
+    assert!(matches!(resumed.termination, EngineTermination::CompletedHorizon));
+
+    let mut uninterrupted_model = model.clone();
+    let uninterrupted =
+        run_engine_with_repair_group_native(&uninterrupted_model, &options, &group).expect("control run");
+    uninterrupted_model = model.clone();
+    let mut resumed_model = model.clone();
+    let resumed_created = poie_viability::engine::rehydrate_created_assets(&mut resumed_model, &resumed.trace);
+    let uninterrupted_created =
+        poie_viability::engine::rehydrate_created_assets(&mut uninterrupted_model, &uninterrupted.outcome.trace);
+    assert_eq!(resumed_created, uninterrupted_created);
+    for (id, parents) in &uninterrupted_model.asset_lineage {
+        assert_eq!(resumed_model.asset_lineage.get(id), Some(parents), "lineage differs for {id}");
+    }
+    let created_events = resumed.trace.iter().filter(|entry| entry.kind == "asset_created").count();
+    assert_eq!(created_events, uninterrupted_created);
 }

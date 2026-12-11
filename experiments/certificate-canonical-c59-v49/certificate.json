@@ -71,7 +71,7 @@
       },
       {
         "path": "Cargo.lock",
-        "sha256": "1fd7d5f437557da1137a50a435e1b2b22bd3234d5ebead0f9c58d6241201f04d"
+        "sha256": "502af9d8b670239c5210df9aee5d3d633867d55e758ad37a4be9b4f28e4fb9df"
       },
       {
         "path": "crates/poie-viability/src/bin/poie-migration-c8.rs",
