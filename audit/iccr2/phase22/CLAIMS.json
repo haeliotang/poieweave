@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase22-claims/1",
+  "claims": [
+    {"id": "checkpoint_resume_native_creation", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "resumed_creation_lineage_equivalence", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "no_duplicate_creation_across_resume", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "random_crash_points", "status": "NOT ESTABLISHED"},
+    {"id": "durable_restart_checkpoint_ledger", "status": "NOT ESTABLISHED"}
+  ]
+}

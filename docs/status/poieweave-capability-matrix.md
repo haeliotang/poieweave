@@ -91,6 +91,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II seeded failure/scarcity closed-loop replanning | VERIFIED (SCOPED) | `audit/iccr2/phase19` |
 | ICCR-II finite-state sustainable region | VERIFIED (BOUNDED ABSTRACTION) | `audit/iccr2/phase20` |
 | ICCR-II repair lifecycle cross-check | VERIFIED (SCOPED) | `audit/iccr2/phase21` |
+| ICCR-II checkpoint/resume native creation equivalence | VERIFIED (SCOPED) | `audit/iccr2/phase22` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
