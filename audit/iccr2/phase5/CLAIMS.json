@@ -1,0 +1,11 @@
+{
+  "schema": "poie.iccr2-phase5-claims/1",
+  "claims": [
+    {"id": "asset_health_sidecar", "status": "VERIFIED (SCOPED)"},
+    {"id": "step_wear_application", "status": "VERIFIED (SCOPED)"},
+    {"id": "health_aware_capability_enforcement", "status": "VERIFIED (SCOPED)"},
+    {"id": "health_restored_by_repair", "status": "NOT ESTABLISHED"},
+    {"id": "scrap_retirement_lifecycle", "status": "NOT ESTABLISHED"},
+    {"id": "capacity_quality_authorization_enforcement", "status": "NOT ESTABLISHED"}
+  ]
+}

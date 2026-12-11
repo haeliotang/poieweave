@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
-use poie_ontology::model::{Asset, AssetStatus, Model, Process, Service};
+use poie_ontology::model::{Asset, AssetHealth, AssetStatus, Model, Process, Service};
 
 use crate::clock::EventClock;
 use crate::closure::{analyze, ClosureOutcome, Plan, Step, StepAction};
@@ -1239,19 +1239,46 @@ fn start_repair(
 /// Native capability enforcement at the step transaction boundary: every
 /// required capability must be provided by an `Available` asset. This runs in
 /// the execution state machine, not only in planner/preflight.
+fn usable_provider(model: &Model, asset: &Asset, capability: &str) -> bool {
+    if asset.status != AssetStatus::Available || !asset.provides.iter().any(|item| item == capability) {
+        return false;
+    }
+    let health = model.asset_health.get(&asset.id).map(|entry| (entry.health, entry.min_health)).unwrap_or((1.0, 0.0));
+    health.0 + 1e-9 >= health.1
+}
+
 fn enforce_step_capabilities(model: &Model, process: &Process) -> Result<(), String> {
     for capability in &process.requires_capabilities {
-        let provided = model.assets.values().any(|asset| {
-            asset.status == AssetStatus::Available && asset.provides.iter().any(|item| item == capability)
-        });
+        let provided = model.assets.values().any(|asset| usable_provider(model, asset, capability));
         if !provided {
             return Err(format!(
-                "capability_missing: process {} requires {capability:?} with no Available provider",
+                "capability_missing: process {} requires {capability:?} with no healthy Available provider",
                 process.id
             ));
         }
     }
     Ok(())
+}
+
+fn apply_step_wear(model: &mut Model, process: &Process) {
+    let Some(wear) = model.process_wear.get(&process.id).copied() else { return };
+    if wear <= 0.0 {
+        return;
+    }
+    let occupied: BTreeSet<String> = process.occupies.iter().cloned().collect();
+    let mut targets: BTreeSet<String> = BTreeSet::new();
+    for asset in model.assets.values() {
+        if occupied.contains(&asset.id) {
+            targets.insert(asset.id.clone());
+        }
+        if asset.provides.iter().any(|capability| process.requires_capabilities.contains(capability)) {
+            targets.insert(asset.id.clone());
+        }
+    }
+    for id in targets {
+        let entry = model.asset_health.entry(id).or_insert(AssetHealth { health: 1.0, min_health: 0.0 });
+        entry.health = (entry.health - wear).max(0.0);
+    }
 }
 
 fn create_assets_for_step(
@@ -1284,6 +1311,7 @@ fn create_assets_for_step(
                 degraded: None,
                 capacity: 1,
             };
+            model.asset_health.insert(id.clone(), AssetHealth { health: 1.0, min_health: 0.0 });
             model.assets.insert(id.clone(), asset);
             created.push(CreatedAsset {
                 id,
@@ -1345,8 +1373,9 @@ fn apply_all_step_materials(
             .processes
             .iter()
             .find(|process| process.id == process_id)
+            .cloned()
             .ok_or_else(|| format!("unknown process {process_id}"))?;
-        enforce_step_capabilities(model, process)?;
+        enforce_step_capabilities(model, &process)?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
                 let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -1378,6 +1407,7 @@ fn apply_all_step_materials(
         }
         create_assets_for_step(model, &process_id, plan_index, step_index, 0.0, created);
         commission_assets_for_step(model, &process_id, 0.0, commissioned);
+        apply_step_wear(model, &process);
         repair.applied_steps.insert((plan_index, step_index));
     }
     Ok(())
@@ -1411,8 +1441,9 @@ fn apply_due_step_materials(
             .processes
             .iter()
             .find(|process| process.id == process_id)
+            .cloned()
             .ok_or_else(|| format!("unknown process {process_id}"))?;
-        enforce_step_capabilities(model, process)?;
+        enforce_step_capabilities(model, &process)?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
                 let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -1444,6 +1475,7 @@ fn apply_due_step_materials(
         }
         create_assets_for_step(model, &process_id, plan_index, step_index, now_s, created);
         commission_assets_for_step(model, &process_id, now_s, commissioned);
+        apply_step_wear(model, &process);
         repair.applied_steps.insert((plan_index, step_index));
     }
     Ok(())
@@ -2549,6 +2581,7 @@ pub fn rehydrate_created_assets(model: &mut Model, trace: &[EngineTrace]) -> usi
         for capability in &provides {
             model.providers.entry(capability.clone()).or_default().push(id.clone());
         }
+        model.asset_health.entry(id.clone()).or_insert(AssetHealth { health: 1.0, min_health: 0.0 });
         model.assets.insert(
             id.clone(),
             crate::engine::Asset {
