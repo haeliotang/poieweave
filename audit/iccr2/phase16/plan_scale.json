@@ -1,0 +1,26 @@
+[
+  {
+    "nodes": 16,
+    "steps": 16,
+    "elapsed_ms": 0.108792,
+    "error": null
+  },
+  {
+    "nodes": 64,
+    "steps": 64,
+    "elapsed_ms": 0.364959,
+    "error": null
+  },
+  {
+    "nodes": 256,
+    "steps": 256,
+    "elapsed_ms": 1.613083,
+    "error": null
+  },
+  {
+    "nodes": 1024,
+    "steps": 1024,
+    "elapsed_ms": 10.632708,
+    "error": null
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase16-claims/1",
+  "claims": [
+    {"id": "planning_scale_16_64_256_1024", "status": "VERIFIED (DIAGNOSTIC)"},
+    {"id": "planning_runtime_separate_from_closure", "status": "VERIFIED (DIAGNOSTIC)"},
+    {"id": "native_execution_scale", "status": "NOT ESTABLISHED"},
+    {"id": "memory_profile_at_scale", "status": "NOT ESTABLISHED"}
+  ]
+}

@@ -24,7 +24,7 @@ pub mod report;
 pub mod reproduction;
 pub mod sustainability;
 
-pub use bench::{chain_graph, measure_scale, sweep, ScalePoint};
+pub use bench::{chain_graph, measure_plan_scale, measure_scale, sweep, PlanScalePoint, ScalePoint};
 pub use bootstrap::{
     minimal_bootstraps, BootstrapCandidate, BootstrapError, BootstrapItem, BootstrapSolution, SearchReport,
 };
