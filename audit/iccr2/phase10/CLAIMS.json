@@ -1,10 +1,33 @@
 {
   "schema": "poie.iccr2-phase10-claims/1",
   "claims": [
-    {"id": "independent_native_reference_executor", "status": "VERIFIED (SCOPED)"},
-    {"id": "native_creation_lineage_cross_implementation", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
-    {"id": "full_trace_energy_cross_implementation", "status": "NOT ESTABLISHED"},
-    {"id": "random_graph_semantic_verification", "status": "NOT ESTABLISHED"},
-    {"id": "checkpoint_resume_equality", "status": "NOT ESTABLISHED"}
+    {
+      "id": "independent_native_reference_executor",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "native_creation_lineage_cross_implementation",
+      "status": "VERIFIED (SCOPED, 1 SCENARIO)"
+    },
+    {
+      "id": "full_trace_energy_cross_implementation",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "random_graph_semantic_verification",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "checkpoint_resume_equality",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "task_firing_order_time_cross_implementation",
+      "status": "VERIFIED (SCOPED, 1 SCENARIO)"
+    },
+    {
+      "id": "creation_event_time_cross_implementation",
+      "status": "VERIFIED (SCOPED, 1 SCENARIO)"
+    }
   ]
 }
