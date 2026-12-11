@@ -943,4 +943,21 @@ fn canonical_native_run_matches_independent_reference_executor() {
     }
     assert!((native.outcome.final_inventory.get("ore").copied().unwrap_or(-1.0) - 0.0).abs() < 1e-9);
     assert!((native.outcome.final_inventory.get("steel").copied().unwrap_or(0.0) - 1.0).abs() < 1e-9);
+    // Task firing order/time and creation events are compared against the
+    // independent reference, not just the final state.
+    let completion =
+        native.outcome.trace.iter().find(|entry| entry.kind.starts_with("repair_completed")).expect("completion trace");
+    let reference_firings = reference["firings"].as_array().unwrap();
+    let expected_order: Vec<String> =
+        reference_firings.iter().map(|f| f["process"].as_str().unwrap().to_string()).collect();
+    assert_eq!(completion.plans, expected_order);
+    let expected_end = reference_firings.last().unwrap()["end_s"].as_f64().unwrap();
+    assert!((completion.at_s - expected_end).abs() < 1e-9);
+    let created_traces: Vec<&poie_viability::engine::EngineTrace> =
+        native.outcome.trace.iter().filter(|entry| entry.kind == "asset_created").collect();
+    assert_eq!(created_traces.len(), ref_created.len());
+    for (entry, expected) in created_traces.iter().zip(ref_created) {
+        assert_eq!(entry.plans[0], expected["id"].as_str().unwrap());
+        assert!((entry.at_s - expected["at_s"].as_f64().unwrap()).abs() < 1e-9);
+    }
 }
