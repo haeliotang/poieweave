@@ -81,6 +81,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II independent native reference executor | VERIFIED (SCOPED) | `audit/iccr2/phase10` |
 | ICCR-II firing/creation trace cross-check | VERIFIED (SCOPED) | `audit/iccr2/phase10` |
 | ICCR-II state-aware replanning -> native execution | VERIFIED (SCOPED) | `audit/iccr2/phase11` |
+| ICCR-II native net expansion accounting | VERIFIED (SCOPED) | `audit/iccr2/phase12` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

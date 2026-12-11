@@ -19,6 +19,7 @@ use poie_viability::engine::{
     rehydrate_created_assets, run_engine_with_repair_group, run_engine_with_repair_group_native, EngineOptions,
     ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
 };
+use poie_viability::native_expansion::{compare_native_expansion, summarize_native_run, NativeVerdict};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -1045,4 +1046,86 @@ fn capability_loss_replans_to_manual_route_and_executes_natively() {
     let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
     assert!(native.created_assets.iter().any(|asset| asset.kind == "press"));
     assert!(native.outcome.final_inventory.get("part").copied().unwrap_or(0.0) >= 1.0);
+}
+
+#[test]
+fn native_net_expansion_positive_zero_negative_accounting() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut stamp_part = recipe("stamp-part", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp_part.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press, stamp_part],
+        initial_inventory: BTreeMap::from([("ore".into(), 2.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("expansion-create".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let run = |processes: &[&str]| {
+        let tasks: Vec<ExplicitRepairTask> = processes
+            .iter()
+            .enumerate()
+            .map(|(index, process)| ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: process.to_string(),
+                duration_s: 10.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                steps: vec![],
+            })
+            .collect();
+        let group = ExplicitRepairGroup {
+            group_id: "expansion".into(),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        summarize_native_run(&native, &graph.initial_inventory, "part")
+    };
+    let baseline = run(&["smelt", "smelt"]);
+    let expanded = run(&["smelt", "smelt", "make-press", "stamp-part"]);
+    let positive = compare_native_expansion(&baseline, &expanded);
+    assert_eq!(positive.verdict, NativeVerdict::Positive, "positive: {positive:?}");
+    assert!(positive.output_delta >= 1.0);
+    let zero = compare_native_expansion(&baseline, &baseline);
+    assert_eq!(zero.verdict, NativeVerdict::Zero);
+    let negative = compare_native_expansion(&expanded, &baseline);
+    assert_eq!(negative.verdict, NativeVerdict::Negative);
 }

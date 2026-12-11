@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase12-claims/1",
+  "claims": [
+    {"id": "native_expansion_metrics", "status": "VERIFIED (SCOPED)"},
+    {"id": "native_positive_zero_negative_cases", "status": "VERIFIED (SCOPED)"},
+    {"id": "equipment_count_not_sufficient_for_positive", "status": "VERIFIED (SCOPED)"},
+    {"id": "construction_opportunity_maintenance_accounting", "status": "NOT ESTABLISHED"},
+    {"id": "poie_expansion_unified_integration", "status": "NOT ESTABLISHED"}
+  ]
+}
