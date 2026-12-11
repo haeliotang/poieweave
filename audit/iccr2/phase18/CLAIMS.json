@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase18-claims/1",
+  "claims": [
+    {"id": "long_run_positive_class", "status": "VERIFIED (SCOPED, 3 CYCLES)"},
+    {"id": "long_run_zero_class", "status": "VERIFIED (SCOPED, 3 CYCLES)"},
+    {"id": "long_run_negative_class", "status": "VERIFIED (SCOPED, 3 CYCLES)"},
+    {"id": "stochastic_failure_scarcity_replanning", "status": "NOT ESTABLISHED"},
+    {"id": "service_loss_during_construction", "status": "NOT ESTABLISHED"}
+  ]
+}

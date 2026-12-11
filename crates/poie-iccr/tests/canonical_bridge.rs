@@ -1306,3 +1306,109 @@ fn energy_ledger_matches_independent_reference_executor() {
         (native.outcome.final_inventory.get("electric-energy").copied().unwrap_or(-1.0) - expected_energy).abs() < 1e-9
     );
 }
+
+#[test]
+fn multi_cycle_expansion_positive_and_zero_classes() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut classic = recipe("stamp-classic", &[("steel", 1.0)], &[("part", 1.0)]);
+    classic.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let mut efficient = recipe("stamp-efficient", &[("steel", 0.5)], &[("part", 1.0)]);
+    efficient.requires_capabilities = BTreeSet::from(["stamp2".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press, classic, efficient],
+        initial_inventory: BTreeMap::from([("ore".into(), 15.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into(), "stamp2".into()],
+        capability_verification: BTreeMap::from([
+            ("stamp".to_string(), Verification::Verified),
+            ("stamp2".to_string(), Verification::Verified),
+        ]),
+        status_evidence: Some("expansion-create".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 36000.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let run = |processes: &[&str]| {
+        let tasks: Vec<ExplicitRepairTask> = processes
+            .iter()
+            .enumerate()
+            .map(|(index, process)| ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: process.to_string(),
+                duration_s: 1.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                steps: vec![],
+            })
+            .collect();
+        let group = ExplicitRepairGroup {
+            group_id: "long-run".into(),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        summarize_native_run(&native, &graph.initial_inventory, "part")
+    };
+    let mut baseline_group = Vec::new();
+    let mut positive_group = Vec::new();
+    let mut zero_group = Vec::new();
+    let mut negative_group = Vec::new();
+    for _ in 0..3 {
+        baseline_group.extend(["smelt"; 4]);
+        positive_group.extend(["smelt"; 4]);
+        baseline_group.extend(["stamp-classic"; 4]);
+        positive_group.push("make-press");
+        positive_group.extend(["stamp-efficient"; 6]);
+        zero_group.extend(["smelt"; 5]);
+        zero_group.push("make-press");
+        zero_group.extend(["stamp-classic"; 4]);
+        negative_group.extend(["smelt"; 4]);
+        negative_group.push("make-press");
+        negative_group.extend(["stamp-classic"; 2]);
+    }
+    let baseline = run(&baseline_group);
+    let positive = run(&positive_group);
+    let zero = run(&zero_group);
+    let negative = run(&negative_group);
+    let positive_report = compare_native_expansion(&baseline, &positive);
+    assert_eq!(positive_report.verdict, NativeVerdict::Positive, "{positive_report:?}");
+    assert!(positive_report.output_delta >= 6.0);
+    let zero_report = compare_native_expansion(&baseline, &zero);
+    assert_eq!(zero_report.verdict, NativeVerdict::Zero, "{zero_report:?}");
+    let negative_report = compare_native_expansion(&baseline, &negative);
+    assert_eq!(negative_report.verdict, NativeVerdict::Negative, "{negative_report:?}");
+}
