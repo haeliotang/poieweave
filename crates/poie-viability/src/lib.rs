@@ -43,6 +43,7 @@ pub mod material_plan;
 pub mod method;
 pub mod metrics;
 pub mod multi_objective;
+pub mod native_expansion;
 pub mod observer;
 pub mod query;
 pub mod recovery_apply;
