@@ -1412,3 +1412,165 @@ fn multi_cycle_expansion_positive_and_zero_classes() {
     let negative_report = compare_native_expansion(&baseline, &negative);
     assert_eq!(negative_report.verdict, NativeVerdict::Negative, "{negative_report:?}");
 }
+
+#[test]
+fn seeded_failure_and_scarcity_trigger_closed_loop_replanning() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut manual = recipe("make-press-manual", &[("steel", 2.0)], &[]);
+    manual.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut stamp_part = recipe("stamp-part", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp_part.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press, manual, stamp_part],
+        initial_inventory: BTreeMap::from([("ore".into(), 6.0)]),
+    };
+    let base_doc = doc_from_graph(&graph);
+    let mut assets = base_doc.assets.clone();
+    assets.retain(|asset| asset.id == "robot-m1" || asset.id == "bootstrap");
+    let creation = |_kind: &str| CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("closed-loop-create".into()),
+        verified_on_completion: true,
+    };
+    let mut inventory: BTreeMap<String, f64> = BTreeMap::from([("ore".into(), 6.0)]);
+    let mut seed: u64 = 0x1CC2_2026;
+    let mut created_total = 0usize;
+    let mut best_part = 0.0f64;
+    let mut post_failure_created = 0usize;
+    let mut post_failure_part = 0.0f64;
+    for cycle in 0..4 {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        let mut doc = base_doc.clone();
+        doc.lots = inventory
+            .iter()
+            .filter(|(_, amount)| **amount > 1e-9)
+            .enumerate()
+            .map(|(index, (resource, amount))| LotDoc {
+                id: format!("lot{index}"),
+                resource: resource.clone(),
+                quantity: quantity_for(resource, *amount),
+                quality: LotQuality::Accepted,
+                location: None,
+                evidence: None,
+            })
+            .collect();
+        doc.assets = assets.clone();
+        doc.processes[1].creates_assets = vec![creation("make-press")];
+        doc.processes[2].creates_assets = vec![creation("make-press-manual")];
+        let model = Model::from_doc(doc).expect("model");
+        let available_kind: BTreeSet<String> = assets
+            .iter()
+            .filter(|asset| asset.status == AssetStatus::Available)
+            .map(|asset| asset.kind.clone())
+            .collect();
+        let steps = plan_production_from(
+            &graph,
+            &BTreeMap::from([("part".to_string(), 1)]),
+            16,
+            Some(&inventory),
+            Some(&available_kind),
+        )
+        .expect("replanned");
+        let mut tasks = Vec::new();
+        for step in &steps {
+            for _ in 0..step.runs {
+                let index = tasks.len();
+                tasks.push(ExplicitRepairTask {
+                    task_id: format!("c{cycle}t{index}"),
+                    process: step.recipe.clone(),
+                    duration_s: 1.0,
+                    robot_alternatives: vec!["robot-m1".into()],
+                    requires: if index == 0 { vec![] } else { vec![format!("c{cycle}t{}", index - 1)] },
+                    steps: vec![],
+                });
+            }
+        }
+        let group = ExplicitRepairGroup {
+            group_id: format!("closed-loop-{cycle}"),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        // Seeded fault: only on cycle 0, time derived from the PRNG.
+        let fault_injected = cycle == 0;
+        let failures = if fault_injected {
+            let at_s = 0.5 + (seed % 3) as f64 * 0.1;
+            vec![poie_viability::survival::FailureEvent { at_s, asset: "bootstrap".into() }]
+        } else {
+            vec![]
+        };
+        let options = EngineOptions {
+            services: vec![],
+            horizon_s: 3600.0,
+            failures: failures.clone(),
+            resupplies: vec![],
+            resources: vec!["robot-m1".into()],
+            alternative_pool: vec![],
+            battery: None,
+            load_kw: 0.0,
+        };
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        created_total += native.created_assets.len();
+        if cycle > 0 {
+            post_failure_created += native.created_assets.len();
+            post_failure_part =
+                post_failure_part.max(native.outcome.final_inventory.get("part").copied().unwrap_or(0.0));
+        }
+        for asset in &native.created_assets {
+            assets.push(AssetDoc {
+                id: asset.id.clone(),
+                kind: asset.kind.clone(),
+                status: asset.status,
+                status_evidence: Some("closed-loop created".into()),
+                requires: vec![],
+                requires_any: vec![],
+                provides: asset.provides.clone(),
+                capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+                degraded: None,
+                description: String::new(),
+                capacity: 1,
+            });
+        }
+        if fault_injected {
+            for asset in assets.iter_mut() {
+                if asset.id == "bootstrap" {
+                    asset.status = AssetStatus::Failed;
+                }
+            }
+        }
+        for (resource, amount) in &native.outcome.final_inventory {
+            if matches!(resource.as_str(), "ore" | "steel") {
+                inventory.insert(resource.clone(), *amount);
+            }
+        }
+        best_part = best_part.max(native.outcome.final_inventory.get("part").copied().unwrap_or(0.0));
+        inventory.insert("part".into(), 0.0);
+    }
+    assert!(created_total >= 1, "closed loop must reproduce capability");
+    assert!(best_part >= 1.0, "closed loop must resume production after failure");
+    assert!(post_failure_created >= 1, "post-failure cycle must create replacement capability");
+    assert!(post_failure_part >= 1.0, "post-failure cycle must execute production");
+}
