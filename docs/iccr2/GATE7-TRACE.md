@@ -11,3 +11,6 @@ execution trace for the three-generation scenario on:
 
 Still not covered: per-task occupancy/release events, energy ledger equality,
 failure/repair traces, resource release timing, random graphs, mutants.
+
+Energy: process energy ledger and final electric-energy inventory are now
+cross-checked for the single-process reference scenario.

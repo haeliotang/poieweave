@@ -24,6 +24,7 @@ def main():
             providers.setdefault(capability, []).append(asset["id"])
     created = []
     firings = []
+    energy_j = 0.0
     now = 0.0
     for task_index, task in enumerate(scenario.get("tasks", [])):
         process = scenario["processes"][task["process"]]
@@ -42,11 +43,15 @@ def main():
                 used.append(occupied)
         for item in process.get("inputs", []):
             inventory[item["resource"]] = inventory.get(item["resource"], 0.0) - item["amount"]
+            if item["resource"] == "electric-energy":
+                energy_j += item["amount"]
             if inventory[item["resource"]] < -1e-9:
                 print(json.dumps({"error": f"insufficient:{item['resource']}"}))
                 return 1
         for item in process.get("outputs", []):
             inventory[item["resource"]] = inventory.get(item["resource"], 0.0) + item["amount"]
+            if item["resource"] == "electric-energy":
+                energy_j += item["amount"]
         for spec_index, creation in enumerate(process.get("creates", [])):
             for count_index in range(int(creation.get("count", 1))):
                 aid = f"created-{task['process']}-p{task_index}-s0-{spec_index}-{count_index}"
@@ -58,7 +63,7 @@ def main():
                 created.append({"id": aid, "kind": creation["kind"], "status": status, "parents": used, "at_s": now + float(task.get("duration_s", 0.0))})
         now += float(task.get("duration_s", 0.0))
         firings.append({"process": task["process"], "end_s": now})
-    print(json.dumps({"created": created, "inventory": inventory, "firings": firings, "error": None}, sort_keys=True))
+    print(json.dumps({"created": created, "inventory": inventory, "firings": firings, "energy_j": energy_j, "error": None}, sort_keys=True))
     return 0
 
 if __name__ == "__main__":
