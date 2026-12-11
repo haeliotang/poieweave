@@ -108,6 +108,10 @@ pub struct ModelDoc {
     pub asset_health: Vec<AssetHealthDoc>,
     #[serde(default, rename = "process_wear")]
     pub process_wear: Vec<ProcessWearDoc>,
+    #[serde(default, rename = "process_repair")]
+    pub process_repairs: Vec<ProcessRepairDoc>,
+    #[serde(default, rename = "process_scrap")]
+    pub process_scraps: Vec<ProcessScrapDoc>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -220,6 +224,26 @@ pub struct AssetHealthDoc {
 
 fn one_health() -> f64 {
     1.0
+}
+
+/// Optional process repair by equipment kind: Failed assets of the kind are
+/// transitioned to Available and their health restored.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProcessRepairDoc {
+    pub process: String,
+    pub kind: String,
+    #[serde(default = "one_health")]
+    pub restore_health: f64,
+}
+
+/// Optional process retirement by equipment kind: Failed/Unknown assets of the
+/// kind are removed from the canonical state.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProcessScrapDoc {
+    pub process: String,
+    pub kind: String,
 }
 
 /// Optional per-process asset wear applied once per completed step to the
@@ -457,6 +481,10 @@ pub struct Model {
     pub asset_health: BTreeMap<String, AssetHealth>,
     /// process id -> per-step health wear.
     pub process_wear: BTreeMap<String, f64>,
+    /// process id -> repair specifications by equipment kind.
+    pub process_repairs: BTreeMap<String, Vec<ProcessRepairDoc>>,
+    /// process id -> scrap specifications by equipment kind.
+    pub process_scraps: BTreeMap<String, Vec<ProcessScrapDoc>>,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -843,6 +871,26 @@ impl Model {
             process_wear.insert(entry.process.clone(), entry.per_use);
         }
 
+        let mut process_repairs: BTreeMap<String, Vec<ProcessRepairDoc>> = BTreeMap::new();
+        for entry in &doc.process_repairs {
+            if !process_ids.contains(&entry.process) {
+                bail!("process_repair names unknown process {:?}", entry.process);
+            }
+            check_slug("asset", &entry.kind)?;
+            if !(0.0..=1.0).contains(&entry.restore_health) {
+                bail!("process_repair {}: restore_health must be in [0,1]", entry.process);
+            }
+            process_repairs.entry(entry.process.clone()).or_default().push(entry.clone());
+        }
+        let mut process_scraps: BTreeMap<String, Vec<ProcessScrapDoc>> = BTreeMap::new();
+        for entry in &doc.process_scraps {
+            if !process_ids.contains(&entry.process) {
+                bail!("process_scrap names unknown process {:?}", entry.process);
+            }
+            check_slug("asset", &entry.kind)?;
+            process_scraps.entry(entry.process.clone()).or_default().push(entry.clone());
+        }
+
         Ok(Model {
             name: doc.name.clone(),
             doc,
@@ -859,6 +907,8 @@ impl Model {
             commissions,
             asset_health,
             process_wear,
+            process_repairs,
+            process_scraps,
         })
     }
 
