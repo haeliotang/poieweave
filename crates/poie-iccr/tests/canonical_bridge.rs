@@ -328,16 +328,19 @@ fn bridge_marks_unverified_equipment_without_capability() {
     assert!(graph.capability_set().contains("stamp"));
 }
 
-/// Known divergence, kept as a negative result: the canonical explicit-group
-/// scheduler does not itself enforce ICCR recipe capability requirements, so a
-/// graph without a verified provider still completes. ICCR capability gating
-/// must remain authoritative at the bridge/runtime layer.
+/// Native capability enforcement now blocks step execution when a required
+/// capability has no Available provider in the canonical state machine.
 #[test]
-fn canonical_engine_does_not_enforce_iccr_capability_requirements() {
+fn canonical_engine_enforces_capability_at_step_boundary() {
     let mut graph = graph();
     graph.equipment.clear();
     let outcome = run_graph(&graph);
-    assert!(matches!(outcome.termination, poie_viability::engine::EngineTermination::CompletedHorizon));
+    match outcome.termination {
+        poie_viability::engine::EngineTermination::Blocked(reason) => {
+            assert!(reason.contains("capability_missing"), "unexpected reason: {reason}");
+        }
+        other => panic!("expected capability block, got {other:?}"),
+    }
 }
 
 fn bridge_preflight(graph: &Hypergraph, required: &BTreeSet<String>) -> Result<(), String> {
@@ -492,4 +495,80 @@ fn native_commissioning_transitions_created_asset_to_available() {
     assert_eq!(native.created_assets.len(), 1);
     assert_eq!(native.commissioned_assets.len(), 1);
     assert_eq!(native.commissioned_assets[0].status, AssetStatus::Available);
+}
+
+#[test]
+fn newly_commissioned_asset_serves_a_later_native_task() {
+    let mut create = recipe("create-forge", &[("ore", 1.0)], &[("marker", 1.0)]);
+    create.requires_capabilities = BTreeSet::new();
+    let mut commission = recipe("commission-forge", &[("ore", 1.0)], &[("marker", 1.0)]);
+    commission.requires_capabilities = BTreeSet::new();
+    let mut use_forge = recipe("use-forge", &[("ore", 1.0)], &[("product", 1.0)]);
+    use_forge.requires_capabilities = BTreeSet::from(["forge".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "marker".into(), "product".into()]),
+        equipment_types: BTreeMap::new(),
+        equipment: vec![],
+        recipes: vec![create, commission, use_forge],
+        initial_inventory: BTreeMap::from([("ore".into(), 10.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[0].creates_assets = vec![CreatesAssetDoc {
+        kind: "forge-press".into(),
+        count: 1,
+        provides: vec!["forge".into()],
+        capability_verification: BTreeMap::from([("forge".to_string(), Verification::Verified)]),
+        status_evidence: Some("native-create".into()),
+    }];
+    doc.processes[1].commissions = vec!["forge-press".into()];
+
+    for process in &mut doc.processes {
+        process.occupies = vec!["robot-m1".into()];
+    }
+    let model = Model::from_doc(doc).expect("model");
+    let group = ExplicitRepairGroup {
+        group_id: "native-use".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![
+            ExplicitRepairTask {
+                task_id: "t0".into(),
+                process: "create-forge".into(),
+                duration_s: 10.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: vec![],
+                steps: vec![],
+            },
+            ExplicitRepairTask {
+                task_id: "t1".into(),
+                process: "commission-forge".into(),
+                duration_s: 10.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: vec!["t0".into()],
+                steps: vec![],
+            },
+            ExplicitRepairTask {
+                task_id: "t2".into(),
+                process: "use-forge".into(),
+                duration_s: 10.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: vec!["t1".into()],
+                steps: vec![],
+            },
+        ],
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("native run");
+    assert_eq!(native.created_assets.len(), 1);
+    assert_eq!(native.commissioned_assets.len(), 1);
+    assert!(native.outcome.final_inventory.get("product").copied().unwrap_or(0.0) >= 1.0);
 }
