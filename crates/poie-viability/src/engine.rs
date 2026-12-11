@@ -80,6 +80,7 @@ pub struct CreatedAsset {
     pub at_s: f64,
     pub status: AssetStatus,
     pub provides: Vec<String>,
+    pub parents: Vec<String>,
 }
 
 /// Native engine result: canonical outcome plus asset creation log.
@@ -1248,20 +1249,33 @@ fn usable_provider(model: &Model, asset: &Asset, capability: &str) -> bool {
     health.0 + 1e-9 >= health.1
 }
 
-fn enforce_step_capabilities(model: &Model, process: &Process) -> Result<(), String> {
+fn enforce_step_capabilities(model: &Model, process: &Process) -> Result<Vec<String>, String> {
     if !model.native_semantics {
-        return Ok(());
+        return Ok(Vec::new());
     }
+    let mut used = Vec::new();
     for capability in &process.requires_capabilities {
-        let provided = model.assets.values().any(|asset| usable_provider(model, asset, capability));
-        if !provided {
+        let mut providers: Vec<&Asset> =
+            model.assets.values().filter(|asset| usable_provider(model, asset, capability)).collect();
+        // Prefer the most recently created provider so reproduced equipment
+        // forms a lineage; deterministic by asset id.
+        providers.sort_by(|left, right| right.id.cmp(&left.id));
+        let Some(provider) = providers.into_iter().next() else {
             return Err(format!(
                 "capability_missing: process {} requires {capability:?} with no healthy Available provider",
                 process.id
             ));
+        };
+        if !used.contains(&provider.id) {
+            used.push(provider.id.clone());
         }
     }
-    Ok(())
+    for occupied in &process.occupies {
+        if model.assets.contains_key(occupied) && !used.contains(occupied) {
+            used.push(occupied.clone());
+        }
+    }
+    Ok(used)
 }
 
 fn apply_step_wear(model: &mut Model, process: &Process) {
@@ -1304,6 +1318,7 @@ fn create_assets_for_step(
     plan_index: usize,
     step_index: usize,
     at_s: f64,
+    parents: &[String],
     created: &mut Vec<CreatedAsset>,
 ) {
     if !model.native_semantics {
@@ -1339,6 +1354,7 @@ fn create_assets_for_step(
             }
             model.asset_health.insert(id.clone(), AssetHealth { health: 1.0, min_health: 0.0 });
             model.assets.insert(id.clone(), asset);
+            model.asset_lineage.insert(id.clone(), parents.to_vec());
             created.push(CreatedAsset {
                 id,
                 kind: spec.kind.clone(),
@@ -1348,6 +1364,7 @@ fn create_assets_for_step(
                 at_s,
                 status,
                 provides: spec.provides.clone(),
+                parents: parents.to_vec(),
             });
         }
     }
@@ -1376,6 +1393,7 @@ fn commission_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, co
             at_s,
             status: AssetStatus::Available,
             provides,
+            parents: Vec::new(),
         });
     }
 }
@@ -1405,6 +1423,7 @@ fn repair_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, lifecy
                 at_s,
                 status: AssetStatus::Available,
                 provides,
+                parents: Vec::new(),
             });
         }
     }
@@ -1438,6 +1457,7 @@ fn scrap_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, lifecyc
                 at_s,
                 status: AssetStatus::Failed,
                 provides: Vec::new(),
+                parents: Vec::new(),
             });
         }
     }
@@ -1466,7 +1486,7 @@ fn apply_all_step_materials(
             .find(|process| process.id == process_id)
             .cloned()
             .ok_or_else(|| format!("unknown process {process_id}"))?;
-        enforce_step_capabilities(model, &process)?;
+        let used_providers = enforce_step_capabilities(model, &process)?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
                 let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -1496,7 +1516,7 @@ fn apply_all_step_materials(
             *inventory.entry(flow.resource.clone()).or_insert(0.0) +=
                 flow.si * process.yield_fraction_for(&flow.resource);
         }
-        create_assets_for_step(model, &process_id, plan_index, step_index, 0.0, created);
+        create_assets_for_step(model, &process_id, plan_index, step_index, 0.0, &used_providers, created);
         commission_assets_for_step(model, &process_id, 0.0, commissioned);
         repair_assets_for_step(model, &process_id, 0.0, lifecycle);
         scrap_assets_for_step(model, &process_id, 0.0, lifecycle);
@@ -1538,7 +1558,7 @@ fn apply_due_step_materials(
             .find(|process| process.id == process_id)
             .cloned()
             .ok_or_else(|| format!("unknown process {process_id}"))?;
-        enforce_step_capabilities(model, &process)?;
+        let used_providers = enforce_step_capabilities(model, &process)?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
                 let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -1568,7 +1588,7 @@ fn apply_due_step_materials(
             *inventory.entry(flow.resource.clone()).or_insert(0.0) +=
                 flow.si * process.yield_fraction_for(&flow.resource);
         }
-        create_assets_for_step(model, &process_id, plan_index, step_index, now_s, created);
+        create_assets_for_step(model, &process_id, plan_index, step_index, now_s, &used_providers, created);
         commission_assets_for_step(model, &process_id, now_s, commissioned);
         repair_assets_for_step(model, &process_id, now_s, lifecycle);
         scrap_assets_for_step(model, &process_id, now_s, lifecycle);
