@@ -206,6 +206,9 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
         services: vec![],
         asset_health: vec![],
         process_wear: vec![],
+        process_repairs: vec![],
+        process_scraps: vec![],
+        native_semantics: true,
     }
 }
 
@@ -601,4 +604,56 @@ fn asset_health_wear_blocks_later_capability_use() {
         }
         other => panic!("expected health-driven capability block, got {other:?}"),
     }
+}
+
+#[test]
+fn native_repair_restores_failed_asset_and_capability() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.assets[0].status = AssetStatus::Failed;
+    doc.processes[0].requires_capabilities.clear();
+    doc.process_repairs = vec![poie_ontology::model::ProcessRepairDoc {
+        process: "make-steel-0".into(),
+        kind: "press".into(),
+        restore_health: 1.0,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(native.lifecycle_assets.iter().any(|asset| asset.status == AssetStatus::Available));
+}
+
+#[test]
+fn native_scrap_removes_failed_asset_and_capability() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.assets[0].status = AssetStatus::Failed;
+    doc.processes[0].requires_capabilities.clear();
+    doc.process_scraps =
+        vec![poie_ontology::model::ProcessScrapDoc { process: "make-steel-0".into(), kind: "press".into() }];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(native.lifecycle_assets.iter().any(|asset| asset.status == AssetStatus::Failed));
+    assert!(matches!(native.outcome.termination, poie_viability::engine::EngineTermination::Blocked(_)));
 }
