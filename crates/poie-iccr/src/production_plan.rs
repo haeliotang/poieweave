@@ -38,7 +38,12 @@ struct Planner<'a> {
 }
 
 impl<'a> Planner<'a> {
-    fn new(graph: &'a Hypergraph, limit: u64) -> Self {
+    fn new(
+        graph: &'a Hypergraph,
+        limit: u64,
+        inventory_override: Option<&BTreeMap<String, f64>>,
+        equipment_override: Option<&BTreeSet<String>>,
+    ) -> Self {
         let mut producers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         let mut equipment_producers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for (index, recipe) in graph.recipes.iter().enumerate() {
@@ -50,18 +55,27 @@ impl<'a> Planner<'a> {
             }
         }
         let mut inventory = BTreeMap::new();
-        for (resource, amount) in &graph.initial_inventory {
+        let inventory_source = inventory_override.unwrap_or(&graph.initial_inventory);
+        for (resource, amount) in inventory_source {
             if *amount >= 0.0 && (*amount - amount.round()).abs() < 1e-9 {
                 inventory.insert(resource.clone(), amount.round() as u64);
             }
         }
-        let capabilities = graph.capability_set();
-        let equipment: BTreeSet<String> = graph
-            .equipment
-            .iter()
-            .filter(|item| graph.equipment_available(&item.kind))
-            .map(|item| item.kind.clone())
-            .collect();
+        let equipment: BTreeSet<String> = match equipment_override {
+            Some(override_equipment) => override_equipment.clone(),
+            None => graph
+                .equipment
+                .iter()
+                .filter(|item| graph.equipment_available(&item.kind))
+                .map(|item| item.kind.clone())
+                .collect(),
+        };
+        let mut capabilities = BTreeSet::new();
+        for kind in &equipment {
+            if let Some(definition) = graph.equipment_types.get(kind) {
+                capabilities.extend(definition.capabilities.iter().cloned());
+            }
+        }
         Self {
             graph,
             inventory,
@@ -107,13 +121,18 @@ impl<'a> Planner<'a> {
         let candidates = self.equipment_producers.get(kind).cloned().unwrap_or_default();
         for index in candidates {
             let recipe = self.graph.recipes[index].clone();
-            if self.ensure_recipe(&recipe)? {
-                self.equipment.insert(kind.to_string());
-                if let Some(definition) = self.graph.equipment_types.get(kind) {
-                    self.capabilities.extend(definition.capabilities.iter().cloned());
+            match self.ensure_recipe(&recipe) {
+                Ok(true) => {
+                    self.equipment.insert(kind.to_string());
+                    if let Some(definition) = self.graph.equipment_types.get(kind) {
+                        self.capabilities.extend(definition.capabilities.iter().cloned());
+                    }
+                    self.visiting.remove(&format!("equipment:{kind}"));
+                    return Ok(());
                 }
-                self.visiting.remove(&format!("equipment:{kind}"));
-                return Ok(());
+                Ok(false) => continue,
+                Err(PlanError::SearchLimit { steps }) => return Err(PlanError::SearchLimit { steps }),
+                Err(_) => continue,
             }
         }
         Err(PlanError::Unreachable(format!("equipment:{kind}")))
@@ -243,7 +262,19 @@ pub fn plan_production(
     target: &BTreeMap<String, u64>,
     max_steps: u64,
 ) -> Result<Vec<PlannedStep>, PlanError> {
-    let mut planner = Planner::new(graph, max_steps);
+    plan_production_from(graph, target, max_steps, None, None)
+}
+
+/// Replans from an explicit current state (remaining inventory and available
+/// equipment kinds) after a disruption.
+pub fn plan_production_from(
+    graph: &Hypergraph,
+    target: &BTreeMap<String, u64>,
+    max_steps: u64,
+    inventory: Option<&BTreeMap<String, f64>>,
+    equipment: Option<&BTreeSet<String>>,
+) -> Result<Vec<PlannedStep>, PlanError> {
+    let mut planner = Planner::new(graph, max_steps, inventory, equipment);
     for (resource, need) in target {
         planner.ensure_resource(resource, *need)?;
     }
@@ -346,5 +377,73 @@ mod tests {
             plan_production(&graph, &BTreeMap::from([("r2".to_string(), 1)]), 1),
             Err(PlanError::SearchLimit { .. })
         ));
+    }
+}
+
+#[cfg(test)]
+mod replan_tests {
+    use super::*;
+    use crate::model::{EquipmentInstance, EquipmentType, Quantity, Recipe};
+    use std::collections::{BTreeMap, BTreeSet};
+
+    fn recipe(id: &str, inputs: &[(&str, f64)], outputs: &[(&str, f64)]) -> Recipe {
+        Recipe {
+            id: id.into(),
+            inputs: inputs.iter().map(|(r, a)| Quantity { resource: r.to_string(), amount: *a }).collect(),
+            outputs: outputs.iter().map(|(r, a)| Quantity { resource: r.to_string(), amount: *a }).collect(),
+            outputs_equipment: vec![],
+            requires_capabilities: BTreeSet::new(),
+            requires_equipment: vec![],
+            duration_s: 1.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        }
+    }
+
+    fn graph(press_available: bool) -> Hypergraph {
+        let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+        make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+        make_press.outputs_equipment =
+            vec![crate::model::AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+        let mut manual = recipe("make-press-manual", &[("steel", 2.0)], &[]);
+        manual.outputs_equipment =
+            vec![crate::model::AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+        let mut stamp_part = recipe("stamp-part", &[("steel", 1.0)], &[("part", 1.0)]);
+        stamp_part.requires_capabilities = BTreeSet::from(["stamp".into()]);
+        Hypergraph {
+            resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+            equipment_types: BTreeMap::from([(
+                "press".to_string(),
+                EquipmentType {
+                    id: "press".into(),
+                    capabilities: BTreeSet::from(["stamp".into()]),
+                    initial_health: 1.0,
+                    min_health: 0.2,
+                    wear_per_use: 0.0,
+                },
+            )]),
+            equipment: if press_available {
+                vec![EquipmentInstance { id: "press-1".into(), kind: "press".into(), health: 1.0, verified: true }]
+            } else {
+                vec![]
+            },
+            recipes: vec![recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]), make_press, manual, stamp_part],
+            initial_inventory: BTreeMap::from([("ore".into(), 8.0)]),
+        }
+    }
+
+    #[test]
+    fn after_capability_loss_planner_chooses_alternative_route() {
+        let target = BTreeMap::from([("part".to_string(), 1u64)]);
+        let normal = plan_production(&graph(true), &target, 16).unwrap();
+        assert!(!normal.iter().any(|step| step.recipe == "make-press-manual"));
+
+        let inventory = BTreeMap::from([("ore".to_string(), 8.0)]);
+        let no_equipment = BTreeSet::new();
+        let replanned =
+            plan_production_from(&graph(false), &target, 16, Some(&inventory), Some(&no_equipment)).unwrap();
+        assert!(replanned.iter().any(|step| step.recipe == "make-press-manual"), "replanned: {replanned:?}");
+        assert!(!replanned.iter().any(|step| step.recipe == "make-press"));
     }
 }

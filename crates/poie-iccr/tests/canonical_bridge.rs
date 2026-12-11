@@ -7,7 +7,7 @@
 
 use poie_iccr::closure::closure;
 use poie_iccr::model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe};
-use poie_iccr::production_plan::plan_production;
+use poie_iccr::production_plan::{plan_production, plan_production_from};
 use poie_iccr::reproduction::{initial_state, run_cycles};
 use poie_ontology::graph::Goal;
 use poie_ontology::model::{
@@ -960,4 +960,89 @@ fn canonical_native_run_matches_independent_reference_executor() {
         assert_eq!(entry.plans[0], expected["id"].as_str().unwrap());
         assert!((entry.at_s - expected["at_s"].as_f64().unwrap()).abs() < 1e-9);
     }
+}
+
+#[test]
+fn capability_loss_replans_to_manual_route_and_executes_natively() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut manual = recipe("make-press-manual", &[("steel", 2.0)], &[]);
+    manual.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut stamp_part = recipe("stamp-part", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp_part.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![],
+        recipes: vec![smelt, make_press, manual, stamp_part],
+        initial_inventory: BTreeMap::from([("ore".into(), 8.0)]),
+    };
+    let inventory = BTreeMap::from([("ore".to_string(), 8.0)]);
+    let no_equipment = BTreeSet::new();
+    let steps = plan_production_from(
+        &graph,
+        &BTreeMap::from([("part".to_string(), 1)]),
+        16,
+        Some(&inventory),
+        Some(&no_equipment),
+    )
+    .expect("replanned");
+    assert!(steps.iter().any(|step| step.recipe == "make-press-manual"));
+    let mut doc = doc_from_graph(&graph);
+    for (index, recipe_id) in [(1usize, "make-press"), (2usize, "make-press-manual")] {
+        let _ = recipe_id;
+        doc.processes[index].creates_assets = vec![CreatesAssetDoc {
+            kind: "press".into(),
+            count: 1,
+            provides: vec!["stamp".into()],
+            capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+            status_evidence: Some("replan-create".into()),
+            verified_on_completion: true,
+        }];
+    }
+    let model = Model::from_doc(doc).expect("model");
+    let mut tasks = Vec::new();
+    for step in &steps {
+        for _ in 0..step.runs {
+            let index = tasks.len();
+            tasks.push(ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: step.recipe.clone(),
+                duration_s: 10.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                steps: vec![],
+            });
+        }
+    }
+    let group = ExplicitRepairGroup {
+        group_id: "replanned".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(native.created_assets.iter().any(|asset| asset.kind == "press"));
+    assert!(native.outcome.final_inventory.get("part").copied().unwrap_or(0.0) >= 1.0);
 }
