@@ -202,6 +202,33 @@ pub struct YieldSpec {
     pub reject: String,
 }
 
+/// Native asset creation performed by a process. The engine creates a fresh
+/// asset identity at step completion; until commissioning the asset status is
+/// `Unknown` and it grants no usable capability.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CreatesAssetDoc {
+    pub kind: String,
+    #[serde(default = "one_capacity")]
+    pub count: u32,
+    #[serde(default)]
+    pub provides: Vec<String>,
+    #[serde(default)]
+    pub capability_verification: BTreeMap<String, Verification>,
+    #[serde(default)]
+    pub status_evidence: Option<String>,
+}
+
+/// Normalized native creation specification stored on the model.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CreatedAssetSpec {
+    pub kind: String,
+    pub count: u32,
+    pub provides: Vec<String>,
+    pub capability_verification: BTreeMap<String, Verification>,
+    pub status_evidence: Option<String>,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProcessDoc {
@@ -218,6 +245,8 @@ pub struct ProcessDoc {
     pub requires_capabilities: Vec<String>,
     #[serde(default)]
     pub restores: Vec<String>,
+    #[serde(default, rename = "creates_asset")]
+    pub creates_assets: Vec<CreatesAssetDoc>,
     pub duration: Option<String>,
     pub verification: Verification,
     pub asset_mass_change: Option<String>,
@@ -381,6 +410,8 @@ pub struct Model {
     pub providers: BTreeMap<String, Vec<String>>,
     /// process id -> mass check result.
     pub mass_balance: BTreeMap<String, MassBalance>,
+    /// process id -> native asset creation specifications.
+    pub asset_creations: BTreeMap<String, Vec<CreatedAssetSpec>>,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -699,6 +730,39 @@ impl Model {
             }
         }
 
+        let mut asset_creations: BTreeMap<String, Vec<CreatedAssetSpec>> = BTreeMap::new();
+        for p in &doc.processes {
+            if p.creates_assets.is_empty() {
+                continue;
+            }
+            let mut specs = Vec::new();
+            for creation in &p.creates_assets {
+                check_slug("asset", &creation.kind)?;
+                if creation.count == 0 {
+                    bail!("process {}: creates_asset count must be at least 1", p.id);
+                }
+                for capability in &creation.provides {
+                    check_slug("capability", capability)?;
+                }
+                for capability in creation.capability_verification.keys() {
+                    if !creation.provides.contains(capability) {
+                        bail!(
+                            "process {}: creates_asset capability_verification names {capability:?} not in provides",
+                            p.id
+                        );
+                    }
+                }
+                specs.push(CreatedAssetSpec {
+                    kind: creation.kind.clone(),
+                    count: creation.count,
+                    provides: creation.provides.clone(),
+                    capability_verification: creation.capability_verification.clone(),
+                    status_evidence: creation.status_evidence.clone(),
+                });
+            }
+            asset_creations.insert(p.id.clone(), specs);
+        }
+
         Ok(Model {
             name: doc.name.clone(),
             doc,
@@ -711,6 +775,7 @@ impl Model {
             restorers,
             providers,
             mass_balance,
+            asset_creations,
         })
     }
 
@@ -1384,6 +1449,42 @@ verification = "demonstrated"
         assert!(!declared.contains(&"pump-p1"), "pump-p1 cites obs/vibration-p1-0031");
         assert_eq!(m.assets["pump-p1"].status_evidence.as_deref(), Some("obs/vibration-p1-0031"));
     }
+    #[test]
+    fn native_asset_creation_is_normalized() {
+        let text = r#"
+schema = "poie.physical-ontology/0.3"
+name = "creation-model"
+[[resource]]
+id = "ore"
+unit = "item"
+[[resource]]
+id = "marker"
+unit = "item"
+[[asset]]
+id = "press-1"
+kind = "press"
+status = "available"
+provides = ["stamp"]
+[[process]]
+id = "make-press"
+verification = "demonstrated"
+requires_capabilities = ["stamp"]
+outputs = [{ resource = "marker", quantity = "1 item" }]
+[[process.creates_asset]]
+kind = "press"
+count = 1
+provides = ["stamp"]
+[process.creates_asset.capability_verification]
+stamp = "verified"
+"#;
+        let doc: ModelDoc = toml::from_str(text).unwrap();
+        let model = Model::from_doc(doc).unwrap();
+        let creations = &model.asset_creations["make-press"];
+        assert_eq!(creations.len(), 1);
+        assert_eq!(creations[0].kind, "press");
+        assert_eq!(creations[0].provides, vec!["stamp"]);
+    }
+
     #[test]
     fn added_process_updates_producer_index() {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/base-01/model.toml");

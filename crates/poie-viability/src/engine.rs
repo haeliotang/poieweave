@@ -69,6 +69,26 @@ pub struct EngineOutcome {
     pub energy_ledger: crate::energy_decomposition::EnergyLedger,
 }
 
+/// One natively created asset recorded by the engine transaction.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CreatedAsset {
+    pub id: String,
+    pub kind: String,
+    pub process: String,
+    pub plan_index: usize,
+    pub step_index: usize,
+    pub at_s: f64,
+    pub status: AssetStatus,
+    pub provides: Vec<String>,
+}
+
+/// Native engine result: canonical outcome plus asset creation log.
+#[derive(Clone, Debug)]
+pub struct NativeEngineOutcome {
+    pub outcome: EngineOutcome,
+    pub created_assets: Vec<CreatedAsset>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ObservationPhase {
     Before,
@@ -1215,11 +1235,60 @@ fn start_repair(
     })
 }
 
+fn create_assets_for_step(
+    model: &mut Model,
+    process_id: &str,
+    plan_index: usize,
+    step_index: usize,
+    at_s: f64,
+    created: &mut Vec<CreatedAsset>,
+) {
+    let Some(specs) = model.asset_creations.get(process_id).cloned() else { return };
+    for (spec_index, spec) in specs.into_iter().enumerate() {
+        for count_index in 0..spec.count {
+            let id = format!("created-{process_id}-p{plan_index}-s{step_index}-{spec_index}-{count_index}");
+            if model.assets.contains_key(&id) {
+                continue;
+            }
+            let asset = crate::engine::Asset {
+                id: id.clone(),
+                kind: spec.kind.clone(),
+                status: AssetStatus::Unknown,
+                status_evidence: spec
+                    .status_evidence
+                    .clone()
+                    .or_else(|| Some(format!("created by process {process_id}"))),
+                requires: Vec::new(),
+                requires_any: Vec::new(),
+                provides: spec.provides.clone(),
+                capability_verification: spec.capability_verification.clone(),
+                degraded: None,
+                capacity: 1,
+            };
+            for capability in &asset.provides {
+                model.providers.entry(capability.clone()).or_default().push(id.clone());
+            }
+            model.assets.insert(id.clone(), asset);
+            created.push(CreatedAsset {
+                id,
+                kind: spec.kind.clone(),
+                process: process_id.to_string(),
+                plan_index,
+                step_index,
+                at_s,
+                status: AssetStatus::Unknown,
+                provides: spec.provides.clone(),
+            });
+        }
+    }
+}
+
 fn apply_all_step_materials(
-    model: &Model,
+    model: &mut Model,
     inventory: &mut BTreeMap<String, f64>,
     repair: &mut RunningRepair,
     energy_ledger: &mut crate::energy_decomposition::EnergyLedger,
+    created: &mut Vec<CreatedAsset>,
 ) -> Result<(), String> {
     let due: Vec<(usize, usize, String)> = repair
         .task_resources
@@ -1262,17 +1331,19 @@ fn apply_all_step_materials(
             *inventory.entry(flow.resource.clone()).or_insert(0.0) +=
                 flow.si * process.yield_fraction_for(&flow.resource);
         }
+        create_assets_for_step(model, &process_id, plan_index, step_index, 0.0, created);
         repair.applied_steps.insert((plan_index, step_index));
     }
     Ok(())
 }
 
 fn apply_due_step_materials(
-    model: &Model,
+    model: &mut Model,
     inventory: &mut BTreeMap<String, f64>,
     repair: &mut RunningRepair,
     now_s: f64,
     energy_ledger: &mut crate::energy_decomposition::EnergyLedger,
+    created: &mut Vec<CreatedAsset>,
 ) -> Result<(), String> {
     if !repair.step_material {
         return Ok(());
@@ -1323,6 +1394,7 @@ fn apply_due_step_materials(
             *inventory.entry(flow.resource.clone()).or_insert(0.0) +=
                 flow.si * process.yield_fraction_for(&flow.resource);
         }
+        create_assets_for_step(model, &process_id, plan_index, step_index, now_s, created);
         repair.applied_steps.insert((plan_index, step_index));
     }
     Ok(())
@@ -1557,7 +1629,8 @@ fn plan_summary(plans: &[Plan]) -> Vec<String> {
 
 /// Runs the canonical kernel.
 pub fn run_engine(model: &Model, options: &EngineOptions<'_>) -> Result<EngineOutcome, EngineError> {
-    run_engine_inner(model, options, None, None)
+    let mut created = Vec::new();
+    run_engine_inner(model, options, None, None, &mut created)
 }
 
 /// Runs the canonical kernel with one explicit multi-task repair group while
@@ -1567,7 +1640,20 @@ pub fn run_engine_with_repair_group(
     options: &EngineOptions<'_>,
     group: &ExplicitRepairGroup,
 ) -> Result<EngineOutcome, EngineError> {
-    run_engine_inner(model, options, Some(group), None)
+    let mut created = Vec::new();
+    run_engine_inner(model, options, Some(group), None, &mut created)
+}
+
+/// Native execution entry point: returns the canonical outcome plus every
+/// natively created asset transaction.
+pub fn run_engine_with_repair_group_native(
+    model: &Model,
+    options: &EngineOptions<'_>,
+    group: &ExplicitRepairGroup,
+) -> Result<NativeEngineOutcome, EngineError> {
+    let mut created_assets = Vec::new();
+    let outcome = run_engine_inner(model, options, Some(group), None, &mut created_assets)?;
+    Ok(NativeEngineOutcome { outcome, created_assets })
 }
 
 pub fn run_engine_with_repair_group_event_observed(
@@ -1576,7 +1662,8 @@ pub fn run_engine_with_repair_group_event_observed(
     group: &ExplicitRepairGroup,
 ) -> Result<EventObservedOutcome, EngineError> {
     let guard = EventGuard::install()?;
-    let outcome = run_engine_inner(model, options, Some(group), None);
+    let mut created = Vec::new();
+    let outcome = run_engine_inner(model, options, Some(group), None, &mut created);
     let events = EVENT_COLLECTOR.with(|cell| cell.borrow_mut().take()).unwrap_or_default();
     drop(guard);
     outcome.map(|outcome| EventObservedOutcome { outcome, events })
@@ -1605,7 +1692,8 @@ pub fn run_engine_with_repair_group_to_checkpoint(
     execution_id: &str,
 ) -> Result<(EngineOutcome, Option<RepairCheckpoint>), EngineError> {
     let mut checkpoint = None;
-    let outcome = run_engine_inner(model, options, Some(group), Some((execution_id, &mut checkpoint)))?;
+    let mut created = Vec::new();
+    let outcome = run_engine_inner(model, options, Some(group), Some((execution_id, &mut checkpoint)), &mut created)?;
     Ok((outcome, checkpoint))
 }
 
@@ -2209,9 +2297,13 @@ fn resume_engine_with_authorization_inner(
         });
     }
     let mut resume_energy_ledger = crate::energy_decomposition::EnergyLedger::default();
-    if let Err(reason) =
-        apply_all_step_materials(&current, &mut committed_inventory, &mut running, &mut resume_energy_ledger)
-    {
+    if let Err(reason) = apply_all_step_materials(
+        &mut current,
+        &mut committed_inventory,
+        &mut running,
+        &mut resume_energy_ledger,
+        &mut Vec::new(),
+    ) {
         return Ok(EngineOutcome {
             energy_ledger: Default::default(),
             termination: EngineTermination::Blocked(format!("replan_commit_failed: {reason}")),
@@ -2388,6 +2480,7 @@ fn run_engine_inner(
     options: &EngineOptions<'_>,
     explicit_group: Option<&ExplicitRepairGroup>,
     mut capture: Option<(&str, &mut Option<RepairCheckpoint>)>,
+    created_assets: &mut Vec<CreatedAsset>,
 ) -> Result<EngineOutcome, EngineError> {
     let mut services: Vec<&Service> = Vec::new();
     for service_id in &options.services {
@@ -2660,9 +2753,14 @@ fn run_engine_inner(
             }
         }
         if let Some(repair) = running.as_mut() {
-            if let Err(reason) =
-                apply_due_step_materials(&current, &mut inventory, repair, clock.now_s(), &mut energy_ledger)
-            {
+            if let Err(reason) = apply_due_step_materials(
+                &mut current,
+                &mut inventory,
+                repair,
+                clock.now_s(),
+                &mut energy_ledger,
+                created_assets,
+            ) {
                 return Ok(EngineOutcome {
                     energy_ledger: Default::default(),
                     termination: EngineTermination::Blocked(reason),

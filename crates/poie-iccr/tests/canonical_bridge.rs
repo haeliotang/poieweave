@@ -10,12 +10,13 @@ use poie_iccr::model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph
 use poie_iccr::reproduction::{initial_state, run_cycles};
 use poie_ontology::graph::Goal;
 use poie_ontology::model::{
-    AssetDoc, AssetStatus, FlowDoc, LotDoc, LotQuality, Model, ModelDoc, ProcessDoc, ResourceDoc, Verification,
-    MODEL_SCHEMA,
+    AssetDoc, AssetStatus, CreatesAssetDoc, FlowDoc, LotDoc, LotQuality, Model, ModelDoc, ProcessDoc, ResourceDoc,
+    Verification, MODEL_SCHEMA,
 };
 use poie_plan::{plan, PlanningGoal, PlanningRequest};
 use poie_viability::engine::{
-    run_engine_with_repair_group, EngineOptions, ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
+    run_engine_with_repair_group, run_engine_with_repair_group_native, EngineOptions, ExplicitRepairGroup,
+    ExplicitRepairTask, RepairLifecycleMode,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -184,6 +185,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
                 occupies: vec!["robot-m1".into()],
                 requires_capabilities: recipe.requires_capabilities.iter().cloned().collect(),
                 restores: vec![],
+                creates_assets: vec![],
                 duration: Some(format!("{} s", recipe.duration_s)),
                 verification: Verification::Demonstrated,
                 asset_mass_change: None,
@@ -397,4 +399,35 @@ fn canonical_outcome_requires_adapter_post_sync() {
     assert_eq!(state.equipment.len(), 1);
     let (_, created) = apply_outcome(&graph, &outcome.final_inventory);
     assert!(created.iter().any(|instance| instance.verified));
+}
+
+#[test]
+fn native_asset_creation_transaction_records_identity_and_status() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("native-step-create".into()),
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("native run");
+    assert_eq!(native.created_assets.len(), 1);
+    assert!(native.created_assets[0].id.starts_with("created-"));
+    assert_eq!(native.created_assets[0].kind, "press");
+    assert_eq!(native.created_assets[0].status, AssetStatus::Unknown);
+    assert!(native.outcome.final_inventory.get("steel").copied().unwrap_or(0.0) >= 0.0);
 }
