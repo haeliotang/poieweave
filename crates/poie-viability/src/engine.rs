@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
-use poie_ontology::model::{Asset, AssetStatus, Model, Service};
+use poie_ontology::model::{Asset, AssetStatus, Model, Process, Service};
 
 use crate::clock::EventClock;
 use crate::closure::{analyze, ClosureOutcome, Plan, Step, StepAction};
@@ -1236,6 +1236,24 @@ fn start_repair(
     })
 }
 
+/// Native capability enforcement at the step transaction boundary: every
+/// required capability must be provided by an `Available` asset. This runs in
+/// the execution state machine, not only in planner/preflight.
+fn enforce_step_capabilities(model: &Model, process: &Process) -> Result<(), String> {
+    for capability in &process.requires_capabilities {
+        let provided = model.assets.values().any(|asset| {
+            asset.status == AssetStatus::Available && asset.provides.iter().any(|item| item == capability)
+        });
+        if !provided {
+            return Err(format!(
+                "capability_missing: process {} requires {capability:?} with no Available provider",
+                process.id
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn create_assets_for_step(
     model: &mut Model,
     process_id: &str,
@@ -1328,6 +1346,7 @@ fn apply_all_step_materials(
             .iter()
             .find(|process| process.id == process_id)
             .ok_or_else(|| format!("unknown process {process_id}"))?;
+        enforce_step_capabilities(model, process)?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
                 let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -1393,6 +1412,7 @@ fn apply_due_step_materials(
             .iter()
             .find(|process| process.id == process_id)
             .ok_or_else(|| format!("unknown process {process_id}"))?;
+        enforce_step_capabilities(model, process)?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
                 let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);

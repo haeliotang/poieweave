@@ -1,0 +1,11 @@
+{
+  "schema": "poie.iccr2-phase4-claims/1",
+  "claims": [
+    {"id": "step_boundary_capability_enforcement", "status": "VERIFIED (SCOPED)"},
+    {"id": "execution_path_enforcement_main_and_resume", "status": "VERIFIED (SCOPED)"},
+    {"id": "newly_commissioned_asset_used_by_later_task", "status": "VERIFIED (SCOPED)"},
+    {"id": "task_start_capability_enforcement", "status": "NOT ESTABLISHED"},
+    {"id": "capacity_health_quality_authorization_enforcement", "status": "NOT ESTABLISHED"},
+    {"id": "capability_loss_cancellation_replanning", "status": "NOT ESTABLISHED"}
+  ]
+}
