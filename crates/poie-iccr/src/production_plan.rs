@@ -1,0 +1,350 @@
+// SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Gate 3 slice: recursive production planning from a resource target.
+//!
+//! The planner recursively expands recipe inputs and equipment capabilities,
+//! detects unsupported cycles, and returns a post-order firing list. It is a
+//! deterministic first-feasible planner, not an optimiser; `SearchLimit` is
+//! never reported as infeasibility.
+
+use crate::model::{Hypergraph, Recipe};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlannedStep {
+    pub recipe: String,
+    pub runs: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PlanError {
+    Unreachable(String),
+    Cycle(String),
+    SearchLimit { steps: u64 },
+}
+
+struct Planner<'a> {
+    graph: &'a Hypergraph,
+    inventory: BTreeMap<String, u64>,
+    remaining: BTreeMap<String, u64>,
+    producers: BTreeMap<String, Vec<usize>>,
+    equipment_producers: BTreeMap<String, Vec<usize>>,
+    capabilities: BTreeSet<String>,
+    equipment: BTreeSet<String>,
+    visiting: BTreeSet<String>,
+    steps: Vec<PlannedStep>,
+    limit: u64,
+}
+
+impl<'a> Planner<'a> {
+    fn new(graph: &'a Hypergraph, limit: u64) -> Self {
+        let mut producers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        let mut equipment_producers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        for (index, recipe) in graph.recipes.iter().enumerate() {
+            for output in &recipe.outputs {
+                producers.entry(output.resource.clone()).or_default().push(index);
+            }
+            for output in &recipe.outputs_equipment {
+                equipment_producers.entry(output.kind.clone()).or_default().push(index);
+            }
+        }
+        let mut inventory = BTreeMap::new();
+        for (resource, amount) in &graph.initial_inventory {
+            if *amount >= 0.0 && (*amount - amount.round()).abs() < 1e-9 {
+                inventory.insert(resource.clone(), amount.round() as u64);
+            }
+        }
+        let capabilities = graph.capability_set();
+        let equipment: BTreeSet<String> = graph
+            .equipment
+            .iter()
+            .filter(|item| graph.equipment_available(&item.kind))
+            .map(|item| item.kind.clone())
+            .collect();
+        Self {
+            graph,
+            inventory,
+            remaining: BTreeMap::new(),
+            producers,
+            equipment_producers,
+            capabilities,
+            equipment,
+            visiting: BTreeSet::new(),
+            steps: Vec::new(),
+            limit,
+        }
+    }
+
+    fn push_step(&mut self, recipe: &Recipe, runs: u64) -> bool {
+        if self.steps.len() as u64 >= self.limit {
+            return false;
+        }
+        if let Some(step) = self.steps.iter_mut().find(|step| step.recipe == recipe.id) {
+            step.runs += runs;
+        } else {
+            self.steps.push(PlannedStep { recipe: recipe.id.clone(), runs });
+        }
+        for output in recipe.outputs.iter().chain(recipe.waste.iter()) {
+            *self.remaining.entry(output.resource.clone()).or_insert(0) += (output.amount * runs as f64).round() as u64;
+        }
+        for output in &recipe.outputs_equipment {
+            self.equipment.insert(output.kind.clone());
+            if let Some(kind) = self.graph.equipment_types.get(&output.kind) {
+                self.capabilities.extend(kind.capabilities.iter().cloned());
+            }
+        }
+        true
+    }
+
+    fn ensure_equipment(&mut self, kind: &str) -> Result<(), PlanError> {
+        if self.equipment.contains(kind) {
+            return Ok(());
+        }
+        if !self.visiting.insert(format!("equipment:{kind}")) {
+            return Err(PlanError::Cycle(kind.to_string()));
+        }
+        let candidates = self.equipment_producers.get(kind).cloned().unwrap_or_default();
+        for index in candidates {
+            let recipe = self.graph.recipes[index].clone();
+            if self.ensure_recipe(&recipe)? {
+                self.equipment.insert(kind.to_string());
+                if let Some(definition) = self.graph.equipment_types.get(kind) {
+                    self.capabilities.extend(definition.capabilities.iter().cloned());
+                }
+                self.visiting.remove(&format!("equipment:{kind}"));
+                return Ok(());
+            }
+        }
+        Err(PlanError::Unreachable(format!("equipment:{kind}")))
+    }
+
+    fn ensure_capability(&mut self, capability: &str) -> Result<(), PlanError> {
+        if self.capabilities.contains(capability) {
+            return Ok(());
+        }
+        let kinds: Vec<String> = self
+            .graph
+            .equipment_types
+            .values()
+            .filter(|kind| kind.capabilities.contains(capability))
+            .map(|kind| kind.id.clone())
+            .collect();
+        for kind in kinds {
+            if self.ensure_equipment(&kind).is_ok() && self.capabilities.contains(capability) {
+                return Ok(());
+            }
+        }
+        Err(PlanError::Unreachable(format!("capability:{capability}")))
+    }
+
+    /// Returns true when the recipe can be made feasible and was planned.
+    fn ensure_recipe(&mut self, recipe: &Recipe) -> Result<bool, PlanError> {
+        let id = recipe.id.clone();
+        if !self.visiting.insert(id.clone()) {
+            return Err(PlanError::Cycle(id));
+        }
+        for capability in &recipe.requires_capabilities {
+            if self.ensure_capability(capability).is_err() {
+                self.visiting.remove(&id);
+                return Ok(false);
+            }
+        }
+        for kind in &recipe.requires_equipment {
+            if self.ensure_equipment(kind).is_err() {
+                self.visiting.remove(&id);
+                return Ok(false);
+            }
+        }
+        let mut runs = 1u64;
+        // Equipment creation needs one or more runs; resource targets drive the
+        // caller's ensure_resource. Inputs are satisfied recursively below.
+        for input in &recipe.inputs {
+            if input.amount <= 0.0 {
+                continue;
+            }
+            let need = input.amount.ceil() as u64 * runs;
+            if let Err(error) = self.ensure_resource(&input.resource, need) {
+                self.visiting.remove(&id);
+                return match error {
+                    PlanError::Unreachable(_) => Ok(false),
+                    other => Err(other),
+                };
+            }
+        }
+        runs = runs.max(1);
+        if !self.push_step(recipe, runs) {
+            self.visiting.remove(&id);
+            return Err(PlanError::SearchLimit { steps: self.limit });
+        }
+        self.visiting.remove(&id);
+        Ok(true)
+    }
+
+    fn ensure_resource(&mut self, resource: &str, need: u64) -> Result<(), PlanError> {
+        let available = self.inventory.get(resource).copied().unwrap_or(0);
+        if available >= need {
+            self.inventory.insert(resource.to_string(), available - need);
+            return Ok(());
+        }
+        let mut shortfall = need - available;
+        self.inventory.insert(resource.to_string(), 0);
+        let produced = self.remaining.get(resource).copied().unwrap_or(0);
+        if produced > 0 {
+            let used = produced.min(shortfall);
+            shortfall -= used;
+            self.remaining.insert(resource.to_string(), produced - used);
+        }
+        if shortfall == 0 {
+            return Ok(());
+        }
+        let producers = self.producers.get(resource).cloned().unwrap_or_default();
+        for index in producers {
+            let recipe = self.graph.recipes[index].clone();
+            let output_amount: u64 = recipe
+                .outputs
+                .iter()
+                .filter(|output| output.resource == resource)
+                .map(|output| output.amount.ceil() as u64)
+                .max()
+                .unwrap_or(1);
+            let runs = shortfall.div_ceil(output_amount.max(1));
+            match self.ensure_recipe(&recipe) {
+                Ok(true) => {
+                    // ensure_recipe planned one run; add additional runs when
+                    // the target needs more than the recipe produces.
+                    if runs > 1 {
+                        if let Some(step) = self.steps.iter_mut().find(|step| step.recipe == recipe.id) {
+                            step.runs += runs - 1;
+                        }
+                        for output in &recipe.outputs {
+                            *self.remaining.entry(output.resource.clone()).or_insert(0) +=
+                                (output.amount * (runs - 1) as f64).round() as u64;
+                        }
+                    }
+                    let produced = self.remaining.get(resource).copied().unwrap_or(0);
+                    let used = produced.min(shortfall);
+                    self.remaining.insert(resource.to_string(), produced - used);
+                    shortfall -= used;
+                    if shortfall == 0 {
+                        return Ok(());
+                    }
+                }
+                Ok(false) => continue,
+                Err(error) => return Err(error),
+            }
+        }
+        Err(PlanError::Unreachable(resource.to_string()))
+    }
+}
+
+pub fn plan_production(
+    graph: &Hypergraph,
+    target: &BTreeMap<String, u64>,
+    max_steps: u64,
+) -> Result<Vec<PlannedStep>, PlanError> {
+    let mut planner = Planner::new(graph, max_steps);
+    for (resource, need) in target {
+        planner.ensure_resource(resource, *need)?;
+    }
+    Ok(planner.steps)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::{EquipmentType, Quantity, Recipe};
+    use std::collections::{BTreeMap, BTreeSet};
+
+    fn recipe(id: &str, inputs: &[(&str, f64)], outputs: &[(&str, f64)]) -> Recipe {
+        Recipe {
+            id: id.into(),
+            inputs: inputs.iter().map(|(r, a)| Quantity { resource: r.to_string(), amount: *a }).collect(),
+            outputs: outputs.iter().map(|(r, a)| Quantity { resource: r.to_string(), amount: *a }).collect(),
+            outputs_equipment: vec![],
+            requires_capabilities: BTreeSet::new(),
+            requires_equipment: vec![],
+            duration_s: 1.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        }
+    }
+
+    #[test]
+    fn plans_multilevel_chain_in_postorder() {
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+            equipment_types: BTreeMap::new(),
+            equipment: vec![],
+            recipes: vec![
+                recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]),
+                recipe("machine", &[("steel", 1.0)], &[("part", 1.0)]),
+            ],
+            initial_inventory: BTreeMap::from([("ore".into(), 2.0)]),
+        };
+        let steps = plan_production(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8).unwrap();
+        let ids: Vec<&str> = steps.iter().map(|step| step.recipe.as_str()).collect();
+        assert_eq!(ids, vec!["smelt", "machine"]);
+    }
+
+    #[test]
+    fn plans_bootstrap_equipment_recursively() {
+        let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+        make_press.outputs_equipment =
+            vec![crate::model::AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+        let mut stamp = recipe("stamp", &[("steel", 1.0)], &[("part", 1.0)]);
+        stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+            equipment_types: BTreeMap::from([(
+                "press".to_string(),
+                EquipmentType {
+                    id: "press".into(),
+                    capabilities: BTreeSet::from(["stamp".into()]),
+                    initial_health: 1.0,
+                    min_health: 0.2,
+                    wear_per_use: 0.0,
+                },
+            )]),
+            equipment: vec![],
+            recipes: vec![recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]), make_press, stamp],
+            initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+        };
+        let steps = plan_production(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8).unwrap();
+        assert!(steps.iter().any(|step| step.recipe == "make-press"));
+        assert!(steps.iter().any(|step| step.recipe == "stamp"));
+    }
+
+    #[test]
+    fn unsupported_cycle_is_unreachable() {
+        let mut make = recipe("a-from-b", &[("b", 1.0)], &[("a", 1.0)]);
+        make.requires_capabilities = BTreeSet::from(["magic".into()]);
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["a".into(), "b".into()]),
+            equipment_types: BTreeMap::new(),
+            equipment: vec![],
+            recipes: vec![make, recipe("b-from-a", &[("a", 1.0)], &[("b", 1.0)])],
+            initial_inventory: BTreeMap::new(),
+        };
+        assert!(matches!(
+            plan_production(&graph, &BTreeMap::from([("a".to_string(), 1)]), 8),
+            Err(PlanError::Unreachable(_))
+        ));
+    }
+
+    #[test]
+    fn step_limit_is_not_infeasibility() {
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["r0".into(), "r1".into(), "r2".into()]),
+            equipment_types: BTreeMap::new(),
+            equipment: vec![],
+            recipes: vec![recipe("s0", &[("r0", 1.0)], &[("r1", 1.0)]), recipe("s1", &[("r1", 1.0)], &[("r2", 1.0)])],
+            initial_inventory: BTreeMap::from([("r0".into(), 1.0)]),
+        };
+        assert!(matches!(
+            plan_production(&graph, &BTreeMap::from([("r2".to_string(), 1)]), 1),
+            Err(PlanError::SearchLimit { .. })
+        ));
+    }
+}

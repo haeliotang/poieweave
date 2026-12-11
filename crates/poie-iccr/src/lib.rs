@@ -18,6 +18,7 @@ pub mod expansion;
 pub mod induction;
 pub mod model;
 pub mod mutation;
+pub mod production_plan;
 pub mod properties;
 pub mod report;
 pub mod reproduction;

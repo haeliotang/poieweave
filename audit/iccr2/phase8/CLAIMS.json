@@ -1,0 +1,11 @@
+{
+  "schema": "poie.iccr2-phase8-claims/1",
+  "claims": [
+    {"id": "recursive_production_plan", "status": "VERIFIED (SCOPED)"},
+    {"id": "recursive_equipment_bootstrap_plan", "status": "VERIFIED (SCOPED)"},
+    {"id": "plan_to_canonical_native_execution", "status": "VERIFIED (SCOPED)"},
+    {"id": "optimal_joint_plan", "status": "NOT ESTABLISHED"},
+    {"id": "dynamic_replanning", "status": "NOT ESTABLISHED"},
+    {"id": "three_generation_lineage", "status": "NOT ESTABLISHED"}
+  ]
+}
