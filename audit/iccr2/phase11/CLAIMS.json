@@ -1,0 +1,11 @@
+{
+  "schema": "poie.iccr2-phase11-claims/1",
+  "claims": [
+    {"id": "state_aware_replanning", "status": "VERIFIED (SCOPED)"},
+    {"id": "alternative_route_after_capability_loss", "status": "VERIFIED (SCOPED)"},
+    {"id": "replanned_native_execution", "status": "VERIFIED (SCOPED)"},
+    {"id": "autonomous_mid_run_replanning", "status": "NOT ESTABLISHED"},
+    {"id": "material_shortage_replanning", "status": "NOT ESTABLISHED"},
+    {"id": "authorization_revalidation", "status": "NOT ESTABLISHED"}
+  ]
+}
