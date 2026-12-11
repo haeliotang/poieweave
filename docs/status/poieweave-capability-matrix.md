@@ -88,6 +88,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II planning scale diagnostics | VERIFIED (DIAGNOSTIC) | `audit/iccr2/phase16` |
 | ICCR-II native execution scale diagnostics | VERIFIED (DIAGNOSTIC) | `audit/iccr2/phase17` |
 | ICCR-II long-run expansion classes | VERIFIED (SCOPED) | `audit/iccr2/phase18` |
+| ICCR-II seeded failure/scarcity closed-loop replanning | VERIFIED (SCOPED) | `audit/iccr2/phase19` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

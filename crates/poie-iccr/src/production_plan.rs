@@ -232,13 +232,11 @@ impl<'a> Planner<'a> {
                 Ok(true) => {
                     // ensure_recipe planned one run; add additional runs when
                     // the target needs more than the recipe produces.
-                    if runs > 1 {
-                        if let Some(step) = self.steps.iter_mut().find(|step| step.recipe == recipe.id) {
-                            step.runs += runs - 1;
-                        }
-                        for output in &recipe.outputs {
-                            *self.remaining.entry(output.resource.clone()).or_insert(0) +=
-                                (output.amount * (runs - 1) as f64).round() as u64;
+                    for _ in 1..runs {
+                        match self.ensure_recipe(&recipe) {
+                            Ok(true) => {}
+                            Ok(false) => break,
+                            Err(error) => return Err(error),
                         }
                     }
                     let produced = self.remaining.get(resource).copied().unwrap_or(0);

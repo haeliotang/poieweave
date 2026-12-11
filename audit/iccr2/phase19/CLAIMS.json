@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase19-claims/1",
+  "claims": [
+    {"id": "seeded_failure_closed_loop_replanning", "status": "VERIFIED (SCOPED, 4 CYCLES)"},
+    {"id": "post_failure_replacement_capability", "status": "VERIFIED (SCOPED, 4 CYCLES)"},
+    {"id": "post_failure_production", "status": "VERIFIED (SCOPED, 4 CYCLES)"},
+    {"id": "continuous_stochastic_failure_replay", "status": "NOT ESTABLISHED"},
+    {"id": "random_production_graphs", "status": "NOT ESTABLISHED"}
+  ]
+}
