@@ -82,13 +82,29 @@ fn quantity(amount: f64) -> String {
     format!("{amount} item")
 }
 
+fn quantity_for(resource: &str, amount: f64) -> String {
+    if resource == "electric-energy" {
+        format!("{amount} J")
+    } else {
+        quantity(amount)
+    }
+}
+
+fn unit_for(resource: &str) -> &'static str {
+    if resource == "electric-energy" {
+        "J"
+    } else {
+        "item"
+    }
+}
+
 fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
     let mut resources: Vec<ResourceDoc> = graph
         .resources
         .iter()
         .map(|id| ResourceDoc {
             id: id.clone(),
-            unit: "item".into(),
+            unit: unit_for(id).into(),
             mass_per_unit: None,
             description: String::new(),
             quality: LotQuality::Accepted,
@@ -117,7 +133,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
         .map(|(index, (resource, amount))| LotDoc {
             id: format!("lot{index}"),
             resource: resource.clone(),
-            quantity: quantity(*amount),
+            quantity: quantity_for(resource, *amount),
             quality: LotQuality::Accepted,
             location: None,
             evidence: None,
@@ -167,7 +183,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
             let mut outputs: Vec<FlowDoc> = recipe
                 .outputs
                 .iter()
-                .map(|q| FlowDoc { resource: q.resource.clone(), quantity: quantity(q.amount) })
+                .map(|q| FlowDoc { resource: q.resource.clone(), quantity: quantity_for(&q.resource, q.amount) })
                 .collect();
             for output in &recipe.outputs_equipment {
                 let marker = if output.verified_on_completion { "equipment-verified" } else { "equipment-unverified" };
@@ -182,7 +198,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
                 inputs: recipe
                     .inputs
                     .iter()
-                    .map(|q| FlowDoc { resource: q.resource.clone(), quantity: quantity(q.amount) })
+                    .map(|q| FlowDoc { resource: q.resource.clone(), quantity: quantity_for(&q.resource, q.amount) })
                     .collect(),
                 outputs,
                 occupies: vec!["robot-m1".into()],
@@ -1247,4 +1263,46 @@ fn three_generation_run_recovers_from_bootstrap_failure() {
     assert!(native.created_assets[0].parents.iter().any(|parent| parent == "bootstrap"));
     assert!(native.created_assets[1].parents.iter().any(|parent| parent == &native.created_assets[0].id));
     assert!(native.created_assets[2].parents.iter().any(|parent| parent == &native.created_assets[1].id));
+}
+
+#[test]
+fn energy_ledger_matches_independent_reference_executor() {
+    let smelt = recipe("smelt", &[("ore", 1.0), ("electric-energy", 1.0)], &[("steel", 1.0)]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "electric-energy".into()]),
+        equipment_types: BTreeMap::new(),
+        equipment: vec![],
+        recipes: vec![smelt],
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0), ("electric-energy".into(), 4.0)]),
+    };
+    let model = Model::from_doc(doc_from_graph(&graph)).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    let scenario = json!({
+        "initial_inventory": {"ore": 4, "electric-energy": 4},
+        "assets": [],
+        "processes": {"smelt": {"inputs": [{"resource": "ore", "amount": 1}, {"resource": "electric-energy", "amount": 1}], "outputs": [{"resource": "steel", "amount": 1}]}},
+        "tasks": [{"process": "smelt", "duration_s": 10}]
+    });
+    let dir = std::env::temp_dir().join(format!("iccr2-energy-{}.json", std::process::id()));
+    std::fs::write(&dir, serde_json::to_vec(&scenario).unwrap()).unwrap();
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let output = std::process::Command::new("python3").arg(script).arg(&dir).output().expect("python3");
+    let reference: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+    let _ = std::fs::remove_file(&dir);
+    assert!((native.outcome.energy_ledger.process_j - reference["energy_j"].as_f64().unwrap()).abs() < 1e-9);
+    let expected_energy = reference["inventory"]["electric-energy"].as_f64().unwrap();
+    assert!(
+        (native.outcome.final_inventory.get("electric-energy").copied().unwrap_or(-1.0) - expected_energy).abs() < 1e-9
+    );
 }

@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase15-claims/1",
+  "claims": [
+    {"id": "energy_ledger_cross_implementation", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "energy_inventory_cross_implementation", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "generation_curtailment_battery_cross_check", "status": "NOT ESTABLISHED"},
+    {"id": "occupancy_release_event_cross_check", "status": "NOT ESTABLISHED"}
+  ]
+}
