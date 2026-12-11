@@ -76,10 +76,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II asset health wear + health-aware enforcement | VERIFIED (SCOPED) | `audit/iccr2/phase5` |
 | ICCR-II native repair/scrap lifecycle | VERIFIED (SCOPED) | `audit/iccr2/phase6` |
 | ICCR-II wear-driven failure/degradation | VERIFIED (SCOPED) | `audit/iccr2/phase7` |
+| ICCR-II recursive planner -> native execution | VERIFIED (SCOPED) | `audit/iccr2/phase8` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v46 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v46.json` |
+| v1–v47 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v47.json` |
 
 ## Explicitly not established
 

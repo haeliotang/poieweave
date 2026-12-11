@@ -7,6 +7,7 @@
 
 use poie_iccr::closure::closure;
 use poie_iccr::model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe};
+use poie_iccr::production_plan::plan_production;
 use poie_iccr::reproduction::{initial_state, run_cycles};
 use poie_ontology::graph::Goal;
 use poie_ontology::model::{
@@ -420,6 +421,7 @@ fn native_asset_creation_transaction_records_identity_and_status() {
         provides: vec!["stamp".into()],
         capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
         status_evidence: Some("native-step-create".into()),
+        verified_on_completion: false,
     }];
     let model = Model::from_doc(doc).expect("model");
     let group = group_from_graph(&graph);
@@ -451,6 +453,7 @@ fn created_assets_are_rehydrated_idempotently_from_trace() {
         provides: vec!["stamp".into()],
         capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
         status_evidence: Some("native-step-create".into()),
+        verified_on_completion: false,
     }];
     let model = Model::from_doc(doc).expect("model");
     let group = group_from_graph(&graph);
@@ -482,6 +485,7 @@ fn native_commissioning_transitions_created_asset_to_available() {
         provides: vec!["stamp".into()],
         capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
         status_evidence: Some("native-step-create".into()),
+        verified_on_completion: false,
     }];
     doc.processes[2].commissions = vec!["press".into()];
     let model = Model::from_doc(doc).expect("model");
@@ -524,6 +528,7 @@ fn newly_commissioned_asset_serves_a_later_native_task() {
         provides: vec!["forge".into()],
         capability_verification: BTreeMap::from([("forge".to_string(), Verification::Verified)]),
         status_evidence: Some("native-create".into()),
+        verified_on_completion: false,
     }];
     doc.processes[1].commissions = vec!["forge-press".into()];
 
@@ -679,4 +684,74 @@ fn wear_can_drive_asset_failure_and_block_capability() {
     };
     let outcome = run_engine_with_repair_group(&model, &options, &group).expect("run");
     assert!(matches!(outcome.termination, poie_viability::engine::EngineTermination::Blocked(_)));
+}
+
+#[test]
+fn recursive_planner_drives_native_canonical_execution() {
+    let mut smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    smelt.requires_capabilities = BTreeSet::new();
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut stamp = recipe("stamp", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![],
+        recipes: vec![smelt, make_press, stamp],
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+    };
+    let steps = plan_production(&graph, &BTreeMap::from([("part".to_string(), 1)]), 16).expect("plan");
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("planned-native-create".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let mut tasks: Vec<ExplicitRepairTask> = Vec::new();
+    for step in &steps {
+        for _ in 0..step.runs {
+            let index = tasks.len();
+            tasks.push(ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: step.recipe.clone(),
+                duration_s: 10.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                steps: vec![],
+            });
+        }
+    }
+    let group = ExplicitRepairGroup {
+        group_id: "planned-production".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("native run");
+    assert!(native.created_assets.iter().any(|asset| asset.kind == "press" && asset.status == AssetStatus::Available));
+    assert!(native.outcome.final_inventory.get("part").copied().unwrap_or(0.0) >= 1.0);
 }

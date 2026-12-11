@@ -280,6 +280,10 @@ pub struct CreatesAssetDoc {
     pub capability_verification: BTreeMap<String, Verification>,
     #[serde(default)]
     pub status_evidence: Option<String>,
+    /// When true the created asset starts Available and provides capability
+    /// immediately (manufacture+commissioning fused by the recipe).
+    #[serde(default)]
+    pub verified_on_completion: bool,
 }
 
 /// Normalized native creation specification stored on the model.
@@ -290,6 +294,7 @@ pub struct CreatedAssetSpec {
     pub provides: Vec<String>,
     pub capability_verification: BTreeMap<String, Verification>,
     pub status_evidence: Option<String>,
+    pub verified_on_completion: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -837,6 +842,7 @@ impl Model {
                     provides: creation.provides.clone(),
                     capability_verification: creation.capability_verification.clone(),
                     status_evidence: creation.status_evidence.clone(),
+                    verified_on_completion: creation.verified_on_completion,
                 });
             }
             asset_creations.insert(p.id.clone(), specs);

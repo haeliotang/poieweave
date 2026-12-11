@@ -1316,10 +1316,11 @@ fn create_assets_for_step(
             if model.assets.contains_key(&id) {
                 continue;
             }
+            let status = if spec.verified_on_completion { AssetStatus::Available } else { AssetStatus::Unknown };
             let asset = crate::engine::Asset {
                 id: id.clone(),
                 kind: spec.kind.clone(),
-                status: AssetStatus::Unknown,
+                status,
                 status_evidence: spec
                     .status_evidence
                     .clone()
@@ -1331,6 +1332,11 @@ fn create_assets_for_step(
                 degraded: None,
                 capacity: 1,
             };
+            if spec.verified_on_completion {
+                for capability in &asset.provides {
+                    model.providers.entry(capability.clone()).or_default().push(id.clone());
+                }
+            }
             model.asset_health.insert(id.clone(), AssetHealth { health: 1.0, min_health: 0.0 });
             model.assets.insert(id.clone(), asset);
             created.push(CreatedAsset {
@@ -1340,7 +1346,7 @@ fn create_assets_for_step(
                 plan_index,
                 step_index,
                 at_s,
-                status: AssetStatus::Unknown,
+                status,
                 provides: spec.provides.clone(),
             });
         }
