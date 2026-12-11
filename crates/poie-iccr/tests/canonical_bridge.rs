@@ -475,6 +475,10 @@ fn created_assets_are_rehydrated_idempotently_from_trace() {
     assert_eq!(rehydrate_created_assets(&mut replayed, &native.outcome.trace), 1);
     assert_eq!(rehydrate_created_assets(&mut replayed, &native.outcome.trace), 0);
     assert!(replayed.assets.contains_key(&native.created_assets[0].id));
+    assert_eq!(
+        replayed.asset_lineage.get(&native.created_assets[0].id).cloned().unwrap_or_default(),
+        native.created_assets[0].parents
+    );
 }
 
 #[test]
@@ -1128,4 +1132,28 @@ fn native_net_expansion_positive_zero_negative_accounting() {
     assert_eq!(zero.verdict, NativeVerdict::Zero);
     let negative = compare_native_expansion(&expanded, &baseline);
     assert_eq!(negative.verdict, NativeVerdict::Negative);
+}
+
+#[test]
+fn asset_health_changes_are_rehydrated_from_trace() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.process_wear = vec![poie_ontology::model::ProcessWearDoc { process: "make-steel-0".into(), per_use: 0.5 }];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    let mut replayed = model.clone();
+    rehydrate_created_assets(&mut replayed, &native.outcome.trace);
+    let health = replayed.asset_health.get("bootstrap").map(|entry| entry.health).unwrap_or(1.0);
+    assert!(health < 1.0, "expected rehydrated wear, got {health}");
 }

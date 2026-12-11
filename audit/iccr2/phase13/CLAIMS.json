@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase13-claims/1",
+  "claims": [
+    {"id": "asset_lineage_trace_persistence", "status": "VERIFIED (SCOPED)"},
+    {"id": "asset_health_trace_persistence", "status": "VERIFIED (SCOPED)"},
+    {"id": "lineage_health_rehydration", "status": "VERIFIED (SCOPED)"},
+    {"id": "crash_resume_execution_equivalence", "status": "NOT ESTABLISHED"},
+    {"id": "authorization_bound_resume_replay", "status": "NOT ESTABLISHED"}
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "canonical_classification": "EXPECTED_AGREEMENT",
+  "certificate_id": "poie-s2-canonical-c6-v49",
+  "claim_statement": "Base-06 \u72ec\u7acb\u8986\u76d6 25/56\u3001\u8054\u5408 24/56",
+  "claims": [
+    "C6"
+  ],
+  "claims_sha256": "b5a41a8dac2f4a5199683a45b49e68393d9d185a3b3358d276f83e808c69b881",
+  "engine": {
+    "sha256": "542995742ad338533082f68d3433d5cecb7c2a52773ad49cd0e54deac82101e2",
+    "source": "crates/poie-viability/src/engine.rs"
+  },
+  "experiment": {
+    "expected": "experiments/s2-joint-coverage/expected.txt",
+    "expected_sha256": "78c1e3e02edd7a36453236f7881d43750d9d768862b23edd7caac73471186efc",
+    "path": "experiments/s2-joint-coverage"
+  },
+  "models": [
+    {
+      "path": "scenarios/base-06/model.toml",
+      "sha256": "09c637fc4bc3bb8fa7b493d1718e153d5463a18f1b85e96f4e493f6155e4e95c"
+    }
+  ],
+  "native_task_resource_observatory": {
+    "path": "audit/phase15/manifest.json",
+    "sha256": "57e07036af3cf376566e66314872bfd369459da1b993d1a8ed1d144bc1a8716a"
+  },
+  "predecessor": {
+    "path": "experiments/certificate-canonical-c6-v48/certificate.json",
+    "relation": "EXECUTION_SEMANTIC_EXTENSION",
+    "sha256": "965aabb3ba5a4d0ad579520fdc578a2539ddbbc7be1daea392fe5ee288617a75"
+  },
+  "replay": {
+    "command": "python3 scripts/check-experiment-replays.py",
+    "exit_code": 0,
+    "output_sha256": "1930f31941128dd308a7e17a440f9877b54adc690c49c555b9cf9676050c773c"
+  },
+  "runner": {
+    "binary": "poie-joint-coverage",
+    "sha256": "da29ab243235fbc7e23b46e955fe713ee07710762d3335b8fa51c23bb0257dc4",
+    "source": "crates/poie-viability/src/bin/poie-joint-coverage.rs"
+  },
+  "schema": "poie.canonical-s2-certificate/49",
+  "scope": "model/simulation evidence only; canonical claim C6; explicit group extension does not alter legacy execution",
+  "semantics": "canonical event engine with observed legacy semantics; explicit repair-group tasks carry optional task-level predecessors; the deterministic scheduler enforces predecessor completion and rejects unknown or cyclic dependencies; legacy run_engine outcomes unchanged; arbitrary dynamic task graphs and autonomous recovery are not implemented; v49 separates preflight claim execute commit",
+  "source_environment": {
+    "files": [
+      {
+        "path": "crates/poie-viability/src/engine.rs",
+        "sha256": "542995742ad338533082f68d3433d5cecb7c2a52773ad49cd0e54deac82101e2"
+      },
+      {
+        "path": "crates/poie-viability/src/survival.rs",
+        "sha256": "dd381901f288ece4109d0f6dfe1ea0fd7870ff16de59901c443060b39083e5d1"
+      },
+      {
+        "path": "crates/poie-viability/src/clock.rs",
+        "sha256": "4b8f2394da2feab5aeb9601f7fa8bd209bc436bfa3554b3338de62519ed05212"
+      },
+      {
+        "path": "crates/poie-viability/src/closure.rs",
+        "sha256": "f2e113d9bbf256bf1f6d89b6945b5f365d3685d54043c3a7d37ecb6e95097dd2"
+      },
+      {
+        "path": "crates/poie-viability/src/scheduler.rs",
+        "sha256": "2c2ed8421f5ed2ffa46a24e8194c8450910aa0e314c4efc9e1c0dfda1fb6e041"
+      },
+      {
+        "path": "Cargo.toml",
+        "sha256": "f6c88e2c991a32d6e6851f05f1efadf9693804f6df6348fdd3e559408713b157"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "1fd7d5f437557da1137a50a435e1b2b22bd3234d5ebead0f9c58d6241201f04d"
+      },
+      {
+        "path": "crates/poie-viability/src/bin/poie-joint-coverage.rs",
+        "sha256": "da29ab243235fbc7e23b46e955fe713ee07710762d3335b8fa51c23bb0257dc4"
+      },
+      {
+        "path": "scenarios/base-06/model.toml",
+        "sha256": "09c637fc4bc3bb8fa7b493d1718e153d5463a18f1b85e96f4e493f6155e4e95c"
+      },
+      {
+        "path": "experiments/s2-joint-coverage/expected.txt",
+        "sha256": "78c1e3e02edd7a36453236f7881d43750d9d768862b23edd7caac73471186efc"
+      },
+      {
+        "path": "experiments/s2-joint-coverage/REPORT.md",
+        "sha256": "fab8bbbbe87ee2fb8158b13b71c6edab8c9f45e49f7d1053941b3504d5c37a22"
+      },
+      {
+        "path": "experiments/s2-joint-coverage/PREREG.md",
+        "sha256": "af1e1b3ddf8c713232d17158946a459a1cd8de13dcd1d653e76f205210f14473"
+      }
+    ]
+  },
+  "status": "CANONICAL_ISSUED_V49",
+  "successor_classification": "EXECUTION_SEMANTIC_EXTENSION",
+  "verifier": "poie-canonical-s2-certificate/15",
+  "version": 49
+}

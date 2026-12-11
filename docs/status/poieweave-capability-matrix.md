@@ -82,10 +82,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II firing/creation trace cross-check | VERIFIED (SCOPED) | `audit/iccr2/phase10` |
 | ICCR-II state-aware replanning -> native execution | VERIFIED (SCOPED) | `audit/iccr2/phase11` |
 | ICCR-II native net expansion accounting | VERIFIED (SCOPED) | `audit/iccr2/phase12` |
+| ICCR-II lineage/health trace persistence | VERIFIED (SCOPED) | `audit/iccr2/phase13` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v48 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v48.json` |
+| v1–v49 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v49.json` |
 
 ## Explicitly not established
 
