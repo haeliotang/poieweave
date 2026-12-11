@@ -15,6 +15,7 @@ pub mod critical;
 pub mod ecosystem;
 pub mod executable;
 pub mod expansion;
+pub mod finite_sustainability;
 pub mod induction;
 pub mod model;
 pub mod mutation;
@@ -33,6 +34,10 @@ pub use critical::{single_point_failures, CutAnalysis};
 pub use ecosystem::{build, classify, EcosystemSpec, Trajectory};
 pub use executable::{executable_bootstraps, ExecutableBootstrapError, ExecutableSearch, ExecutableWitness, Target};
 pub use expansion::{measure, net_expansion, CycleMetrics, ExpansionReport, ExpansionVerdict};
+pub use finite_sustainability::{
+    build_abstraction, reachable_from, sustainable_region, synthesize_policy, Abstraction, Caps, FiniteAction,
+    FiniteState,
+};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
 pub use sustainability::{analyze, fresh_analysis, CycleCertificate, Invariants, SustainabilityReport};

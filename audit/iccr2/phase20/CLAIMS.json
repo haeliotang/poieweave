@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase20-claims/1",
+  "claims": [
+    {"id": "finite_state_sustainable_region", "status": "VERIFIED (BOUNDED ABSTRACTION)"},
+    {"id": "sustainable_policy_synthesis", "status": "VERIFIED (BOUNDED ABSTRACTION, 64 STEPS)"},
+    {"id": "bounded_claim_explicit", "status": "VERIFIED"},
+    {"id": "unbounded_invariance_proof", "status": "NOT ESTABLISHED"},
+    {"id": "general_infinite_state_sustainability", "status": "NOT ESTABLISHED"}
+  ]
+}
