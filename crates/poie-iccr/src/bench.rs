@@ -6,6 +6,7 @@
 
 use crate::closure::closure;
 use crate::model::{EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe};
+use crate::production_plan::{plan_production, PlanError};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
@@ -116,5 +117,59 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         assert_eq!(shape(&left), shape(&right));
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PlanScalePoint {
+    pub nodes: usize,
+    pub steps: usize,
+    pub elapsed_ms: f64,
+    pub error: Option<String>,
+}
+
+pub fn measure_plan_scale(nodes: usize) -> PlanScalePoint {
+    // The recursive first-feasible planner uses one stack frame per level;
+    // run deep planning on a dedicated large stack so scale diagnostics do not
+    // fail for stack-size reasons unrelated to the algorithm.
+    std::thread::Builder::new()
+        .stack_size(128 * 1024 * 1024)
+        .spawn(move || {
+            let graph = chain_graph(nodes);
+            let target = BTreeMap::from([(format!("r{}", nodes.saturating_sub(1)), 1u64)]);
+            let start = Instant::now();
+            let result = plan_production(&graph, &target, (nodes as u64) * 4 + 64);
+            let elapsed_ms = start.elapsed().as_secs_f64() * 1000.0;
+            match result {
+                Ok(steps) => PlanScalePoint { nodes, steps: steps.len(), elapsed_ms, error: None },
+                Err(error) => PlanScalePoint {
+                    nodes,
+                    steps: 0,
+                    elapsed_ms,
+                    error: Some(match error {
+                        PlanError::Unreachable(value) => format!("unreachable:{value}"),
+                        PlanError::Cycle(value) => format!("cycle:{value}"),
+                        PlanError::SearchLimit { steps } => format!("search_limit:{steps}"),
+                    }),
+                },
+            }
+        })
+        .expect("planning thread")
+        .join()
+        .expect("planning thread panicked")
+}
+
+#[cfg(test)]
+mod plan_tests {
+    use super::*;
+
+    #[test]
+    fn planning_scale_points_are_exact() {
+        for nodes in [16usize, 64, 256, 1024] {
+            let point = measure_plan_scale(nodes);
+            assert!(point.error.is_none(), "{point:?}");
+            assert_eq!(point.steps, nodes);
+            assert!(point.elapsed_ms < 60_000.0, "{point:?}");
+        }
     }
 }
