@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase21-claims/1",
+  "claims": [
+    {"id": "repair_lifecycle_cross_implementation", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "repair_timestamp_cross_implementation", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "occupancy_release_cross_check", "status": "NOT ESTABLISHED"},
+    {"id": "failure_trace_semantic_mutants", "status": "NOT ESTABLISHED"}
+  ]
+}
