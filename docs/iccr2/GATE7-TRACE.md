@@ -14,3 +14,6 @@ failure/repair traces, resource release timing, random graphs, mutants.
 
 Energy: process energy ledger and final electric-energy inventory are now
 cross-checked for the single-process reference scenario.
+
+Repair: independent reference now matches repaired asset id, status and
+completion time for a canonical repair scenario.

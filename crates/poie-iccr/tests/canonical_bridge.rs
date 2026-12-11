@@ -1574,3 +1574,88 @@ fn seeded_failure_and_scarcity_trigger_closed_loop_replanning() {
     assert!(post_failure_created >= 1, "post-failure cycle must create replacement capability");
     assert!(post_failure_part >= 1.0, "post-failure cycle must execute production");
 }
+
+#[test]
+fn repair_lifecycle_matches_independent_reference_executor() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let repair = recipe("repair", &[], &[("marker", 1.0)]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "marker".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, repair],
+        initial_inventory: BTreeMap::from([("ore".into(), 1.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    for asset in doc.assets.iter_mut() {
+        if asset.id == "bootstrap" {
+            asset.status = AssetStatus::Failed;
+        }
+    }
+    doc.process_repairs = vec![poie_ontology::model::ProcessRepairDoc {
+        process: "repair".into(),
+        kind: "press".into(),
+        restore_health: 1.0,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let tasks = vec![ExplicitRepairTask {
+        task_id: "t0".into(),
+        process: "repair".into(),
+        duration_s: 2.0,
+        robot_alternatives: vec!["robot-m1".into()],
+        requires: vec![],
+        steps: vec![],
+    }];
+    let group = ExplicitRepairGroup {
+        group_id: "repair-reference".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    let scenario = json!({
+        "initial_inventory": {"ore": 1},
+        "assets": [{"id": "bootstrap", "kind": "press", "status": "failed", "provides": ["stamp"]}],
+        "processes": {"smelt": {"inputs": [{"resource": "ore", "amount": 1}], "outputs": [{"resource": "steel", "amount": 1}], "occupies": ["robot-m1"]},
+                      "repair": {"repairs": [{"kind": "press", "restore_health": 1.0}], "occupies": ["robot-m1"]}},
+        "tasks": [{"process": "repair", "duration_s": 2}]
+    });
+    let dir = std::env::temp_dir().join(format!("iccr2-repair-{}.json", std::process::id()));
+    std::fs::write(&dir, serde_json::to_vec(&scenario).unwrap()).unwrap();
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let output = std::process::Command::new("python3").arg(script).arg(&dir).output().expect("python3");
+    let reference: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+    let _ = std::fs::remove_file(&dir);
+    assert!(reference["error"].is_null());
+    let repaired = reference["repaired"].as_array().unwrap();
+    assert_eq!(repaired.len(), 1);
+    assert_eq!(repaired[0]["id"].as_str().unwrap(), "bootstrap");
+    assert_eq!(repaired[0]["status"].as_str().unwrap(), "available");
+    let canonical = native.lifecycle_assets.iter().find(|asset| asset.id == "bootstrap").expect("repair lifecycle");
+    assert_eq!(canonical.status, AssetStatus::Available);
+    assert!((canonical.at_s - repaired[0]["at_s"].as_f64().unwrap()).abs() < 1e-9);
+}
