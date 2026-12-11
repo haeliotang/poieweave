@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase7-claims/1",
+  "claims": [
+    {"id": "wear_driven_failed_status", "status": "VERIFIED (SCOPED)"},
+    {"id": "wear_driven_degraded_status", "status": "VERIFIED (SCOPED)"},
+    {"id": "repair_accepts_failed_and_degraded", "status": "VERIFIED (SCOPED)"},
+    {"id": "random_failure_model", "status": "NOT ESTABLISHED"},
+    {"id": "capacity_quality_authorization_enforcement", "status": "NOT ESTABLISHED"}
+  ]
+}

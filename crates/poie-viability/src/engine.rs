@@ -1283,8 +1283,18 @@ fn apply_step_wear(model: &mut Model, process: &Process) {
         }
     }
     for id in targets {
-        let entry = model.asset_health.entry(id).or_insert(AssetHealth { health: 1.0, min_health: 0.0 });
+        let entry = model.asset_health.entry(id.clone()).or_insert(AssetHealth { health: 1.0, min_health: 0.0 });
         entry.health = (entry.health - wear).max(0.0);
+        let (health, min_health) = (entry.health, entry.min_health);
+        if let Some(asset) = model.assets.get_mut(&id) {
+            if health <= 0.0 {
+                asset.status = AssetStatus::Failed;
+                asset.status_evidence = Some(format!("wear failure from process {}", process.id));
+            } else if health + 1e-9 < min_health && asset.status == AssetStatus::Available {
+                asset.status = AssetStatus::Degraded;
+                asset.status_evidence = Some(format!("wear degraded by process {}", process.id));
+            }
+        }
     }
 }
 
@@ -1369,7 +1379,7 @@ fn repair_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, lifecy
     for spec in specs {
         let mut restored: Vec<(String, Vec<String>)> = Vec::new();
         for asset in model.assets.values_mut() {
-            if asset.kind == spec.kind && asset.status == AssetStatus::Failed {
+            if asset.kind == spec.kind && matches!(asset.status, AssetStatus::Failed | AssetStatus::Degraded) {
                 asset.status = AssetStatus::Available;
                 asset.status_evidence = Some(format!("repaired by process {process_id}"));
                 restored.push((asset.id.clone(), asset.provides.clone()));
