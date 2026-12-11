@@ -104,6 +104,10 @@ pub struct ModelDoc {
     pub processes: Vec<ProcessDoc>,
     #[serde(default, rename = "service")]
     pub services: Vec<ServiceDoc>,
+    #[serde(default, rename = "asset_health")]
+    pub asset_health: Vec<AssetHealthDoc>,
+    #[serde(default, rename = "process_wear")]
+    pub process_wear: Vec<ProcessWearDoc>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -200,6 +204,37 @@ pub struct YieldSpec {
     pub fraction: f64,
     /// Resource that receives the non-good fraction (a reworkable reject).
     pub reject: String,
+}
+
+/// Optional asset health sidecar. Assets not listed default to health 1.0 and
+/// min_health 0.0.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AssetHealthDoc {
+    pub id: String,
+    #[serde(default = "one_health")]
+    pub health: f64,
+    #[serde(default)]
+    pub min_health: f64,
+}
+
+fn one_health() -> f64 {
+    1.0
+}
+
+/// Optional per-process asset wear applied once per completed step to the
+/// process's occupied assets and capability providers.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProcessWearDoc {
+    pub process: String,
+    pub per_use: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct AssetHealth {
+    pub health: f64,
+    pub min_health: f64,
 }
 
 /// Native asset creation performed by a process. The engine creates a fresh
@@ -418,6 +453,10 @@ pub struct Model {
     pub asset_creations: BTreeMap<String, Vec<CreatedAssetSpec>>,
     /// process id -> equipment kinds commissioned by that process.
     pub commissions: BTreeMap<String, Vec<String>>,
+    /// asset id -> health / minimum usable health.
+    pub asset_health: BTreeMap<String, AssetHealth>,
+    /// process id -> per-step health wear.
+    pub process_wear: BTreeMap<String, f64>,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -780,6 +819,30 @@ impl Model {
             commissions.insert(p.id.clone(), p.commissions.clone());
         }
 
+        let mut asset_health: BTreeMap<String, AssetHealth> = BTreeMap::new();
+        for entry in &doc.asset_health {
+            if !assets.contains_key(&entry.id) {
+                bail!("asset_health names unknown asset {:?}", entry.id);
+            }
+            if !(0.0..=1.0).contains(&entry.health) || !(0.0..=1.0).contains(&entry.min_health) {
+                bail!("asset_health {} must be within [0,1]", entry.id);
+            }
+            if entry.health < entry.min_health {
+                bail!("asset_health {}: health below min_health", entry.id);
+            }
+            asset_health.insert(entry.id.clone(), AssetHealth { health: entry.health, min_health: entry.min_health });
+        }
+        let mut process_wear: BTreeMap<String, f64> = BTreeMap::new();
+        for entry in &doc.process_wear {
+            if !process_ids.contains(&entry.process) {
+                bail!("process_wear names unknown process {:?}", entry.process);
+            }
+            if !entry.per_use.is_finite() || entry.per_use < 0.0 || entry.per_use > 1.0 {
+                bail!("process_wear {}: per_use must be within [0,1]", entry.process);
+            }
+            process_wear.insert(entry.process.clone(), entry.per_use);
+        }
+
         Ok(Model {
             name: doc.name.clone(),
             doc,
@@ -794,6 +857,8 @@ impl Model {
             mass_balance,
             asset_creations,
             commissions,
+            asset_health,
+            process_wear,
         })
     }
 

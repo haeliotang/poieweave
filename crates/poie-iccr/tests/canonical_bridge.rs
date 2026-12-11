@@ -204,6 +204,8 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
         lots,
         processes,
         services: vec![],
+        asset_health: vec![],
+        process_wear: vec![],
     }
 }
 
@@ -571,4 +573,32 @@ fn newly_commissioned_asset_serves_a_later_native_task() {
     assert_eq!(native.created_assets.len(), 1);
     assert_eq!(native.commissioned_assets.len(), 1);
     assert!(native.outcome.final_inventory.get("product").copied().unwrap_or(0.0) >= 1.0);
+}
+
+#[test]
+fn asset_health_wear_blocks_later_capability_use() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.asset_health =
+        vec![poie_ontology::model::AssetHealthDoc { id: "bootstrap".into(), health: 1.0, min_health: 0.2 }];
+    doc.process_wear = vec![poie_ontology::model::ProcessWearDoc { process: "make-steel-0".into(), per_use: 0.9 }];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let outcome = run_engine_with_repair_group(&model, &options, &group).expect("run");
+    match outcome.termination {
+        poie_viability::engine::EngineTermination::Blocked(reason) => {
+            assert!(reason.contains("capability_missing"), "unexpected reason: {reason}");
+        }
+        other => panic!("expected health-driven capability block, got {other:?}"),
+    }
 }
