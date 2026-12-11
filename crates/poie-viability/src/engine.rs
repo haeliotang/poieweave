@@ -2761,7 +2761,7 @@ pub fn rehydrate_created_assets(model: &mut Model, trace: &[EngineTrace]) -> usi
             continue;
         }
         let parents: Vec<String> = entry.plans.iter().skip(1).cloned().collect();
-        model.asset_lineage.entry(child.clone()).or_default().extend(parents);
+        model.asset_lineage.insert(child.clone(), parents);
     }
     restored
 }
