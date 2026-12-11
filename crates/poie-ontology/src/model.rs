@@ -496,6 +496,8 @@ pub struct Model {
     pub process_scraps: BTreeMap<String, Vec<ProcessScrapDoc>>,
     /// ICCR-II native semantics enabled for this model.
     pub native_semantics: bool,
+    /// created asset id -> parent asset ids used to provide its capabilities.
+    pub asset_lineage: BTreeMap<String, Vec<String>>,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -923,6 +925,7 @@ impl Model {
             process_repairs,
             process_scraps,
             native_semantics,
+            asset_lineage: BTreeMap::new(),
         })
     }
 
