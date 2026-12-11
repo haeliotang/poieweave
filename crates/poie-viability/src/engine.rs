@@ -87,6 +87,7 @@ pub struct CreatedAsset {
 pub struct NativeEngineOutcome {
     pub outcome: EngineOutcome,
     pub created_assets: Vec<CreatedAsset>,
+    pub commissioned_assets: Vec<CreatedAsset>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -1265,9 +1266,6 @@ fn create_assets_for_step(
                 degraded: None,
                 capacity: 1,
             };
-            for capability in &asset.provides {
-                model.providers.entry(capability.clone()).or_default().push(id.clone());
-            }
             model.assets.insert(id.clone(), asset);
             created.push(CreatedAsset {
                 id,
@@ -1283,12 +1281,40 @@ fn create_assets_for_step(
     }
 }
 
+fn commission_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, commissioned: &mut Vec<CreatedAsset>) {
+    let Some(kinds) = model.commissions.get(process_id).cloned() else { return };
+    let mut newly_available: Vec<(String, String, Vec<String>)> = Vec::new();
+    for asset in model.assets.values_mut() {
+        if asset.status == AssetStatus::Unknown && kinds.iter().any(|kind| kind == &asset.kind) {
+            asset.status = AssetStatus::Available;
+            asset.status_evidence = Some(format!("commissioned by process {process_id}"));
+            newly_available.push((asset.id.clone(), asset.kind.clone(), asset.provides.clone()));
+        }
+    }
+    for (id, kind, provides) in newly_available {
+        for capability in &provides {
+            model.providers.entry(capability.clone()).or_default().push(id.clone());
+        }
+        commissioned.push(CreatedAsset {
+            id,
+            kind,
+            process: process_id.to_string(),
+            plan_index: 0,
+            step_index: 0,
+            at_s,
+            status: AssetStatus::Available,
+            provides,
+        });
+    }
+}
+
 fn apply_all_step_materials(
     model: &mut Model,
     inventory: &mut BTreeMap<String, f64>,
     repair: &mut RunningRepair,
     energy_ledger: &mut crate::energy_decomposition::EnergyLedger,
     created: &mut Vec<CreatedAsset>,
+    commissioned: &mut Vec<CreatedAsset>,
 ) -> Result<(), String> {
     let due: Vec<(usize, usize, String)> = repair
         .task_resources
@@ -1332,6 +1358,7 @@ fn apply_all_step_materials(
                 flow.si * process.yield_fraction_for(&flow.resource);
         }
         create_assets_for_step(model, &process_id, plan_index, step_index, 0.0, created);
+        commission_assets_for_step(model, &process_id, 0.0, commissioned);
         repair.applied_steps.insert((plan_index, step_index));
     }
     Ok(())
@@ -1344,6 +1371,7 @@ fn apply_due_step_materials(
     now_s: f64,
     energy_ledger: &mut crate::energy_decomposition::EnergyLedger,
     created: &mut Vec<CreatedAsset>,
+    commissioned: &mut Vec<CreatedAsset>,
 ) -> Result<(), String> {
     if !repair.step_material {
         return Ok(());
@@ -1395,6 +1423,7 @@ fn apply_due_step_materials(
                 flow.si * process.yield_fraction_for(&flow.resource);
         }
         create_assets_for_step(model, &process_id, plan_index, step_index, now_s, created);
+        commission_assets_for_step(model, &process_id, now_s, commissioned);
         repair.applied_steps.insert((plan_index, step_index));
     }
     Ok(())
@@ -1630,7 +1659,7 @@ fn plan_summary(plans: &[Plan]) -> Vec<String> {
 /// Runs the canonical kernel.
 pub fn run_engine(model: &Model, options: &EngineOptions<'_>) -> Result<EngineOutcome, EngineError> {
     let mut created = Vec::new();
-    run_engine_inner(model, options, None, None, &mut created)
+    run_engine_inner(model, options, None, None, &mut created, &mut Vec::new())
 }
 
 /// Runs the canonical kernel with one explicit multi-task repair group while
@@ -1641,7 +1670,7 @@ pub fn run_engine_with_repair_group(
     group: &ExplicitRepairGroup,
 ) -> Result<EngineOutcome, EngineError> {
     let mut created = Vec::new();
-    run_engine_inner(model, options, Some(group), None, &mut created)
+    run_engine_inner(model, options, Some(group), None, &mut created, &mut Vec::new())
 }
 
 /// Native execution entry point: returns the canonical outcome plus every
@@ -1652,8 +1681,9 @@ pub fn run_engine_with_repair_group_native(
     group: &ExplicitRepairGroup,
 ) -> Result<NativeEngineOutcome, EngineError> {
     let mut created_assets = Vec::new();
-    let outcome = run_engine_inner(model, options, Some(group), None, &mut created_assets)?;
-    Ok(NativeEngineOutcome { outcome, created_assets })
+    let mut commissioned_assets = Vec::new();
+    let outcome = run_engine_inner(model, options, Some(group), None, &mut created_assets, &mut commissioned_assets)?;
+    Ok(NativeEngineOutcome { outcome, created_assets, commissioned_assets })
 }
 
 pub fn run_engine_with_repair_group_event_observed(
@@ -1663,7 +1693,7 @@ pub fn run_engine_with_repair_group_event_observed(
 ) -> Result<EventObservedOutcome, EngineError> {
     let guard = EventGuard::install()?;
     let mut created = Vec::new();
-    let outcome = run_engine_inner(model, options, Some(group), None, &mut created);
+    let outcome = run_engine_inner(model, options, Some(group), None, &mut created, &mut Vec::new());
     let events = EVENT_COLLECTOR.with(|cell| cell.borrow_mut().take()).unwrap_or_default();
     drop(guard);
     outcome.map(|outcome| EventObservedOutcome { outcome, events })
@@ -1693,7 +1723,14 @@ pub fn run_engine_with_repair_group_to_checkpoint(
 ) -> Result<(EngineOutcome, Option<RepairCheckpoint>), EngineError> {
     let mut checkpoint = None;
     let mut created = Vec::new();
-    let outcome = run_engine_inner(model, options, Some(group), Some((execution_id, &mut checkpoint)), &mut created)?;
+    let outcome = run_engine_inner(
+        model,
+        options,
+        Some(group),
+        Some((execution_id, &mut checkpoint)),
+        &mut created,
+        &mut Vec::new(),
+    )?;
     Ok((outcome, checkpoint))
 }
 
@@ -1779,6 +1816,7 @@ fn resume_engine_with_authorization_inner(
         });
     }
     let mut current = model.clone();
+    let _ = rehydrate_created_assets(&mut current, &checkpoint.trace_history);
     for (asset, status) in &checkpoint.asset_statuses {
         if let Some(item) = current.assets.get_mut(asset) {
             item.status = *status;
@@ -2303,6 +2341,7 @@ fn resume_engine_with_authorization_inner(
         &mut running,
         &mut resume_energy_ledger,
         &mut Vec::new(),
+        &mut Vec::new(),
     ) {
         return Ok(EngineOutcome {
             energy_ledger: Default::default(),
@@ -2475,12 +2514,76 @@ pub fn resume_engine_with_durable_authorization(
     }
 }
 
+/// Rehydrates natively created assets from an execution trace. Deterministic
+/// ids make this idempotent across replay/resume.
+pub fn rehydrate_created_assets(model: &mut Model, trace: &[EngineTrace]) -> usize {
+    let mut restored = 0usize;
+    for entry in trace.iter().filter(|entry| entry.kind == "asset_created") {
+        let Some(id) = entry.plans.first() else { continue };
+        let Some(kind) = entry.plans.get(1) else { continue };
+        if model.assets.contains_key(id) {
+            continue;
+        }
+        let provides: Vec<String> = entry.plans.iter().skip(3).cloned().collect();
+        let process = entry.plans.get(2).cloned().unwrap_or_default();
+        for capability in &provides {
+            model.providers.entry(capability.clone()).or_default().push(id.clone());
+        }
+        model.assets.insert(
+            id.clone(),
+            crate::engine::Asset {
+                id: id.clone(),
+                kind: kind.clone(),
+                status: AssetStatus::Unknown,
+                status_evidence: Some(format!("created by process {process}")),
+                requires: Vec::new(),
+                requires_any: Vec::new(),
+                provides,
+                capability_verification: BTreeMap::new(),
+                degraded: None,
+                capacity: 1,
+            },
+        );
+        restored += 1;
+    }
+    restored
+}
+
+fn record_created_assets_trace(
+    trace: &mut Vec<EngineTrace>,
+    at_s: f64,
+    inventory: &BTreeMap<String, f64>,
+    created: &[CreatedAsset],
+    recorded: &mut usize,
+) {
+    for asset in created.iter().skip(*recorded) {
+        let mut plans = vec![asset.id.clone(), asset.kind.clone(), asset.process.clone()];
+        plans.extend(asset.provides.iter().cloned());
+        trace.push(EngineTrace {
+            at_s,
+            kind: "asset_created".into(),
+            inventory_before: inventory.clone(),
+            inventory_after: inventory.clone(),
+            plans,
+            resources: Vec::new(),
+            witness: Vec::new(),
+            energy_generated_j: 0.0,
+            energy_resupply_j: 0.0,
+            energy_load_j: 0.0,
+            energy_repair_j: 0.0,
+            energy_curtailed_j: 0.0,
+        });
+    }
+    *recorded = created.len();
+}
+
 fn run_engine_inner(
     model: &Model,
     options: &EngineOptions<'_>,
     explicit_group: Option<&ExplicitRepairGroup>,
     mut capture: Option<(&str, &mut Option<RepairCheckpoint>)>,
     created_assets: &mut Vec<CreatedAsset>,
+    commissioned_assets: &mut Vec<CreatedAsset>,
 ) -> Result<EngineOutcome, EngineError> {
     let mut services: Vec<&Service> = Vec::new();
     for service_id in &options.services {
@@ -2490,6 +2593,9 @@ fn run_engine_inner(
         services.push(service);
     }
     let mut current = model.clone();
+    if let Some((_, Some(checkpoint))) = capture.as_ref() {
+        let _ = rehydrate_created_assets(&mut current, &checkpoint.trace_history);
+    }
     let mut inventory = initial_inventory(model);
     if let Some(battery) = options.battery {
         let capacity_j = battery.capacity_kwh * 3_600_000.0;
@@ -2506,6 +2612,7 @@ fn run_engine_inner(
     let mut energy_ledger = crate::energy_decomposition::EnergyLedger::default();
     let mut event_sequence = 0usize;
     let mut event_batch = 0usize;
+    let mut recorded_creations = 0usize;
 
     // Initial repair is its own event.
     let planning_model = model_with_inventory(&current, &inventory);
@@ -2760,6 +2867,7 @@ fn run_engine_inner(
                 clock.now_s(),
                 &mut energy_ledger,
                 created_assets,
+                commissioned_assets,
             ) {
                 return Ok(EngineOutcome {
                     energy_ledger: Default::default(),
@@ -2769,6 +2877,7 @@ fn run_engine_inner(
                     final_inventory: inventory,
                 });
             }
+            record_created_assets_trace(&mut trace, clock.now_s(), &inventory, created_assets, &mut recorded_creations);
         }
         observe_due(
             clock.now_s(),

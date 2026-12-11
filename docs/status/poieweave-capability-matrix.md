@@ -71,10 +71,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR model planner compatibility | VERIFIED (SCOPED) | `audit/iccr/phase17` |
 | ICCR randomized cross-implementation agreement | VERIFIED (SCOPED, 20 graphs) | `audit/iccr/phase18` |
 | ICCR-II native asset creation (explicit group slice) | VERIFIED (SCOPED) | `audit/iccr2/phase2` |
+| ICCR-II creation trace persistence + commissioning | VERIFIED (SCOPED) | `audit/iccr2/phase3` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v41 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v41.json` |
+| v1–v42 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v42.json` |
 
 ## Explicitly not established
 

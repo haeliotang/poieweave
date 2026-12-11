@@ -15,8 +15,8 @@ use poie_ontology::model::{
 };
 use poie_plan::{plan, PlanningGoal, PlanningRequest};
 use poie_viability::engine::{
-    run_engine_with_repair_group, run_engine_with_repair_group_native, EngineOptions, ExplicitRepairGroup,
-    ExplicitRepairTask, RepairLifecycleMode,
+    rehydrate_created_assets, run_engine_with_repair_group, run_engine_with_repair_group_native, EngineOptions,
+    ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -186,6 +186,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
                 requires_capabilities: recipe.requires_capabilities.iter().cloned().collect(),
                 restores: vec![],
                 creates_assets: vec![],
+                commissions: vec![],
                 duration: Some(format!("{} s", recipe.duration_s)),
                 verification: Verification::Demonstrated,
                 asset_mass_change: None,
@@ -430,4 +431,65 @@ fn native_asset_creation_transaction_records_identity_and_status() {
     assert_eq!(native.created_assets[0].kind, "press");
     assert_eq!(native.created_assets[0].status, AssetStatus::Unknown);
     assert!(native.outcome.final_inventory.get("steel").copied().unwrap_or(0.0) >= 0.0);
+}
+
+#[test]
+fn created_assets_are_rehydrated_idempotently_from_trace() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("native-step-create".into()),
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("native run");
+    assert_eq!(native.created_assets.len(), 1);
+    let mut replayed = model.clone();
+    assert_eq!(rehydrate_created_assets(&mut replayed, &native.outcome.trace), 1);
+    assert_eq!(rehydrate_created_assets(&mut replayed, &native.outcome.trace), 0);
+    assert!(replayed.assets.contains_key(&native.created_assets[0].id));
+}
+
+#[test]
+fn native_commissioning_transitions_created_asset_to_available() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("native-step-create".into()),
+    }];
+    doc.processes[2].commissions = vec!["press".into()];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("native run");
+    assert_eq!(native.created_assets.len(), 1);
+    assert_eq!(native.commissioned_assets.len(), 1);
+    assert_eq!(native.commissioned_assets[0].status, AssetStatus::Available);
 }
