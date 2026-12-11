@@ -208,6 +208,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
         process_wear: vec![],
         process_repairs: vec![],
         process_scraps: vec![],
+        native_semantics: true,
     }
 }
 

@@ -112,6 +112,10 @@ pub struct ModelDoc {
     pub process_repairs: Vec<ProcessRepairDoc>,
     #[serde(default, rename = "process_scrap")]
     pub process_scraps: Vec<ProcessScrapDoc>,
+    /// Opt in to ICCR-II native semantics (creation/health/enforcement). Legacy
+    /// models default to false so historical certificates keep their meaning.
+    #[serde(default)]
+    pub native_semantics: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -485,6 +489,8 @@ pub struct Model {
     pub process_repairs: BTreeMap<String, Vec<ProcessRepairDoc>>,
     /// process id -> scrap specifications by equipment kind.
     pub process_scraps: BTreeMap<String, Vec<ProcessScrapDoc>>,
+    /// ICCR-II native semantics enabled for this model.
+    pub native_semantics: bool,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -891,6 +897,7 @@ impl Model {
             process_scraps.entry(entry.process.clone()).or_default().push(entry.clone());
         }
 
+        let native_semantics = doc.native_semantics;
         Ok(Model {
             name: doc.name.clone(),
             doc,
@@ -909,6 +916,7 @@ impl Model {
             process_wear,
             process_repairs,
             process_scraps,
+            native_semantics,
         })
     }
 

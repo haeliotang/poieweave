@@ -1,10 +1,29 @@
 {
   "schema": "poie.iccr2-phase6-claims/1",
   "claims": [
-    {"id": "native_repair_by_kind", "status": "VERIFIED (SCOPED)"},
-    {"id": "native_scrap_by_kind", "status": "VERIFIED (SCOPED)"},
-    {"id": "scrap_immediate_capability_loss", "status": "VERIFIED (SCOPED)"},
-    {"id": "wear_driven_automatic_failure", "status": "NOT ESTABLISHED"},
-    {"id": "degraded_capacity_quality_authorization", "status": "NOT ESTABLISHED"}
+    {
+      "id": "native_repair_by_kind",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "native_scrap_by_kind",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "scrap_immediate_capability_loss",
+      "status": "VERIFIED (SCOPED)"
+    },
+    {
+      "id": "wear_driven_automatic_failure",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "degraded_capacity_quality_authorization",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "legacy_semantics_preserved_by_opt_in_flag",
+      "status": "VERIFIED (SCOPED)"
+    }
   ]
 }

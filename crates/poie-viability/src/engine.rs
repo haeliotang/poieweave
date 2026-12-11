@@ -1249,6 +1249,9 @@ fn usable_provider(model: &Model, asset: &Asset, capability: &str) -> bool {
 }
 
 fn enforce_step_capabilities(model: &Model, process: &Process) -> Result<(), String> {
+    if !model.native_semantics {
+        return Ok(());
+    }
     for capability in &process.requires_capabilities {
         let provided = model.assets.values().any(|asset| usable_provider(model, asset, capability));
         if !provided {
@@ -1262,6 +1265,9 @@ fn enforce_step_capabilities(model: &Model, process: &Process) -> Result<(), Str
 }
 
 fn apply_step_wear(model: &mut Model, process: &Process) {
+    if !model.native_semantics {
+        return;
+    }
     let Some(wear) = model.process_wear.get(&process.id).copied() else { return };
     if wear <= 0.0 {
         return;
@@ -1290,6 +1296,9 @@ fn create_assets_for_step(
     at_s: f64,
     created: &mut Vec<CreatedAsset>,
 ) {
+    if !model.native_semantics {
+        return;
+    }
     let Some(specs) = model.asset_creations.get(process_id).cloned() else { return };
     for (spec_index, spec) in specs.into_iter().enumerate() {
         for count_index in 0..spec.count {

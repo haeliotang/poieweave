@@ -15,3 +15,10 @@ Baseline `3824c32d`.
 
 Failure is still injected by status, not automatically from wear; degraded
 policies, capacity and authorization are not enforced.
+
+## Legacy semantic preservation
+
+All ICCR-II enforcement/lifecycle behaviour is gated by an additive
+`native_semantics: bool` model flag (default false). Historical models and
+certificate replays keep their original semantics; N15 and N21R frozen
+experiments still pass. ICCR-II models opt in explicitly.
