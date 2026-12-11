@@ -1,0 +1,12 @@
+{
+  "schema": "poie.iccr2-phase3-claims/1",
+  "claims": [
+    {"id": "creation_trace_recording", "status": "VERIFIED (SCOPED)"},
+    {"id": "idempotent_trace_rehydration", "status": "VERIFIED (SCOPED)"},
+    {"id": "commissioning_unknown_to_available", "status": "VERIFIED (SCOPED)"},
+    {"id": "provider_registration_only_on_commissioning", "status": "VERIFIED (SCOPED)"},
+    {"id": "crash_resume_equivalence", "status": "NOT ESTABLISHED"},
+    {"id": "scheduler_visibility_of_new_assets", "status": "NOT ESTABLISHED"},
+    {"id": "native_capability_enforcement", "status": "NOT ESTABLISHED"}
+  ]
+}

@@ -247,6 +247,10 @@ pub struct ProcessDoc {
     pub restores: Vec<String>,
     #[serde(default, rename = "creates_asset")]
     pub creates_assets: Vec<CreatesAssetDoc>,
+    /// Equipment kinds this process commissions: Unknown created assets of the
+    /// kind transition to Available and become usable capability providers.
+    #[serde(default)]
+    pub commissions: Vec<String>,
     pub duration: Option<String>,
     pub verification: Verification,
     pub asset_mass_change: Option<String>,
@@ -412,6 +416,8 @@ pub struct Model {
     pub mass_balance: BTreeMap<String, MassBalance>,
     /// process id -> native asset creation specifications.
     pub asset_creations: BTreeMap<String, Vec<CreatedAssetSpec>>,
+    /// process id -> equipment kinds commissioned by that process.
+    pub commissions: BTreeMap<String, Vec<String>>,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -763,6 +769,17 @@ impl Model {
             asset_creations.insert(p.id.clone(), specs);
         }
 
+        let mut commissions: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for p in &doc.processes {
+            if p.commissions.is_empty() {
+                continue;
+            }
+            for kind in &p.commissions {
+                check_slug("asset", kind)?;
+            }
+            commissions.insert(p.id.clone(), p.commissions.clone());
+        }
+
         Ok(Model {
             name: doc.name.clone(),
             doc,
@@ -776,6 +793,7 @@ impl Model {
             providers,
             mass_balance,
             asset_creations,
+            commissions,
         })
     }
 
