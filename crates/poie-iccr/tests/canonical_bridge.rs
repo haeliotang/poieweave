@@ -19,6 +19,7 @@ use poie_viability::engine::{
     rehydrate_created_assets, run_engine_with_repair_group, run_engine_with_repair_group_native, EngineOptions,
     ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
 };
+use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
 fn recipe(id: &str, inputs: &[(&str, f64)], outputs: &[(&str, f64)]) -> Recipe {
@@ -832,4 +833,114 @@ fn three_generation_native_reproduction_tracks_lineage() {
     assert!(native.created_assets[0].parents.iter().any(|parent| parent == "bootstrap"));
     assert!(native.created_assets[1].parents.iter().any(|parent| parent == &native.created_assets[0].id));
     assert!(native.created_assets[2].parents.iter().any(|parent| parent == &native.created_assets[1].id));
+}
+
+#[test]
+fn canonical_native_run_matches_independent_reference_executor() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press],
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("generation-create".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let mut tasks = Vec::new();
+    let mut push = |process: &str| {
+        let index = tasks.len();
+        tasks.push(ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: process.into(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        });
+    };
+    for _ in 0..4 {
+        push("smelt");
+    }
+    for _ in 0..3 {
+        push("make-press");
+    }
+    let group = ExplicitRepairGroup {
+        group_id: "reference-compare".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+
+    let scenario = json!({
+        "initial_inventory": {"ore": 4},
+        "assets": [{"id": "bootstrap", "kind": "press", "status": "available", "provides": ["stamp"]}],
+        "processes": {
+            "smelt": {"inputs": [{"resource": "ore", "amount": 1}], "outputs": [{"resource": "steel", "amount": 1}], "occupies": ["robot-m1"]},
+            "make-press": {"inputs": [{"resource": "steel", "amount": 1}], "requires_capabilities": ["stamp"], "occupies": ["robot-m1"],
+                           "creates": [{"kind": "press", "count": 1, "provides": ["stamp"], "verified_on_completion": true}]}
+        },
+        "tasks": [
+            {"process": "smelt", "duration_s": 10}, {"process": "smelt", "duration_s": 10},
+            {"process": "smelt", "duration_s": 10}, {"process": "smelt", "duration_s": 10},
+            {"process": "make-press", "duration_s": 10}, {"process": "make-press", "duration_s": 10},
+            {"process": "make-press", "duration_s": 10}
+        ]
+    });
+    let dir = std::env::temp_dir().join(format!("iccr2-ref-{}.json", std::process::id()));
+    std::fs::write(&dir, serde_json::to_vec(&scenario).unwrap()).unwrap();
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let output = std::process::Command::new("python3").arg(script).arg(&dir).output().expect("python3");
+    let reference: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+    let _ = std::fs::remove_file(&dir);
+    assert!(reference["error"].is_null());
+    let ref_created = reference["created"].as_array().unwrap();
+    assert_eq!(native.created_assets.len(), ref_created.len());
+    for (left, right) in native.created_assets.iter().zip(ref_created) {
+        assert_eq!(left.id, right["id"].as_str().unwrap());
+        assert_eq!(left.kind, right["kind"].as_str().unwrap());
+        assert_eq!(left.status == AssetStatus::Available, right["status"].as_str().unwrap() == "available");
+        let parents: Vec<String> =
+            right["parents"].as_array().unwrap().iter().map(|p| p.as_str().unwrap().to_string()).collect();
+        assert_eq!(left.parents, parents);
+        assert!((left.at_s - right["at_s"].as_f64().unwrap()).abs() < 1e-9);
+    }
+    assert!((native.outcome.final_inventory.get("ore").copied().unwrap_or(-1.0) - 0.0).abs() < 1e-9);
+    assert!((native.outcome.final_inventory.get("steel").copied().unwrap_or(0.0) - 1.0).abs() < 1e-9);
 }
