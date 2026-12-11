@@ -1,0 +1,30 @@
+[
+  {
+    "nodes": 16,
+    "completed": true,
+    "elapsed_ms": 3.0183340000000003,
+    "termination": "CompletedHorizon",
+    "created": 0
+  },
+  {
+    "nodes": 64,
+    "completed": true,
+    "elapsed_ms": 13.892750000000001,
+    "termination": "CompletedHorizon",
+    "created": 0
+  },
+  {
+    "nodes": 256,
+    "completed": true,
+    "elapsed_ms": 107.318916,
+    "termination": "CompletedHorizon",
+    "created": 0
+  },
+  {
+    "nodes": 1024,
+    "completed": true,
+    "elapsed_ms": 1628.545167,
+    "termination": "CompletedHorizon",
+    "created": 0
+  }
+]

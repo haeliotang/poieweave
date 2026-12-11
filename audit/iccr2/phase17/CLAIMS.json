@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase17-claims/1",
+  "claims": [
+    {"id": "native_execution_scale_16_64_256_1024", "status": "VERIFIED (DIAGNOSTIC)"},
+    {"id": "native_scale_separate_from_planning_closure", "status": "VERIFIED (DIAGNOSTIC)"},
+    {"id": "creation_heavy_native_scale", "status": "NOT ESTABLISHED"},
+    {"id": "memory_profile_at_scale", "status": "NOT ESTABLISHED"},
+    {"id": "long_run_evolution_scale", "status": "NOT ESTABLISHED"}
+  ]
+}
