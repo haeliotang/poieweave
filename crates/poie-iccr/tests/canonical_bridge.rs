@@ -641,6 +641,10 @@ fn native_repair_restores_failed_asset_and_capability() {
         load_kw: 0.0,
     };
     let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    eprintln!(
+        "term={:?} life={:?} created={:?}",
+        native.outcome.termination, native.lifecycle_assets, native.created_assets
+    );
     assert!(native.lifecycle_assets.iter().any(|asset| asset.status == AssetStatus::Available));
 }
 
@@ -1156,4 +1160,91 @@ fn asset_health_changes_are_rehydrated_from_trace() {
     rehydrate_created_assets(&mut replayed, &native.outcome.trace);
     let health = replayed.asset_health.get("bootstrap").map(|entry| entry.health).unwrap_or(1.0);
     assert!(health < 1.0, "expected rehydrated wear, got {health}");
+}
+
+#[test]
+fn three_generation_run_recovers_from_bootstrap_failure() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 4.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let repair_process = recipe("repair-press", &[], &[("marker", 1.0)]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "marker".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press, repair_process],
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("generation-create".into()),
+        verified_on_completion: true,
+    }];
+    doc.process_repairs = vec![poie_ontology::model::ProcessRepairDoc {
+        process: "repair-press".into(),
+        kind: "press".into(),
+        restore_health: 1.0,
+    }];
+    doc.processes[0].requires_capabilities = vec!["stamp".into()];
+    doc.process_wear = vec![poie_ontology::model::ProcessWearDoc { process: "smelt".into(), per_use: 1.0 }];
+    let model = Model::from_doc(doc).expect("model");
+    let durations = [10.0f64; 5];
+    let processes = ["smelt", "repair-press", "make-press", "make-press", "make-press"];
+    let tasks: Vec<ExplicitRepairTask> = processes
+        .iter()
+        .enumerate()
+        .map(|(index, process)| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: process.to_string(),
+            duration_s: durations[index],
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let group = ExplicitRepairGroup {
+        group_id: "three-gen-recovery".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    eprintln!(
+        "term={:?} life={:?} created={:?}",
+        native.outcome.termination, native.lifecycle_assets, native.created_assets
+    );
+    assert!(native.lifecycle_assets.iter().any(|asset| asset.status == AssetStatus::Available));
+    assert_eq!(native.created_assets.len(), 3);
+    assert!(native.created_assets[0].parents.iter().any(|parent| parent == "bootstrap"));
+    assert!(native.created_assets[1].parents.iter().any(|parent| parent == &native.created_assets[0].id));
+    assert!(native.created_assets[2].parents.iter().any(|parent| parent == &native.created_assets[1].id));
 }

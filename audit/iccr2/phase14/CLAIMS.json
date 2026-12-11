@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase14-claims/1",
+  "claims": [
+    {"id": "three_generation_recovery_from_failure", "status": "VERIFIED (SCOPED)"},
+    {"id": "repaired_provider_continues_reproduction", "status": "VERIFIED (SCOPED)"},
+    {"id": "random_failure_recovery", "status": "NOT ESTABLISHED"},
+    {"id": "irreversible_degradation_class", "status": "NOT ESTABLISHED"},
+    {"id": "long_run_expansion_classes", "status": "NOT ESTABLISHED"}
+  ]
+}
