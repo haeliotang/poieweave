@@ -385,3 +385,16 @@ fn iccr_model_can_be_planned_by_poie_plan() {
     // valid outcome when the composed goal is already satisfied by the model.
     plan(&request).expect("ICCR-derived model must be planner-compatible");
 }
+
+#[test]
+fn canonical_outcome_requires_adapter_post_sync() {
+    let graph = graph();
+    let outcome = run_graph(&graph);
+    assert!(outcome.final_inventory.keys().any(|key| key.starts_with("equipment-")));
+    // The canonical engine has no native asset creation: without the adapter's
+    // post-sync, the ICCR state still contains only the bootstrap press.
+    let state = initial_state(&graph);
+    assert_eq!(state.equipment.len(), 1);
+    let (_, created) = apply_outcome(&graph, &outcome.final_inventory);
+    assert!(created.iter().any(|instance| instance.verified));
+}
