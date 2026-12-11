@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase1-claims/1",
+  "claims": [
+    {"id": "single_authoritative_state_contract", "status": "VERIFIED (CONTRACT)"},
+    {"id": "semantic_divergence_reproduction", "status": "VERIFIED (NEGATIVE EVIDENCE)"},
+    {"id": "native_asset_creation", "status": "NOT ESTABLISHED"},
+    {"id": "native_capability_enforcement", "status": "NOT ESTABLISHED"}
+  ]
+}
