@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase24-claims/1",
+  "claims": [
+    {"id": "disturbance_modeled", "status": "VERIFIED (BOUNDED ABSTRACTION)"},
+    {"id": "robust_region_computed", "status": "VERIFIED (BOUNDED ABSTRACTION)"},
+    {"id": "robust_region_empty_negative_result", "status": "VERIFIED (NEGATIVE, BOUNDED)"},
+    {"id": "unbounded_robustness", "status": "NOT ESTABLISHED"},
+    {"id": "repairable_free_disturbance_robustness", "status": "NOT ESTABLISHED"}
+  ]
+}
