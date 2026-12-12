@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase40-claims/1",
+  "claims": [
+    {"id": "legacy_vs_native_semantic_difference", "status": "VERIFIED (SCOPED)"},
+    {"id": "legacy_default_behavior_preserved", "status": "VERIFIED (SCOPED)"},
+    {"id": "additive_migration_schema", "status": "VERIFIED (SCOPED)"},
+    {"id": "full_historical_corpus_differential", "status": "NOT ESTABLISHED"}
+  ]
+}

@@ -2837,3 +2837,111 @@ fn lot_quality_is_enforced_at_canonical_step() {
         run_engine_with_repair_group_native(&build(LotQuality::Accepted, vec![]), &options, &group).expect("run");
     assert!(matches!(accepted.outcome.termination, EngineTermination::CompletedHorizon));
 }
+
+const LEGACY_MODEL: &str = r#"
+schema = "poie.physical-ontology/0.3"
+name = "legacy-vs-native"
+
+[[resource]]
+id = "ore"
+unit = "item"
+
+[[resource]]
+id = "steel"
+unit = "item"
+
+[[resource]]
+id = "marker"
+unit = "item"
+
+[[asset]]
+id = "machine-1"
+kind = "machine"
+status = "available"
+provides = ["make"]
+
+[[asset]]
+id = "robot-m1"
+kind = "robot"
+status = "available"
+
+[[lot]]
+id = "lot0"
+resource = "ore"
+quantity = "2 item"
+quality = "accepted"
+
+[[process]]
+id = "smelt"
+inputs = [{ resource = "ore", quantity = "1 item" }]
+outputs = [{ resource = "steel", quantity = "1 item" }]
+occupies = ["machine-1", "robot-m1"]
+duration = "10 s"
+verification = "demonstrated"
+
+[[process]]
+id = "make-press"
+outputs = [{ resource = "marker", quantity = "1 item" }]
+occupies = ["machine-1", "robot-m1"]
+duration = "10 s"
+verification = "demonstrated"
+"#;
+
+#[test]
+fn legacy_and_native_models_reproduce_the_semantic_difference() {
+    let dir = std::env::temp_dir();
+    let legacy_path = dir.join(format!("iccr2-legacy-{}.toml", std::process::id()));
+    std::fs::write(&legacy_path, LEGACY_MODEL).unwrap();
+    let legacy = Model::load(&legacy_path).expect("legacy model");
+    std::fs::remove_file(&legacy_path).ok();
+    assert!(!legacy.native_semantics);
+    assert!(legacy.capability_authorizations.is_empty());
+    assert!(legacy.process_accepted_qualities.values().all(|accepted| accepted.len() == 1));
+
+    let mut native_doc =
+        LEGACY_MODEL.replace("name = \"legacy-vs-native\"", "name = \"legacy-vs-native\"\nnative_semantics = true");
+    native_doc = native_doc.replace(
+        "[[process]]\nid = \"make-press\"",
+        "[[process]]\nid = \"make-press\"\ncreates_asset = [{ kind = \"press\", count = 1, provides = [\"stamp\"], verified_on_completion = true }]",
+    );
+    let native_path = dir.join(format!("iccr2-native-{}.toml", std::process::id()));
+    std::fs::write(&native_path, native_doc).unwrap();
+    let native_model = Model::load(&native_path).expect("native model");
+    std::fs::remove_file(&native_path).ok();
+    assert!(native_model.native_semantics);
+
+    let tasks: Vec<ExplicitRepairTask> = ["smelt", "make-press"]
+        .iter()
+        .enumerate()
+        .map(|(index, process)| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: process.to_string(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let group = ExplicitRepairGroup {
+        group_id: "legacy-native".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let legacy_outcome = run_engine_with_repair_group_native(&legacy, &options, &group).expect("legacy run");
+    assert!(matches!(legacy_outcome.outcome.termination, EngineTermination::CompletedHorizon));
+    assert!(legacy_outcome.created_assets.is_empty());
+    let native_outcome = run_engine_with_repair_group_native(&native_model, &options, &group).expect("native run");
+    assert!(matches!(native_outcome.outcome.termination, EngineTermination::CompletedHorizon));
+    assert_eq!(native_outcome.created_assets.len(), 1);
+}

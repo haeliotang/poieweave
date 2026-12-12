@@ -52,6 +52,7 @@
     "exact_joint_energy_capacity_planning",
     "external_identity_issuer_tokens",
     "failure_trace_semantic_mutants",
+    "full_historical_corpus_differential",
     "full_temporal_expansion_integration",
     "full_trace_energy_cross_implementation",
     "future_reproduction_potential_valuation",
@@ -108,7 +109,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 39,
+  "phase_count": 40,
   "phases_recorded": [
     1,
     2,
@@ -148,13 +149,14 @@
     36,
     37,
     38,
-    39
+    39,
+    40
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 834,
-    "poie_iccr": 125,
+    "library_total": 835,
+    "poie_iccr": 126,
     "poie_viability": 350,
-    "total_with_other_packages": 850
+    "total_with_other_packages": 851
   }
 }
