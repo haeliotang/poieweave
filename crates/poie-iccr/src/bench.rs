@@ -148,6 +148,7 @@ pub fn measure_plan_scale(nodes: usize) -> PlanScalePoint {
                     elapsed_ms,
                     error: Some(match error {
                         PlanError::Unreachable(value) => format!("unreachable:{value}"),
+                        PlanError::Unauthorized(value) => format!("unauthorized:{value}"),
                         PlanError::Cycle(value) => format!("cycle:{value}"),
                         PlanError::SearchLimit { steps } => format!("search_limit:{steps}"),
                     }),

@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase31-claims/1",
+  "claims": [
+    {"id": "authorization_bounded_planning", "status": "VERIFIED (SCOPED)"},
+    {"id": "out_of_boundary_explicit_unauthorized", "status": "VERIFIED (SCOPED)"},
+    {"id": "authorization_boundary_completeness", "status": "NOT ESTABLISHED"}
+  ]
+}

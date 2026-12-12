@@ -100,6 +100,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II seeded random graphs with failures | VERIFIED (SCOPED) | `audit/iccr2/phase28` |
 | ICCR-II construction loss and maintenance cost | VERIFIED (SCOPED) | `audit/iccr2/phase29` |
 | ICCR-II occupied-asset capacity enforcement | VERIFIED (SCOPED) | `audit/iccr2/phase30` |
+| ICCR-II authorization-bounded planning | VERIFIED (SCOPED) | `audit/iccr2/phase31` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
