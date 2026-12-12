@@ -71,7 +71,7 @@
       },
       {
         "path": "Cargo.lock",
-        "sha256": "502af9d8b670239c5210df9aee5d3d633867d55e758ad37a4be9b4f28e4fb9df"
+        "sha256": "02dfae0db761b109fb43f81d5b7b2d90fcbe24df275bd615408f19019958fd90"
       },
       {
         "path": "crates/poie-viability/src/bin/poie-joint-coverage.rs",

@@ -266,6 +266,7 @@ dependencies = [
 name = "poie-iccr"
 version = "0.1.0"
 dependencies = [
+ "poie-expansion",
  "poie-ontology",
  "poie-plan",
  "poie-viability",
