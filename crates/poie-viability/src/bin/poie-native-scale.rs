@@ -56,6 +56,7 @@ fn doc(nodes: usize) -> ModelDoc {
             outputs: vec![FlowDoc { resource: output, quantity: "1 item".into() }],
             occupies: vec!["machine-1".into(), "robot-m1".into()],
             capacity_required: 1,
+            accepted_qualities: vec![],
             requires_capabilities: vec!["make".into()],
             restores: vec![],
             creates_assets: vec![],

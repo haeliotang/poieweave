@@ -1,8 +1,8 @@
 {
   "baseline": "a80d24b0",
   "canonical_baseline_version": 40,
-  "certificate_chain": "v1-v52 frozen; v41-v52 issued",
-  "certificate_head": "v52",
+  "certificate_chain": "v1-v53 frozen; v41-v53 issued",
+  "certificate_head": "v53",
   "external_blocks": [
     "physical calibration",
     "real industrial operation",
@@ -37,6 +37,7 @@
     "commissioning_lifecycle",
     "construction_opportunity_maintenance_accounting",
     "construction_period_service_loss",
+    "continuous_quality_grades",
     "continuous_stochastic_failure_replay",
     "continuous_stochastic_replay",
     "crash_resume_equivalence",
@@ -87,6 +88,7 @@
     "parallel_occupancy_cross_check",
     "poie_expansion_unified_integration",
     "process_kill_durable_restart",
+    "quality_certificates",
     "quality_enforcement",
     "random_crash_points",
     "random_failure_model",
@@ -106,7 +108,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 38,
+  "phase_count": 39,
   "phases_recorded": [
     1,
     2,
@@ -145,13 +147,14 @@
     35,
     36,
     37,
-    38
+    38,
+    39
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 833,
-    "poie_iccr": 124,
+    "library_total": 834,
+    "poie_iccr": 125,
     "poie_viability": 350,
-    "total_with_other_packages": 849
+    "total_with_other_packages": 850
   }
 }

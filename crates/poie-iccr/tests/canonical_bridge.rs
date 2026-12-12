@@ -209,6 +209,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
                 outputs,
                 occupies: vec!["robot-m1".into()],
                 capacity_required: 1,
+                accepted_qualities: vec![],
                 requires_capabilities: recipe.requires_capabilities.iter().cloned().collect(),
                 restores: vec![],
                 creates_assets: vec![],
@@ -2788,4 +2789,51 @@ fn capacity_insufficiency_causes_irreversible_degradation() {
     )
     .expect("recoverable plan");
     assert!(recoverable.iter().any(|step| step.recipe == "make-press-manual"));
+}
+
+#[test]
+fn lot_quality_is_enforced_at_canonical_step() {
+    let consume = recipe("consume-scrap", &[("scrap", 1.0)], &[("marker", 1.0)]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["scrap".into(), "marker".into()]),
+        equipment_types: BTreeMap::new(),
+        equipment: vec![],
+        recipes: vec![consume],
+        initial_inventory: BTreeMap::from([("scrap".into(), 1.0)]),
+    };
+    let build = |quality: LotQuality, accepted: Vec<LotQuality>| {
+        let mut doc = doc_from_graph(&graph);
+        for resource in doc.resources.iter_mut() {
+            if resource.id == "scrap" {
+                resource.quality = quality;
+            }
+        }
+        for lot in doc.lots.iter_mut() {
+            if lot.resource == "scrap" {
+                lot.quality = quality;
+            }
+        }
+        doc.processes[0].accepted_qualities = accepted;
+        Model::from_doc(doc).expect("model")
+    };
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    // Non-accepted lots are excluded from usable inventory by the canonical
+    // quality gate even when the process declares them acceptable.
+    let rejected =
+        run_engine_with_repair_group_native(&build(LotQuality::Rejected, vec![LotQuality::Rejected]), &options, &group)
+            .expect("run");
+    assert!(matches!(rejected.outcome.termination, EngineTermination::Blocked(_)));
+    let accepted =
+        run_engine_with_repair_group_native(&build(LotQuality::Accepted, vec![]), &options, &group).expect("run");
+    assert!(matches!(accepted.outcome.termination, EngineTermination::CompletedHorizon));
 }

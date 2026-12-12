@@ -1295,6 +1295,18 @@ fn enforce_step_capabilities(model: &Model, process: &Process, now_s: f64) -> Re
         }
     }
     let required_capacity = model.process_capacity_required.get(&process.id).copied().unwrap_or(1);
+    if let Some(accepted) = model.process_accepted_qualities.get(&process.id) {
+        for input in &process.inputs {
+            if let Some(resource) = model.resources.get(&input.resource) {
+                if !accepted.contains(&resource.quality) {
+                    return Err(format!(
+                        "quality_missing: process {} input {} has quality {:?} not accepted",
+                        process.id, input.resource, resource.quality
+                    ));
+                }
+            }
+        }
+    }
     for occupied in &process.occupies {
         if let Some(asset) = model.assets.get(occupied) {
             if asset.capacity < required_capacity {
