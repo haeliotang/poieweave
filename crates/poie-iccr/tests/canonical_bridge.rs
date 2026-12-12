@@ -2052,3 +2052,155 @@ fn occupancy_release_events_match_independent_reference_executor() {
         assert_eq!(occupied[index].plans[0], entry["process"].as_str().unwrap());
     }
 }
+
+fn random_chain_graph(seed: u64) -> Hypergraph {
+    let mut state = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    let mut next = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        state
+    };
+    let nodes = 3 + (next() % 4) as usize;
+    let mut resources = BTreeSet::from(["ore".into()]);
+    let mut recipes = Vec::new();
+    let mut previous = "ore".to_string();
+    for index in 0..nodes {
+        let output = format!("r{index}");
+        resources.insert(output.clone());
+        let mut recipe = recipe(&format!("step{index}"), &[(&previous, 1.0)], &[(&output, 1.0)]);
+        if next() % 3 == 0 {
+            recipe.requires_capabilities = BTreeSet::from(["make".into()]);
+        }
+        recipes.push(recipe);
+        previous = output;
+    }
+    let gated = recipes.iter().any(|recipe| !recipe.requires_capabilities.is_empty());
+    Hypergraph {
+        resources,
+        equipment_types: if gated {
+            BTreeMap::from([(
+                "press".to_string(),
+                EquipmentType {
+                    id: "press".into(),
+                    capabilities: BTreeSet::from(["make".into()]),
+                    initial_health: 1.0,
+                    min_health: 0.2,
+                    wear_per_use: 0.0,
+                },
+            )])
+        } else {
+            BTreeMap::new()
+        },
+        equipment: if gated {
+            vec![EquipmentInstance { id: "bootstrap".into(), kind: "press".into(), health: 1.0, verified: true }]
+        } else {
+            vec![]
+        },
+        recipes,
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+    }
+}
+
+#[test]
+fn seeded_random_production_graphs_plan_and_execute() {
+    for seed in 1..=8u64 {
+        let graph = random_chain_graph(seed);
+        let target_resource = format!("r{}", graph.recipes.len() - 1);
+        let steps = plan_production(&graph, &BTreeMap::from([(target_resource.clone(), 1)]), 64)
+            .unwrap_or_else(|error| panic!("seed {seed}: {error:?}"));
+        let model = Model::from_doc(doc_from_graph(&graph)).expect("model");
+        let mut tasks = Vec::new();
+        for step in &steps {
+            for _ in 0..step.runs {
+                let index = tasks.len();
+                tasks.push(ExplicitRepairTask {
+                    task_id: format!("t{index}"),
+                    process: step.recipe.clone(),
+                    duration_s: 1.0,
+                    robot_alternatives: vec!["robot-m1".into()],
+                    requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                    steps: vec![],
+                });
+            }
+        }
+        let group = ExplicitRepairGroup {
+            group_id: format!("random-{seed}"),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let options = EngineOptions {
+            services: vec![],
+            horizon_s: 3600.0,
+            failures: vec![],
+            resupplies: vec![],
+            resources: vec!["robot-m1".into()],
+            alternative_pool: vec![],
+            battery: None,
+            load_kw: 0.0,
+        };
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        assert!(
+            matches!(native.outcome.termination, EngineTermination::CompletedHorizon),
+            "seed {seed}: {:?}",
+            native.outcome.termination
+        );
+        let unique: BTreeSet<String> = native.created_assets.iter().map(|asset| asset.id.clone()).collect();
+        assert_eq!(unique.len(), native.created_assets.len(), "seed {seed}: duplicate creation");
+    }
+}
+
+#[test]
+fn seeded_random_graphs_with_failures_keep_invariants() {
+    for seed in 1..=16u64 {
+        let graph = random_chain_graph(seed);
+        let target_resource = format!("r{}", graph.recipes.len() - 1);
+        let steps = plan_production(&graph, &BTreeMap::from([(target_resource, 1)]), 64).expect("plan");
+        let model = Model::from_doc(doc_from_graph(&graph)).expect("model");
+        let mut tasks = Vec::new();
+        for step in &steps {
+            for _ in 0..step.runs {
+                let index = tasks.len();
+                tasks.push(ExplicitRepairTask {
+                    task_id: format!("t{index}"),
+                    process: step.recipe.clone(),
+                    duration_s: 1.0,
+                    robot_alternatives: vec!["robot-m1".into()],
+                    requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                    steps: vec![],
+                });
+            }
+        }
+        let group = ExplicitRepairGroup {
+            group_id: format!("random-fail-{seed}"),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let failure = if seed % 2 == 0 {
+            vec![poie_viability::survival::FailureEvent { at_s: 0.5, asset: "bootstrap".into() }]
+        } else {
+            vec![poie_viability::survival::FailureEvent { at_s: 0.5, asset: "robot-m1".into() }]
+        };
+        let options = EngineOptions {
+            services: vec![],
+            horizon_s: 3600.0,
+            failures: failure,
+            resupplies: vec![],
+            resources: vec!["robot-m1".into()],
+            alternative_pool: vec![],
+            battery: None,
+            load_kw: 0.0,
+        };
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        assert!(
+            matches!(native.outcome.termination, EngineTermination::CompletedHorizon | EngineTermination::Blocked(_)),
+            "seed {seed}: {:?}",
+            native.outcome.termination
+        );
+        let unique: BTreeSet<String> = native.created_assets.iter().map(|asset| asset.id.clone()).collect();
+        assert_eq!(unique.len(), native.created_assets.len());
+        for amount in native.outcome.final_inventory.values() {
+            assert!(amount.is_finite() && *amount >= -1e-9, "seed {seed}: inventory {amount}");
+        }
+    }
+}

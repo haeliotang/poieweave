@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase28-claims/1",
+  "claims": [
+    {"id": "seeded_random_graph_planning_execution", "status": "VERIFIED (SCOPED, 8 SEEDS)"},
+    {"id": "seeded_random_graph_failure_invariants", "status": "VERIFIED (SCOPED, 16 SEEDS)"},
+    {"id": "heldout_random_graph_suite", "status": "NOT ESTABLISHED"},
+    {"id": "continuous_stochastic_replay", "status": "NOT ESTABLISHED"}
+  ]
+}
