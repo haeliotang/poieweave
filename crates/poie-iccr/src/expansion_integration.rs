@@ -243,19 +243,6 @@ mod tests {
             waste: vec![],
             verified: true,
         };
-        let mut classic = Recipe {
-            id: "stamp-classic".into(),
-            inputs: vec![Quantity { resource: "steel".into(), amount: 1.0 }],
-            outputs: vec![Quantity { resource: "part".into(), amount: 1.0 }],
-            outputs_equipment: Vec::new(),
-            requires_capabilities: BTreeSet::from(["stamp".into()]),
-            requires_equipment: vec![],
-            duration_s: 10.0,
-            energy_j: 0.0,
-            waste: vec![],
-            verified: true,
-        };
-        classic.verified = true;
         Hypergraph {
             resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
             equipment_types: BTreeMap::from([(
@@ -274,14 +261,31 @@ mod tests {
                 health: 1.0,
                 verified: true,
             }],
-            recipes: vec![smelt, classic],
+            recipes: vec![smelt],
             initial_inventory: BTreeMap::from([("ore".into(), 1.0), ("steel".into(), 2.0)]),
         }
     }
 
+    fn graph_with_classic() -> Hypergraph {
+        let mut graph = graph();
+        graph.recipes.push(Recipe {
+            id: "stamp-classic".into(),
+            inputs: vec![Quantity { resource: "steel".into(), amount: 1.0 }],
+            outputs: vec![Quantity { resource: "part".into(), amount: 1.0 }],
+            outputs_equipment: Vec::new(),
+            requires_capabilities: BTreeSet::from(["stamp".into()]),
+            requires_equipment: vec![],
+            duration_s: 10.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        });
+        graph
+    }
+
     #[test]
     fn construction_phase_service_loss_is_reported() {
-        let base = model_from_graph(&graph()).expect("model");
+        let base = model_from_graph(&graph_with_classic()).expect("model");
         let mut proposal = stamping_expansion_proposal("p-construction");
         proposal.construction.assets = vec!["bootstrap".into()];
         let gain = evaluate_stamping_expansion(&base, &proposal).expect("structural gain");
