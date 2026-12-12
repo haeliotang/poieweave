@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase37-claims/1",
+  "claims": [
+    {"id": "capacity_insufficiency_irreversible_class", "status": "VERIFIED (SCOPED SCENARIO)"},
+    {"id": "scarce_state_unreachable", "status": "VERIFIED (SCOPED SCENARIO)"},
+    {"id": "recoverability_contrast", "status": "VERIFIED (SCOPED SCENARIO)"},
+    {"id": "general_irreversibility_proof", "status": "NOT ESTABLISHED"}
+  ]
+}
