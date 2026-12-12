@@ -116,6 +116,8 @@ pub struct ModelDoc {
     /// models default to false so historical certificates keep their meaning.
     #[serde(default)]
     pub native_semantics: bool,
+    #[serde(default)]
+    pub capability_authorizations: Vec<CapabilityAuthorizationDoc>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -257,6 +259,25 @@ pub struct ProcessScrapDoc {
 pub struct ProcessWearDoc {
     pub process: String,
     pub per_use: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CapabilityAuthorizationDoc {
+    #[serde(default)]
+    pub asset: Option<String>,
+    #[serde(default)]
+    pub kind: Option<String>,
+    pub capability: String,
+    pub valid_until_s: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct CapabilityAuthorization {
+    pub asset: Option<String>,
+    pub kind: Option<String>,
+    pub capability: String,
+    pub valid_until_s: f64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -498,6 +519,9 @@ pub struct Model {
     pub native_semantics: bool,
     /// created asset id -> parent asset ids used to provide its capabilities.
     pub asset_lineage: BTreeMap<String, Vec<String>>,
+    /// Capability authorizations. An empty set keeps legacy semantics (all
+    /// healthy providers are implicitly authorized).
+    pub capability_authorizations: Vec<CapabilityAuthorization>,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -906,6 +930,16 @@ impl Model {
         }
 
         let native_semantics = doc.native_semantics;
+        let capability_authorizations = doc
+            .capability_authorizations
+            .iter()
+            .map(|entry| CapabilityAuthorization {
+                asset: entry.asset.clone(),
+                kind: entry.kind.clone(),
+                capability: entry.capability.clone(),
+                valid_until_s: entry.valid_until_s,
+            })
+            .collect::<Vec<_>>();
         Ok(Model {
             name: doc.name.clone(),
             doc,
@@ -926,6 +960,7 @@ impl Model {
             process_scraps,
             native_semantics,
             asset_lineage: BTreeMap::new(),
+            capability_authorizations,
         })
     }
 

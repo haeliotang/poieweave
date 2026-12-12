@@ -115,6 +115,7 @@ fn doc(nodes: usize) -> ModelDoc {
         process_repairs: vec![],
         process_scraps: vec![],
         native_semantics: true,
+        capability_authorizations: vec![],
     }
 }
 

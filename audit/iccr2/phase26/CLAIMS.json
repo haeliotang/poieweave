@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase26-claims/1",
+  "claims": [
+    {"id": "capability_authorization_enforcement", "status": "VERIFIED (SCOPED)"},
+    {"id": "authorization_expiry_blocks", "status": "VERIFIED (SCOPED)"},
+    {"id": "kind_authorization_for_native_created_asset", "status": "VERIFIED (SCOPED)"},
+    {"id": "external_identity_issuer_tokens", "status": "NOT ESTABLISHED"},
+    {"id": "mid_step_revocation", "status": "NOT ESTABLISHED"}
+  ]
+}

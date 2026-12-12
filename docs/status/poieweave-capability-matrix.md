@@ -95,10 +95,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II shared expansion semantics via poie-expansion | VERIFIED (SCOPED) | `audit/iccr2/phase23` |
 | ICCR-II finite sustainability under disturbances | VERIFIED (BOUNDED; NEGATIVE ROBUSTNESS) | `audit/iccr2/phase24` |
 | ICCR-II exact small-scale planning baseline | VERIFIED (BOUNDED DOMAIN) | `audit/iccr2/phase25` |
+| ICCR-II capability authorization enforcement | VERIFIED (SCOPED) | `audit/iccr2/phase26` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v49 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v49.json` |
+| v1–v50 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v50.json` |
 
 ## Explicitly not established
 

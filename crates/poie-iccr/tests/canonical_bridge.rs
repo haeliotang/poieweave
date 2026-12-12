@@ -11,8 +11,8 @@ use poie_iccr::production_plan::{plan_production, plan_production_from};
 use poie_iccr::reproduction::{initial_state, run_cycles};
 use poie_ontology::graph::Goal;
 use poie_ontology::model::{
-    AssetDoc, AssetStatus, CreatesAssetDoc, FlowDoc, LotDoc, LotQuality, Model, ModelDoc, ProcessDoc, ResourceDoc,
-    Verification, MODEL_SCHEMA,
+    AssetDoc, AssetStatus, CapabilityAuthorizationDoc, CreatesAssetDoc, FlowDoc, LotDoc, LotQuality, Model, ModelDoc,
+    ProcessDoc, ResourceDoc, Verification, MODEL_SCHEMA,
 };
 use poie_plan::{plan, PlanningGoal, PlanningRequest};
 use poie_viability::engine::{
@@ -230,6 +230,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
         process_repairs: vec![],
         process_scraps: vec![],
         native_semantics: true,
+        capability_authorizations: vec![],
     }
 }
 
@@ -1832,4 +1833,147 @@ fn native_creation_resume_matches_uninterrupted_execution() {
     }
     let created_events = resumed.trace.iter().filter(|entry| entry.kind == "asset_created").count();
     assert_eq!(created_events, uninterrupted_created);
+}
+
+#[test]
+fn valid_capability_authorization_allows_native_step() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.capability_authorizations = vec![CapabilityAuthorizationDoc {
+        asset: Some("bootstrap".into()),
+        kind: None,
+        capability: "stamp".into(),
+        valid_until_s: 1000.0,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(matches!(native.outcome.termination, EngineTermination::CompletedHorizon));
+}
+
+#[test]
+fn expired_capability_authorization_blocks_step() {
+    let graph = graph();
+    let mut doc = doc_from_graph(&graph);
+    doc.capability_authorizations = vec![CapabilityAuthorizationDoc {
+        asset: Some("bootstrap".into()),
+        kind: None,
+        capability: "stamp".into(),
+        valid_until_s: 1.0,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(matches!(native.outcome.termination, EngineTermination::Blocked(_)), "{:?}", native.outcome.termination);
+}
+
+#[test]
+fn native_created_asset_requires_kind_authorization_for_its_capability() {
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut stamp2 = recipe("stamp2", &[], &[("part", 1.0)]);
+    stamp2.requires_capabilities = BTreeSet::from(["stamp2".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into(), "stamp2".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![make_press, stamp2],
+        initial_inventory: BTreeMap::from([("steel".into(), 1.0)]),
+    };
+    let build_model = |authorize_kind: bool| {
+        let mut doc = doc_from_graph(&graph);
+        doc.processes[0].creates_assets = vec![CreatesAssetDoc {
+            kind: "press".into(),
+            count: 1,
+            provides: vec!["stamp2".into()],
+            capability_verification: BTreeMap::from([("stamp2".to_string(), Verification::Verified)]),
+            status_evidence: Some("auth-create".into()),
+            verified_on_completion: true,
+        }];
+        doc.capability_authorizations = vec![CapabilityAuthorizationDoc {
+            asset: Some("bootstrap".into()),
+            kind: None,
+            capability: "stamp".into(),
+            valid_until_s: 1000.0,
+        }];
+        if authorize_kind {
+            doc.capability_authorizations.push(CapabilityAuthorizationDoc {
+                asset: None,
+                kind: Some("press".into()),
+                capability: "stamp2".into(),
+                valid_until_s: 1000.0,
+            });
+        }
+        Model::from_doc(doc).expect("model")
+    };
+    let tasks: Vec<ExplicitRepairTask> = ["make-press", "stamp2"]
+        .iter()
+        .enumerate()
+        .map(|(index, process)| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: process.to_string(),
+            duration_s: 1.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec!["t0".into()] },
+            steps: vec![],
+        })
+        .collect();
+    let group = ExplicitRepairGroup {
+        group_id: "kind-auth".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let authorized = run_engine_with_repair_group_native(&build_model(true), &options, &group).expect("run");
+    assert!(matches!(authorized.outcome.termination, EngineTermination::CompletedHorizon));
+    assert_eq!(authorized.created_assets.len(), 1);
+    let unauthorized = run_engine_with_repair_group_native(&build_model(false), &options, &group).expect("run");
+    assert!(matches!(unauthorized.outcome.termination, EngineTermination::Blocked(_)));
+    assert_eq!(unauthorized.created_assets.len(), 1);
+    assert!(unauthorized.outcome.final_inventory.get("part").copied().unwrap_or(0.0) < 1.0);
 }
