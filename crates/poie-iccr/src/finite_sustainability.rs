@@ -29,6 +29,8 @@ pub enum FiniteAction {
 pub struct Abstraction {
     pub states: Vec<FiniteState>,
     pub transitions: Vec<Vec<(FiniteAction, usize)>>,
+    /// Uncontrollable disturbance successors (e.g. sudden press failure).
+    pub disturbances: Vec<Vec<usize>>,
 }
 
 pub struct Caps {
@@ -40,6 +42,18 @@ pub struct Caps {
 }
 
 pub fn build_abstraction(caps: &Caps) -> Abstraction {
+    build_abstraction_with_disturbance(caps, false)
+}
+
+pub fn build_abstraction_with_disturbance(caps: &Caps, disturbance: bool) -> Abstraction {
+    build_abstraction_with_kinds(caps, disturbance, disturbance)
+}
+
+pub fn build_abstraction_with_failure(caps: &Caps) -> Abstraction {
+    build_abstraction_with_kinds(caps, true, false)
+}
+
+fn build_abstraction_with_kinds(caps: &Caps, failure: bool, material_loss: bool) -> Abstraction {
     let mut states = Vec::new();
     for ore in 0..=caps.ore {
         for steel in 0..=caps.steel {
@@ -105,7 +119,50 @@ pub fn build_abstraction(caps: &Caps) -> Abstraction {
             push(FiniteAction::Repair, FiniteState { steel: state.steel - 1, health: caps.health, ..*state });
         }
     }
-    Abstraction { states, transitions }
+    let mut disturbances = vec![Vec::new(); states.len()];
+    if failure || material_loss {
+        for (index, state) in states.iter().enumerate() {
+            // Sudden equipment failure: a press drops to zero health.
+            if failure && state.presses > 0 && state.health > 0 {
+                let failed = FiniteState { health: 0, ..*state };
+                if let Some(target) = map.get(&failed) {
+                    disturbances[index].push(*target);
+                }
+            }
+            // Material loss: the accepted ore stock is lost.
+            if material_loss && state.ore > 0 {
+                let lost = FiniteState { ore: 0, ..*state };
+                if let Some(target) = map.get(&lost) {
+                    disturbances[index].push(*target);
+                }
+            }
+        }
+    }
+    Abstraction { states, transitions, disturbances }
+}
+
+/// Robust sustainable region: greatest fixpoint under adversarial disturbances.
+/// A state is robust when some controlled action reaches a robust state and
+/// every declared disturbance successor is robust.
+pub fn robust_sustainable_region(abstraction: &Abstraction) -> Vec<bool> {
+    let mut region = vec![true; abstraction.states.len()];
+    loop {
+        let mut changed = false;
+        for index in 0..abstraction.states.len() {
+            if !region[index] {
+                continue;
+            }
+            let controlled_ok = abstraction.transitions[index].iter().any(|(_, target)| region[*target]);
+            let disturbances_ok = abstraction.disturbances[index].iter().all(|target| region[*target]);
+            if !controlled_ok || !disturbances_ok {
+                region[index] = false;
+                changed = true;
+            }
+        }
+        if !changed {
+            return region;
+        }
+    }
 }
 
 /// Greatest fixpoint: states from which an infinite transition sequence exists
@@ -144,7 +201,22 @@ pub fn reachable_from(abstraction: &Abstraction, start: usize) -> Vec<bool> {
 /// Greedy policy synthesis: from `start`, walk to the sustainable region and
 /// then stay inside it. Returns the first `steps` actions.
 pub fn synthesize_policy(abstraction: &Abstraction, start: usize, steps: usize) -> Option<Vec<FiniteAction>> {
-    let region = sustainable_region(abstraction);
+    synthesize_policy_in_region(abstraction, start, steps, &sustainable_region(abstraction))
+}
+
+pub fn synthesize_robust_policy(abstraction: &Abstraction, start: usize, steps: usize) -> Option<Vec<FiniteAction>> {
+    synthesize_policy_in_region(abstraction, start, steps, &robust_sustainable_region(abstraction))
+}
+
+fn synthesize_policy_in_region(
+    abstraction: &Abstraction,
+    start: usize,
+    steps: usize,
+    region: &[bool],
+) -> Option<Vec<FiniteAction>> {
+    if !region[start] {
+        return None;
+    }
     if !region[start] {
         return None;
     }
@@ -229,5 +301,53 @@ mod tests {
         // inventory cap cannot be claimed sustainable beyond the cap.
         let abstraction = build_abstraction(&caps());
         assert_eq!(abstraction.states.len(), 3 * 4 * 3 * 2 * 3);
+    }
+}
+
+#[cfg(test)]
+mod robust_tests {
+    use super::*;
+
+    fn caps() -> Caps {
+        Caps { ore: 2, steel: 3, parts: 2, presses: 1, health: 2 }
+    }
+
+    #[test]
+    fn unconstrained_failure_and_material_loss_has_no_robust_region() {
+        let abstraction = build_abstraction_with_disturbance(&caps(), true);
+        let robust = robust_sustainable_region(&abstraction);
+        assert_eq!(robust.iter().filter(|state| **state).count(), 0);
+    }
+
+    #[test]
+    fn failure_only_robust_region_is_also_empty_in_this_bounded_model() {
+        let abstraction = build_abstraction_with_failure(&caps());
+        let robust = robust_sustainable_region(&abstraction);
+        assert_eq!(robust.iter().filter(|state| **state).count(), 0);
+    }
+
+    #[test]
+    fn fully_depleted_state_is_not_robust() {
+        let abstraction = build_abstraction_with_failure(&caps());
+        let robust = robust_sustainable_region(&abstraction);
+        let dead = abstraction
+            .states
+            .iter()
+            .position(|state| *state == FiniteState { ore: 0, steel: 0, parts: 0, presses: 1, health: 1 })
+            .unwrap();
+        assert!(!robust[dead]);
+    }
+
+    #[test]
+    fn robust_policy_is_absent_when_region_is_empty() {
+        let abstraction = build_abstraction_with_failure(&caps());
+        let normal = sustainable_region(&abstraction);
+        let start = normal
+            .iter()
+            .enumerate()
+            .find(|(index, value)| **value && abstraction.states[*index].presses == 1)
+            .map(|(index, _)| index)
+            .expect("normally sustainable state");
+        assert!(synthesize_robust_policy(&abstraction, start, 8).is_none());
     }
 }
