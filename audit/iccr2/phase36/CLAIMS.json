@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase36-claims/1",
+  "claims": [
+    {"id": "heldout_semantic_mutants_detected", "status": "VERIFIED (7 PRE-REGISTERED MUTANTS)"},
+    {"id": "clean_baseline_zero_mismatch", "status": "VERIFIED (SCOPED)"},
+    {"id": "mutation_score_broader_suite", "status": "NOT ESTABLISHED"},
+    {"id": "automatic_mutant_generation", "status": "NOT ESTABLISHED"}
+  ]
+}

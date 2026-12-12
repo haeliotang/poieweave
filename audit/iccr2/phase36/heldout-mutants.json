@@ -1,0 +1,13 @@
+{
+  "schema": "poie.iccr2-heldout-mutants/1",
+  "baseline": "three-generation native reproduction scenario",
+  "mutants": [
+    {"name": "created-id", "kind": "set", "path": "created[0].id", "value": "heldout-mutant-id", "expected_field": "created[0].id"},
+    {"name": "created-parent", "kind": "set", "path": "created[1].parents", "value": [], "expected_field": "created[1].parents"},
+    {"name": "created-time", "kind": "set", "path": "created[2].at_s", "value": 0.0, "expected_field": "created[2].at_s"},
+    {"name": "inventory", "kind": "set", "path": "inventory.ore", "value": 999.0, "expected_field": "inventory.ore"},
+    {"name": "energy", "kind": "set", "path": "energy_j", "value": 12345.0, "expected_field": "energy_j"},
+    {"name": "firing-order", "kind": "reverse_firings", "expected_field": "firings"},
+    {"name": "extra-creation", "kind": "append_created", "expected_field": "created.len"}
+  ]
+}

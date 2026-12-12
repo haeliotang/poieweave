@@ -26,6 +26,7 @@
     "authorization_bound_resume_replay",
     "authorization_boundary_completeness",
     "authorization_revalidation",
+    "automatic_mutant_generation",
     "autonomous_mid_run_replanning",
     "capability_loss_cancellation_replanning",
     "capacity_health_quality_authorization_enforcement",
@@ -69,6 +70,7 @@
     "memory_profile_at_scale",
     "mid_step_revocation",
     "multi_process_crash_recovery",
+    "mutation_score_broader_suite",
     "native_asset_creation",
     "native_capability_enforcement",
     "native_capability_enforcement",
@@ -101,7 +103,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 35,
+  "phase_count": 36,
   "phases_recorded": [
     1,
     2,
@@ -137,13 +139,14 @@
     32,
     33,
     34,
-    35
+    35,
+    36
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 831,
-    "poie_iccr": 122,
+    "library_total": 832,
+    "poie_iccr": 123,
     "poie_viability": 350,
-    "total_with_other_packages": 847
+    "total_with_other_packages": 848
   }
 }
