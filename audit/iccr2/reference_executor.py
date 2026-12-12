@@ -24,6 +24,7 @@ def main():
             providers.setdefault(capability, []).append(asset["id"])
     created = []
     repaired = []
+    occupancy = []
     firings = []
     energy_j = 0.0
     now = 0.0
@@ -62,8 +63,10 @@ def main():
                     for capability in creation.get("provides", []):
                         providers.setdefault(capability, []).append(aid)
                 created.append({"id": aid, "kind": creation["kind"], "status": status, "parents": used, "at_s": now + float(task.get("duration_s", 0.0))})
+        started_at = now
         now += float(task.get("duration_s", 0.0))
         completed_at = now
+        occupancy.append({"process": task["process"], "assets": used, "start_s": started_at, "end_s": completed_at})
         for spec in process.get("repairs", []):
             for asset in assets.values():
                 if asset["kind"] == spec["kind"] and asset["status"] == "failed":
@@ -71,7 +74,7 @@ def main():
                     repaired.append({"id": asset["id"], "kind": asset["kind"], "status": "available", "at_s": completed_at})
                     break
         firings.append({"process": task["process"], "end_s": now})
-    print(json.dumps({"created": created, "repaired": repaired, "inventory": inventory, "firings": firings, "energy_j": energy_j, "error": None}, sort_keys=True))
+    print(json.dumps({"created": created, "repaired": repaired, "inventory": inventory, "firings": firings, "energy_j": energy_j, "occupancy": occupancy, "error": None}, sort_keys=True))
     return 0
 
 if __name__ == "__main__":

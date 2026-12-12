@@ -1,7 +1,7 @@
 # ICCR-II Declaration — Native Industrial Autopoiesis (scoped status)
 
 Baseline: `a80d24b0`, ICCR `iccr-model/1`, canonical v40. Certificate head:
-**v50** (v1–v40 frozen per objective; v41–v50 issued for semantic changes).
+**v51** (v1–v40 frozen per objective; v41–v51 issued for semantic changes).
 
 Machine-readable status: [STATUS.json](STATUS.json). Phase evidence:
 `audit/iccr2/phase*/REPORT.md`, `PREREG.md`, `CLAIMS.json`.
@@ -25,7 +25,7 @@ Gate 6  three-generation native reproduction with lineage, recovery after
         critical failure, long-run positive/zero/negative classes,
         seeded failure+scarcity closed-loop replanning                          PARTIAL+
 Gate 7  independent Python reference executor: creation/lineage/timestamps/
-        firing order/inventory/energy/repair lifecycle cross-checks             PARTIAL
+        firing order/inventory/energy/repair lifecycle/occupancy cross-checks   PARTIAL
 Gate 8  16/64/256/1024 structural, planning and native execution scale
         diagnostics; per-gate evidence matrix; ICCR-II status contract          PARTIAL
 ```

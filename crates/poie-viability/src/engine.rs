@@ -83,6 +83,14 @@ pub struct CreatedAsset {
     pub parents: Vec<String>,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+struct OccupancyEvent {
+    process: String,
+    assets: Vec<String>,
+    at_s: f64,
+    duration_s: f64,
+}
+
 /// Native engine result: canonical outcome plus asset creation log.
 #[derive(Clone, Debug)]
 pub struct NativeEngineOutcome {
@@ -1493,6 +1501,7 @@ fn apply_all_step_materials(
     commissioned: &mut Vec<CreatedAsset>,
     lifecycle: &mut Vec<CreatedAsset>,
     health_changes: &mut Vec<(String, f64)>,
+    occupancy: &mut Vec<OccupancyEvent>,
 ) -> Result<(), String> {
     let due: Vec<(usize, usize, String)> = repair
         .task_resources
@@ -1542,6 +1551,12 @@ fn apply_all_step_materials(
         repair_assets_for_step(model, &process_id, 0.0, lifecycle);
         scrap_assets_for_step(model, &process_id, 0.0, lifecycle);
         health_changes.extend(apply_step_wear(model, &process));
+        occupancy.push(OccupancyEvent {
+            process: process.id.clone(),
+            assets: used_providers.clone(),
+            at_s,
+            duration_s: process.duration_s.unwrap_or(0.0),
+        });
         repair.applied_steps.insert((plan_index, step_index));
     }
     Ok(())
@@ -1558,6 +1573,7 @@ fn apply_due_step_materials(
     commissioned: &mut Vec<CreatedAsset>,
     lifecycle: &mut Vec<CreatedAsset>,
     health_changes: &mut Vec<(String, f64)>,
+    occupancy: &mut Vec<OccupancyEvent>,
 ) -> Result<(), String> {
     if !repair.step_material {
         return Ok(());
@@ -1615,6 +1631,12 @@ fn apply_due_step_materials(
         repair_assets_for_step(model, &process_id, now_s, lifecycle);
         scrap_assets_for_step(model, &process_id, now_s, lifecycle);
         health_changes.extend(apply_step_wear(model, &process));
+        occupancy.push(OccupancyEvent {
+            process: process.id.clone(),
+            assets: used_providers.clone(),
+            at_s: now_s,
+            duration_s: process.duration_s.unwrap_or(0.0),
+        });
         repair.applied_steps.insert((plan_index, step_index));
     }
     Ok(())
@@ -1850,7 +1872,17 @@ fn plan_summary(plans: &[Plan]) -> Vec<String> {
 /// Runs the canonical kernel.
 pub fn run_engine(model: &Model, options: &EngineOptions<'_>) -> Result<EngineOutcome, EngineError> {
     let mut created = Vec::new();
-    run_engine_inner(model, options, None, None, &mut created, &mut Vec::new(), &mut Vec::new(), &mut Vec::new())
+    run_engine_inner(
+        model,
+        options,
+        None,
+        None,
+        &mut created,
+        &mut Vec::new(),
+        &mut Vec::new(),
+        &mut Vec::new(),
+        &mut Vec::new(),
+    )
 }
 
 /// Runs the canonical kernel with one explicit multi-task repair group while
@@ -1861,7 +1893,17 @@ pub fn run_engine_with_repair_group(
     group: &ExplicitRepairGroup,
 ) -> Result<EngineOutcome, EngineError> {
     let mut created = Vec::new();
-    run_engine_inner(model, options, Some(group), None, &mut created, &mut Vec::new(), &mut Vec::new(), &mut Vec::new())
+    run_engine_inner(
+        model,
+        options,
+        Some(group),
+        None,
+        &mut created,
+        &mut Vec::new(),
+        &mut Vec::new(),
+        &mut Vec::new(),
+        &mut Vec::new(),
+    )
 }
 
 /// Native execution entry point: returns the canonical outcome plus every
@@ -1883,6 +1925,7 @@ pub fn run_engine_with_repair_group_native(
         &mut commissioned_assets,
         &mut lifecycle_assets,
         &mut Vec::new(),
+        &mut Vec::new(),
     )?;
     Ok(NativeEngineOutcome { outcome, created_assets, commissioned_assets, lifecycle_assets })
 }
@@ -1900,6 +1943,7 @@ pub fn run_engine_with_repair_group_event_observed(
         Some(group),
         None,
         &mut created,
+        &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
@@ -1939,6 +1983,7 @@ pub fn run_engine_with_repair_group_to_checkpoint(
         Some(group),
         Some((execution_id, &mut checkpoint)),
         &mut created,
+        &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
@@ -2557,6 +2602,7 @@ fn resume_engine_with_authorization_inner(
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
+        &mut Vec::new(),
     ) {
         return Ok(EngineOutcome {
             energy_ledger: Default::default(),
@@ -2828,6 +2874,30 @@ fn record_created_assets_trace(
     *recorded = created.len();
 }
 
+fn record_occupancy_traces(trace: &mut Vec<EngineTrace>, inventory: &BTreeMap<String, f64>, events: &[OccupancyEvent]) {
+    for event in events {
+        let mut plans = vec![event.process.clone()];
+        plans.extend(event.assets.iter().cloned());
+        let start = (event.at_s - event.duration_s).max(0.0);
+        for (kind, at_s) in [("resource_occupied", start), ("resource_released", event.at_s)] {
+            trace.push(EngineTrace {
+                at_s,
+                kind: kind.into(),
+                inventory_before: inventory.clone(),
+                inventory_after: inventory.clone(),
+                plans: plans.clone(),
+                resources: Vec::new(),
+                witness: Vec::new(),
+                energy_generated_j: 0.0,
+                energy_resupply_j: 0.0,
+                energy_load_j: 0.0,
+                energy_repair_j: 0.0,
+                energy_curtailed_j: 0.0,
+            });
+        }
+    }
+}
+
 fn record_health_changes_trace(
     trace: &mut Vec<EngineTrace>,
     at_s: f64,
@@ -2862,6 +2932,7 @@ fn run_engine_inner(
     commissioned_assets: &mut Vec<CreatedAsset>,
     lifecycle_assets: &mut Vec<CreatedAsset>,
     health_changes: &mut Vec<(String, f64)>,
+    occupancy: &mut Vec<OccupancyEvent>,
 ) -> Result<EngineOutcome, EngineError> {
     let mut services: Vec<&Service> = Vec::new();
     for service_id in &options.services {
@@ -3148,6 +3219,7 @@ fn run_engine_inner(
                 commissioned_assets,
                 lifecycle_assets,
                 health_changes,
+                occupancy,
             ) {
                 return Ok(EngineOutcome {
                     energy_ledger: Default::default(),
@@ -3159,6 +3231,8 @@ fn run_engine_inner(
             }
             record_created_assets_trace(&mut trace, clock.now_s(), &inventory, created_assets, &mut recorded_creations);
             record_health_changes_trace(&mut trace, clock.now_s(), &inventory, health_changes);
+            record_occupancy_traces(&mut trace, &inventory, occupancy);
+            occupancy.clear();
             health_changes.clear();
         }
         observe_due(

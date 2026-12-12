@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase27-claims/1",
+  "claims": [
+    {"id": "occupancy_release_trace", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "occupancy_release_cross_implementation", "status": "VERIFIED (SCOPED, 1 SCENARIO)"},
+    {"id": "parallel_occupancy_cross_check", "status": "NOT ESTABLISHED"},
+    {"id": "nondeterministic_scheduler_equivalence", "status": "NOT ESTABLISHED"}
+  ]
+}
