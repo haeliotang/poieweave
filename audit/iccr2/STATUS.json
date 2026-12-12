@@ -35,6 +35,7 @@
     "construction_opportunity_maintenance_accounting",
     "construction_period_service_loss",
     "continuous_stochastic_failure_replay",
+    "continuous_stochastic_replay",
     "crash_resume_equivalence",
     "crash_resume_execution_equivalence",
     "creation_heavy_native_scale",
@@ -49,6 +50,7 @@
     "general_infinite_state_sustainability",
     "generation_curtailment_battery_cross_check",
     "health_restored_by_repair",
+    "heldout_random_graph_suite",
     "irreversible_degradation_class",
     "larger_instance_optimality",
     "lineage_checkpoint_persistence",
@@ -88,7 +90,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 27,
+  "phase_count": 28,
   "phases_recorded": [
     1,
     2,
@@ -116,13 +118,14 @@
     24,
     25,
     26,
-    27
+    27,
+    28
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 815,
-    "poie_iccr": 106,
+    "library_total": 817,
+    "poie_iccr": 108,
     "poie_viability": 350,
-    "total_with_other_packages": 831
+    "total_with_other_packages": 833
   }
 }
