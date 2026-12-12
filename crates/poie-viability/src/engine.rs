@@ -1294,7 +1294,16 @@ fn enforce_step_capabilities(model: &Model, process: &Process, now_s: f64) -> Re
             used.push(provider.id.clone());
         }
     }
+    let required_capacity = model.process_capacity_required.get(&process.id).copied().unwrap_or(1);
     for occupied in &process.occupies {
+        if let Some(asset) = model.assets.get(occupied) {
+            if asset.capacity < required_capacity {
+                return Err(format!(
+                    "capacity_missing: process {} occupies {} with capacity {} < required {}",
+                    process.id, occupied, asset.capacity, required_capacity
+                ));
+            }
+        }
         if model.assets.contains_key(occupied) && !used.contains(occupied) {
             used.push(occupied.clone());
         }

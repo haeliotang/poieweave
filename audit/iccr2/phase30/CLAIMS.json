@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase30-claims/1",
+  "claims": [
+    {"id": "occupied_asset_capacity_enforcement", "status": "VERIFIED (SCOPED)"},
+    {"id": "quality_enforcement", "status": "NOT ESTABLISHED"},
+    {"id": "dynamic_multi_task_capacity_equivalence", "status": "NOT ESTABLISHED"}
+  ]
+}

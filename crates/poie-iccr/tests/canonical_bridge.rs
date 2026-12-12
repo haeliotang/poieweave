@@ -204,6 +204,7 @@ fn doc_from_graph(graph: &Hypergraph) -> ModelDoc {
                     .collect(),
                 outputs,
                 occupies: vec!["robot-m1".into()],
+                capacity_required: 1,
                 requires_capabilities: recipe.requires_capabilities.iter().cloned().collect(),
                 restores: vec![],
                 creates_assets: vec![],
@@ -2277,4 +2278,36 @@ fn repair_material_cost_is_counted_as_maintenance_in_expansion_metrics() {
     assert_eq!(with_maintenance.target_output, baseline.target_output);
     let report = compare_native_expansion(&baseline, &with_maintenance);
     assert_eq!(report.verdict, NativeVerdict::Zero, "{report:?}");
+}
+
+#[test]
+fn occupied_asset_capacity_is_enforced_at_step_boundary() {
+    let graph = graph();
+    let build = |robot_capacity: u32, required: u32| {
+        let mut doc = doc_from_graph(&graph);
+        for asset in doc.assets.iter_mut() {
+            if asset.id == "robot-m1" {
+                asset.capacity = robot_capacity;
+            }
+        }
+        for process in doc.processes.iter_mut() {
+            process.capacity_required = required;
+        }
+        Model::from_doc(doc).expect("model")
+    };
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let allowed = run_engine_with_repair_group_native(&build(2, 2), &options, &group).expect("run");
+    assert!(matches!(allowed.outcome.termination, EngineTermination::CompletedHorizon));
+    let blocked = run_engine_with_repair_group_native(&build(1, 2), &options, &group).expect("run");
+    assert!(matches!(blocked.outcome.termination, EngineTermination::Blocked(_)), "{:?}", blocked.outcome.termination);
 }
