@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase25-claims/1",
+  "claims": [
+    {"id": "bounded_exact_optimal_plan", "status": "VERIFIED (BOUNDED DOMAIN)"},
+    {"id": "bounded_exact_infeasible_proof", "status": "VERIFIED (BOUNDED DOMAIN)"},
+    {"id": "search_limit_distinct_from_infeasible", "status": "VERIFIED (BOUNDED DOMAIN)"},
+    {"id": "exact_joint_energy_capacity_planning", "status": "NOT ESTABLISHED"},
+    {"id": "larger_instance_optimality", "status": "NOT ESTABLISHED"}
+  ]
+}

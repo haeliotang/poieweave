@@ -94,6 +94,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II checkpoint/resume native creation equivalence | VERIFIED (SCOPED) | `audit/iccr2/phase22` |
 | ICCR-II shared expansion semantics via poie-expansion | VERIFIED (SCOPED) | `audit/iccr2/phase23` |
 | ICCR-II finite sustainability under disturbances | VERIFIED (BOUNDED; NEGATIVE ROBUSTNESS) | `audit/iccr2/phase24` |
+| ICCR-II exact small-scale planning baseline | VERIFIED (BOUNDED DOMAIN) | `audit/iccr2/phase25` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
