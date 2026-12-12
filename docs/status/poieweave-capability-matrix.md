@@ -99,10 +99,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II occupancy/release event cross-check | VERIFIED (SCOPED) | `audit/iccr2/phase27` |
 | ICCR-II seeded random graphs with failures | VERIFIED (SCOPED) | `audit/iccr2/phase28` |
 | ICCR-II construction loss and maintenance cost | VERIFIED (SCOPED) | `audit/iccr2/phase29` |
+| ICCR-II occupied-asset capacity enforcement | VERIFIED (SCOPED) | `audit/iccr2/phase30` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v51 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v51.json` |
+| v1–v52 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v52.json` |
 
 ## Explicitly not established
 

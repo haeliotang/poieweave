@@ -330,6 +330,9 @@ pub struct ProcessDoc {
     pub outputs: Vec<FlowDoc>,
     #[serde(default)]
     pub occupies: Vec<String>,
+    /// Minimum capacity required from every occupied asset. Default 1.
+    #[serde(default = "one_capacity")]
+    pub capacity_required: u32,
     #[serde(default)]
     pub requires_capabilities: Vec<String>,
     #[serde(default)]
@@ -522,6 +525,8 @@ pub struct Model {
     /// Capability authorizations. An empty set keeps legacy semantics (all
     /// healthy providers are implicitly authorized).
     pub capability_authorizations: Vec<CapabilityAuthorization>,
+    /// Minimum occupied-asset capacity per process.
+    pub process_capacity_required: BTreeMap<String, u32>,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -930,6 +935,11 @@ impl Model {
         }
 
         let native_semantics = doc.native_semantics;
+        let process_capacity_required = doc
+            .processes
+            .iter()
+            .map(|process| (process.id.clone(), process.capacity_required.max(1)))
+            .collect::<BTreeMap<_, _>>();
         let capability_authorizations = doc
             .capability_authorizations
             .iter()
@@ -958,6 +968,7 @@ impl Model {
             process_wear,
             process_repairs,
             process_scraps,
+            process_capacity_required,
             native_semantics,
             asset_lineage: BTreeMap::new(),
             capability_authorizations,
