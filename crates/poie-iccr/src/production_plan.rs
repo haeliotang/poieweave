@@ -20,8 +20,16 @@ pub struct PlannedStep {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PlanError {
     Unreachable(String),
+    Unauthorized(String),
     Cycle(String),
     SearchLimit { steps: u64 },
+}
+
+/// Human-preset planning authorization boundary.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PlanningAuthorization {
+    pub allowed_capabilities: BTreeSet<String>,
+    pub allowed_equipment_kinds: BTreeSet<String>,
 }
 
 struct Planner<'a> {
@@ -35,6 +43,7 @@ struct Planner<'a> {
     visiting: BTreeSet<String>,
     steps: Vec<PlannedStep>,
     limit: u64,
+    authorization: Option<&'a PlanningAuthorization>,
 }
 
 impl<'a> Planner<'a> {
@@ -43,6 +52,7 @@ impl<'a> Planner<'a> {
         limit: u64,
         inventory_override: Option<&BTreeMap<String, f64>>,
         equipment_override: Option<&BTreeSet<String>>,
+        authorization: Option<&'a PlanningAuthorization>,
     ) -> Self {
         let mut producers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         let mut equipment_producers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
@@ -87,6 +97,7 @@ impl<'a> Planner<'a> {
             visiting: BTreeSet::new(),
             steps: Vec::new(),
             limit,
+            authorization,
         }
     }
 
@@ -112,6 +123,11 @@ impl<'a> Planner<'a> {
     }
 
     fn ensure_equipment(&mut self, kind: &str) -> Result<(), PlanError> {
+        if let Some(authorization) = self.authorization {
+            if !authorization.allowed_equipment_kinds.contains(kind) {
+                return Err(PlanError::Unauthorized(format!("equipment:{kind}")));
+            }
+        }
         if self.equipment.contains(kind) {
             return Ok(());
         }
@@ -132,6 +148,7 @@ impl<'a> Planner<'a> {
                 }
                 Ok(false) => continue,
                 Err(PlanError::SearchLimit { steps }) => return Err(PlanError::SearchLimit { steps }),
+                Err(PlanError::Unauthorized(value)) => return Err(PlanError::Unauthorized(value)),
                 Err(_) => continue,
             }
         }
@@ -139,6 +156,11 @@ impl<'a> Planner<'a> {
     }
 
     fn ensure_capability(&mut self, capability: &str) -> Result<(), PlanError> {
+        if let Some(authorization) = self.authorization {
+            if !authorization.allowed_capabilities.contains(capability) {
+                return Err(PlanError::Unauthorized(format!("capability:{capability}")));
+            }
+        }
         if self.capabilities.contains(capability) {
             return Ok(());
         }
@@ -164,15 +186,29 @@ impl<'a> Planner<'a> {
             return Err(PlanError::Cycle(id));
         }
         for capability in &recipe.requires_capabilities {
-            if self.ensure_capability(capability).is_err() {
-                self.visiting.remove(&id);
-                return Ok(false);
+            match self.ensure_capability(capability) {
+                Ok(()) => {}
+                Err(PlanError::Unauthorized(value)) => {
+                    self.visiting.remove(&id);
+                    return Err(PlanError::Unauthorized(value));
+                }
+                Err(_) => {
+                    self.visiting.remove(&id);
+                    return Ok(false);
+                }
             }
         }
         for kind in &recipe.requires_equipment {
-            if self.ensure_equipment(kind).is_err() {
-                self.visiting.remove(&id);
-                return Ok(false);
+            match self.ensure_equipment(kind) {
+                Ok(()) => {}
+                Err(PlanError::Unauthorized(value)) => {
+                    self.visiting.remove(&id);
+                    return Err(PlanError::Unauthorized(value));
+                }
+                Err(_) => {
+                    self.visiting.remove(&id);
+                    return Ok(false);
+                }
             }
         }
         let mut runs = 1u64;
@@ -272,7 +308,22 @@ pub fn plan_production_from(
     inventory: Option<&BTreeMap<String, f64>>,
     equipment: Option<&BTreeSet<String>>,
 ) -> Result<Vec<PlannedStep>, PlanError> {
-    let mut planner = Planner::new(graph, max_steps, inventory, equipment);
+    let mut planner = Planner::new(graph, max_steps, inventory, equipment, None);
+    for (resource, need) in target {
+        planner.ensure_resource(resource, *need)?;
+    }
+    Ok(planner.steps)
+}
+
+/// Plans only inside a human-preset authorization boundary. Recipes needing a
+/// capability or equipment kind outside the boundary are rejected explicitly.
+pub fn plan_production_authorized(
+    graph: &Hypergraph,
+    target: &BTreeMap<String, u64>,
+    max_steps: u64,
+    authorization: &PlanningAuthorization,
+) -> Result<Vec<PlannedStep>, PlanError> {
+    let mut planner = Planner::new(graph, max_steps, None, None, Some(authorization));
     for (resource, need) in target {
         planner.ensure_resource(resource, *need)?;
     }
@@ -443,5 +494,95 @@ mod replan_tests {
             plan_production_from(&graph(false), &target, 16, Some(&inventory), Some(&no_equipment)).unwrap();
         assert!(replanned.iter().any(|step| step.recipe == "make-press-manual"), "replanned: {replanned:?}");
         assert!(!replanned.iter().any(|step| step.recipe == "make-press"));
+    }
+}
+
+#[cfg(test)]
+mod authorization_tests {
+    use super::*;
+    use crate::model::{EquipmentInstance, EquipmentType, Quantity, Recipe};
+    use std::collections::{BTreeMap, BTreeSet};
+
+    fn graph() -> Hypergraph {
+        let smelt = Recipe {
+            id: "smelt".into(),
+            inputs: vec![Quantity { resource: "ore".into(), amount: 1.0 }],
+            outputs: vec![Quantity { resource: "steel".into(), amount: 1.0 }],
+            outputs_equipment: vec![],
+            requires_capabilities: BTreeSet::new(),
+            requires_equipment: vec![],
+            duration_s: 1.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        };
+        let stamp = Recipe {
+            id: "stamp".into(),
+            inputs: vec![Quantity { resource: "steel".into(), amount: 1.0 }],
+            outputs: vec![Quantity { resource: "part".into(), amount: 1.0 }],
+            outputs_equipment: vec![],
+            requires_capabilities: BTreeSet::from(["stamp".into()]),
+            requires_equipment: vec!["press".into()],
+            duration_s: 1.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        };
+        Hypergraph {
+            resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+            equipment_types: BTreeMap::from([(
+                "press".to_string(),
+                EquipmentType {
+                    id: "press".into(),
+                    capabilities: BTreeSet::from(["stamp".into()]),
+                    initial_health: 1.0,
+                    min_health: 0.2,
+                    wear_per_use: 0.0,
+                },
+            )]),
+            equipment: vec![EquipmentInstance {
+                id: "bootstrap".into(),
+                kind: "press".into(),
+                health: 1.0,
+                verified: true,
+            }],
+            recipes: vec![smelt, stamp],
+            initial_inventory: BTreeMap::from([("ore".into(), 1.0)]),
+        }
+    }
+
+    fn target() -> BTreeMap<String, u64> {
+        BTreeMap::from([("part".to_string(), 1)])
+    }
+
+    #[test]
+    fn authorized_plan_within_boundary_succeeds() {
+        let authorization = PlanningAuthorization {
+            allowed_capabilities: BTreeSet::from(["stamp".into()]),
+            allowed_equipment_kinds: BTreeSet::from(["press".into()]),
+        };
+        let steps = plan_production_authorized(&graph(), &target(), 16, &authorization).expect("plan");
+        assert!(steps.iter().any(|step| step.recipe == "stamp"));
+    }
+
+    #[test]
+    fn missing_capability_authorization_is_explicit() {
+        let authorization = PlanningAuthorization::default();
+        assert!(matches!(
+            plan_production_authorized(&graph(), &target(), 16, &authorization),
+            Err(PlanError::Unauthorized(_))
+        ));
+    }
+
+    #[test]
+    fn missing_equipment_kind_authorization_is_explicit() {
+        let authorization = PlanningAuthorization {
+            allowed_capabilities: BTreeSet::from(["stamp".into()]),
+            allowed_equipment_kinds: BTreeSet::new(),
+        };
+        assert!(matches!(
+            plan_production_authorized(&graph(), &target(), 16, &authorization),
+            Err(PlanError::Unauthorized(_))
+        ));
     }
 }

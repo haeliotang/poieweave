@@ -23,6 +23,7 @@
   "iccr_model": "iccr-model/1",
   "nonclaims": [
     "authorization_bound_resume_replay",
+    "authorization_boundary_completeness",
     "authorization_revalidation",
     "autonomous_mid_run_replanning",
     "capability_loss_cancellation_replanning",
@@ -94,7 +95,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 30,
+  "phase_count": 31,
   "phases_recorded": [
     1,
     2,
@@ -125,13 +126,14 @@
     27,
     28,
     29,
-    30
+    30,
+    31
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 820,
-    "poie_iccr": 111,
+    "library_total": 823,
+    "poie_iccr": 114,
     "poie_viability": 350,
-    "total_with_other_packages": 836
+    "total_with_other_packages": 839
   }
 }
