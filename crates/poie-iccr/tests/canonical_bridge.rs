@@ -2945,3 +2945,70 @@ fn legacy_and_native_models_reproduce_the_semantic_difference() {
     assert!(matches!(native_outcome.outcome.termination, EngineTermination::CompletedHorizon));
     assert_eq!(native_outcome.created_assets.len(), 1);
 }
+
+#[test]
+fn continuous_stochastic_failure_replay_is_deterministic_and_finite() {
+    let mut completed = 0usize;
+    let mut blocked = 0usize;
+    for seed in 1..=16u64 {
+        let graph = random_chain_graph(seed);
+        let target = format!("r{}", graph.recipes.len() - 1);
+        let steps = plan_production(&graph, &BTreeMap::from([(target, 1)]), 64).expect("plan");
+        let model = Model::from_doc(doc_from_graph(&graph)).expect("model");
+        let mut tasks = Vec::new();
+        for step in &steps {
+            for _ in 0..step.runs {
+                let index = tasks.len();
+                tasks.push(ExplicitRepairTask {
+                    task_id: format!("t{index}"),
+                    process: step.recipe.clone(),
+                    duration_s: 10.0,
+                    robot_alternatives: vec!["robot-m1".into()],
+                    requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                    steps: vec![],
+                });
+            }
+        }
+        let group = ExplicitRepairGroup {
+            group_id: format!("stochastic-{seed}"),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let failures = vec![
+            poie_viability::survival::FailureEvent { at_s: 5.0 + (seed % 3) as f64, asset: "robot-m1".into() },
+            poie_viability::survival::FailureEvent { at_s: 15.0 + (seed % 4) as f64, asset: "bootstrap".into() },
+        ];
+        let options = EngineOptions {
+            services: vec![],
+            horizon_s: 3600.0,
+            failures,
+            resupplies: vec![],
+            resources: vec!["robot-m1".into()],
+            alternative_pool: vec![],
+            battery: None,
+            load_kw: 0.0,
+        };
+        let first = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        let second = run_engine_with_repair_group_native(&model, &options, &group).expect("rerun");
+        let classify = |outcome: &poie_viability::engine::EngineOutcome| match &outcome.termination {
+            EngineTermination::CompletedHorizon => "completed",
+            EngineTermination::Blocked(_) => "blocked",
+            _ => "other",
+        };
+        assert_eq!(classify(&first.outcome), classify(&second.outcome), "seed {seed}");
+        let first_ids: BTreeSet<String> = first.created_assets.iter().map(|asset| asset.id.clone()).collect();
+        let second_ids: BTreeSet<String> = second.created_assets.iter().map(|asset| asset.id.clone()).collect();
+        assert_eq!(first_ids, second_ids, "seed {seed}");
+        assert_eq!(first_ids.len(), first.created_assets.len(), "seed {seed}: duplicate creation");
+        for amount in first.outcome.final_inventory.values() {
+            assert!(amount.is_finite() && *amount >= -1e-9, "seed {seed}: inventory {amount}");
+        }
+        match first.outcome.termination {
+            EngineTermination::CompletedHorizon => completed += 1,
+            EngineTermination::Blocked(_) => blocked += 1,
+            _ => panic!("unexpected termination for seed {seed}"),
+        }
+    }
+    assert_eq!(completed + blocked, 16);
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase41-claims/1",
+  "claims": [
+    {"id": "continuous_stochastic_failure_replay", "status": "VERIFIED (16 SEEDS, DETERMINISTIC)"},
+    {"id": "stochastic_outcomes_finite", "status": "VERIFIED (16 SEEDS)"},
+    {"id": "reliability_probability_estimates", "status": "NOT ESTABLISHED"},
+    {"id": "larger_stochastic_campaign", "status": "NOT ESTABLISHED"}
+  ]
+}

@@ -65,6 +65,7 @@
     "heldout_random_graph_suite",
     "irreversible_degradation_class",
     "larger_instance_optimality",
+    "larger_stochastic_campaign",
     "lineage_checkpoint_persistence",
     "long_run_evolution_scale",
     "long_run_expansion_classes",
@@ -96,6 +97,7 @@
     "random_failure_recovery",
     "random_graph_semantic_verification",
     "random_production_graphs",
+    "reliability_probability_estimates",
     "repairable_free_disturbance_robustness",
     "scheduler_visibility_of_new_assets",
     "scrap_retirement_lifecycle",
@@ -109,7 +111,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 40,
+  "phase_count": 41,
   "phases_recorded": [
     1,
     2,
@@ -150,13 +152,14 @@
     37,
     38,
     39,
-    40
+    40,
+    41
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 835,
-    "poie_iccr": 126,
+    "library_total": 836,
+    "poie_iccr": 127,
     "poie_viability": 350,
-    "total_with_other_packages": 851
+    "total_with_other_packages": 852
   }
 }
