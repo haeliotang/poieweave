@@ -9,6 +9,7 @@ cargo clippy --workspace --all-targets --offline -- -D warnings
 cargo test --workspace --locked --offline
 reuse lint
 python3 scripts/check-test-matrix.py
+python3 scripts/check-iccr2-status.py
 python3 scripts/check-experiment-replays.py
 python3 scripts/check-status-counts.py
 python3 scripts/check-claims.py
