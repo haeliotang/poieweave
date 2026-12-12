@@ -110,6 +110,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II creation-heavy and long-run scale | VERIFIED (DIAGNOSTIC) | `audit/iccr2/phase38` |
 | ICCR-II lot quality gate | VERIFIED (SCOPED) | `audit/iccr2/phase39` |
 | ICCR-II legacy/native semantic difference reproduction | VERIFIED (SCOPED) | `audit/iccr2/phase40` |
+| ICCR-II continuous stochastic failure replay | VERIFIED (SCOPED) | `audit/iccr2/phase41` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
