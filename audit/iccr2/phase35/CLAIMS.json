@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase35-claims/1",
+  "claims": [
+    {"id": "planned_external_dependency_removal", "status": "VERIFIED (SCOPED)"},
+    {"id": "self_reproduction_potential", "status": "VERIFIED (SCOPED)"},
+    {"id": "expansion_adds_future_reproduction_potential", "status": "VERIFIED (SCOPED)"},
+    {"id": "economic_valuation_of_future_potential", "status": "NOT ESTABLISHED"}
+  ]
+}

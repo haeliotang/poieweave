@@ -45,6 +45,7 @@
     "durable_restart_checkpoint_ledger",
     "dynamic_multi_task_capacity_equivalence",
     "dynamic_replanning",
+    "economic_valuation_of_future_potential",
     "exact_joint_energy_capacity_planning",
     "external_identity_issuer_tokens",
     "failure_trace_semantic_mutants",
@@ -100,7 +101,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 34,
+  "phase_count": 35,
   "phases_recorded": [
     1,
     2,
@@ -135,13 +136,14 @@
     31,
     32,
     33,
-    34
+    34,
+    35
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 828,
-    "poie_iccr": 119,
+    "library_total": 831,
+    "poie_iccr": 122,
     "poie_viability": 350,
-    "total_with_other_packages": 844
+    "total_with_other_packages": 847
   }
 }

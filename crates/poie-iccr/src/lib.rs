@@ -13,6 +13,7 @@ pub mod bootstrap;
 pub mod closure;
 pub mod critical;
 pub mod ecosystem;
+pub mod ecosystem_metrics;
 pub mod exact_plan;
 pub mod executable;
 pub mod expansion;
@@ -36,6 +37,9 @@ pub use bootstrap::{
 pub use closure::{closure, executable_closure, external_dependencies, ClosureReport, ExecutableReport};
 pub use critical::{single_point_failures, CutAnalysis};
 pub use ecosystem::{build, classify, EcosystemSpec, Trajectory};
+pub use ecosystem_metrics::{
+    compare_external_dependencies, planned_external_dependencies, self_reproduction_potential, ExternalDependencyReport,
+};
 pub use exact_plan::{exact_plan, ExactOutcome, ExactStep};
 pub use executable::{executable_bootstraps, ExecutableBootstrapError, ExecutableSearch, ExecutableWitness, Target};
 pub use expansion::{measure, net_expansion, CycleMetrics, ExpansionReport, ExpansionVerdict};
