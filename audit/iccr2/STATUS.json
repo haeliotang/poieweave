@@ -41,6 +41,7 @@
     "continuous_stochastic_replay",
     "crash_resume_equivalence",
     "crash_resume_execution_equivalence",
+    "creation_heavy_1024",
     "creation_heavy_native_scale",
     "degraded_capacity_quality_authorization",
     "durable_restart_checkpoint_ledger",
@@ -67,6 +68,7 @@
     "long_run_expansion_classes",
     "long_run_expansion_classes",
     "material_shortage_replanning",
+    "memory_profile_at_scale",
     "memory_profile_at_scale",
     "memory_profile_at_scale",
     "mid_step_revocation",
@@ -104,7 +106,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 37,
+  "phase_count": 38,
   "phases_recorded": [
     1,
     2,
@@ -142,7 +144,8 @@
     34,
     35,
     36,
-    37
+    37,
+    38
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {

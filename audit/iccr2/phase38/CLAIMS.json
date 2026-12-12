@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase38-claims/1",
+  "claims": [
+    {"id": "creation_heavy_native_scale", "status": "VERIFIED (DIAGNOSTIC, 16/64/128)"},
+    {"id": "long_run_evolution_scale", "status": "VERIFIED (DIAGNOSTIC, 16/64/128 CYCLES)"},
+    {"id": "memory_profile_at_scale", "status": "NOT ESTABLISHED"},
+    {"id": "creation_heavy_1024", "status": "NOT ESTABLISHED"}
+  ]
+}
