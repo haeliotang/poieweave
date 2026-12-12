@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase23-claims/1",
+  "claims": [
+    {"id": "iccr_shared_ontology_model", "status": "VERIFIED (SCOPED)"},
+    {"id": "iccr_expansion_via_poie_expansion", "status": "VERIFIED (SCOPED, 1 PROPOSAL)"},
+    {"id": "construction_period_service_loss", "status": "NOT ESTABLISHED"},
+    {"id": "full_temporal_expansion_integration", "status": "NOT ESTABLISHED"},
+    {"id": "upkeep_failure_mode_cost_completeness", "status": "NOT ESTABLISHED"}
+  ]
+}
