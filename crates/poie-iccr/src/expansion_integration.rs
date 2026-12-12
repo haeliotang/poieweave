@@ -140,6 +140,7 @@ pub fn model_from_graph(graph: &Hypergraph) -> Result<Model, ModelError> {
         process_repairs: vec![],
         process_scraps: vec![],
         native_semantics: true,
+        capability_authorizations: vec![],
     })
 }
 

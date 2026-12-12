@@ -1249,20 +1249,36 @@ fn usable_provider(model: &Model, asset: &Asset, capability: &str) -> bool {
     health.0 + 1e-9 >= health.1
 }
 
-fn enforce_step_capabilities(model: &Model, process: &Process) -> Result<Vec<String>, String> {
+fn authorized_for(model: &Model, asset: &Asset, capability: &str, now_s: f64) -> bool {
+    if model.capability_authorizations.is_empty() {
+        return true;
+    }
+    model.capability_authorizations.iter().any(|entry| {
+        entry.capability == capability
+            && entry.valid_until_s + 1e-9 >= now_s
+            && (entry.asset.as_deref() == Some(asset.id.as_str()) || entry.kind.as_deref() == Some(asset.kind.as_str()))
+    })
+}
+
+fn enforce_step_capabilities(model: &Model, process: &Process, now_s: f64) -> Result<Vec<String>, String> {
     if !model.native_semantics {
         return Ok(Vec::new());
     }
     let mut used = Vec::new();
     for capability in &process.requires_capabilities {
-        let mut providers: Vec<&Asset> =
-            model.assets.values().filter(|asset| usable_provider(model, asset, capability)).collect();
+        let mut providers: Vec<&Asset> = model
+            .assets
+            .values()
+            .filter(|asset| {
+                usable_provider(model, asset, capability) && authorized_for(model, asset, capability, now_s)
+            })
+            .collect();
         // Prefer the most recently created provider so reproduced equipment
         // forms a lineage; deterministic by asset id.
         providers.sort_by(|left, right| right.id.cmp(&left.id));
         let Some(provider) = providers.into_iter().next() else {
             return Err(format!(
-                "capability_missing: process {} requires {capability:?} with no healthy Available provider",
+                "capability_missing: process {} requires {capability:?} with no healthy Available authorized provider",
                 process.id
             ));
         };
@@ -1468,6 +1484,7 @@ fn scrap_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, lifecyc
 
 #[allow(clippy::too_many_arguments)]
 fn apply_all_step_materials(
+    at_s: f64,
     model: &mut Model,
     inventory: &mut BTreeMap<String, f64>,
     repair: &mut RunningRepair,
@@ -1490,7 +1507,7 @@ fn apply_all_step_materials(
             .find(|process| process.id == process_id)
             .cloned()
             .ok_or_else(|| format!("unknown process {process_id}"))?;
-        let used_providers = enforce_step_capabilities(model, &process)?;
+        let used_providers = enforce_step_capabilities(model, &process, at_s)?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
                 let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -1563,7 +1580,7 @@ fn apply_due_step_materials(
             .find(|process| process.id == process_id)
             .cloned()
             .ok_or_else(|| format!("unknown process {process_id}"))?;
-        let used_providers = enforce_step_capabilities(model, &process)?;
+        let used_providers = enforce_step_capabilities(model, &process, now_s)?;
         for flow in &process.inputs {
             if flow.resource == "electric-energy" {
                 let available = inventory.get(&flow.resource).copied().unwrap_or(0.0);
@@ -2531,6 +2548,7 @@ fn resume_engine_with_authorization_inner(
     }
     let mut resume_energy_ledger = crate::energy_decomposition::EnergyLedger::default();
     if let Err(reason) = apply_all_step_materials(
+        checkpoint.at_s,
         &mut current,
         &mut committed_inventory,
         &mut running,
