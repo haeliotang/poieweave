@@ -2524,3 +2524,162 @@ fn random_crash_points_and_durable_checkpoint_restart_preserve_state() {
         }
     }
 }
+
+#[test]
+fn heldout_semantic_mutants_are_all_detected() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press],
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("heldout-create".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let mut tasks = Vec::new();
+    for _ in 0..4 {
+        let index = tasks.len();
+        tasks.push(ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: "smelt".into(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        });
+    }
+    for _ in 0..3 {
+        let index = tasks.len();
+        tasks.push(ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: "make-press".into(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: vec![format!("t{}", index - 1)],
+            steps: vec![],
+        });
+    }
+    let group = ExplicitRepairGroup {
+        group_id: "heldout".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    let scenario = json!({
+        "initial_inventory": {"ore": 4},
+        "assets": [{"id": "bootstrap", "kind": "press", "status": "available", "provides": ["stamp"]}],
+        "processes": {
+            "smelt": {"inputs": [{"resource": "ore", "amount": 1}], "outputs": [{"resource": "steel", "amount": 1}], "occupies": ["robot-m1"]},
+            "make-press": {"inputs": [{"resource": "steel", "amount": 1}], "requires_capabilities": ["stamp"], "occupies": ["robot-m1"],
+                           "creates": [{"kind": "press", "count": 1, "provides": ["stamp"], "verified_on_completion": true}]}
+        },
+        "tasks": [
+            {"process": "smelt", "duration_s": 10}, {"process": "smelt", "duration_s": 10},
+            {"process": "smelt", "duration_s": 10}, {"process": "smelt", "duration_s": 10},
+            {"process": "make-press", "duration_s": 10}, {"process": "make-press", "duration_s": 10},
+            {"process": "make-press", "duration_s": 10}
+        ]
+    });
+    let dir = std::env::temp_dir().join(format!("iccr2-heldout-{}.json", std::process::id()));
+    std::fs::write(&dir, serde_json::to_vec(&scenario).unwrap()).unwrap();
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let output = std::process::Command::new("python3").arg(script).arg(&dir).output().expect("python3");
+    let reference_value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+    let _ = std::fs::remove_file(&dir);
+    let reference = NativeSnapshot::from_reference(&reference_value).expect("reference snapshot");
+    let mut actual = reference.clone();
+    actual.firings = native
+        .outcome
+        .trace
+        .iter()
+        .find(|entry| entry.kind.starts_with("repair_completed"))
+        .map(|entry| entry.plans.clone())
+        .unwrap_or_default();
+    assert!(compare_snapshots(&actual, &reference).is_empty());
+
+    let mutants_path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/phase36/heldout-mutants.json");
+    let mutants: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(mutants_path).expect("mutants")).expect("json");
+    let mut detected = 0;
+    for mutant in mutants["mutants"].as_array().expect("mutants") {
+        let mut value = reference_value.clone();
+        match mutant["kind"].as_str().expect("kind") {
+            "set" => {
+                let path = mutant["path"].as_str().expect("path");
+                if let Some((base, field)) = path.split_once('.') {
+                    let target =
+                        if let Some(index) = base.strip_prefix("created[").and_then(|rest| rest.strip_suffix(']')) {
+                            let index: usize = index.parse().expect("index");
+                            &mut value["created"][index][field]
+                        } else if let Some(field) = path.strip_prefix("inventory.") {
+                            let field = field.to_string();
+                            &mut value["inventory"][field]
+                        } else {
+                            &mut value[path]
+                        };
+                    *target = mutant["value"].clone();
+                } else {
+                    value[path] = mutant["value"].clone();
+                }
+            }
+            "reverse_firings" => {
+                if let Some(firings) = value["firings"].as_array_mut() {
+                    firings.reverse();
+                }
+            }
+            "append_created" => {
+                let extra = value["created"][0].clone();
+                value["created"].as_array_mut().expect("created").push(extra);
+            }
+            other => panic!("unknown mutant kind {other}"),
+        }
+        let snapshot = NativeSnapshot::from_reference(&value).expect("mutant snapshot");
+        let mismatches = compare_snapshots(&actual, &snapshot);
+        let expected = mutant["expected_field"].as_str().expect("expected_field");
+        assert!(
+            mismatches.iter().any(|mismatch| mismatch.field.starts_with(expected)),
+            "mutant {} not detected: {mismatches:?}",
+            mutant["name"]
+        );
+        detected += 1;
+    }
+    assert_eq!(detected, mutants["mutants"].as_array().unwrap().len());
+}
