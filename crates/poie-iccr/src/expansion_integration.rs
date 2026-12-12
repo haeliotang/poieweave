@@ -266,6 +266,37 @@ mod tests {
         }
     }
 
+    fn graph_with_classic() -> Hypergraph {
+        let mut graph = graph();
+        graph.recipes.push(Recipe {
+            id: "stamp-classic".into(),
+            inputs: vec![Quantity { resource: "steel".into(), amount: 1.0 }],
+            outputs: vec![Quantity { resource: "part".into(), amount: 1.0 }],
+            outputs_equipment: Vec::new(),
+            requires_capabilities: BTreeSet::from(["stamp".into()]),
+            requires_equipment: vec![],
+            duration_s: 10.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        });
+        graph
+    }
+
+    #[test]
+    fn construction_phase_service_loss_is_reported() {
+        let base = model_from_graph(&graph_with_classic()).expect("model");
+        let mut proposal = stamping_expansion_proposal("p-construction");
+        proposal.construction.assets = vec!["bootstrap".into()];
+        let gain = evaluate_stamping_expansion(&base, &proposal).expect("structural gain");
+        assert!(
+            gain.lost.iter().any(|outcome| outcome.label == "obtain:part"
+                && outcome.stage == poie_expansion::proposal::Stage::DuringConstruction),
+            "lost={:?}",
+            gain.lost
+        );
+    }
+
     #[test]
     fn iccr_graph_evaluates_through_expansion_structural_gain() {
         let base = model_from_graph(&graph()).expect("model");
