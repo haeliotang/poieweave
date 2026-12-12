@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase32-claims/1",
+  "claims": [
+    {"id": "semantic_mutants_detected", "status": "VERIFIED (SCOPED)"},
+    {"id": "counterexample_reduced_to_one_mismatch", "status": "VERIFIED (SCOPED)"},
+    {"id": "heldout_mutant_suite", "status": "NOT ESTABLISHED"}
+  ]
+}

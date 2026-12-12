@@ -26,6 +26,7 @@ pub mod properties;
 pub mod report;
 pub mod reproduction;
 pub mod sustainability;
+pub mod verification;
 
 pub use bench::{chain_graph, measure_plan_scale, measure_scale, sweep, PlanScalePoint, ScalePoint};
 pub use bootstrap::{
@@ -45,3 +46,4 @@ pub use finite_sustainability::{
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
 pub use sustainability::{analyze, fresh_analysis, CycleCertificate, Invariants, SustainabilityReport};
+pub use verification::{compare_snapshots, CreatedRecord, Mismatch, NativeSnapshot, OccupancyRecord};

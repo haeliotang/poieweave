@@ -9,6 +9,7 @@ use poie_iccr::closure::closure;
 use poie_iccr::model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe};
 use poie_iccr::production_plan::{plan_production, plan_production_from};
 use poie_iccr::reproduction::{initial_state, run_cycles};
+use poie_iccr::verification::{compare_snapshots, NativeSnapshot};
 use poie_ontology::graph::Goal;
 use poie_ontology::model::{
     AssetDoc, AssetStatus, CapabilityAuthorizationDoc, CreatesAssetDoc, FlowDoc, LotDoc, LotQuality, Model, ModelDoc,
@@ -23,6 +24,8 @@ use poie_viability::engine::{
 };
 use poie_viability::native_expansion::{compare_native_expansion, summarize_native_run, NativeVerdict};
 use serde_json::json;
+
+type JsonMutator = Box<dyn Fn(&mut serde_json::Value)>;
 use std::collections::{BTreeMap, BTreeSet};
 
 fn recipe(id: &str, inputs: &[(&str, f64)], outputs: &[(&str, f64)]) -> Recipe {
@@ -2310,4 +2313,151 @@ fn occupied_asset_capacity_is_enforced_at_step_boundary() {
     assert!(matches!(allowed.outcome.termination, EngineTermination::CompletedHorizon));
     let blocked = run_engine_with_repair_group_native(&build(1, 2), &options, &group).expect("run");
     assert!(matches!(blocked.outcome.termination, EngineTermination::Blocked(_)), "{:?}", blocked.outcome.termination);
+}
+
+#[test]
+fn semantic_mutants_are_detected_and_counterexamples_reduce() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press],
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("mutant-create".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let mut tasks = Vec::new();
+    for _ in 0..4 {
+        let index = tasks.len();
+        tasks.push(ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: "smelt".into(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        });
+    }
+    for _ in 0..3 {
+        let index = tasks.len();
+        tasks.push(ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: "make-press".into(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: vec![format!("t{}", index - 1)],
+            steps: vec![],
+        });
+    }
+    let group = ExplicitRepairGroup {
+        group_id: "mutants".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    let scenario = json!({
+        "initial_inventory": {"ore": 4},
+        "assets": [{"id": "bootstrap", "kind": "press", "status": "available", "provides": ["stamp"]}],
+        "processes": {
+            "smelt": {"inputs": [{"resource": "ore", "amount": 1}], "outputs": [{"resource": "steel", "amount": 1}], "occupies": ["robot-m1"]},
+            "make-press": {"inputs": [{"resource": "steel", "amount": 1}], "requires_capabilities": ["stamp"], "occupies": ["robot-m1"],
+                           "creates": [{"kind": "press", "count": 1, "provides": ["stamp"], "verified_on_completion": true}]}
+        },
+        "tasks": [
+            {"process": "smelt", "duration_s": 10}, {"process": "smelt", "duration_s": 10},
+            {"process": "smelt", "duration_s": 10}, {"process": "smelt", "duration_s": 10},
+            {"process": "make-press", "duration_s": 10}, {"process": "make-press", "duration_s": 10},
+            {"process": "make-press", "duration_s": 10}
+        ]
+    });
+    let dir = std::env::temp_dir().join(format!("iccr2-mutants-{}.json", std::process::id()));
+    std::fs::write(&dir, serde_json::to_vec(&scenario).unwrap()).unwrap();
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let output = std::process::Command::new("python3").arg(script).arg(&dir).output().expect("python3");
+    let reference_value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+    let _ = std::fs::remove_file(&dir);
+    let reference = NativeSnapshot::from_reference(&reference_value).expect("snapshot");
+    let mut actual = NativeSnapshot::from_reference(&reference_value).expect("snapshot");
+    actual.firings = native
+        .outcome
+        .trace
+        .iter()
+        .find(|entry| entry.kind.starts_with("repair_completed"))
+        .map(|entry| entry.plans.clone())
+        .unwrap_or_default();
+    assert!(compare_snapshots(&actual, &reference).is_empty(), "baseline mismatch");
+
+    let mutations: Vec<(String, JsonMutator)> = vec![
+        ("created[0].id".into(), Box::new(|value| value["created"][0]["id"] = json!("mutant-id"))),
+        ("created[1].parents".into(), Box::new(|value| value["created"][1]["parents"] = json!([]))),
+        ("created[2].at_s".into(), Box::new(|value| value["created"][2]["at_s"] = json!(0.0))),
+    ];
+    let baseline = reference_value.clone();
+    for (name, mutate) in &mutations {
+        let mut mutated = baseline.clone();
+        mutate(&mut mutated);
+        let snapshot = NativeSnapshot::from_reference(&mutated).expect("snapshot");
+        let mismatches = compare_snapshots(&actual, &snapshot);
+        assert!(mismatches.iter().any(|mismatch| mismatch.field.starts_with(name)), "{name}: {mismatches:?}");
+    }
+    // Counterexample reduction: revert redundancies until a single mismatch remains.
+    let mut minimal = baseline.clone();
+    for (_, mutate) in &mutations {
+        mutate(&mut minimal);
+    }
+    let original_id = baseline["created"][0]["id"].clone();
+    let original_parents = baseline["created"][1]["parents"].clone();
+    let original_at = baseline["created"][2]["at_s"].clone();
+    let reverters: Vec<JsonMutator> = vec![
+        Box::new(move |value: &mut serde_json::Value| value["created"][0]["id"] = original_id.clone()),
+        Box::new(move |value: &mut serde_json::Value| value["created"][1]["parents"] = original_parents.clone()),
+        Box::new(move |value: &mut serde_json::Value| value["created"][2]["at_s"] = original_at.clone()),
+    ];
+    for reverter in &reverters {
+        let before = minimal.clone();
+        reverter(&mut minimal);
+        let mismatches = compare_snapshots(&actual, &NativeSnapshot::from_reference(&minimal).unwrap());
+        if mismatches.is_empty() {
+            minimal = before;
+        }
+    }
+    let reduced = compare_snapshots(&actual, &NativeSnapshot::from_reference(&minimal).unwrap());
+    assert_eq!(reduced.len(), 1, "reduced={reduced:?}");
 }
