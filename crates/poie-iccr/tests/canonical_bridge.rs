@@ -2683,3 +2683,109 @@ fn heldout_semantic_mutants_are_all_detected() {
     }
     assert_eq!(detected, mutants["mutants"].as_array().unwrap().len());
 }
+
+#[test]
+fn capacity_insufficiency_causes_irreversible_degradation() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut manual = recipe("make-press-manual", &[("steel", 2.0)], &[]);
+    manual.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut stamp = recipe("stamp", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, manual, stamp],
+        initial_inventory: BTreeMap::from([("ore".into(), 1.0)]),
+    };
+    let no_equipment = BTreeSet::new();
+    let scarce = BTreeMap::from([("ore".to_string(), 1.0)]);
+    let irrecoverable = plan_production_from(
+        &graph,
+        &BTreeMap::from([("part".to_string(), 1)]),
+        16,
+        Some(&scarce),
+        Some(&no_equipment),
+    );
+    assert!(matches!(irrecoverable, Err(poie_iccr::production_plan::PlanError::Unreachable(_))));
+
+    let mut doc = doc_from_graph(&graph);
+    doc.assets.iter_mut().for_each(|asset| {
+        if asset.id == "bootstrap" {
+            asset.status = AssetStatus::Failed;
+        }
+    });
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("irreversible-create".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let tasks = vec![
+        ExplicitRepairTask {
+            task_id: "t0".into(),
+            process: "smelt".into(),
+            duration_s: 1.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: vec![],
+            steps: vec![],
+        },
+        ExplicitRepairTask {
+            task_id: "t1".into(),
+            process: "stamp".into(),
+            duration_s: 1.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: vec!["t0".into()],
+            steps: vec![],
+        },
+    ];
+    let group = ExplicitRepairGroup {
+        group_id: "irreversible".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(matches!(native.outcome.termination, EngineTermination::Blocked(_)));
+    assert!(native.created_assets.is_empty());
+    assert!(native.outcome.final_inventory.get("part").copied().unwrap_or(0.0) < 1.0);
+
+    // Same failure is recoverable when scarce resources allow reproducing a press.
+    let abundant = BTreeMap::from([("ore".to_string(), 4.0)]);
+    let recoverable = plan_production_from(
+        &graph,
+        &BTreeMap::from([("part".to_string(), 1)]),
+        16,
+        Some(&abundant),
+        Some(&no_equipment),
+    )
+    .expect("recoverable plan");
+    assert!(recoverable.iter().any(|step| step.recipe == "make-press-manual"));
+}
