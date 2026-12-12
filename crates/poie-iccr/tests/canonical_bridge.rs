@@ -1977,3 +1977,78 @@ fn native_created_asset_requires_kind_authorization_for_its_capability() {
     assert_eq!(unauthorized.created_assets.len(), 1);
     assert!(unauthorized.outcome.final_inventory.get("part").copied().unwrap_or(0.0) < 1.0);
 }
+
+#[test]
+fn occupancy_release_events_match_independent_reference_executor() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut stamp = recipe("stamp", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, stamp],
+        initial_inventory: BTreeMap::from([("ore".into(), 1.0)]),
+    };
+    let model = Model::from_doc(doc_from_graph(&graph)).expect("model");
+    let group = group_from_graph(&graph);
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    let scenario = json!({
+        "initial_inventory": {"ore": 1},
+        "assets": [{"id": "bootstrap", "kind": "press", "status": "available", "provides": ["stamp"]}],
+        "processes": {
+            "smelt": {"inputs": [{"resource": "ore", "amount": 1}], "outputs": [{"resource": "steel", "amount": 1}], "occupies": ["robot-m1"]},
+            "stamp": {"inputs": [{"resource": "steel", "amount": 1}], "outputs": [{"resource": "part", "amount": 1}], "requires_capabilities": ["stamp"], "occupies": ["robot-m1"]}
+        },
+        "tasks": [{"process": "smelt", "duration_s": 10}, {"process": "stamp", "duration_s": 10}]
+    });
+    let dir = std::env::temp_dir().join(format!("iccr2-occ-{}.json", std::process::id()));
+    std::fs::write(&dir, serde_json::to_vec(&scenario).unwrap()).unwrap();
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let output = std::process::Command::new("python3").arg(script).arg(&dir).output().expect("python3");
+    let reference: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+    let _ = std::fs::remove_file(&dir);
+    assert!(reference["error"].is_null());
+    let expected = reference["occupancy"].as_array().unwrap();
+    let occupied: Vec<_> = native.outcome.trace.iter().filter(|entry| entry.kind == "resource_occupied").collect();
+    let released: Vec<_> = native.outcome.trace.iter().filter(|entry| entry.kind == "resource_released").collect();
+    assert_eq!(occupied.len(), expected.len());
+    assert_eq!(released.len(), expected.len());
+    for (index, entry) in expected.iter().enumerate() {
+        let start = entry["start_s"].as_f64().unwrap();
+        let end = entry["end_s"].as_f64().unwrap();
+        assert!((occupied[index].at_s - start).abs() < 1e-9, "occupied {index}");
+        assert!((released[index].at_s - end).abs() < 1e-9, "released {index}");
+        let mut expected_assets: Vec<String> =
+            entry["assets"].as_array().unwrap().iter().map(|asset| asset.as_str().unwrap().to_string()).collect();
+        expected_assets.sort();
+        let mut actual: Vec<String> = occupied[index].plans.iter().skip(1).cloned().collect();
+        actual.sort();
+        assert_eq!(actual, expected_assets, "assets {index}");
+        assert_eq!(occupied[index].plans[0], entry["process"].as_str().unwrap());
+    }
+}
