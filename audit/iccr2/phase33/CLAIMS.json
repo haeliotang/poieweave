@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase33-claims/1",
+  "claims": [
+    {"id": "random_crash_point_checkpoint_invariants", "status": "VERIFIED (SCOPED, 8 SEEDS)"},
+    {"id": "durable_checkpoint_file_roundtrip", "status": "VERIFIED (SCOPED)"},
+    {"id": "process_kill_durable_restart", "status": "NOT ESTABLISHED"},
+    {"id": "multi_process_crash_recovery", "status": "NOT ESTABLISHED"}
+  ]
+}

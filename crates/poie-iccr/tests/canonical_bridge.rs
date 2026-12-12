@@ -17,9 +17,10 @@ use poie_ontology::model::{
 };
 use poie_plan::{plan, PlanningGoal, PlanningRequest};
 use poie_viability::engine::{
-    register_trusted_choice_set_for_research, rehydrate_created_assets, resume_engine_with_authorization,
-    run_engine_with_repair_group, run_engine_with_repair_group_native, run_engine_with_repair_group_to_checkpoint,
-    EngineOptions, EngineTermination, ExplicitRepairGroup, ExplicitRepairTask, RepairCheckpoint, RepairLifecycleMode,
+    load_checkpoint, register_trusted_choice_set_for_research, rehydrate_created_assets,
+    resume_engine_with_authorization, run_engine_with_repair_group, run_engine_with_repair_group_native,
+    run_engine_with_repair_group_to_checkpoint, save_checkpoint, verify_checkpoint_file, EngineOptions,
+    EngineTermination, ExplicitRepairGroup, ExplicitRepairTask, RepairCheckpoint, RepairLifecycleMode,
     ReplanAuthorization, ReplanProposal,
 };
 use poie_viability::native_expansion::{compare_native_expansion, summarize_native_run, NativeVerdict};
@@ -2460,4 +2461,66 @@ fn semantic_mutants_are_detected_and_counterexamples_reduce() {
     }
     let reduced = compare_snapshots(&actual, &NativeSnapshot::from_reference(&minimal).unwrap());
     assert_eq!(reduced.len(), 1, "reduced={reduced:?}");
+}
+
+#[test]
+fn random_crash_points_and_durable_checkpoint_restart_preserve_state() {
+    let graph = graph();
+    let model = Model::from_doc(doc_from_graph(&graph)).expect("model");
+    let tasks: Vec<ExplicitRepairTask> = graph
+        .recipes
+        .iter()
+        .enumerate()
+        .map(|(index, recipe)| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: recipe.id.clone(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let task_count = tasks.len();
+    let group = ExplicitRepairGroup {
+        group_id: "crash-points".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    for seed in 1..=8 {
+        let failure_at = 10.0 + seed as f64;
+        let options = EngineOptions {
+            services: vec![],
+            horizon_s: 3600.0,
+            failures: vec![poie_viability::survival::FailureEvent { at_s: failure_at, asset: "robot-m1".into() }],
+            resupplies: vec![],
+            resources: vec!["robot-m1".into()],
+            alternative_pool: vec![],
+            battery: None,
+            load_kw: 0.0,
+        };
+        let (outcome, checkpoint) =
+            run_engine_with_repair_group_to_checkpoint(&model, &options, &group, &format!("crash-seed-{seed}"))
+                .expect("checkpoint run");
+        assert!(matches!(outcome.termination, EngineTermination::Blocked(_)));
+        let checkpoint = checkpoint.expect("checkpoint");
+        assert!((checkpoint.at_s - failure_at).abs() < 1e-9, "seed {seed}");
+        assert_eq!(checkpoint.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
+        assert_eq!(checkpoint.completed_tasks.len() + checkpoint.unfinished_tasks.len(), task_count, "seed {seed}");
+        assert!(!checkpoint.completed_tasks.is_empty(), "seed {seed}");
+        assert!(!checkpoint.unfinished_tasks.is_empty(), "seed {seed}");
+        assert_eq!(checkpoint.trace_history, outcome.trace);
+        assert!(!checkpoint.canonical_state_bytes().expect("canonical bytes").is_empty());
+        if seed == 1 {
+            let trusted: BTreeSet<String> = BTreeSet::from([checkpoint.compute_state_hash()]);
+            let path = std::env::temp_dir().join("iccr2-checkpoint-restart.json");
+            save_checkpoint(&path, &checkpoint).expect("save");
+            verify_checkpoint_file(&path, &trusted).expect("verify file");
+            let loaded = load_checkpoint(&path, "crash-seed-1", &trusted).expect("load");
+            assert_eq!(loaded.state_hash, checkpoint.state_hash);
+            assert_eq!(loaded.completed_tasks, checkpoint.completed_tasks);
+            assert_eq!(loaded.unfinished_tasks, checkpoint.unfinished_tasks);
+            let _ = std::fs::remove_file(&path);
+        }
+    }
 }

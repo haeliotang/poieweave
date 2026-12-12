@@ -65,6 +65,7 @@
     "memory_profile_at_scale",
     "memory_profile_at_scale",
     "mid_step_revocation",
+    "multi_process_crash_recovery",
     "native_asset_creation",
     "native_capability_enforcement",
     "native_capability_enforcement",
@@ -77,6 +78,7 @@
     "optimal_joint_plan",
     "parallel_occupancy_cross_check",
     "poie_expansion_unified_integration",
+    "process_kill_durable_restart",
     "quality_enforcement",
     "random_crash_points",
     "random_failure_model",
@@ -96,7 +98,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 32,
+  "phase_count": 33,
   "phases_recorded": [
     1,
     2,
@@ -129,13 +131,14 @@
     29,
     30,
     31,
-    32
+    32,
+    33
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 824,
-    "poie_iccr": 115,
+    "library_total": 825,
+    "poie_iccr": 116,
     "poie_viability": 350,
-    "total_with_other_packages": 840
+    "total_with_other_packages": 841
   }
 }
