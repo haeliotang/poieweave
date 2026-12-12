@@ -103,6 +103,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II authorization-bounded planning | VERIFIED (SCOPED) | `audit/iccr2/phase31` |
 | ICCR-II semantic mutants + counterexample reduction | VERIFIED (SCOPED) | `audit/iccr2/phase32` |
 | ICCR-II random crash points + durable checkpoint | VERIFIED (SCOPED) | `audit/iccr2/phase33` |
+| ICCR-II inductive invariant for unbounded subclass | VERIFIED (SCOPED SUBCLASS) | `audit/iccr2/phase34` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

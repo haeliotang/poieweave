@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase34-claims/1",
+  "claims": [
+    {"id": "unbounded_counter_inductive_invariant", "status": "VERIFIED (SCOPED SUBCLASS)"},
+    {"id": "nonrecycling_policy_has_no_domain", "status": "VERIFIED (SCOPED SUBCLASS)"},
+    {"id": "general_infinite_state_completeness", "status": "NOT ESTABLISHED"},
+    {"id": "arbitrary_policy_symbolic_proof", "status": "NOT ESTABLISHED"}
+  ]
+}
