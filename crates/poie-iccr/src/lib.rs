@@ -19,6 +19,7 @@ pub mod expansion;
 pub mod expansion_integration;
 pub mod finite_sustainability;
 pub mod induction;
+pub mod inductive;
 pub mod model;
 pub mod mutation;
 pub mod production_plan;
@@ -42,6 +43,9 @@ pub use expansion_integration::{evaluate_stamping_expansion, model_from_graph, s
 pub use finite_sustainability::{
     build_abstraction, reachable_from, sustainable_region, synthesize_policy, Abstraction, Caps, FiniteAction,
     FiniteState,
+};
+pub use inductive::{
+    conservative_domain, is_inductive, policy, without_recycle, ActionSpec, Counter, CyclePolicy, Effect, Invariant,
 };
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};

@@ -22,6 +22,7 @@
   },
   "iccr_model": "iccr-model/1",
   "nonclaims": [
+    "arbitrary_policy_symbolic_proof",
     "authorization_bound_resume_replay",
     "authorization_boundary_completeness",
     "authorization_revalidation",
@@ -50,6 +51,7 @@
     "full_temporal_expansion_integration",
     "full_trace_energy_cross_implementation",
     "future_reproduction_potential_valuation",
+    "general_infinite_state_completeness",
     "general_infinite_state_sustainability",
     "generation_curtailment_battery_cross_check",
     "health_restored_by_repair",
@@ -98,7 +100,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 33,
+  "phase_count": 34,
   "phases_recorded": [
     1,
     2,
@@ -132,13 +134,14 @@
     30,
     31,
     32,
-    33
+    33,
+    34
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 825,
-    "poie_iccr": 116,
+    "library_total": 828,
+    "poie_iccr": 119,
     "poie_viability": 350,
-    "total_with_other_packages": 841
+    "total_with_other_packages": 844
   }
 }
