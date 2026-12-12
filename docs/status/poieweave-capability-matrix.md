@@ -108,10 +108,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II held-out semantic mutant suite | VERIFIED (7 MUTANTS) | `audit/iccr2/phase36` |
 | ICCR-II irreversible degradation from scarcity | VERIFIED (SCOPED) | `audit/iccr2/phase37` |
 | ICCR-II creation-heavy and long-run scale | VERIFIED (DIAGNOSTIC) | `audit/iccr2/phase38` |
+| ICCR-II lot quality gate | VERIFIED (SCOPED) | `audit/iccr2/phase39` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v52 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v52.json` |
+| v1–v53 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v53.json` |
 
 ## Explicitly not established
 

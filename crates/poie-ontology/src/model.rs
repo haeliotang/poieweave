@@ -42,7 +42,7 @@ pub enum AssetStatus {
     Unknown,
 }
 
-#[derive(Clone, Copy, Default, PartialEq, Eq, Debug, Deserialize)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LotQuality {
     #[default]
@@ -333,6 +333,9 @@ pub struct ProcessDoc {
     /// Minimum capacity required from every occupied asset. Default 1.
     #[serde(default = "one_capacity")]
     pub capacity_required: u32,
+    /// Accepted lot quality classes for this process. Empty means approved-only.
+    #[serde(default)]
+    pub accepted_qualities: Vec<LotQuality>,
     #[serde(default)]
     pub requires_capabilities: Vec<String>,
     #[serde(default)]
@@ -527,6 +530,8 @@ pub struct Model {
     pub capability_authorizations: Vec<CapabilityAuthorization>,
     /// Minimum occupied-asset capacity per process.
     pub process_capacity_required: BTreeMap<String, u32>,
+    /// Accepted lot-quality classes per process.
+    pub process_accepted_qualities: BTreeMap<String, BTreeSet<LotQuality>>,
 }
 
 fn check_slug(category: &str, id: &str) -> Result<(), ModelError> {
@@ -935,6 +940,18 @@ impl Model {
         }
 
         let native_semantics = doc.native_semantics;
+        let process_accepted_qualities = doc
+            .processes
+            .iter()
+            .map(|process| {
+                let accepted = if process.accepted_qualities.is_empty() {
+                    BTreeSet::from([LotQuality::Accepted])
+                } else {
+                    process.accepted_qualities.iter().copied().collect()
+                };
+                (process.id.clone(), accepted)
+            })
+            .collect::<BTreeMap<_, _>>();
         let process_capacity_required = doc
             .processes
             .iter()
@@ -969,6 +986,7 @@ impl Model {
             process_repairs,
             process_scraps,
             process_capacity_required,
+            process_accepted_qualities,
             native_semantics,
             asset_lineage: BTreeMap::new(),
             capability_authorizations,

@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase39-claims/1",
+  "claims": [
+    {"id": "rejected_material_quality_gate", "status": "VERIFIED (SCOPED)"},
+    {"id": "process_quality_acceptance_sidecar", "status": "VERIFIED (SCOPED)"},
+    {"id": "continuous_quality_grades", "status": "NOT ESTABLISHED"},
+    {"id": "quality_certificates", "status": "NOT ESTABLISHED"}
+  ]
+}
