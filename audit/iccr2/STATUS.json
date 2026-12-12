@@ -47,6 +47,7 @@
     "failure_trace_semantic_mutants",
     "full_temporal_expansion_integration",
     "full_trace_energy_cross_implementation",
+    "future_reproduction_potential_valuation",
     "general_infinite_state_sustainability",
     "generation_curtailment_battery_cross_check",
     "health_restored_by_repair",
@@ -69,6 +70,7 @@
     "nondeterministic_scheduler_equivalence",
     "occupancy_release_cross_check",
     "occupancy_release_event_cross_check",
+    "opportunity_cost_valuation",
     "optimal_joint_plan",
     "parallel_occupancy_cross_check",
     "poie_expansion_unified_integration",
@@ -90,7 +92,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 28,
+  "phase_count": 29,
   "phases_recorded": [
     1,
     2,
@@ -119,13 +121,14 @@
     25,
     26,
     27,
-    28
+    28,
+    29
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 817,
-    "poie_iccr": 108,
+    "library_total": 819,
+    "poie_iccr": 110,
     "poie_viability": 350,
-    "total_with_other_packages": 833
+    "total_with_other_packages": 835
   }
 }

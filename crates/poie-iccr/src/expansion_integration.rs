@@ -243,6 +243,19 @@ mod tests {
             waste: vec![],
             verified: true,
         };
+        let mut classic = Recipe {
+            id: "stamp-classic".into(),
+            inputs: vec![Quantity { resource: "steel".into(), amount: 1.0 }],
+            outputs: vec![Quantity { resource: "part".into(), amount: 1.0 }],
+            outputs_equipment: Vec::new(),
+            requires_capabilities: BTreeSet::from(["stamp".into()]),
+            requires_equipment: vec![],
+            duration_s: 10.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        };
+        classic.verified = true;
         Hypergraph {
             resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
             equipment_types: BTreeMap::from([(
@@ -261,9 +274,23 @@ mod tests {
                 health: 1.0,
                 verified: true,
             }],
-            recipes: vec![smelt],
+            recipes: vec![smelt, classic],
             initial_inventory: BTreeMap::from([("ore".into(), 1.0), ("steel".into(), 2.0)]),
         }
+    }
+
+    #[test]
+    fn construction_phase_service_loss_is_reported() {
+        let base = model_from_graph(&graph()).expect("model");
+        let mut proposal = stamping_expansion_proposal("p-construction");
+        proposal.construction.assets = vec!["bootstrap".into()];
+        let gain = evaluate_stamping_expansion(&base, &proposal).expect("structural gain");
+        assert!(
+            gain.lost.iter().any(|outcome| outcome.label == "obtain:part"
+                && outcome.stage == poie_expansion::proposal::Stage::DuringConstruction),
+            "lost={:?}",
+            gain.lost
+        );
     }
 
     #[test]

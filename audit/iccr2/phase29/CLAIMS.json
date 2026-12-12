@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase29-claims/1",
+  "claims": [
+    {"id": "construction_period_service_loss", "status": "VERIFIED (SCOPED)"},
+    {"id": "maintenance_material_cost_in_expansion_metrics", "status": "VERIFIED (SCOPED)"},
+    {"id": "opportunity_cost_valuation", "status": "NOT ESTABLISHED"},
+    {"id": "future_reproduction_potential_valuation", "status": "NOT ESTABLISHED"}
+  ]
+}

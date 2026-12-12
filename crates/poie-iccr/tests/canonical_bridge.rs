@@ -2204,3 +2204,77 @@ fn seeded_random_graphs_with_failures_keep_invariants() {
         }
     }
 }
+
+#[test]
+fn repair_material_cost_is_counted_as_maintenance_in_expansion_metrics() {
+    let mut stamp = recipe("stamp", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let repair = recipe("repair", &[("steel", 1.0)], &[("marker", 1.0)]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["steel".into(), "part".into(), "marker".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![stamp, repair],
+        initial_inventory: BTreeMap::from([("steel".into(), 2.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.process_repairs = vec![poie_ontology::model::ProcessRepairDoc {
+        process: "repair".into(),
+        kind: "press".into(),
+        restore_health: 1.0,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let run = |processes: &[&str]| {
+        let tasks: Vec<ExplicitRepairTask> = processes
+            .iter()
+            .enumerate()
+            .map(|(index, process)| ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: process.to_string(),
+                duration_s: 5.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                steps: vec![],
+            })
+            .collect();
+        let group = ExplicitRepairGroup {
+            group_id: "maintenance".into(),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        summarize_native_run(&native, &graph.initial_inventory, "part")
+    };
+    let baseline = run(&["stamp"]);
+    let with_maintenance = run(&["stamp", "repair"]);
+    assert!((baseline.consumed.get("steel").copied().unwrap_or(0.0) - 1.0).abs() < 1e-9);
+    assert!((with_maintenance.consumed.get("steel").copied().unwrap_or(0.0) - 2.0).abs() < 1e-9);
+    assert_eq!(with_maintenance.target_output, baseline.target_output);
+    let report = compare_native_expansion(&baseline, &with_maintenance);
+    assert_eq!(report.verdict, NativeVerdict::Zero, "{report:?}");
+}
