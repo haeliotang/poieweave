@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase42-claims/1",
+  "claims": [
+    {"id": "legal_trace_equivalence_relation", "status": "VERIFIED (SCOPED)"},
+    {"id": "precedence_and_capacity_preserved", "status": "VERIFIED (SCOPED)"},
+    {"id": "general_scheduler_nondeterminism", "status": "NOT ESTABLISHED"}
+  ]
+}

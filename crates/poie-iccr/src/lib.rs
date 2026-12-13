@@ -27,6 +27,7 @@ pub mod production_plan;
 pub mod properties;
 pub mod report;
 pub mod reproduction;
+pub mod schedule_equivalence;
 pub mod sustainability;
 pub mod verification;
 
@@ -53,5 +54,6 @@ pub use inductive::{
 };
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
+pub use schedule_equivalence::{legally_equivalent, ScheduledTask};
 pub use sustainability::{analyze, fresh_analysis, CycleCertificate, Invariants, SustainabilityReport};
 pub use verification::{compare_snapshots, CreatedRecord, Mismatch, NativeSnapshot, OccupancyRecord};
