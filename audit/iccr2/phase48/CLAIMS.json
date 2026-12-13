@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase48-claims/1",
+  "claims": [
+    {"id": "resume_after_process_kill", "status": "VERIFIED (SCOPED)"},
+    {"id": "kill_resume_completes_horizon", "status": "VERIFIED (SCOPED)"},
+    {"id": "multiprocess_concurrent_crash_recovery", "status": "NOT ESTABLISHED"}
+  ]
+}

@@ -63,6 +63,19 @@ fn main() {
             description: String::new(),
             capacity: 1,
         },
+        AssetDoc {
+            id: "robot-m2".into(),
+            kind: "robot".into(),
+            status: AssetStatus::Available,
+            status_evidence: None,
+            requires: vec![],
+            requires_any: vec![],
+            provides: vec![],
+            capability_verification: BTreeMap::new(),
+            degraded: None,
+            description: String::new(),
+            capacity: 1,
+        },
     ];
     let processes = (0..2)
         .map(|index| ProcessDoc {
@@ -129,8 +142,8 @@ fn main() {
         horizon_s: 3600.0,
         failures: vec![poie_viability::survival::FailureEvent { at_s: 5.0, asset: "robot-m1".into() }],
         resupplies: vec![],
-        resources: vec!["robot-m1".into()],
-        alternative_pool: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
         battery: None,
         load_kw: 0.0,
     };
