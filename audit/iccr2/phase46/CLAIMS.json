@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase46-claims/1",
+  "claims": [
+    {"id": "infeasible_distinct_from_search_limit", "status": "VERIFIED (SCOPED BUDGETS)"},
+    {"id": "search_limit_boundary", "status": "VERIFIED (SCOPED)"},
+    {"id": "chain_optimal_cost_lower_bound", "status": "VERIFIED (4/8/12 NODES)"},
+    {"id": "large_scale_exact_optimality", "status": "NOT ESTABLISHED"}
+  ]
+}
