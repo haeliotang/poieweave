@@ -29,6 +29,7 @@ pub mod report;
 pub mod reproduction;
 pub mod schedule_equivalence;
 pub mod sustainability;
+pub mod sustainability_scope;
 pub mod verification;
 
 pub use bench::{chain_graph, measure_plan_scale, measure_scale, sweep, PlanScalePoint, ScalePoint};
@@ -56,4 +57,5 @@ pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quant
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
 pub use schedule_equivalence::{legally_equivalent, ScheduledTask};
 pub use sustainability::{analyze, fresh_analysis, CycleCertificate, Invariants, SustainabilityReport};
+pub use sustainability_scope::{claim_text, supported_scopes, ScopeLevel, SustainabilityEvidence};
 pub use verification::{compare_snapshots, CreatedRecord, Mismatch, NativeSnapshot, OccupancyRecord};

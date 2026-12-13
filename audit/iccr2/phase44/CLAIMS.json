@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase44-claims/1",
+  "claims": [
+    {"id": "sustainability_scope_classification", "status": "VERIFIED (4 LEVELS)"},
+    {"id": "no_scope_upgrade_without_certificate", "status": "VERIFIED (SCOPED)"},
+    {"id": "general_sustainability_proof", "status": "NOT ESTABLISHED"}
+  ]
+}
