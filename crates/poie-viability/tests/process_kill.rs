@@ -6,8 +6,9 @@ use poie_ontology::model::{
 };
 use poie_viability::engine::{
     load_checkpoint, register_trusted_choice_set_for_research, resume_engine_with_authorization,
-    verify_checkpoint_file, EngineOptions, EngineTermination, ExplicitRepairGroup, ExplicitRepairTask,
-    RepairLifecycleMode, ReplanAuthorization, ReplanProposal,
+    run_engine_with_repair_group_to_checkpoint, verify_checkpoint_file, EngineOptions, EngineTermination,
+    ExplicitRepairGroup, ExplicitRepairTask, RepairCheckpoint, RepairLifecycleMode, ReplanAuthorization,
+    ReplanProposal,
 };
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -179,6 +180,54 @@ fn refresh_choice_set_certificate(cp: &poie_viability::engine::RepairCheckpoint,
     register_trusted_choice_set_for_research(&certificate_hash);
 }
 
+fn prepare_resume(
+    checkpoint: &RepairCheckpoint,
+    suffix: &str,
+) -> (ReplanProposal, ReplanAuthorization, ExplicitRepairGroup) {
+    let mut proposal = ReplanProposal {
+        proposal_id: format!("kill-resume-proposal-{suffix}"),
+        execution_id: checkpoint.execution_id.clone(),
+        checkpoint_hash: checkpoint.compute_state_hash(),
+        group_id: checkpoint.group_id.clone(),
+        unfinished_task_ids: checkpoint.unfinished_tasks.clone(),
+        task_robots: BTreeMap::new(),
+        proposal_constraints: vec!["one-shot".into()],
+        choice_set_certificate_hash: "cert".into(),
+        selected_candidate_hash: "cand".into(),
+        choice_set_candidates: vec!["cand".into()],
+        selected_candidate_resources: BTreeMap::new(),
+        planned_start_s: 0.0,
+        choice_set_certificate_payload: String::new(),
+        protected_resume: false,
+    };
+    for task in &checkpoint.unfinished_tasks {
+        proposal.task_robots.insert(task.clone(), vec!["robot-m2".into()]);
+    }
+    proposal.selected_candidate_resources = proposal.task_robots.clone();
+    refresh_choice_set_certificate(checkpoint, &mut proposal);
+    let authorization =
+        ReplanAuthorization::issue(&format!("kill-resume-auth-{suffix}"), checkpoint, &proposal, "ONE_SHOT_REPLAN");
+    let tasks: Vec<ExplicitRepairTask> = checkpoint
+        .unfinished_tasks
+        .iter()
+        .map(|task| ExplicitRepairTask {
+            task_id: task.clone(),
+            process: format!("p{}", task[1..].parse::<usize>().expect("task index")),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m2".into()],
+            requires: vec![],
+            steps: vec![],
+        })
+        .collect();
+    let resume_group = ExplicitRepairGroup {
+        group_id: group().group_id,
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    (proposal, authorization, resume_group)
+}
+
 #[test]
 fn killed_process_checkpoint_resumes_to_completion() {
     let path = std::env::temp_dir().join(format!("iccr2-kill-{}.json", std::process::id()));
@@ -203,49 +252,29 @@ fn killed_process_checkpoint_resumes_to_completion() {
     assert_eq!(checkpoint.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
     assert_eq!(checkpoint.completed_tasks.len() + checkpoint.unfinished_tasks.len(), 2);
 
-    let mut proposal = ReplanProposal {
-        proposal_id: "kill-resume-proposal".into(),
-        execution_id: checkpoint.execution_id.clone(),
-        checkpoint_hash: checkpoint.compute_state_hash(),
-        group_id: checkpoint.group_id.clone(),
-        unfinished_task_ids: checkpoint.unfinished_tasks.clone(),
-        task_robots: BTreeMap::new(),
-        proposal_constraints: vec!["one-shot".into()],
-        choice_set_certificate_hash: "cert".into(),
-        selected_candidate_hash: "cand".into(),
-        choice_set_candidates: vec!["cand".into()],
-        selected_candidate_resources: BTreeMap::new(),
-        planned_start_s: 0.0,
-        choice_set_certificate_payload: String::new(),
-        protected_resume: false,
-    };
-    for task in &checkpoint.unfinished_tasks {
-        proposal.task_robots.insert(task.clone(), vec!["robot-m2".into()]);
-    }
-    proposal.selected_candidate_resources = proposal.task_robots.clone();
-    refresh_choice_set_certificate(&checkpoint, &mut proposal);
-    let authorization = ReplanAuthorization::issue("kill-resume-auth", &checkpoint, &proposal, "ONE_SHOT_REPLAN");
-    let tasks: Vec<ExplicitRepairTask> = checkpoint
-        .unfinished_tasks
-        .iter()
-        .map(|task| ExplicitRepairTask {
-            task_id: task.clone(),
-            process: format!("p{}", task[1..].parse::<usize>().expect("task index")),
-            duration_s: 10.0,
-            robot_alternatives: vec!["robot-m2".into()],
-            requires: vec![],
-            steps: vec![],
-        })
-        .collect();
-    let resume_group = ExplicitRepairGroup {
-        group_id: group().group_id,
-        restoration_target: "robot-m1".into(),
-        lifecycle: RepairLifecycleMode::TaskRelease,
-        tasks,
-    };
+    let (proposal, authorization, resume_group) = prepare_resume(&checkpoint, "killed");
     let resumed =
         resume_engine_with_authorization(&model(), &options(), &resume_group, &checkpoint, &authorization, &proposal)
-            .expect("resume");
+            .expect("resume after kill");
     assert!(matches!(resumed.termination, EngineTermination::CompletedHorizon), "{:?}", resumed.termination);
+
+    // Differential control: a checkpoint produced without any process kill must
+    // be bit-identical and resume to identical outcome fields.
+    let (_, control_checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model(), &options(), &group(), "kill-child")
+            .expect("control checkpoint");
+    let control_checkpoint = control_checkpoint.expect("control checkpoint");
+    assert_eq!(control_checkpoint.compute_state_hash(), checkpoint.compute_state_hash());
+    let (control_proposal, control_authorization, control_group) = prepare_resume(&control_checkpoint, "control");
+    let control = resume_engine_with_authorization(
+        &model(),
+        &options(),
+        &control_group,
+        &control_checkpoint,
+        &control_authorization,
+        &control_proposal,
+    )
+    .expect("control resume");
+    assert_eq!(format!("{:?}", resumed), format!("{:?}", control));
     let _ = std::fs::remove_file(&path);
 }
