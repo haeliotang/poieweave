@@ -22,6 +22,7 @@
   },
   "iccr_model": "iccr-model/1",
   "nonclaims": [
+    "approximate_optimality_gap_report",
     "arbitrary_policy_symbolic_proof",
     "authorization_bound_resume_replay",
     "authorization_boundary_completeness",
@@ -109,10 +110,11 @@
     "three_generation_lineage",
     "unbounded_invariance_proof",
     "unbounded_robustness",
+    "unified_user_network_cli",
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 42,
+  "phase_count": 43,
   "phases_recorded": [
     1,
     2,
@@ -155,7 +157,8 @@
     39,
     40,
     41,
-    42
+    42,
+    43
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {

@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase43-claims/1",
+  "claims": [
+    {"id": "exact_search_state_diagnostics", "status": "VERIFIED (DIAGNOSTIC, 4/8/12/16 NODES)"},
+    {"id": "memory_rss_diagnostics", "status": "VERIFIED (DIAGNOSTIC)"},
+    {"id": "unified_user_network_cli", "status": "NOT ESTABLISHED"},
+    {"id": "approximate_optimality_gap_report", "status": "NOT ESTABLISHED"}
+  ]
+}
