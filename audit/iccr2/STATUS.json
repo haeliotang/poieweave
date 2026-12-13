@@ -120,9 +120,10 @@
     "unbounded_robustness",
     "unified_user_network_cli",
     "upkeep_failure_mode_cost_completeness",
+    "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 49,
+  "phase_count": 50,
   "phases_recorded": [
     1,
     2,
@@ -172,13 +173,14 @@
     46,
     47,
     48,
-    49
+    49,
+    50
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 849,
-    "poie_iccr": 139,
+    "library_total": 850,
+    "poie_iccr": 140,
     "poie_viability": 351,
-    "total_with_other_packages": 865
+    "total_with_other_packages": 866
   }
 }
