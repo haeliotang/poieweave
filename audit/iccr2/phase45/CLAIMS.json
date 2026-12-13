@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase45-claims/1",
+  "claims": [
+    {"id": "user_model_cli_validation", "status": "VERIFIED (SCOPED)"},
+    {"id": "machine_readable_model_summary", "status": "VERIFIED (SCOPED)"},
+    {"id": "end_to_end_user_network_execution", "status": "NOT ESTABLISHED"}
+  ]
+}

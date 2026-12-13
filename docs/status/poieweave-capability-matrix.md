@@ -114,6 +114,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II legal trace equivalence for scheduling | VERIFIED (SCOPED) | `audit/iccr2/phase42` |
 | ICCR-II search-state and memory diagnostics | VERIFIED (DIAGNOSTIC) | `audit/iccr2/phase43` |
 | ICCR-II sustainability scope classification | VERIFIED (4 LEVELS) | `audit/iccr2/phase44` |
+| ICCR-II user model validation CLI | VERIFIED (SCOPED) | `audit/iccr2/phase45` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
