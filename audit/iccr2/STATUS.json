@@ -82,6 +82,7 @@
     "memory_profile_at_scale",
     "mid_step_revocation",
     "multi_process_crash_recovery",
+    "multiprocess_concurrent_crash_recovery",
     "multiprocess_crash_recovery",
     "mutation_score_broader_suite",
     "native_asset_creation",
@@ -119,7 +120,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 47,
+  "phase_count": 48,
   "phases_recorded": [
     1,
     2,
@@ -167,7 +168,8 @@
     44,
     45,
     46,
-    47
+    47,
+    48
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
