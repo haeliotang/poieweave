@@ -1,0 +1,10 @@
+# Gate 8 memory evidence (maximum resident set size, bytes)
+# command: /usr/bin/time -l cargo run -q -p poie-iccr --bin iccr-plan-scale
+       10.30 real         0.04 user         0.06 sys
+             6651904  maximum resident set size
+# command: /usr/bin/time -l cargo run -q -p poie-iccr --bin iccr-exact-scale
+        0.18 real         0.03 user         0.03 sys
+             2310144  maximum resident set size
+# command: /usr/bin/time -l cargo run -q -p poie-viability --bin poie-native-scale-extra
+       11.00 real         0.59 user         0.04 sys
+             8421376  maximum resident set size

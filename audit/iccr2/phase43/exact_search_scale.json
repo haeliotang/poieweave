@@ -1,0 +1,30 @@
+[
+  {
+    "nodes": 4,
+    "outcome": "optimal",
+    "cost": 4,
+    "explored": null,
+    "elapsed_ms": 0.067125
+  },
+  {
+    "nodes": 8,
+    "outcome": "optimal",
+    "cost": 8,
+    "explored": null,
+    "elapsed_ms": 0.165083
+  },
+  {
+    "nodes": 12,
+    "outcome": "optimal",
+    "cost": 12,
+    "explored": null,
+    "elapsed_ms": 0.3265
+  },
+  {
+    "nodes": 16,
+    "outcome": "optimal",
+    "cost": 16,
+    "explored": null,
+    "elapsed_ms": 0.557292
+  }
+]

@@ -112,6 +112,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II legacy/native semantic difference reproduction | VERIFIED (SCOPED) | `audit/iccr2/phase40` |
 | ICCR-II continuous stochastic failure replay | VERIFIED (SCOPED) | `audit/iccr2/phase41` |
 | ICCR-II legal trace equivalence for scheduling | VERIFIED (SCOPED) | `audit/iccr2/phase42` |
+| ICCR-II search-state and memory diagnostics | VERIFIED (DIAGNOSTIC) | `audit/iccr2/phase43` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
