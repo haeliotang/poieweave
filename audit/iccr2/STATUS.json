@@ -55,6 +55,7 @@
     "external_identity_issuer_tokens",
     "failure_trace_semantic_mutants",
     "full_historical_corpus_differential",
+    "full_resume_after_process_kill",
     "full_temporal_expansion_integration",
     "full_trace_energy_cross_implementation",
     "future_reproduction_potential_valuation",
@@ -81,6 +82,7 @@
     "memory_profile_at_scale",
     "mid_step_revocation",
     "multi_process_crash_recovery",
+    "multiprocess_crash_recovery",
     "mutation_score_broader_suite",
     "native_asset_creation",
     "native_capability_enforcement",
@@ -117,7 +119,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 46,
+  "phase_count": 47,
   "phases_recorded": [
     1,
     2,
@@ -164,13 +166,14 @@
     43,
     44,
     45,
-    46
+    46,
+    47
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 848,
+    "library_total": 849,
     "poie_iccr": 139,
-    "poie_viability": 350,
-    "total_with_other_packages": 864
+    "poie_viability": 351,
+    "total_with_other_packages": 865
   }
 }
