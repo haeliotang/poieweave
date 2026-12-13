@@ -36,6 +36,7 @@
     "checkpoint_resume_creation_dedup",
     "checkpoint_resume_equality",
     "commissioning_lifecycle",
+    "concurrent_multiprocess_crashes",
     "construction_opportunity_maintenance_accounting",
     "construction_period_service_loss",
     "continuous_quality_grades",
@@ -45,6 +46,7 @@
     "crash_resume_execution_equivalence",
     "creation_heavy_1024",
     "creation_heavy_native_scale",
+    "cross_version_crash_differential",
     "degraded_capacity_quality_authorization",
     "durable_restart_checkpoint_ledger",
     "dynamic_multi_task_capacity_equivalence",
@@ -120,7 +122,7 @@
     "upkeep_failure_mode_cost_completeness",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 48,
+  "phase_count": 49,
   "phases_recorded": [
     1,
     2,
@@ -169,7 +171,8 @@
     45,
     46,
     47,
-    48
+    48,
+    49
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {

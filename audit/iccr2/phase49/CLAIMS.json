@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase49-claims/1",
+  "claims": [
+    {"id": "crash_recovery_differential", "status": "VERIFIED (SCOPED)"},
+    {"id": "killed_control_checkpoint_identity", "status": "VERIFIED (SCOPED)"},
+    {"id": "cross_version_crash_differential", "status": "NOT ESTABLISHED"},
+    {"id": "concurrent_multiprocess_crashes", "status": "NOT ESTABLISHED"}
+  ]
+}
