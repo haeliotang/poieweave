@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase47-claims/1",
+  "claims": [
+    {"id": "process_kill_durable_checkpoint_load", "status": "VERIFIED (SCOPED)"},
+    {"id": "post_kill_checkpoint_invariants", "status": "VERIFIED (SCOPED)"},
+    {"id": "full_resume_after_process_kill", "status": "NOT ESTABLISHED"},
+    {"id": "multiprocess_crash_recovery", "status": "NOT ESTABLISHED"}
+  ]
+}
