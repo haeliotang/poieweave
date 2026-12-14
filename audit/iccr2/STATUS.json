@@ -66,6 +66,7 @@
     "general_irreversibility_proof",
     "general_scheduler_nondeterminism",
     "general_sustainability_proof",
+    "general_user_network_cli_runner",
     "generation_curtailment_battery_cross_check",
     "health_restored_by_repair",
     "heldout_mutant_suite",
@@ -120,10 +121,11 @@
     "unbounded_robustness",
     "unified_user_network_cli",
     "upkeep_failure_mode_cost_completeness",
+    "user_network_dynamic_replanning",
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 50,
+  "phase_count": 51,
   "phases_recorded": [
     1,
     2,
@@ -174,13 +176,14 @@
     47,
     48,
     49,
-    50
+    50,
+    51
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 850,
-    "poie_iccr": 140,
+    "library_total": 851,
+    "poie_iccr": 141,
     "poie_viability": 351,
-    "total_with_other_packages": 866
+    "total_with_other_packages": 867
   }
 }
