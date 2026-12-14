@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase54-claims/1",
+  "claims": [
+    {"id": "opportunity_cost_valuation", "status": "VERIFIED (SCOPED)"},
+    {"id": "expansion_net_gain_pos_zero_neg", "status": "VERIFIED (SCOPED)"},
+    {"id": "full_temporal_expansion_integration", "status": "NOT ESTABLISHED"},
+    {"id": "future_potential_economic_pricing", "status": "NOT ESTABLISHED"}
+  ]
+}
