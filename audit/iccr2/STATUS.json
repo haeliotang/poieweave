@@ -54,7 +54,9 @@
     "economic_valuation_of_future_potential",
     "end_to_end_user_network_execution",
     "exact_joint_energy_capacity_planning",
+    "explicit_revocation_event",
     "external_identity_issuer_tokens",
+    "external_issuer_identity_tokens",
     "failure_trace_semantic_mutants",
     "full_historical_corpus_differential",
     "full_resume_after_process_kill",
@@ -125,7 +127,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 51,
+  "phase_count": 52,
   "phases_recorded": [
     1,
     2,
@@ -177,13 +179,14 @@
     48,
     49,
     50,
-    51
+    51,
+    52
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 851,
-    "poie_iccr": 141,
+    "library_total": 852,
+    "poie_iccr": 142,
     "poie_viability": 351,
-    "total_with_other_packages": 867
+    "total_with_other_packages": 868
   }
 }
