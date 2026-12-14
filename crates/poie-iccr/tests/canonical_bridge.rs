@@ -3012,3 +3012,84 @@ fn continuous_stochastic_failure_replay_is_deterministic_and_finite() {
     }
     assert_eq!(completed + blocked, 16);
 }
+
+#[test]
+fn authorization_expiry_mid_run_revokes_remaining_steps() {
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "marker".into()]),
+        equipment_types: BTreeMap::from([(
+            "machine".to_string(),
+            EquipmentType {
+                id: "machine".into(),
+                capabilities: BTreeSet::from(["make".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "machine-1".into(),
+            kind: "machine".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![recipe("make-marker", &[("ore", 1.0)], &[("marker", 1.0)])],
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.capability_authorizations = vec![CapabilityAuthorizationDoc {
+        asset: None,
+        kind: Some("machine".into()),
+        capability: "make".into(),
+        valid_until_s: 15.0,
+    }];
+    doc.processes[0].requires_capabilities = vec!["make".into()];
+    let model = Model::from_doc(doc).expect("model");
+    let tasks: Vec<ExplicitRepairTask> = (0..2)
+        .map(|index| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: "make-marker".into(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["machine-1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let group = ExplicitRepairGroup {
+        group_id: "revocation".into(),
+        restoration_target: "machine-1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["machine-1".into()],
+        alternative_pool: vec!["machine-1".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    match &native.outcome.termination {
+        EngineTermination::Blocked(reason) => {
+            assert!(reason.contains("authorization") || reason.contains("capability"), "{reason}")
+        }
+        other => panic!("expected blocked, got {other:?}"),
+    }
+    let produced = native.outcome.final_inventory.get("marker").copied().unwrap_or(0.0);
+    assert!((produced - 1.0).abs() < 1e-9, "produced={produced} termination={:?}", native.outcome.termination);
+
+    let mut permissive = doc_from_graph(&graph);
+    permissive.processes[0].requires_capabilities = vec!["make".into()];
+    permissive.capability_authorizations = vec![CapabilityAuthorizationDoc {
+        asset: None,
+        kind: Some("machine".into()),
+        capability: "make".into(),
+        valid_until_s: 1000.0,
+    }];
+    let permissive_model = Model::from_doc(permissive).expect("model");
+    let completed = run_engine_with_repair_group_native(&permissive_model, &options, &group).expect("run");
+    assert!(matches!(completed.outcome.termination, EngineTermination::CompletedHorizon));
+}

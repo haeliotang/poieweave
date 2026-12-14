@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase52-claims/1",
+  "claims": [
+    {"id": "mid_run_authorization_revocation", "status": "VERIFIED (SCOPED)"},
+    {"id": "first_step_committed_before_expiry", "status": "VERIFIED (SCOPED)"},
+    {"id": "external_issuer_identity_tokens", "status": "NOT ESTABLISHED"},
+    {"id": "explicit_revocation_event", "status": "NOT ESTABLISHED"}
+  ]
+}
