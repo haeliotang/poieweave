@@ -73,6 +73,7 @@
     "health_restored_by_repair",
     "heldout_mutant_suite",
     "heldout_random_graph_suite",
+    "identity_tokens_wired_into_canonical_steps",
     "irreversible_degradation_class",
     "large_scale_exact_optimality",
     "larger_instance_optimality",
@@ -103,6 +104,7 @@
     "parallel_occupancy_cross_check",
     "poie_expansion_unified_integration",
     "process_kill_durable_restart",
+    "production_issuer_trust_anchors",
     "quality_certificates",
     "quality_enforcement",
     "random_crash_points",
@@ -127,7 +129,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 52,
+  "phase_count": 53,
   "phases_recorded": [
     1,
     2,
@@ -180,13 +182,14 @@
     49,
     50,
     51,
-    52
+    52,
+    53
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 852,
-    "poie_iccr": 142,
+    "library_total": 857,
+    "poie_iccr": 147,
     "poie_viability": 351,
-    "total_with_other_packages": 868
+    "total_with_other_packages": 873
   }
 }

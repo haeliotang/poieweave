@@ -1,0 +1,10 @@
+{
+  "schema": "poie.iccr2-phase53-claims/1",
+  "claims": [
+    {"id": "external_identity_token_verification", "status": "VERIFIED (SCOPED RESEARCH VERIFIER)"},
+    {"id": "sha256_hmac_known_vectors", "status": "VERIFIED (STANDARD VECTORS)"},
+    {"id": "token_tamper_expiry_revocation_rejection", "status": "VERIFIED (SCOPED)"},
+    {"id": "identity_tokens_wired_into_canonical_steps", "status": "NOT ESTABLISHED"},
+    {"id": "production_issuer_trust_anchors", "status": "NOT ESTABLISHED"}
+  ]
+}
