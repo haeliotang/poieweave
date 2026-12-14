@@ -18,6 +18,7 @@ pub mod exact_plan;
 pub mod executable;
 pub mod expansion;
 pub mod expansion_integration;
+pub mod external_identity;
 pub mod finite_sustainability;
 pub mod induction;
 pub mod inductive;
@@ -47,6 +48,7 @@ pub use exact_plan::{exact_plan, ExactOutcome, ExactStep};
 pub use executable::{executable_bootstraps, ExecutableBootstrapError, ExecutableSearch, ExecutableWitness, Target};
 pub use expansion::{measure, net_expansion, CycleMetrics, ExpansionReport, ExpansionVerdict};
 pub use expansion_integration::{evaluate_stamping_expansion, model_from_graph, stamping_expansion_proposal};
+pub use external_identity::{hmac_sha256, sha256, IdentityToken, IdentityVerifier};
 pub use finite_sustainability::{
     build_abstraction, reachable_from, sustainable_region, synthesize_policy, Abstraction, Caps, FiniteAction,
     FiniteState,
