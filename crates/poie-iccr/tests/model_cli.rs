@@ -83,3 +83,99 @@ verification = "demonstrated"
     assert_eq!(missing.status.code(), Some(1));
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn user_model_end_to_end_planning_and_execution() {
+    use poie_iccr::model_graph::{available_equipment_kinds, graph_from_model};
+    use poie_iccr::production_plan::plan_production_from;
+    use poie_viability::engine::{
+        run_engine_with_repair_group_native, EngineOptions, EngineTermination, ExplicitRepairGroup, ExplicitRepairTask,
+        RepairLifecycleMode,
+    };
+    use std::collections::BTreeMap;
+
+    let dir = std::env::temp_dir();
+    let path = dir.join(format!("iccr2-e2e-{}.toml", std::process::id()));
+    std::fs::write(
+        &path,
+        r#"
+schema = "poie.physical-ontology/0.3"
+name = "user-e2e"
+
+[[resource]]
+id = "ore"
+unit = "item"
+
+[[resource]]
+id = "steel"
+unit = "item"
+
+[[asset]]
+id = "machine-1"
+kind = "machine"
+status = "available"
+provides = ["make"]
+
+[[lot]]
+id = "lot0"
+resource = "ore"
+quantity = "2 item"
+quality = "accepted"
+
+[[process]]
+id = "smelt"
+inputs = [{ resource = "ore", quantity = "1 item" }]
+outputs = [{ resource = "steel", quantity = "1 item" }]
+requires_capabilities = ["make"]
+duration = "10 s"
+verification = "demonstrated"
+"#,
+    )
+    .unwrap();
+    let model = poie_ontology::model::Model::load(&path).expect("model");
+    let _ = std::fs::remove_file(&path);
+    let graph = graph_from_model(&model);
+    let steps = plan_production_from(
+        &graph,
+        &BTreeMap::from([("steel".to_string(), 1)]),
+        8,
+        Some(&graph.initial_inventory),
+        Some(&available_equipment_kinds(&model)),
+    )
+    .expect("plan");
+    let mut tasks = Vec::new();
+    for step in &steps {
+        for _ in 0..step.runs {
+            let index = tasks.len();
+            tasks.push(ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: step.recipe.clone(),
+                duration_s: 10.0,
+                robot_alternatives: Vec::new(),
+                requires: if index == 0 { Vec::new() } else { vec![format!("t{}", index - 1)] },
+                steps: Vec::new(),
+            });
+        }
+    }
+    let group = ExplicitRepairGroup {
+        group_id: "user-e2e".into(),
+        restoration_target: "none".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["machine-1".into()],
+        alternative_pool: vec!["machine-1".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(matches!(native.outcome.termination, EngineTermination::CompletedHorizon));
+    let steel = native.outcome.final_inventory.get("steel").copied().unwrap_or(0.0);
+    assert!((steel - 1.0).abs() < 1e-9, "{steel}");
+    assert!(native.created_assets.is_empty());
+}

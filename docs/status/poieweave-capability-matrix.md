@@ -120,6 +120,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II resume after process kill | VERIFIED (SCOPED) | `audit/iccr2/phase48` |
 | ICCR-II crash-recovery differential | VERIFIED (SCOPED) | `audit/iccr2/phase49` |
 | ICCR-II user-network planning CLI | VERIFIED (SCOPED) | `audit/iccr2/phase50` |
+| ICCR-II user-network end-to-end execution | VERIFIED (SCOPED) | `audit/iccr2/phase51` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase51-claims/1",
+  "claims": [
+    {"id": "user_network_end_to_end_execution", "status": "VERIFIED (SCOPED, STATIC PLAN)"},
+    {"id": "user_model_graph_conversion_library", "status": "VERIFIED (SCOPED)"},
+    {"id": "user_network_dynamic_replanning", "status": "NOT ESTABLISHED"},
+    {"id": "general_user_network_cli_runner", "status": "NOT ESTABLISHED"}
+  ]
+}
