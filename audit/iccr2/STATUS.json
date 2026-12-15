@@ -120,6 +120,7 @@
     "scheduler_visibility_of_new_assets",
     "scrap_retirement_lifecycle",
     "service_loss_during_construction",
+    "shared_state_concurrent_writers",
     "stochastic_failure_scarcity_replanning",
     "task_start_capability_enforcement",
     "three_generation_failure_recovery",
@@ -132,7 +133,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 55,
+  "phase_count": 56,
   "phases_recorded": [
     1,
     2,
@@ -188,13 +189,14 @@
     52,
     53,
     54,
-    55
+    55,
+    56
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 863,
+    "library_total": 864,
     "poie_iccr": 153,
-    "poie_viability": 351,
-    "total_with_other_packages": 879
+    "poie_viability": 352,
+    "total_with_other_packages": 880
   }
 }

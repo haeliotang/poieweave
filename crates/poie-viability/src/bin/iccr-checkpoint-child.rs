@@ -13,6 +13,8 @@ use std::collections::BTreeMap;
 
 fn main() {
     let path = std::env::args().nth(1).expect("checkpoint path");
+    let execution_id = std::env::args().nth(2).unwrap_or_else(|| "kill-child".to_string());
+    let failure_asset = std::env::args().nth(3).unwrap_or_else(|| "robot-m1".to_string());
     let resources = vec![
         ResourceDoc {
             id: "ore".into(),
@@ -140,7 +142,7 @@ fn main() {
     let options = EngineOptions {
         services: vec![],
         horizon_s: 3600.0,
-        failures: vec![poie_viability::survival::FailureEvent { at_s: 5.0, asset: "robot-m1".into() }],
+        failures: vec![poie_viability::survival::FailureEvent { at_s: 5.0, asset: failure_asset.clone() }],
         resupplies: vec![],
         resources: vec!["robot-m1".into(), "robot-m2".into()],
         alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
@@ -148,7 +150,7 @@ fn main() {
         load_kw: 0.0,
     };
     let (_, checkpoint) =
-        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "kill-child").expect("run");
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, &execution_id).expect("run");
     let checkpoint = checkpoint.expect("checkpoint");
     save_checkpoint(std::path::Path::new(&path), &checkpoint).expect("save");
     println!("checkpoint-ready");
