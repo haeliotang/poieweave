@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase76-claims/1",
+  "claims": [
+    {"id": "atomic_wear_semantics_declared", "status": "VERIFIED (DECLARED CONTRACT)"},
+    {"id": "boundary_check_sound_under_atomic_wear", "status": "VERIFIED (SCOPED)"},
+    {"id": "linear_in_step_health_enforcement", "status": "NOT ESTABLISHED"}
+  ]
+}

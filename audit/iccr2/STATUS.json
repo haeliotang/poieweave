@@ -98,6 +98,7 @@
     "larger_instance_optimality",
     "larger_stochastic_campaign",
     "lineage_checkpoint_persistence",
+    "linear_in_step_health_enforcement",
     "long_run_evolution_scale",
     "long_run_expansion_classes",
     "long_run_expansion_classes",
@@ -158,7 +159,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 75,
+  "phase_count": 76,
   "phases_recorded": [
     1,
     2,
@@ -234,7 +235,8 @@
     72,
     73,
     74,
-    75
+    75,
+    76
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {

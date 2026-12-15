@@ -145,6 +145,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II future reproduction potential pricing | VERIFIED (SCOPED) | `audit/iccr2/phase73` |
 | ICCR-II creation-dense 256 scale | VERIFIED (SCOPED) | `audit/iccr2/phase74` |
 | ICCR-II sub-step health sampling gap | VERIFIED (COUNTEREXAMPLE) | `audit/iccr2/phase75` |
+| ICCR-II atomic wear contract resolution | VERIFIED (DECLARED) | `audit/iccr2/phase76` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
