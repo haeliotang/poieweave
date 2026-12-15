@@ -13,6 +13,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
+use poie_ontology::identity::{IdentityToken, IdentityVerifier};
 use poie_ontology::model::{Asset, AssetHealth, AssetStatus, Model, Process, Service};
 
 use crate::clock::EventClock;
@@ -823,6 +824,71 @@ pub fn register_trusted_choice_set_for_research(certificate_hash: &str) {
     }
 }
 
+static IDENTITY_VERIFIER: Mutex<Option<IdentityVerifier>> = Mutex::new(None);
+static IDENTITY_TOKENS: Mutex<Vec<IdentityToken>> = Mutex::new(Vec::new());
+
+/// Register an external issuer key for canonical identity-token enforcement.
+pub fn register_identity_issuer(issuer: &str, key: &[u8]) {
+    if let Ok(mut verifier) = IDENTITY_VERIFIER.lock() {
+        if verifier.is_none() {
+            *verifier = Some(IdentityVerifier::default());
+        }
+        if let Some(verifier) = verifier.as_mut() {
+            verifier.register_issuer(issuer, key);
+        }
+    }
+}
+
+/// Register an identity token that may authorize matching capability use.
+/// When any token is registered, every required capability must be backed by a
+/// valid token for the providing asset.
+pub fn register_identity_token(token: IdentityToken) {
+    if let Ok(mut tokens) = IDENTITY_TOKENS.lock() {
+        tokens.push(token);
+    }
+}
+
+/// Revoke a nonce in the global identity registry for research scenarios.
+pub fn revoke_identity_nonce(nonce: &str) {
+    if let Ok(mut verifier) = IDENTITY_VERIFIER.lock() {
+        if let Some(verifier) = verifier.as_mut() {
+            verifier.revoke_nonce(nonce);
+        }
+    }
+}
+
+/// Clear the global identity registry (tests and research replays).
+pub fn clear_identity_registry_for_research() {
+    if let Ok(mut verifier) = IDENTITY_VERIFIER.lock() {
+        *verifier = None;
+    }
+    if let Ok(mut tokens) = IDENTITY_TOKENS.lock() {
+        tokens.clear();
+    }
+}
+
+fn identity_authorized(asset: &Asset, capability: &str, now_s: f64) -> bool {
+    let tokens = match IDENTITY_TOKENS.lock() {
+        Ok(tokens) => tokens.clone(),
+        Err(_) => return false,
+    };
+    if tokens.is_empty() {
+        return true;
+    }
+    let verifier = match IDENTITY_VERIFIER.lock() {
+        Ok(verifier) => verifier.clone(),
+        Err(_) => return false,
+    };
+    let Some(verifier) = verifier else {
+        return false;
+    };
+    tokens.iter().any(|token| {
+        (token.asset == asset.id || token.asset == asset.kind)
+            && token.capability == capability
+            && verifier.verify(token, &token.asset, capability, now_s).is_ok()
+    })
+}
+
 /// Checkpoint-bound one-shot authorization for research simulation control.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ReplanAuthorization {
@@ -1278,7 +1344,9 @@ fn enforce_step_capabilities(model: &Model, process: &Process, now_s: f64) -> Re
             .assets
             .values()
             .filter(|asset| {
-                usable_provider(model, asset, capability) && authorized_for(model, asset, capability, now_s)
+                usable_provider(model, asset, capability)
+                    && authorized_for(model, asset, capability, now_s)
+                    && identity_authorized(asset, capability, now_s)
             })
             .collect();
         // Prefer the most recently created provider so reproduced equipment

@@ -1,7 +1,7 @@
 # ICCR-II Declaration — Native Industrial Autopoiesis (scoped status)
 
 Baseline: `a80d24b0`, ICCR `iccr-model/1`, canonical v40. Certificate head:
-**v53** (v1–v40 frozen per objective; v41–v53 issued for semantic changes).
+**v54** (v1–v40 frozen per objective; v41–v54 issued for semantic changes).
 
 Machine-readable status: [STATUS.json](STATUS.json). Phase evidence:
 `audit/iccr2/phase*/REPORT.md`, `PREREG.md`, `CLAIMS.json`.

@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase64-claims/1",
+  "claims": [
+    {"id": "identity_tokens_enforced_at_canonical_steps", "status": "VERIFIED (SCOPED RESEARCH REGISTRY)"},
+    {"id": "legacy_behavior_without_tokens_unchanged", "status": "VERIFIED (SCOPED)"},
+    {"id": "production_kms_and_trust_anchors", "status": "NOT ESTABLISHED"}
+  ]
+}
