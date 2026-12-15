@@ -79,6 +79,7 @@
     "heldout_random_graph_suite",
     "identity_tokens_wired_into_canonical_steps",
     "irreversible_degradation_class",
+    "large_scale_exact_baseline",
     "large_scale_exact_optimality",
     "larger_instance_optimality",
     "larger_stochastic_campaign",
@@ -134,7 +135,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 57,
+  "phase_count": 58,
   "phases_recorded": [
     1,
     2,
@@ -192,13 +193,14 @@
     54,
     55,
     56,
-    57
+    57,
+    58
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 865,
-    "poie_iccr": 154,
+    "library_total": 868,
+    "poie_iccr": 157,
     "poie_viability": 352,
-    "total_with_other_packages": 881
+    "total_with_other_packages": 884
   }
 }

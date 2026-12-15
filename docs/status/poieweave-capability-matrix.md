@@ -127,6 +127,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II external dependency price changes | VERIFIED (SCOPED) | `audit/iccr2/phase55` |
 | ICCR-II concurrent process crash recovery | VERIFIED (SCOPED) | `audit/iccr2/phase56` |
 | ICCR-II simultaneous asset failures | VERIFIED (SCOPED) | `audit/iccr2/phase57` |
+| ICCR-II optimality gap and unresolved ratio | VERIFIED (SCOPED) | `audit/iccr2/phase58` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

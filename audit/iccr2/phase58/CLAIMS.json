@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase58-claims/1",
+  "claims": [
+    {"id": "optimality_gap_measurement", "status": "VERIFIED (SCOPED)"},
+    {"id": "unresolved_search_limit_accounting", "status": "VERIFIED (SCOPED)"},
+    {"id": "large_scale_exact_baseline", "status": "NOT ESTABLISHED"}
+  ]
+}
