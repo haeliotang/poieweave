@@ -57,9 +57,27 @@ fn prepare_site(dir: &Path, token: &str, now_ms: u128, ttl_ms: u128) -> Result<u
         return Err(SiteLeaseError::Unavailable);
     }
     // Atomic acquisition guard: only one writer may inspect and update a site
-    // at a time. A leftover guard fails closed.
+    // at a time. A leftover guard older than the lease TTL is reclaimed once;
+    // a fresh guard fails closed.
     let lock_path = dir.join("site.acquire.lock");
-    std::fs::OpenOptions::new().write(true).create_new(true).open(&lock_path).map_err(|_| SiteLeaseError::Held)?;
+    fn create_guard(path: &Path, now_ms: u128) -> Result<(), SiteLeaseError> {
+        use std::io::Write;
+        let mut file =
+            std::fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|_| SiteLeaseError::Held)?;
+        let _ = write!(file, "{now_ms}");
+        Ok(())
+    }
+    if let Err(error) = create_guard(&lock_path, now_ms) {
+        let stale = std::fs::read_to_string(&lock_path)
+            .ok()
+            .and_then(|raw| raw.trim().parse::<u128>().ok())
+            .is_some_and(|created_ms| now_ms.saturating_sub(created_ms) > ttl_ms);
+        if !stale {
+            return Err(error);
+        }
+        let _ = std::fs::remove_file(&lock_path);
+        create_guard(&lock_path, now_ms)?;
+    }
     let result = (|| -> Result<u64, SiteLeaseError> {
         if let Some(record) = read_record(dir) {
             if now_ms < record.expires_at_ms {
@@ -195,6 +213,35 @@ mod tests {
         assert!(read_record(&a).is_none());
         std::fs::remove_dir_all(a.parent().unwrap()).ok();
     }
+    #[test]
+    fn stale_guard_is_reclaimed_after_ttl() {
+        use std::io::Write;
+        let (a, b) = dirs("stale-guard");
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        let mut guard = std::fs::File::create(a.join("site.acquire.lock")).unwrap();
+        write!(guard, "0").unwrap();
+        drop(guard);
+        let lease = acquire(&a, &b, "recover", 1000, 100).expect("stale guard reclaimed");
+        commit(&lease, &checkpoint()).unwrap();
+        assert!(!a.join("site.acquire.lock").exists());
+        std::fs::remove_dir_all(a.parent().unwrap()).ok();
+    }
+
+    #[test]
+    fn fresh_guard_is_not_reclaimed() {
+        use std::io::Write;
+        let (a, b) = dirs("fresh-guard");
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        let mut guard = std::fs::File::create(a.join("site.acquire.lock")).unwrap();
+        write!(guard, "950").unwrap();
+        drop(guard);
+        assert_eq!(acquire(&a, &b, "blocked", 1000, 100), Err(SiteLeaseError::Held));
+        assert!(a.join("site.acquire.lock").exists());
+        std::fs::remove_dir_all(a.parent().unwrap()).ok();
+    }
+
     #[test]
     fn concurrent_writers_only_one_holds_lease() {
         use std::sync::Barrier;

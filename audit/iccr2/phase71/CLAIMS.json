@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase71-claims/1",
+  "claims": [
+    {"id": "stale_lease_guard_recovery", "status": "VERIFIED (SCOPED, TTL POLICY)"},
+    {"id": "fresh_guard_fail_closed", "status": "VERIFIED (SCOPED)"},
+    {"id": "multi_host_consensus", "status": "NOT ESTABLISHED"},
+    {"id": "clock_skew_fault_tolerance", "status": "NOT ESTABLISHED"}
+  ]
+}
