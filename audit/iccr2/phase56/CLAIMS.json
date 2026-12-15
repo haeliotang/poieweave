@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase56-claims/1",
+  "claims": [
+    {"id": "concurrent_independent_process_crash_recovery", "status": "VERIFIED (SCOPED)"},
+    {"id": "execution_identity_isolation", "status": "VERIFIED (SCOPED)"},
+    {"id": "shared_state_concurrent_writers", "status": "NOT ESTABLISHED"}
+  ]
+}

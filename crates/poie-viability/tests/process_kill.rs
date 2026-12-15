@@ -278,3 +278,47 @@ fn killed_process_checkpoint_resumes_to_completion() {
     assert_eq!(format!("{:?}", resumed), format!("{:?}", control));
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn concurrent_process_crashes_recover_independently() {
+    let dir = std::env::temp_dir();
+    let path_a = dir.join(format!("iccr2-concurrent-a-{}.json", std::process::id()));
+    let path_b = dir.join(format!("iccr2-concurrent-b-{}.json", std::process::id()));
+    let _ = std::fs::remove_file(&path_a);
+    let _ = std::fs::remove_file(&path_b);
+    let mut child_a = std::process::Command::new(env!("CARGO_BIN_EXE_iccr-checkpoint-child"))
+        .args([path_a.to_str().unwrap(), "concurrent-a", "robot-m1"])
+        .spawn()
+        .expect("spawn a");
+    let mut child_b = std::process::Command::new(env!("CARGO_BIN_EXE_iccr-checkpoint-child"))
+        .args([path_b.to_str().unwrap(), "concurrent-b", "robot-m1"])
+        .spawn()
+        .expect("spawn b");
+    let deadline = Instant::now() + Duration::from_secs(30);
+    while (!path_a.exists() || !path_b.exists()) && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert!(path_a.exists() && path_b.exists(), "both checkpoints must be written");
+    child_a.kill().expect("kill a");
+    child_b.kill().expect("kill b");
+    child_a.wait().expect("wait a");
+    child_b.wait().expect("wait b");
+
+    let load = |path: &std::path::Path, execution: &str| {
+        let value: serde_json::Value = serde_json::from_slice(&std::fs::read(path).expect("read")).expect("json");
+        let state_hash = value["checkpoint"]["state_hash"].as_str().expect("state hash").to_string();
+        let trusted: BTreeSet<String> = BTreeSet::from([state_hash]);
+        load_checkpoint(path, execution, &trusted).expect("load")
+    };
+    let a = load(&path_a, "concurrent-a");
+    let b = load(&path_b, "concurrent-b");
+    assert_eq!(a.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
+    assert_eq!(b.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
+    assert_ne!(a.compute_state_hash(), b.compute_state_hash());
+    // Cross-execution loading is rejected.
+    let value_a: serde_json::Value = serde_json::from_slice(&std::fs::read(&path_a).expect("read")).expect("json");
+    let hash_a = value_a["checkpoint"]["state_hash"].as_str().expect("hash").to_string();
+    assert!(load_checkpoint(&path_a, "concurrent-b", &BTreeSet::from([hash_a])).is_err());
+    let _ = std::fs::remove_file(&path_a);
+    let _ = std::fs::remove_file(&path_b);
+}
