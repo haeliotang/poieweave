@@ -125,4 +125,103 @@ mod tests {
         let second = vec![task("a", 0.0, &["robot"]), task("b", 2.0, &["robot"])];
         assert!(legally_equivalent(&first, &second, &dependencies, 1).is_err());
     }
+
+    fn random_case(seed: u64) -> (Vec<ScheduledTask>, Vec<ScheduledTask>, BTreeMap<String, Vec<String>>) {
+        let mut state = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        let mut next = || {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            state
+        };
+        let nodes = 4 + (next() % 5) as usize;
+        let mut parents: Vec<Vec<usize>> = vec![Vec::new(); nodes];
+        let mut dependencies: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for (index, list) in parents.iter_mut().enumerate().skip(1) {
+            let parent = (next() as usize) % index;
+            list.push(parent);
+            dependencies.insert(format!("t{index}"), vec![format!("t{parent}")]);
+        }
+        let durations: Vec<f64> = (0..nodes).map(|_| 1.0 + (next() % 3) as f64).collect();
+        let assets: Vec<&str> = (0..nodes).map(|_| if next() % 2 == 0 { "a" } else { "b" }).collect();
+        let mut children: Vec<Vec<usize>> = vec![Vec::new(); nodes];
+        for (child, list) in parents.iter().enumerate() {
+            for parent in list {
+                children[*parent].push(child);
+            }
+        }
+        let schedule_from = |next: &mut dyn FnMut() -> u64| -> Vec<ScheduledTask> {
+            let mut indegree: Vec<usize> = parents.iter().map(|list| list.len()).collect();
+            let mut ready: Vec<usize> = (0..nodes).filter(|index| indegree[*index] == 0).collect();
+            let mut order = Vec::new();
+            while !ready.is_empty() {
+                let index = (next() as usize) % ready.len();
+                let node = ready.swap_remove(index);
+                order.push(node);
+                for child in &children[node] {
+                    indegree[*child] -= 1;
+                    if indegree[*child] == 0 {
+                        ready.push(*child);
+                    }
+                }
+            }
+            let mut cursor = 0.0;
+            let mut tasks = Vec::new();
+            for node in order {
+                let start = cursor;
+                let end = start + durations[node];
+                cursor = end;
+                tasks.push(ScheduledTask {
+                    id: format!("t{node}"),
+                    process: format!("p{node}"),
+                    start_s: start,
+                    end_s: end,
+                    assets: vec![assets[node].to_string()],
+                });
+            }
+            tasks
+        };
+        let first = schedule_from(&mut next);
+        let second = schedule_from(&mut next);
+        (first, second, dependencies)
+    }
+
+    #[test]
+    fn random_legal_schedules_are_equivalent() {
+        for seed in 1..=8u64 {
+            let (first, second, dependencies) = random_case(seed);
+            assert!(
+                legally_equivalent(&first, &second, &dependencies, 1).is_ok(),
+                "seed {seed}: legal reorderings must be equivalent"
+            );
+        }
+    }
+
+    #[test]
+    fn random_illegal_schedules_are_rejected() {
+        for seed in 1..=8u64 {
+            let (first, _second, dependencies) = random_case(seed);
+            let (child, parent) = dependencies
+                .iter()
+                .next()
+                .and_then(|(child, list)| list.first().map(|parent| (child.clone(), parent.clone())))
+                .expect("at least one dependency");
+            let mut illegal = first.clone();
+            let child_duration = illegal.iter().find(|task| task.id == child).expect("child").end_s
+                - illegal.iter().find(|task| task.id == child).expect("child").start_s;
+            let parent_duration = illegal.iter().find(|task| task.id == parent).expect("parent").end_s
+                - illegal.iter().find(|task| task.id == parent).expect("parent").start_s;
+            for task in &mut illegal {
+                if task.id == child {
+                    task.start_s = 0.0;
+                    task.end_s = child_duration;
+                } else if task.id == parent {
+                    task.start_s = child_duration + 1.0;
+                    task.end_s = child_duration + 1.0 + parent_duration;
+                }
+            }
+            assert!(
+                legally_equivalent(&first, &illegal, &dependencies, 1).is_err(),
+                "seed {seed}: illegal schedule must be rejected"
+            );
+        }
+    }
 }

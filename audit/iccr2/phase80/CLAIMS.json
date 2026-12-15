@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase80-claims/1",
+  "claims": [
+    {"id": "random_legal_schedule_equivalence_property", "status": "VERIFIED (8 SEEDS)"},
+    {"id": "random_illegal_schedule_rejection_property", "status": "VERIFIED (8 SEEDS)"},
+    {"id": "general_scheduler_nondeterminism", "status": "NOT ESTABLISHED"}
+  ]
+}

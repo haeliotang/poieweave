@@ -83,6 +83,7 @@
     "general_infinite_state_sustainability",
     "general_irreversibility_proof",
     "general_scheduler_nondeterminism",
+    "general_scheduler_nondeterminism",
     "general_sustainability_proof",
     "general_temporal_symbolic_proof",
     "general_user_network_cli_runner",
@@ -162,7 +163,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 79,
+  "phase_count": 80,
   "phases_recorded": [
     1,
     2,
@@ -242,14 +243,15 @@
     76,
     77,
     78,
-    79
+    79,
+    80
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 905,
-    "poie_iccr": 183,
+    "library_total": 907,
+    "poie_iccr": 185,
     "poie_ontology": 103,
     "poie_viability": 358,
-    "total_with_other_packages": 921
+    "total_with_other_packages": 923
   }
 }
