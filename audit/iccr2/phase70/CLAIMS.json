@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase70-claims/1",
+  "claims": [
+    {"id": "independent_cross_language_certificate_verification", "status": "VERIFIED (SCOPED)"},
+    {"id": "valid_certificates_accepted_by_python_verifier", "status": "VERIFIED (SCOPED)"},
+    {"id": "independent_prover_implementation", "status": "NOT ESTABLISHED"}
+  ]
+}
