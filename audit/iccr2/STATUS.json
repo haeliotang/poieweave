@@ -36,6 +36,7 @@
     "capacity_quality_authorization_enforcement",
     "checkpoint_resume_creation_dedup",
     "checkpoint_resume_equality",
+    "clock_skew_fault_tolerance",
     "commissioning_lifecycle",
     "concurrent_external_shared_state_writers",
     "concurrent_multiprocess_crashes",
@@ -99,6 +100,7 @@
     "memory_profile_at_scale",
     "memory_profile_at_scale",
     "mid_step_revocation",
+    "multi_host_consensus",
     "multi_process_crash_recovery",
     "multiprocess_concurrent_crash_recovery",
     "multiprocess_crash_recovery",
@@ -150,7 +152,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 70,
+  "phase_count": 71,
   "phases_recorded": [
     1,
     2,
@@ -221,14 +223,15 @@
     67,
     68,
     69,
-    70
+    70,
+    71
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 890,
+    "library_total": 892,
     "poie_iccr": 172,
     "poie_ontology": 103,
-    "poie_viability": 354,
-    "total_with_other_packages": 906
+    "poie_viability": 356,
+    "total_with_other_packages": 908
   }
 }
