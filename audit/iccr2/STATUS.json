@@ -50,6 +50,7 @@
     "degraded_capacity_quality_authorization",
     "durable_restart_checkpoint_ledger",
     "dynamic_multi_task_capacity_equivalence",
+    "dynamic_price_schedules_in_execution",
     "dynamic_replanning",
     "economic_valuation_of_future_potential",
     "end_to_end_user_network_execution",
@@ -131,7 +132,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 54,
+  "phase_count": 55,
   "phases_recorded": [
     1,
     2,
@@ -186,13 +187,14 @@
     51,
     52,
     53,
-    54
+    54,
+    55
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 860,
-    "poie_iccr": 150,
+    "library_total": 863,
+    "poie_iccr": 153,
     "poie_viability": 351,
-    "total_with_other_packages": 876
+    "total_with_other_packages": 879
   }
 }
