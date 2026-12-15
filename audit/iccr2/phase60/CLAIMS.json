@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase60-claims/1",
+  "claims": [
+    {"id": "one_counter_safety_proof", "status": "VERIFIED (SCOPED SUBCLASS)"},
+    {"id": "one_counter_conservative_notproven", "status": "VERIFIED (SCOPED SUBCLASS)"},
+    {"id": "general_counter_machine_proof", "status": "NOT ESTABLISHED"},
+    {"id": "general_temporal_symbolic_proof", "status": "NOT ESTABLISHED"}
+  ]
+}

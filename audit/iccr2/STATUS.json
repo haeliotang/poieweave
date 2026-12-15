@@ -67,11 +67,13 @@
     "full_trace_energy_cross_implementation",
     "future_potential_economic_pricing",
     "future_reproduction_potential_valuation",
+    "general_counter_machine_proof",
     "general_infinite_state_completeness",
     "general_infinite_state_sustainability",
     "general_irreversibility_proof",
     "general_scheduler_nondeterminism",
     "general_sustainability_proof",
+    "general_temporal_symbolic_proof",
     "general_user_network_cli_runner",
     "generation_curtailment_battery_cross_check",
     "health_restored_by_repair",
@@ -136,7 +138,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 59,
+  "phase_count": 60,
   "phases_recorded": [
     1,
     2,
@@ -196,13 +198,14 @@
     56,
     57,
     58,
-    59
+    59,
+    60
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 869,
-    "poie_iccr": 157,
+    "library_total": 872,
+    "poie_iccr": 161,
     "poie_viability": 353,
-    "total_with_other_packages": 885
+    "total_with_other_packages": 888
   }
 }
