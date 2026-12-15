@@ -141,6 +141,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II random-graph mutant campaign | VERIFIED (24/24) | `audit/iccr2/phase69` |
 | ICCR-II independent invariant verifier | VERIFIED (SCOPED) | `audit/iccr2/phase70` |
 | ICCR-II stale writer-lease guard recovery | VERIFIED (SCOPED) | `audit/iccr2/phase71` |
+| ICCR-II scale exactness and gap 16/64/256 | VERIFIED (SCOPED, CHAIN) | `audit/iccr2/phase72` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

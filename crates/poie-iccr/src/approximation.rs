@@ -114,6 +114,28 @@ mod tests {
     }
 
     #[test]
+    fn scale_gap_diagnostics_record_resolution() {
+        for nodes in [16usize, 64, 256] {
+            let graph = chain_graph(nodes);
+            let target = format!("r{}", nodes - 1);
+            let report = measure_gap(&graph, &target, nodes as u64 + 2, 50_000);
+            assert_eq!(report.greedy_cost, Some(nodes as u64), "nodes {nodes}: {report:?}");
+            match report.exact_outcome.as_str() {
+                "optimal" => {
+                    assert_eq!(report.exact_cost, Some(nodes as u32));
+                    assert_eq!(report.absolute_gap, Some(0));
+                    assert!(!report.unresolved);
+                }
+                outcome if outcome.starts_with("search_limit") => {
+                    assert!(report.unresolved);
+                    assert_eq!(report.exact_cost, None);
+                }
+                other => panic!("nodes {nodes}: unexpected outcome {other}"),
+            }
+        }
+    }
+
+    #[test]
     fn budget_exhaustion_is_reported_as_unresolved() {
         let graph = chain_graph(8);
         let report = measure_gap(&graph, "r7", 2, 1);
