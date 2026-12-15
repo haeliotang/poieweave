@@ -102,6 +102,7 @@
     "multiprocess_concurrent_crash_recovery",
     "multiprocess_crash_recovery",
     "mutation_adequacy_threshold",
+    "mutation_adequacy_threshold",
     "mutation_score_broader_suite",
     "native_asset_creation",
     "native_capability_enforcement",
@@ -148,7 +149,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 68,
+  "phase_count": 69,
   "phases_recorded": [
     1,
     2,
@@ -217,14 +218,15 @@
     65,
     66,
     67,
-    68
+    68,
+    69
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 888,
-    "poie_iccr": 170,
+    "library_total": 889,
+    "poie_iccr": 171,
     "poie_ontology": 103,
     "poie_viability": 354,
-    "total_with_other_packages": 904
+    "total_with_other_packages": 905
   }
 }
