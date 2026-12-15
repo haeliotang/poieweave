@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase75-claims/1",
+  "claims": [
+    {"id": "sub_step_health_sampling_gap_reproduced", "status": "VERIFIED (SCOPED COUNTEREXAMPLE)"},
+    {"id": "continuous_violation_time_computed", "status": "VERIFIED (SCOPED)"},
+    {"id": "canonical_in_engine_continuous_health_enforcement", "status": "NOT ESTABLISHED"}
+  ]
+}

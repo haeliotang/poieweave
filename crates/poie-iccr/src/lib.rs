@@ -37,6 +37,7 @@ pub mod production_plan;
 pub mod properties;
 pub mod report;
 pub mod reproduction;
+pub mod sampling_gap;
 pub mod schedule_equivalence;
 pub mod sustainability;
 pub mod sustainability_scope;
@@ -81,6 +82,7 @@ pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quant
 pub use model_graph::{available_equipment_kinds, graph_from_model};
 pub use one_counter::{BadState, Guard, OneCounterSystem, SafetyResult, Transition};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
+pub use sampling_gap::WearStep;
 pub use schedule_equivalence::{legally_equivalent, ScheduledTask};
 pub use sustainability::{analyze, fresh_analysis, CycleCertificate, Invariants, SustainabilityReport};
 pub use sustainability_scope::{claim_text, supported_scopes, ScopeLevel, SustainabilityEvidence};
