@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase65-claims/1",
+  "claims": [
+    {"id": "legacy_checkpoint_envelope_migration", "status": "VERIFIED (DECLARED V11 LAYOUT)"},
+    {"id": "legacy_envelope_commitment_preserved", "status": "VERIFIED (SCOPED)"},
+    {"id": "actual_historical_v11_payload_migration", "status": "NOT ESTABLISHED"}
+  ]
+}
