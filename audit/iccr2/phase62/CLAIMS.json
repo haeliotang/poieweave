@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase62-claims/1",
+  "claims": [
+    {"id": "seeded_random_mutation_campaign", "status": "VERIFIED (24/24 ON DECLARED SNAPSHOT)"},
+    {"id": "random_graph_mutant_campaign", "status": "NOT ESTABLISHED"},
+    {"id": "mutation_adequacy_threshold", "status": "NOT ESTABLISHED"}
+  ]
+}

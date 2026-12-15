@@ -98,6 +98,7 @@
     "multi_process_crash_recovery",
     "multiprocess_concurrent_crash_recovery",
     "multiprocess_crash_recovery",
+    "mutation_adequacy_threshold",
     "mutation_score_broader_suite",
     "native_asset_creation",
     "native_capability_enforcement",
@@ -118,6 +119,7 @@
     "random_crash_points",
     "random_failure_model",
     "random_failure_recovery",
+    "random_graph_mutant_campaign",
     "random_graph_semantic_verification",
     "random_production_graphs",
     "reliability_probability_estimates",
@@ -139,7 +141,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 61,
+  "phase_count": 62,
   "phases_recorded": [
     1,
     2,
@@ -201,7 +203,8 @@
     58,
     59,
     60,
-    61
+    61,
+    62
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
