@@ -136,10 +136,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II identity token enforcement in canonical steps | VERIFIED (SCOPED) | `audit/iccr2/phase64` |
 | ICCR-II legacy checkpoint envelope migration | VERIFIED (DECLARED V11) | `audit/iccr2/phase65` |
 | ICCR-II concurrent writer lease exclusion | VERIFIED (SCOPED) | `audit/iccr2/phase66` |
+| ICCR-II single-command user network runner | VERIFIED (SCOPED) | `audit/iccr2/phase67` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v54 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v54.json` |
+| v1–v55 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v55.json` |
 
 ## Explicitly not established
 

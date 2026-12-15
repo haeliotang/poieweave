@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase67-claims/1",
+  "claims": [
+    {"id": "single_command_user_network_runner", "status": "VERIFIED (SCOPED, STATIC PLAN)"},
+    {"id": "user_runner_plan_execution_json", "status": "VERIFIED (SCOPED)"},
+    {"id": "user_runner_dynamic_replanning", "status": "NOT ESTABLISHED"}
+  ]
+}

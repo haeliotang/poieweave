@@ -179,3 +179,65 @@ verification = "demonstrated"
     assert!((steel - 1.0).abs() < 1e-9, "{steel}");
     assert!(native.created_assets.is_empty());
 }
+
+#[test]
+fn single_command_user_runner_plans_and_executes() {
+    let dir = std::env::temp_dir();
+    let path = dir.join(format!("iccr2-single-{}.toml", std::process::id()));
+    std::fs::write(
+        &path,
+        r#"
+schema = "poie.physical-ontology/0.3"
+name = "single-command"
+
+[[resource]]
+id = "ore"
+unit = "item"
+
+[[resource]]
+id = "steel"
+unit = "item"
+
+[[asset]]
+id = "machine-1"
+kind = "machine"
+status = "available"
+provides = ["make"]
+
+[[lot]]
+id = "lot0"
+resource = "ore"
+quantity = "2 item"
+quality = "accepted"
+
+[[process]]
+id = "smelt"
+inputs = [{ resource = "ore", quantity = "1 item" }]
+outputs = [{ resource = "steel", quantity = "1 item" }]
+requires_capabilities = ["make"]
+duration = "10 s"
+verification = "demonstrated"
+"#,
+    )
+    .unwrap();
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_iccr-user-run"))
+        .arg(&path)
+        .arg("steel")
+        .output()
+        .expect("run cli");
+    assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("json");
+    assert_eq!(value["feasible"], true);
+    assert_eq!(value["executed"], true);
+    assert_eq!(value["termination"], "CompletedHorizon");
+    assert_eq!(value["steps"][0]["recipe"], "smelt");
+    assert!((value["final_inventory"]["steel"].as_f64().expect("steel") - 1.0).abs() < 1e-9);
+
+    let missing = std::process::Command::new(env!("CARGO_BIN_EXE_iccr-user-run"))
+        .arg(&path)
+        .arg("unobtainium")
+        .output()
+        .expect("run cli");
+    assert_eq!(missing.status.code(), Some(1));
+    let _ = std::fs::remove_file(&path);
+}
