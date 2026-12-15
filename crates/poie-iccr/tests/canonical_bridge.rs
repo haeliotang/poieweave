@@ -2683,6 +2683,55 @@ fn heldout_semantic_mutants_are_all_detected() {
         detected += 1;
     }
     assert_eq!(detected, mutants["mutants"].as_array().unwrap().len());
+
+    // Seeded random mutant campaign over the same reference snapshot: 24
+    // generated mutants (8 seeds x 3 kinds) must all be detected.
+    type Mutation = Box<dyn Fn(&mut serde_json::Value)>;
+    let mut state = 0x9e3779b97f4a7c15u64;
+    let mut campaign_detected = 0usize;
+    let mut campaign_total = 0usize;
+    for seed in 0..8u64 {
+        for kind in 0..3u64 {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let jitter = (state % 5) as f64 + 1.0;
+            let mut value = reference_value.clone();
+            let (field, mutation): (&str, Mutation) = match (seed + kind) % 3 {
+                0 => (
+                    "inventory.ore",
+                    Box::new(move |value: &mut serde_json::Value| {
+                        let base = value["inventory"]["ore"].as_f64().unwrap_or(0.0);
+                        value["inventory"]["ore"] = serde_json::json!(base + jitter);
+                    }),
+                ),
+                1 => (
+                    "energy_j",
+                    Box::new(move |value: &mut serde_json::Value| {
+                        let base = value["energy_j"].as_f64().unwrap_or(0.0);
+                        value["energy_j"] = serde_json::json!(base + 10.0 * jitter);
+                    }),
+                ),
+                _ => (
+                    "firings",
+                    Box::new(|value: &mut serde_json::Value| {
+                        if let Some(firings) = value["firings"].as_array_mut() {
+                            firings.reverse();
+                        }
+                    }),
+                ),
+            };
+            mutation(&mut value);
+            let snapshot = NativeSnapshot::from_reference(&value).expect("campaign snapshot");
+            let mismatches = compare_snapshots(&actual, &snapshot);
+            assert!(
+                mismatches.iter().any(|mismatch| mismatch.field.starts_with(field)),
+                "campaign seed {seed} kind {kind} not detected: {mismatches:?}"
+            );
+            campaign_detected += 1;
+            campaign_total += 1;
+        }
+    }
+    assert_eq!(campaign_detected, 24);
+    assert_eq!(campaign_total, 24);
 }
 
 #[test]
