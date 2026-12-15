@@ -81,6 +81,7 @@
     "heldout_mutant_suite",
     "heldout_random_graph_suite",
     "identity_tokens_wired_into_canonical_steps",
+    "independent_prover_implementation",
     "irreversible_degradation_class",
     "large_scale_exact_baseline",
     "large_scale_exact_optimality",
@@ -141,7 +142,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 62,
+  "phase_count": 63,
   "phases_recorded": [
     1,
     2,
@@ -204,13 +205,14 @@
     59,
     60,
     61,
-    62
+    62,
+    63
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 876,
-    "poie_iccr": 164,
+    "library_total": 879,
+    "poie_iccr": 167,
     "poie_viability": 353,
-    "total_with_other_packages": 892
+    "total_with_other_packages": 895
   }
 }

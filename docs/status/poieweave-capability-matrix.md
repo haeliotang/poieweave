@@ -132,6 +132,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II one-counter safety proof | VERIFIED (SCOPED SUBCLASS) | `audit/iccr2/phase60` |
 | ICCR-II multi-counter linear invariant | VERIFIED (SCOPED SUBCLASS) | `audit/iccr2/phase61` |
 | ICCR-II seeded random mutation campaign | VERIFIED (24/24) | `audit/iccr2/phase62` |
+| ICCR-II machine-checkable invariant certificates | VERIFIED (SCOPED) | `audit/iccr2/phase63` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
