@@ -203,9 +203,9 @@
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 872,
+    "library_total": 873,
     "poie_iccr": 161,
     "poie_viability": 353,
-    "total_with_other_packages": 888
+    "total_with_other_packages": 889
   }
 }
