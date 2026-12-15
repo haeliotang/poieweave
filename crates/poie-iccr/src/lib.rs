@@ -8,6 +8,7 @@
 //! inventory closure, blocked-why evidence and minimal external dependency
 //! candidates. Exact Pareto/optimal bootstrap search is a later slice.
 
+pub mod approximation;
 pub mod bench;
 pub mod bootstrap;
 pub mod closure;
@@ -35,6 +36,7 @@ pub mod sustainability;
 pub mod sustainability_scope;
 pub mod verification;
 
+pub use approximation::{measure_gap, OptimalityGap};
 pub use bench::{chain_graph, measure_plan_scale, measure_scale, sweep, PlanScalePoint, ScalePoint};
 pub use bootstrap::{
     minimal_bootstraps, BootstrapCandidate, BootstrapError, BootstrapItem, BootstrapSolution, SearchReport,
