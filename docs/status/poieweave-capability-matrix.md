@@ -124,6 +124,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II mid-run authorization revocation | VERIFIED (SCOPED) | `audit/iccr2/phase52` |
 | ICCR-II external issuer identity tokens | VERIFIED (SCOPED) | `audit/iccr2/phase53` |
 | ICCR-II opportunity-cost-aware expansion valuation | VERIFIED (SCOPED) | `audit/iccr2/phase54` |
+| ICCR-II external dependency price changes | VERIFIED (SCOPED) | `audit/iccr2/phase55` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

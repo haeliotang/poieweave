@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase55-claims/1",
+  "claims": [
+    {"id": "external_price_change_sensitivity", "status": "VERIFIED (SCOPED)"},
+    {"id": "price_spike_flips_expansion_negative", "status": "VERIFIED (SCOPED)"},
+    {"id": "dynamic_price_schedules_in_execution", "status": "NOT ESTABLISHED"}
+  ]
+}
