@@ -24,6 +24,7 @@ pub mod external_identity;
 pub mod finite_sustainability;
 pub mod induction;
 pub mod inductive;
+pub mod invariant_certificate;
 pub mod matrix_invariant;
 pub mod model;
 pub mod model_graph;
@@ -64,6 +65,10 @@ pub use finite_sustainability::{
 };
 pub use inductive::{
     conservative_domain, is_inductive, policy, without_recycle, ActionSpec, Counter, CyclePolicy, Effect, Invariant,
+};
+pub use invariant_certificate::{
+    certificate_for, verify_certificate, verify_matrix_certificate, verify_one_counter_certificate,
+    InvariantCertificate,
 };
 pub use matrix_invariant::{LinearInvariantResult, MatrixRecyclingSystem};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};

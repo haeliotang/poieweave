@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase63-claims/1",
+  "claims": [
+    {"id": "machine_checkable_invariant_certificates", "status": "VERIFIED (SCOPED)"},
+    {"id": "certificate_tamper_and_vacuity_rejection", "status": "VERIFIED (SCOPED)"},
+    {"id": "independent_prover_implementation", "status": "NOT ESTABLISHED"}
+  ]
+}
