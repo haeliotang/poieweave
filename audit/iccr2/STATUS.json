@@ -75,6 +75,7 @@
     "general_sustainability_proof",
     "general_temporal_symbolic_proof",
     "general_user_network_cli_runner",
+    "general_vector_addition_systems",
     "generation_curtailment_battery_cross_check",
     "health_restored_by_repair",
     "heldout_mutant_suite",
@@ -138,7 +139,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 60,
+  "phase_count": 61,
   "phases_recorded": [
     1,
     2,
@@ -199,13 +200,14 @@
     57,
     58,
     59,
-    60
+    60,
+    61
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 873,
-    "poie_iccr": 161,
+    "library_total": 876,
+    "poie_iccr": 164,
     "poie_viability": 353,
-    "total_with_other_packages": 889
+    "total_with_other_packages": 892
   }
 }

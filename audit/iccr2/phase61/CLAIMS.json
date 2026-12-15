@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase61-claims/1",
+  "claims": [
+    {"id": "matrix_linear_invariant_proof", "status": "VERIFIED (SCOPED SUBCLASS)"},
+    {"id": "weighted_bound_arbitrary_iterations", "status": "VERIFIED (SCOPED SUBCLASS)"},
+    {"id": "general_vector_addition_systems", "status": "NOT ESTABLISHED"}
+  ]
+}
