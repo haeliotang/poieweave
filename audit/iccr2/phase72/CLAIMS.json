@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase72-claims/1",
+  "claims": [
+    {"id": "chain_exact_gap_16_64_256", "status": "VERIFIED (SCOPED, CHAIN GRAPHS)"},
+    {"id": "search_limit_unresolved_accounting", "status": "VERIFIED (SCOPED)"},
+    {"id": "arbitrary_dag_exact_optimality", "status": "NOT ESTABLISHED"},
+    {"id": "exact_optimality_1024", "status": "NOT ESTABLISHED"}
+  ]
+}

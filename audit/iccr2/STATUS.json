@@ -24,6 +24,7 @@
   "nonclaims": [
     "actual_historical_v11_payload_migration",
     "approximate_optimality_gap_report",
+    "arbitrary_dag_exact_optimality",
     "arbitrary_policy_symbolic_proof",
     "authorization_bound_resume_replay",
     "authorization_boundary_completeness",
@@ -59,6 +60,7 @@
     "economic_valuation_of_future_potential",
     "end_to_end_user_network_execution",
     "exact_joint_energy_capacity_planning",
+    "exact_optimality_1024",
     "explicit_revocation_event",
     "external_identity_issuer_tokens",
     "external_issuer_identity_tokens",
@@ -152,7 +154,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 71,
+  "phase_count": 72,
   "phases_recorded": [
     1,
     2,
@@ -224,14 +226,15 @@
     68,
     69,
     70,
-    71
+    71,
+    72
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 892,
-    "poie_iccr": 172,
+    "library_total": 893,
+    "poie_iccr": 173,
     "poie_ontology": 103,
     "poie_viability": 356,
-    "total_with_other_packages": 908
+    "total_with_other_packages": 909
   }
 }
