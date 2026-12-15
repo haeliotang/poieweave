@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase81-claims/1",
+  "claims": [
+    {"id": "automatic_robot_substitution_preauthorized", "status": "VERIFIED (SCOPED, FIXED POOL)"},
+    {"id": "recovery_resume_to_completion", "status": "VERIFIED (SCOPED)"},
+    {"id": "fully_autonomous_authorization_and_replanning", "status": "NOT ESTABLISHED"}
+  ]
+}

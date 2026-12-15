@@ -188,6 +188,46 @@ fn native_checkpoint_resume_replans_unfinished_b_only() {
         cp.inventory.get("electric-energy").copied().unwrap_or(0.0)
     );
 }
+#[test]
+fn automatic_robot_substitution_within_preauthorized_policy() {
+    let model = model();
+    let options = EngineOptions {
+        services: vec!["svc"],
+        horizon_s: 72000.0,
+        failures: vec![FailureEvent { at_s: 9000.0, asset: "robot-m1".into() }],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let (outcome, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group(), "auto-recovery").unwrap();
+    assert!(matches!(outcome.termination, poie_viability::engine::EngineTermination::Blocked(_)));
+    let cp = checkpoint.expect("checkpoint");
+    assert_eq!(cp.unfinished_tasks, vec!["B".to_string()]);
+
+    // Pre-authorized substitution policy: pick the first non-failed candidate
+    // from the fixed alternative pool for every unfinished task.
+    let mut proposal = make_proposal(&cp, "auto");
+    proposal.task_robots.clear();
+    for task in &cp.unfinished_tasks {
+        let chosen: Vec<String> = ["robot-m1", "robot-m2"]
+            .iter()
+            .filter(|robot| cp.asset_statuses.get(**robot) != Some(&AssetStatus::Failed))
+            .map(|robot| (*robot).to_string())
+            .take(1)
+            .collect();
+        assert!(!chosen.is_empty(), "no healthy robot candidate for {task}");
+        proposal.task_robots.insert(task.clone(), chosen);
+    }
+    refresh_choice_set_certificate(&cp, &mut proposal);
+    let auth = ReplanAuthorization::issue("auto-recovery-auth", &cp, &proposal, "ONE_SHOT_REPLAN");
+    let resumed = resume_engine_with_authorization(&model, &options, &group(), &cp, &auth, &proposal).unwrap();
+    assert_eq!(resumed.termination, poie_viability::engine::EngineTermination::CompletedHorizon);
+    assert_eq!(cp.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
+}
+
 fn unique_auth(cp: &RepairCheckpoint, proposal: &ReplanProposal) -> ReplanAuthorization {
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
