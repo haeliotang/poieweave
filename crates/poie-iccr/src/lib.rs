@@ -24,6 +24,7 @@ pub mod external_identity;
 pub mod finite_sustainability;
 pub mod induction;
 pub mod inductive;
+pub mod matrix_invariant;
 pub mod model;
 pub mod model_graph;
 pub mod mutation;
@@ -64,6 +65,7 @@ pub use finite_sustainability::{
 pub use inductive::{
     conservative_domain, is_inductive, policy, without_recycle, ActionSpec, Counter, CyclePolicy, Effect, Invariant,
 };
+pub use matrix_invariant::{LinearInvariantResult, MatrixRecyclingSystem};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use model_graph::{available_equipment_kinds, graph_from_model};
 pub use one_counter::{BadState, Guard, OneCounterSystem, SafetyResult, Transition};
