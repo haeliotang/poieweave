@@ -56,17 +56,25 @@ fn prepare_site(dir: &Path, token: &str, now_ms: u128, ttl_ms: u128) -> Result<u
     if !dir.exists() {
         return Err(SiteLeaseError::Unavailable);
     }
-    if let Some(record) = read_record(dir) {
-        if now_ms < record.expires_at_ms {
-            return Err(SiteLeaseError::Held);
+    // Atomic acquisition guard: only one writer may inspect and update a site
+    // at a time. A leftover guard fails closed.
+    let lock_path = dir.join("site.acquire.lock");
+    std::fs::OpenOptions::new().write(true).create_new(true).open(&lock_path).map_err(|_| SiteLeaseError::Held)?;
+    let result = (|| -> Result<u64, SiteLeaseError> {
+        if let Some(record) = read_record(dir) {
+            if now_ms < record.expires_at_ms {
+                return Err(SiteLeaseError::Held);
+            }
         }
-    }
-    let previous =
-        std::fs::read_to_string(generation_path(dir)).ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(0);
-    let generation = previous + 1;
-    std::fs::write(generation_path(dir), generation.to_string()).map_err(|_| SiteLeaseError::Io)?;
-    write_record(dir, &SiteRecord { token: token.into(), generation, expires_at_ms: now_ms + ttl_ms })?;
-    Ok(generation)
+        let previous =
+            std::fs::read_to_string(generation_path(dir)).ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(0);
+        let generation = previous + 1;
+        std::fs::write(generation_path(dir), generation.to_string()).map_err(|_| SiteLeaseError::Io)?;
+        write_record(dir, &SiteRecord { token: token.into(), generation, expires_at_ms: now_ms + ttl_ms })?;
+        Ok(generation)
+    })();
+    let _ = std::fs::remove_file(&lock_path);
+    result
 }
 
 fn owns(dir: &Path, lease: &SiteLease) -> bool {
@@ -187,6 +195,38 @@ mod tests {
         assert!(read_record(&a).is_none());
         std::fs::remove_dir_all(a.parent().unwrap()).ok();
     }
+    #[test]
+    fn concurrent_writers_only_one_holds_lease() {
+        use std::sync::Barrier;
+        let (a, b) = dirs("concurrent");
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        let barrier = Barrier::new(2);
+        let outcomes: Vec<Result<SiteLease, SiteLeaseError>> = std::thread::scope(|scope| {
+            let mut handles = Vec::new();
+            for token in ["writer-a", "writer-b"] {
+                let barrier = &barrier;
+                let (a, b) = (&a, &b);
+                handles.push(scope.spawn(move || {
+                    barrier.wait();
+                    acquire(a, b, token, 0, 100)
+                }));
+            }
+            handles.into_iter().map(|handle| handle.join().expect("thread")).collect()
+        });
+        let winners: Vec<&SiteLease> = outcomes.iter().filter_map(|outcome| outcome.as_ref().ok()).collect();
+        assert_eq!(winners.len(), 1, "{outcomes:?}");
+        assert_eq!(outcomes.iter().filter(|outcome| **outcome == Err(SiteLeaseError::Held)).count(), 1);
+        let winner = winners[0];
+        commit(winner, &checkpoint()).expect("winner commits");
+        for loser in outcomes.iter().filter_map(|outcome| outcome.as_ref().ok()) {
+            if loser.token != winner.token {
+                assert_eq!(commit(loser, &checkpoint()), Err(SiteLeaseError::NotOwner));
+            }
+        }
+        std::fs::remove_dir_all(a.parent().unwrap()).ok();
+    }
+
     #[test]
     fn old_token_is_fenced_after_takeover() {
         let (a, b) = dirs("takeover");

@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase66-claims/1",
+  "claims": [
+    {"id": "concurrent_writer_lease_exclusion", "status": "VERIFIED (SCOPED, TWO-SITE LEASE)"},
+    {"id": "acquisition_race_fixed_atomic_guard", "status": "VERIFIED (SCOPED)"},
+    {"id": "distributed_consensus", "status": "NOT ESTABLISHED"},
+    {"id": "stale_guard_recovery_policy", "status": "NOT ESTABLISHED"}
+  ]
+}
