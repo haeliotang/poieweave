@@ -147,6 +147,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II sub-step health sampling gap | VERIFIED (COUNTEREXAMPLE) | `audit/iccr2/phase75` |
 | ICCR-II atomic wear contract resolution | VERIFIED (DECLARED) | `audit/iccr2/phase76` |
 | ICCR-II creation-dense 1024 scale | VERIFIED (SCOPED) | `audit/iccr2/phase77` |
+| ICCR-II net expansion under common failure | VERIFIED (SCOPED) | `audit/iccr2/phase78` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

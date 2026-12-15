@@ -32,6 +32,7 @@
     "authorization_boundary_completeness",
     "authorization_revalidation",
     "automatic_mutant_generation",
+    "automatic_post_failure_replanning_repair",
     "autonomous_mid_run_replanning",
     "canonical_in_engine_continuous_health_enforcement",
     "capability_loss_cancellation_replanning",
@@ -160,7 +161,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 77,
+  "phase_count": 78,
   "phases_recorded": [
     1,
     2,
@@ -238,14 +239,15 @@
     74,
     75,
     76,
-    77
+    77,
+    78
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 902,
-    "poie_iccr": 180,
+    "library_total": 903,
+    "poie_iccr": 181,
     "poie_ontology": 103,
     "poie_viability": 358,
-    "total_with_other_packages": 918
+    "total_with_other_packages": 919
   }
 }
