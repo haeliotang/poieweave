@@ -151,6 +151,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II historical phase21r checkpoint migration | VERIFIED (LOSSY SCOPED) | `audit/iccr2/phase79` |
 | ICCR-II property-based schedule equivalence | VERIFIED (8 SEEDS) | `audit/iccr2/phase80` |
 | ICCR-II automatic recovery within pre-authorized policy | VERIFIED (SCOPED) | `audit/iccr2/phase81` |
+| ICCR-II independent Python one-counter prover | VERIFIED (SCOPED) | `audit/iccr2/phase82` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

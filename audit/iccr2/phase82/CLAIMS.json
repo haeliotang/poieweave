@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase82-claims/1",
+  "claims": [
+    {"id": "independent_python_prover_one_counter", "status": "VERIFIED (SCOPED SUBCLASS)"},
+    {"id": "python_certificate_accepted_by_rust_verifier", "status": "VERIFIED (SCOPED)"},
+    {"id": "independent_matrix_prover", "status": "NOT ESTABLISHED"}
+  ]
+}
