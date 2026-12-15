@@ -3269,3 +3269,138 @@ fn canonical_health_degradation_trace_passes_audit() {
     assert!(samples.last().expect("sample").1 < 0.2);
     assert!(!native.outcome.trace.iter().any(|entry| entry.kind.starts_with("repair_completed")));
 }
+
+#[test]
+fn random_graph_mutant_campaign_detects_all_generated_mutants() {
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let mut detected = 0usize;
+    let mut total = 0usize;
+    for seed in 1..=8u64 {
+        let graph = random_chain_graph(seed);
+        let target = format!("r{}", graph.recipes.len() - 1);
+        let steps = plan_production(&graph, &BTreeMap::from([(target, 1)]), 64).expect("plan");
+        let model = Model::from_doc(doc_from_graph(&graph)).expect("model");
+        let mut tasks = Vec::new();
+        let mut referenced_tasks = Vec::new();
+        for step in &steps {
+            for _ in 0..step.runs {
+                let index = tasks.len();
+                tasks.push(ExplicitRepairTask {
+                    task_id: format!("t{index}"),
+                    process: step.recipe.clone(),
+                    duration_s: 1.0,
+                    robot_alternatives: vec!["robot-m1".into()],
+                    requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                    steps: vec![],
+                });
+                referenced_tasks.push(serde_json::json!({"process": step.recipe, "duration_s": 1.0}));
+            }
+        }
+        let group = ExplicitRepairGroup {
+            group_id: format!("mutant-random-{seed}"),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let options = EngineOptions {
+            services: vec![],
+            horizon_s: 3600.0,
+            failures: vec![],
+            resupplies: vec![],
+            resources: vec!["robot-m1".into()],
+            alternative_pool: vec![],
+            battery: None,
+            load_kw: 0.0,
+        };
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        let gated = graph.recipes.iter().any(|recipe| !recipe.requires_capabilities.is_empty());
+        let assets: Vec<serde_json::Value> = if gated {
+            vec![serde_json::json!({"id": "bootstrap", "kind": "press", "status": "available", "provides": ["make"]})]
+        } else {
+            vec![]
+        };
+        let mut processes = serde_json::Map::new();
+        for recipe in &graph.recipes {
+            processes.insert(
+                recipe.id.clone(),
+                serde_json::json!({
+                    "inputs": recipe.inputs.iter().map(|q| serde_json::json!({"resource": q.resource, "amount": q.amount})).collect::<Vec<_>>(),
+                    "outputs": recipe.outputs.iter().map(|q| serde_json::json!({"resource": q.resource, "amount": q.amount})).collect::<Vec<_>>(),
+                    "requires_capabilities": recipe.requires_capabilities.iter().collect::<Vec<_>>(),
+                    "occupies": ["robot-m1"],
+                }),
+            );
+        }
+        let scenario = serde_json::json!({
+            "initial_inventory": graph.initial_inventory,
+            "assets": assets,
+            "processes": processes,
+            "tasks": referenced_tasks,
+        });
+        let path = std::env::temp_dir().join(format!("iccr2-random-mutant-{}-{seed}.json", std::process::id()));
+        std::fs::write(&path, serde_json::to_vec(&scenario).unwrap()).unwrap();
+        let output = std::process::Command::new("python3").arg(&script).arg(&path).output().expect("python3");
+        let _ = std::fs::remove_file(&path);
+        let reference_value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+        assert!(reference_value["error"].is_null(), "seed {seed}: {reference_value}");
+        let reference = NativeSnapshot::from_reference(&reference_value).expect("reference snapshot");
+        let mut actual = reference.clone();
+        actual.created = Vec::new();
+        actual.firings = native
+            .outcome
+            .trace
+            .iter()
+            .find(|entry| entry.kind.starts_with("repair_completed"))
+            .map(|entry| entry.plans.clone())
+            .unwrap_or_default();
+        actual.inventory = native.outcome.final_inventory.clone();
+        assert!(
+            compare_snapshots(&actual, &reference).is_empty(),
+            "seed {seed}: {:?}",
+            compare_snapshots(&actual, &reference)
+        );
+
+        let target_resource = format!("r{}", graph.recipes.len() - 1);
+        type Mutation = Box<dyn Fn(&mut serde_json::Value)>;
+        let mutations: Vec<(&str, Mutation)> = vec![
+            (
+                "inventory",
+                Box::new({
+                    let target_resource = target_resource.clone();
+                    move |value: &mut serde_json::Value| {
+                        let base = value["inventory"][&target_resource].as_f64().unwrap_or(0.0);
+                        value["inventory"][&target_resource] = serde_json::json!(base + 0.5);
+                    }
+                }),
+            ),
+            (
+                "firings",
+                Box::new(|value: &mut serde_json::Value| {
+                    if let Some(firings) = value["firings"].as_array_mut() {
+                        firings.reverse();
+                    }
+                }),
+            ),
+            (
+                "energy_j",
+                Box::new(|value: &mut serde_json::Value| {
+                    value["energy_j"] = serde_json::json!(value["energy_j"].as_f64().unwrap_or(0.0) + 10.0);
+                }),
+            ),
+        ];
+        for (field, mutation) in mutations {
+            let mut value = reference_value.clone();
+            mutation(&mut value);
+            let snapshot = NativeSnapshot::from_reference(&value).expect("mutant snapshot");
+            let mismatches = compare_snapshots(&actual, &snapshot);
+            assert!(
+                mismatches.iter().any(|mismatch| mismatch.field.starts_with(field)),
+                "seed {seed} mutation {field} not detected: {mismatches:?}"
+            );
+            detected += 1;
+            total += 1;
+        }
+    }
+    assert_eq!(detected, 24);
+    assert_eq!(total, 24);
+}
