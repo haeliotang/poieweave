@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase74-claims/1",
+  "claims": [
+    {"id": "creation_dense_256_completed", "status": "VERIFIED (SCOPED)"},
+    {"id": "creation_256_all_assets_created", "status": "VERIFIED (SCOPED)"},
+    {"id": "creation_dense_1024", "status": "NOT ESTABLISHED"},
+    {"id": "allocator_level_memory_attribution", "status": "NOT ESTABLISHED"}
+  ]
+}

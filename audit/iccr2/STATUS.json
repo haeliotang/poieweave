@@ -23,6 +23,7 @@
   "iccr_model": "iccr-model/1",
   "nonclaims": [
     "actual_historical_v11_payload_migration",
+    "allocator_level_memory_attribution",
     "approximate_optimality_gap_report",
     "arbitrary_dag_exact_optimality",
     "arbitrary_policy_symbolic_proof",
@@ -48,6 +49,7 @@
     "continuous_stochastic_replay",
     "crash_resume_equivalence",
     "crash_resume_execution_equivalence",
+    "creation_dense_1024",
     "creation_heavy_1024",
     "creation_heavy_native_scale",
     "cross_version_crash_differential",
@@ -155,7 +157,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 73,
+  "phase_count": 74,
   "phases_recorded": [
     1,
     2,
@@ -229,14 +231,15 @@
     70,
     71,
     72,
-    73
+    73,
+    74
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 897,
+    "library_total": 898,
     "poie_iccr": 177,
     "poie_ontology": 103,
-    "poie_viability": 356,
-    "total_with_other_packages": 913
+    "poie_viability": 357,
+    "total_with_other_packages": 914
   }
 }

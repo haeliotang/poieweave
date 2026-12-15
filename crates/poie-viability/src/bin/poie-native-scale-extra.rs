@@ -244,7 +244,12 @@ fn long_run_tasks(cycles: usize) -> Vec<ExplicitRepairTask> {
 }
 
 fn main() {
-    let creation: Vec<ExtraPoint> = [16usize, 64, 128]
+    let creation_nodes: Vec<usize> = std::env::var("POIE_CREATION_NODES")
+        .ok()
+        .map(|value| value.split(',').filter_map(|part| part.trim().parse::<usize>().ok()).collect())
+        .filter(|nodes: &Vec<usize>| !nodes.is_empty())
+        .unwrap_or_else(|| vec![16, 64, 128]);
+    let creation: Vec<ExtraPoint> = creation_nodes
         .iter()
         .map(|nodes| measure(doc_creation(*nodes), creation_tasks(*nodes), "creation", *nodes))
         .collect();
