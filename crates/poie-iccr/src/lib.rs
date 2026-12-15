@@ -23,6 +23,7 @@ pub mod expansion_integration;
 pub mod expansion_value;
 pub mod external_identity;
 pub mod finite_sustainability;
+pub mod health_audit;
 pub mod induction;
 pub mod inductive;
 pub mod invariant_certificate;
@@ -65,6 +66,7 @@ pub use finite_sustainability::{
     build_abstraction, reachable_from, sustainable_region, synthesize_policy, Abstraction, Caps, FiniteAction,
     FiniteState,
 };
+pub use health_audit::{audit_health_samples, HealthAudit};
 pub use inductive::{
     conservative_domain, is_inductive, policy, without_recycle, ActionSpec, Counter, CyclePolicy, Effect, Invariant,
 };

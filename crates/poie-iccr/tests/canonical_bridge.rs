@@ -12,8 +12,8 @@ use poie_iccr::reproduction::{initial_state, run_cycles};
 use poie_iccr::verification::{compare_snapshots, NativeSnapshot};
 use poie_ontology::graph::Goal;
 use poie_ontology::model::{
-    AssetDoc, AssetStatus, CapabilityAuthorizationDoc, CreatesAssetDoc, FlowDoc, LotDoc, LotQuality, Model, ModelDoc,
-    ProcessDoc, ResourceDoc, Verification, MODEL_SCHEMA,
+    AssetDoc, AssetHealthDoc, AssetStatus, CapabilityAuthorizationDoc, CreatesAssetDoc, FlowDoc, LotDoc, LotQuality,
+    Model, ModelDoc, ProcessDoc, ProcessWearDoc, ResourceDoc, Verification, MODEL_SCHEMA,
 };
 use poie_plan::{plan, PlanningGoal, PlanningRequest};
 use poie_viability::engine::{
@@ -3194,4 +3194,78 @@ fn simultaneous_asset_failures_share_one_transaction() {
         run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "simultaneous").expect("replay");
     let replay_checkpoint = replay_checkpoint.expect("replay checkpoint");
     assert_eq!(replay_checkpoint.compute_state_hash(), checkpoint.compute_state_hash());
+}
+
+#[test]
+fn canonical_health_degradation_trace_passes_audit() {
+    let mut stamp = recipe("stamp-part", &[("ore", 1.0)], &[("marker", 1.0)]);
+    stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "marker".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![stamp],
+        initial_inventory: BTreeMap::from([("ore".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.asset_health = vec![AssetHealthDoc { id: "bootstrap".into(), health: 0.5, min_health: 0.2 }];
+    doc.process_wear = vec![ProcessWearDoc { process: "stamp-part".into(), per_use: 0.4 }];
+    let model = Model::from_doc(doc).expect("model");
+    let tasks = (0..2)
+        .map(|index| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: "stamp-part".into(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let group = ExplicitRepairGroup {
+        group_id: "health-audit".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(matches!(native.outcome.termination, EngineTermination::Blocked(_)), "{:?}", native.outcome.termination);
+    assert!((native.outcome.final_inventory.get("marker").copied().unwrap_or(0.0) - 1.0).abs() < 1e-9);
+    let samples: Vec<(f64, f64)> = native
+        .outcome
+        .trace
+        .iter()
+        .filter(|entry| entry.kind == "asset_health" && entry.plans.first().map(String::as_str) == Some("bootstrap"))
+        .filter_map(|entry| {
+            entry.plans.get(1).and_then(|value| value.parse::<f64>().ok()).map(|health| (entry.at_s, health))
+        })
+        .collect();
+    assert!(!samples.is_empty(), "expected canonical asset_health trace events");
+    let report = poie_iccr::health_audit::audit_health_samples("bootstrap", 0.2, &samples).expect("audit");
+    assert!(report.below_min_samples >= 1);
+    assert!(samples.last().expect("sample").1 < 0.2);
+    assert!(!native.outcome.trace.iter().any(|entry| entry.kind.starts_with("repair_completed")));
 }
