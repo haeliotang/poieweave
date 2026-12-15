@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase59-claims/1",
+  "claims": [
+    {"id": "user_plan_to_run_cli_pipeline", "status": "VERIFIED (SCOPED)"},
+    {"id": "user_model_canonical_execution_via_cli", "status": "VERIFIED (SCOPED)"},
+    {"id": "single_command_user_network_orchestration", "status": "NOT ESTABLISHED"}
+  ]
+}
