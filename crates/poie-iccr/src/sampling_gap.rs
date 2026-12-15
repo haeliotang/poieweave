@@ -1,10 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-//! Gate 2 slice: reproduce the gap between step-boundary health checks and
-//! continuous (sub-step) health sampling. Wear is modeled linearly over a
-//! process duration; the canonical engine currently checks at step boundaries.
+//! Gate 2 slice: compare step-boundary health checks with continuous (sub-step)
+//! health sampling. Under the canonical contract wear is applied atomically at
+//! step completion, so health is constant during a step and the start-of-step
+//! check is complete for that semantics. If wear is instead modeled linearly
+//! within a step, the boundary-only check is unsound and a violation time can
+//! be computed; that continuous model remains outside the implemented contract.
 
 use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WearSemantics {
+    /// Wear is applied atomically when the step completes (implemented contract).
+    AtomicAtCompletion,
+    /// Wear accrues linearly during the step (modeled, not implemented).
+    LinearInStep,
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WearStep {
@@ -24,6 +35,16 @@ impl WearStep {
     /// Current engine behavior: health is only checked before the step starts.
     pub fn boundary_only_allows(&self) -> bool {
         self.health_before >= self.min_health
+    }
+
+    /// Whether the boundary-only check is sound for the given wear semantics.
+    /// It is complete for atomic end-of-step wear (health is constant during
+    /// the step) and incomplete for linear in-step wear.
+    pub fn boundary_check_sound(&self, semantics: WearSemantics) -> bool {
+        match semantics {
+            WearSemantics::AtomicAtCompletion => true,
+            WearSemantics::LinearInStep => self.continuous_allows() == self.boundary_only_allows(),
+        }
     }
 
     /// Continuous sampling: reject if health falls below `min_health` at any
@@ -61,6 +82,10 @@ mod tests {
         let violation = step.first_violation_s().expect("violation");
         assert!((violation - 8.75).abs() < 1e-9, "{violation}");
         assert!(violation < step.end_s());
+        // Under the declared atomic end-of-step contract health is constant during
+        // the step, so the start check is sound; the linear model is out of contract.
+        assert!(step.boundary_check_sound(WearSemantics::AtomicAtCompletion));
+        assert!(!step.boundary_check_sound(WearSemantics::LinearInStep));
     }
 
     #[test]
