@@ -24,6 +24,7 @@
   "nonclaims": [
     "actual_historical_v11_payload_migration",
     "allocator_level_memory_attribution",
+    "allocator_level_memory_attribution",
     "approximate_optimality_gap_report",
     "arbitrary_dag_exact_optimality",
     "arbitrary_policy_symbolic_proof",
@@ -159,7 +160,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 76,
+  "phase_count": 77,
   "phases_recorded": [
     1,
     2,
@@ -236,14 +237,15 @@
     73,
     74,
     75,
-    76
+    76,
+    77
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 901,
+    "library_total": 902,
     "poie_iccr": 180,
     "poie_ontology": 103,
-    "poie_viability": 357,
-    "total_with_other_packages": 917
+    "poie_viability": 358,
+    "total_with_other_packages": 918
   }
 }
