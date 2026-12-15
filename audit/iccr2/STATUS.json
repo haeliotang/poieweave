@@ -99,6 +99,7 @@
     "large_scale_exact_optimality",
     "larger_instance_optimality",
     "larger_stochastic_campaign",
+    "legacy_canonical_state_equivalence",
     "lineage_checkpoint_persistence",
     "linear_in_step_health_enforcement",
     "long_run_evolution_scale",
@@ -161,7 +162,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 78,
+  "phase_count": 79,
   "phases_recorded": [
     1,
     2,
@@ -240,14 +241,15 @@
     75,
     76,
     77,
-    78
+    78,
+    79
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 903,
-    "poie_iccr": 181,
+    "library_total": 905,
+    "poie_iccr": 183,
     "poie_ontology": 103,
     "poie_viability": 358,
-    "total_with_other_packages": 919
+    "total_with_other_packages": 921
   }
 }

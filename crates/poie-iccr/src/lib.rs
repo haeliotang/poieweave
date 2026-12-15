@@ -28,6 +28,7 @@ pub mod health_audit;
 pub mod induction;
 pub mod inductive;
 pub mod invariant_certificate;
+pub mod legacy_research_checkpoint;
 pub mod matrix_invariant;
 pub mod model;
 pub mod model_graph;
@@ -77,6 +78,7 @@ pub use invariant_certificate::{
     certificate_for, verify_certificate, verify_matrix_certificate, verify_one_counter_certificate,
     InvariantCertificate,
 };
+pub use legacy_research_checkpoint::{migrate_phase21r_checkpoint, Phase21rLegacyCheckpoint};
 pub use matrix_invariant::{LinearInvariantResult, MatrixRecyclingSystem};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use model_graph::{available_equipment_kinds, graph_from_model};
