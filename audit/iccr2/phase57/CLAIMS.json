@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase57-claims/1",
+  "claims": [
+    {"id": "simultaneous_asset_failure_transaction", "status": "VERIFIED (SCOPED)"},
+    {"id": "simultaneous_failure_deterministic_replay", "status": "VERIFIED (SCOPED)"},
+    {"id": "concurrent_external_shared_state_writers", "status": "NOT ESTABLISHED"}
+  ]
+}

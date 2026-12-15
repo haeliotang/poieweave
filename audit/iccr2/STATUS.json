@@ -36,6 +36,7 @@
     "checkpoint_resume_creation_dedup",
     "checkpoint_resume_equality",
     "commissioning_lifecycle",
+    "concurrent_external_shared_state_writers",
     "concurrent_multiprocess_crashes",
     "construction_opportunity_maintenance_accounting",
     "construction_period_service_loss",
@@ -133,7 +134,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 56,
+  "phase_count": 57,
   "phases_recorded": [
     1,
     2,
@@ -190,13 +191,14 @@
     53,
     54,
     55,
-    56
+    56,
+    57
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 864,
-    "poie_iccr": 153,
+    "library_total": 865,
+    "poie_iccr": 154,
     "poie_viability": 352,
-    "total_with_other_packages": 880
+    "total_with_other_packages": 881
   }
 }
