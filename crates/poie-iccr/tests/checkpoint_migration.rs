@@ -178,3 +178,28 @@ fn legacy_v11_envelope_migrates_to_v12_with_same_commitment() {
 fn unknown_checkpoint_schema_is_rejected() {
     assert!(migrate_checkpoint_envelope(r#"{"schema":"poie.repair-checkpoint-file/v9","checkpoint":{}}"#).is_err());
 }
+
+#[test]
+fn historical_phase21r_payload_migrates_into_verified_v12_checkpoint() {
+    let fixture =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/phase21r/external/checkpoint.json");
+    let raw = std::fs::read_to_string(&fixture).expect("fixture");
+    let checkpoint = poie_iccr::legacy_research_checkpoint::migrate_phase21r_checkpoint(&raw).expect("migrate");
+    assert_eq!(checkpoint.at_s, 9000.0);
+    assert_eq!(checkpoint.completed_tasks.len(), 1);
+    assert_eq!(checkpoint.unfinished_tasks.len(), 1);
+    assert_eq!(checkpoint.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
+    assert_eq!(checkpoint.inventory.get("legacy-inventory-total"), Some(&1.0));
+    assert_eq!(checkpoint.restoration_target, "a-lathe");
+    assert!(checkpoint.source_environment.contains("9c8087f2d722ab30"));
+
+    let trusted: BTreeSet<String> = BTreeSet::from([checkpoint.compute_state_hash()]);
+    let path = std::env::temp_dir().join(format!("iccr2-phase21r-migrated-{}.json", std::process::id()));
+    save_checkpoint(&path, &checkpoint).expect("save");
+    verify_checkpoint_file(&path, &trusted).expect("verified");
+    let loaded = load_checkpoint(&path, "legacy-phase21r", &trusted).expect("load");
+    assert_eq!(loaded.compute_state_hash(), checkpoint.compute_state_hash());
+    assert_eq!(loaded.at_s, 9000.0);
+    assert_eq!(loaded.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
+    let _ = std::fs::remove_file(&path);
+}
