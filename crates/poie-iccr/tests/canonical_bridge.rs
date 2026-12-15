@@ -3093,3 +3093,56 @@ fn authorization_expiry_mid_run_revokes_remaining_steps() {
     let completed = run_engine_with_repair_group_native(&permissive_model, &options, &group).expect("run");
     assert!(matches!(completed.outcome.termination, EngineTermination::CompletedHorizon));
 }
+
+#[test]
+fn simultaneous_asset_failures_share_one_transaction() {
+    let graph = graph();
+    let model = Model::from_doc(doc_from_graph(&graph)).expect("model");
+    let tasks: Vec<ExplicitRepairTask> = graph
+        .recipes
+        .iter()
+        .enumerate()
+        .map(|(index, recipe)| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: recipe.id.clone(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let task_count = tasks.len();
+    let group = ExplicitRepairGroup {
+        group_id: "simultaneous-failures".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![
+            poie_viability::survival::FailureEvent { at_s: 5.0, asset: "robot-m1".into() },
+            poie_viability::survival::FailureEvent { at_s: 5.0, asset: "bootstrap".into() },
+        ],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let (outcome, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "simultaneous").expect("run");
+    assert!(matches!(outcome.termination, EngineTermination::Blocked(_)));
+    let checkpoint = checkpoint.expect("checkpoint");
+    assert!((checkpoint.at_s - 5.0).abs() < 1e-9);
+    assert_eq!(checkpoint.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
+    assert_eq!(checkpoint.asset_statuses.get("bootstrap"), Some(&AssetStatus::Failed));
+    assert_eq!(checkpoint.completed_tasks.len() + checkpoint.unfinished_tasks.len(), task_count);
+    assert!(checkpoint.completed_tasks.is_empty());
+    // Deterministic replay of the same simultaneous failure transaction.
+    let (_, replay_checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "simultaneous").expect("replay");
+    let replay_checkpoint = replay_checkpoint.expect("replay checkpoint");
+    assert_eq!(replay_checkpoint.compute_state_hash(), checkpoint.compute_state_hash());
+}
