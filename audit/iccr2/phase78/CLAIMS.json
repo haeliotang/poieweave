@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase78-claims/1",
+  "claims": [
+    {"id": "net_expansion_under_common_failure", "status": "VERIFIED (SCOPED)"},
+    {"id": "construction_capacity_and_material_accounting", "status": "VERIFIED (SCOPED)"},
+    {"id": "automatic_post_failure_replanning_repair", "status": "NOT ESTABLISHED"}
+  ]
+}

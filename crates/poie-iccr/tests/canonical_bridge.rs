@@ -1324,7 +1324,7 @@ fn multi_cycle_expansion_positive_and_zero_classes() {
     make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
     let mut classic = recipe("stamp-classic", &[("steel", 1.0)], &[("part", 1.0)]);
     classic.requires_capabilities = BTreeSet::from(["stamp".into()]);
-    let mut efficient = recipe("stamp-efficient", &[("steel", 0.5)], &[("part", 1.0)]);
+    let mut efficient = recipe("stamp-efficient", &[("steel", 0.25)], &[("part", 1.0)]);
     efficient.requires_capabilities = BTreeSet::from(["stamp2".into()]);
     let graph = Hypergraph {
         resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
@@ -3403,4 +3403,111 @@ fn random_graph_mutant_campaign_detects_all_generated_mutants() {
     }
     assert_eq!(detected, 24);
     assert_eq!(total, 24);
+}
+
+#[test]
+fn expansion_under_common_exogenous_failure_remains_positive() {
+    // Shared initial state and common failure on bootstrap at t=27. The expanded
+    // strategy builds a replacement press that provides stamp2 and runs fast
+    // efficient stamping, while the baseline relies on the failing bootstrap.
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut classic = recipe("stamp-classic", &[("steel", 1.0)], &[("part", 1.0)]);
+    classic.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let mut efficient = recipe("stamp-efficient", &[("steel", 0.25)], &[("part", 1.0)]);
+    efficient.requires_capabilities = BTreeSet::from(["stamp2".into()]);
+    efficient.duration_s = 5.0;
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into(), "stamp2".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![smelt, make_press, classic, efficient],
+        initial_inventory: BTreeMap::from([("steel".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    // Bootstrap only provides stamp; the new press provides stamp and stamp2.
+    doc.assets[0].provides = vec!["stamp".into()];
+    doc.assets[0].capability_verification = BTreeMap::from([("stamp".to_string(), Verification::Verified)]);
+    doc.processes[1].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into(), "stamp2".into()],
+        capability_verification: BTreeMap::from([
+            ("stamp".to_string(), Verification::Verified),
+            ("stamp2".to_string(), Verification::Verified),
+        ]),
+        status_evidence: Some("expansion-common-failure".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![poie_viability::survival::FailureEvent { at_s: 27.0, asset: "bootstrap".into() }],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let run = |order: &[(&str, f64)]| {
+        let tasks: Vec<ExplicitRepairTask> = order
+            .iter()
+            .enumerate()
+            .map(|(index, (process, duration))| ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: process.to_string(),
+                duration_s: *duration,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                steps: vec![],
+            })
+            .collect();
+        let group = ExplicitRepairGroup {
+            group_id: "expansion-common-failure".into(),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        let metrics = summarize_native_run(&native, &graph.initial_inventory, "part");
+        (native, metrics)
+    };
+    let baseline_order = [("stamp-classic", 10.0), ("stamp-classic", 10.0), ("stamp-classic", 10.0)];
+    let expanded_order = [
+        ("make-press", 10.0),
+        ("stamp-efficient", 5.0),
+        ("stamp-efficient", 5.0),
+        ("stamp-efficient", 5.0),
+        ("stamp-efficient", 5.0),
+    ];
+    let (baseline_native, baseline) = run(&baseline_order);
+    let (expanded_native, expanded) = run(&expanded_order);
+    assert!(
+        matches!(baseline_native.outcome.termination, EngineTermination::Blocked(_)),
+        "baseline blocks after bootstrap failure: {:?}",
+        baseline_native.outcome.termination
+    );
+    assert!(matches!(expanded_native.outcome.termination, EngineTermination::Blocked(_)));
+    assert_eq!(expanded.created_equipment, 1, "expanded strategy creates one replacement press");
+    assert!(baseline.target_output < expanded.target_output, "baseline {}", baseline.target_output);
+    let report = compare_native_expansion(&baseline, &expanded);
+    assert_eq!(report.verdict, NativeVerdict::Positive, "{report:?}");
+    assert!(report.output_delta >= 1.0, "{report:?}");
 }
