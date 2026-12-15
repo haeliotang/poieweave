@@ -59,6 +59,7 @@
     "dynamic_replanning",
     "economic_valuation_of_future_potential",
     "end_to_end_user_network_execution",
+    "endogenous_price_discovery",
     "exact_joint_energy_capacity_planning",
     "exact_optimality_1024",
     "explicit_revocation_event",
@@ -154,7 +155,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 72,
+  "phase_count": 73,
   "phases_recorded": [
     1,
     2,
@@ -227,14 +228,15 @@
     69,
     70,
     71,
-    72
+    72,
+    73
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 893,
-    "poie_iccr": 173,
+    "library_total": 897,
+    "poie_iccr": 177,
     "poie_ontology": 103,
     "poie_viability": 356,
-    "total_with_other_packages": 909
+    "total_with_other_packages": 913
   }
 }
