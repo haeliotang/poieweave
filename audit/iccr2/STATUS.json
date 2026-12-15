@@ -50,6 +50,7 @@
     "creation_heavy_native_scale",
     "cross_version_crash_differential",
     "degraded_capacity_quality_authorization",
+    "distributed_consensus",
     "durable_restart_checkpoint_ledger",
     "dynamic_multi_task_capacity_equivalence",
     "dynamic_price_schedules_in_execution",
@@ -132,6 +133,7 @@
     "service_loss_during_construction",
     "shared_state_concurrent_writers",
     "single_command_user_network_orchestration",
+    "stale_guard_recovery_policy",
     "stochastic_failure_scarcity_replanning",
     "task_start_capability_enforcement",
     "three_generation_failure_recovery",
@@ -144,7 +146,7 @@
     "user_network_end_to_end_execution",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 65,
+  "phase_count": 66,
   "phases_recorded": [
     1,
     2,
@@ -210,14 +212,15 @@
     62,
     63,
     64,
-    65
+    65,
+    66
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 883,
+    "library_total": 884,
     "poie_iccr": 166,
     "poie_ontology": 103,
-    "poie_viability": 353,
-    "total_with_other_packages": 899
+    "poie_viability": 354,
+    "total_with_other_packages": 900
   }
 }
