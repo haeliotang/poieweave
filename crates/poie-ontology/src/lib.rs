@@ -17,6 +17,7 @@
 //! checks time/capacity separately and reports conflicts instead of hiding them.
 
 pub mod graph;
+pub mod identity;
 pub mod model;
 pub mod scenario;
 pub mod schedule;
