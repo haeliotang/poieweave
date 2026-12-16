@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase95-claims/1",
+  "claims": [
+    {"id": "midrun_event_timeline_audit", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "midrun_failure_requires_task_abort", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "engine_live_midrun_quality_health_events", "status": "NOT ESTABLISHED"}
+  ]
+}
