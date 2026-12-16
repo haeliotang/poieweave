@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase93-claims/1",
+  "claims": [
+    {"id": "lifecycle_event_stream_audit", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "lifecycle_invariant_violations_rejected", "status": "VERIFIED (SCOPED)"},
+    {"id": "automatic_lifecycle_extraction_from_engine", "status": "NOT ESTABLISHED"}
+  ]
+}
