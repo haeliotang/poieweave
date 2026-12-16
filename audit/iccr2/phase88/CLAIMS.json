@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase88-claims/1",
+  "claims": [
+    {"id": "runtime_quality_gate_blocks_nonaccepted", "status": "VERIFIED (SCOPED)"},
+    {"id": "quality_timeline_audit", "status": "VERIFIED (SCOPED)"},
+    {"id": "mid_run_quality_change_events", "status": "NOT ESTABLISHED"}
+  ]
+}

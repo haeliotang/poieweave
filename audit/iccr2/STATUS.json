@@ -115,6 +115,7 @@
     "memory_profile_at_scale",
     "memory_profile_at_scale",
     "memory_profile_at_scale",
+    "mid_run_quality_change_events",
     "mid_step_revocation",
     "multi_host_consensus",
     "multi_market_general_equilibrium",
@@ -170,7 +171,7 @@
     "wear_driven_automatic_failure",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 87,
+  "phase_count": 88,
   "phases_recorded": [
     1,
     2,
@@ -258,14 +259,15 @@
     84,
     85,
     86,
-    87
+    87,
+    88
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 919,
-    "poie_iccr": 192,
+    "library_total": 922,
+    "poie_iccr": 195,
     "poie_ontology": 103,
     "poie_viability": 363,
-    "total_with_other_packages": 935
+    "total_with_other_packages": 938
   }
 }
