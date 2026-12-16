@@ -228,6 +228,55 @@ fn automatic_robot_substitution_within_preauthorized_policy() {
     assert_eq!(cp.asset_statuses.get("robot-m1"), Some(&AssetStatus::Failed));
 }
 
+#[test]
+fn cross_version_crash_differential_v12_vs_full_v1_snapshot() {
+    let model = model();
+    let options = EngineOptions {
+        services: vec!["svc"],
+        horizon_s: 72000.0,
+        failures: vec![FailureEvent { at_s: 9000.0, asset: "robot-m1".into() }],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into(), "robot-m2".into()],
+        alternative_pool: vec!["robot-m1".into(), "robot-m2".into()],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let (_, checkpoint) =
+        run_engine_with_repair_group_to_checkpoint(&model, &options, &group(), "cross-version").unwrap();
+    let repair_checkpoint = checkpoint.expect("checkpoint");
+
+    // Full v1 snapshot format round-trip from the same crash point.
+    let dir = std::env::temp_dir().join(format!("iccr2-cross-version-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let path = poie_viability::checkpoint_full::save(&dir, &repair_checkpoint).expect("save full");
+    assert!(path.exists());
+    let from_full = poie_viability::checkpoint_full::load(&dir, None).expect("load full");
+    assert_eq!(from_full.compute_state_hash(), repair_checkpoint.compute_state_hash());
+    assert_eq!(from_full.at_s, repair_checkpoint.at_s);
+    assert_eq!(from_full.completed_tasks, repair_checkpoint.completed_tasks);
+    assert_eq!(from_full.unfinished_tasks, repair_checkpoint.unfinished_tasks);
+    assert_eq!(from_full.asset_statuses, repair_checkpoint.asset_statuses);
+
+    // Resume from each format; both continuations must agree.
+    let resume_from = |checkpoint: &RepairCheckpoint, id: &str| {
+        let mut proposal = make_proposal(checkpoint, id);
+        refresh_choice_set_certificate(checkpoint, &mut proposal);
+        let auth = ReplanAuthorization::issue(&format!("{id}-auth"), checkpoint, &proposal, "ONE_SHOT_REPLAN");
+        let resumed =
+            resume_engine_with_authorization(&model, &options, &group(), checkpoint, &auth, &proposal).unwrap();
+        (
+            resumed.termination,
+            resumed.survived_s,
+            resumed.final_inventory.get("electric-energy").copied().unwrap_or(0.0),
+        )
+    };
+    let original = resume_from(&repair_checkpoint, "p-v12");
+    let migrated = resume_from(&from_full, "p-full-v1");
+    assert_eq!(original, migrated, "v12 and full-v1 crash continuation must agree");
+    assert!(matches!(original.0, poie_viability::engine::EngineTermination::CompletedHorizon));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 fn unique_auth(cp: &RepairCheckpoint, proposal: &ReplanProposal) -> ReplanAuthorization {
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
