@@ -162,6 +162,7 @@
     "repairable_free_disturbance_robustness",
     "scheduler_visibility_of_new_assets",
     "scrap_retirement_lifecycle",
+    "scrap_vs_failure_distinction_in_outcome_export",
     "service_loss_during_construction",
     "shared_state_concurrent_writers",
     "single_command_user_network_orchestration",
@@ -182,7 +183,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 99,
+  "phase_count": 100,
   "phases_recorded": [
     1,
     2,
@@ -282,14 +283,15 @@
     96,
     97,
     98,
-    99
+    99,
+    100
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 945,
-    "poie_iccr": 217,
+    "library_total": 946,
+    "poie_iccr": 218,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 961
+    "total_with_other_packages": 962
   }
 }
