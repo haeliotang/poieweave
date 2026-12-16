@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase86-claims/1",
+  "claims": [
+    {"id": "quorum_writer_fence_safety", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "overlapping_quorum_fencing", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "expired_lease_takeover_fencing", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "distributed_consensus_protocol", "status": "NOT ESTABLISHED"}
+  ]
+}

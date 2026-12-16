@@ -46,6 +46,7 @@ pub mod multi_objective;
 pub mod native_expansion;
 pub mod observer;
 pub mod query;
+pub mod quorum_lease;
 pub mod recovery_apply;
 pub mod report;
 pub mod round_bundle;
