@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase91-claims/1",
+  "claims": [
+    {"id": "capability_gated_exact_planning", "status": "VERIFIED (SCOPED SMALL GATED DAG)"},
+    {"id": "unverified_creation_grants_no_capability", "status": "VERIFIED (SCOPED)"},
+    {"id": "large_gated_dag_capacity_coupled_exact", "status": "NOT ESTABLISHED"}
+  ]
+}

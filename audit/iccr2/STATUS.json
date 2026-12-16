@@ -103,6 +103,7 @@
     "independent_prover_implementation",
     "independent_prover_implementation",
     "irreversible_degradation_class",
+    "large_gated_dag_capacity_coupled_exact",
     "large_scale_exact_baseline",
     "large_scale_exact_optimality",
     "larger_instance_optimality",
@@ -173,7 +174,7 @@
     "wear_driven_automatic_failure",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 90,
+  "phase_count": 91,
   "phases_recorded": [
     1,
     2,
@@ -264,14 +265,15 @@
     87,
     88,
     89,
-    90
+    90,
+    91
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 924,
-    "poie_iccr": 196,
+    "library_total": 925,
+    "poie_iccr": 197,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 940
+    "total_with_other_packages": 941
   }
 }
