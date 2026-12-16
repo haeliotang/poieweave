@@ -1,0 +1,15 @@
+{
+  "schema": "poie.iccr2-mutation-adequacy/1",
+  "threshold": 1.0,
+  "campaigns": [
+    {"name": "heldout-pre-registered", "total": 7, "detected": 7, "operators": ["created.id", "created.parents", "created.at_s", "inventory", "energy_j", "firings", "created.len"]},
+    {"name": "seeded-random-mutants", "total": 24, "detected": 24, "operators": ["inventory", "energy_j", "firings"]},
+    {"name": "random-production-graph", "total": 24, "detected": 24, "operators": ["inventory", "firings", "energy_j"]},
+    {"name": "occupancy-structural", "total": 3, "detected": 3, "operators": ["occupancy.process", "occupancy.assets", "occupancy.interval"]}
+  ],
+  "total": 58,
+  "detected": 58,
+  "score": 1.0,
+  "operator_categories": ["created.id", "created.parents", "created.at_s", "created.len", "inventory", "energy_j", "firings", "occupancy.process", "occupancy.assets", "occupancy.interval"],
+  "scope_note": "declared campaigns only; broad mutation adequacy over arbitrary programs not established"
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase96-claims/1",
+  "claims": [
+    {"id": "occupancy_structural_mutants_detected", "status": "VERIFIED (3/3)"},
+    {"id": "declared_mutation_adequacy_58_of_58", "status": "VERIFIED (SCOPED DECLARED CAMPAIGNS)"},
+    {"id": "broad_mutation_adequacy_arbitrary_programs", "status": "NOT ESTABLISHED"}
+  ]
+}
