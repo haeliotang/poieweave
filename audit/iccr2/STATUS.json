@@ -179,9 +179,10 @@
     "user_network_end_to_end_execution",
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure",
+    "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 98,
+  "phase_count": 99,
   "phases_recorded": [
     1,
     2,
@@ -280,7 +281,8 @@
     95,
     96,
     97,
-    98
+    98,
+    99
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {

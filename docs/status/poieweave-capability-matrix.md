@@ -168,6 +168,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II structural mutants and mutation adequacy | VERIFIED (58/58) | `audit/iccr2/phase96` |
 | ICCR-II continuous-time replanning loop | VERIFIED (SCOPED) | `audit/iccr2/phase97` |
 | ICCR-II affine offset invariants and soundness correction | VERIFIED (SCOPED) | `audit/iccr2/phase98` |
+| ICCR-II allocator peak and bounded live growth | VERIFIED (SCOPED) | `audit/iccr2/phase99` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
