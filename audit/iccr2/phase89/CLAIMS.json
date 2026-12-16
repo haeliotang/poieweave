@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase89-claims/1",
+  "claims": [
+    {"id": "construction_service_loss_measured", "status": "VERIFIED (SCOPED SNAPSHOT)"},
+    {"id": "post_build_expansion_gain_positive", "status": "VERIFIED (SCOPED)"},
+    {"id": "full_temporal_canonical_replanning", "status": "NOT ESTABLISHED"}
+  ]
+}
