@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase90-claims/1",
+  "claims": [
+    {"id": "v12_vs_full_v1_crash_differential", "status": "VERIFIED (SCOPED FORMAT BOUNDARY)"},
+    {"id": "cross_format_resume_continuation_agreement", "status": "VERIFIED (SCOPED)"},
+    {"id": "historical_engine_binary_differential", "status": "NOT ESTABLISHED"}
+  ]
+}

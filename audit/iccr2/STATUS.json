@@ -97,6 +97,7 @@
     "health_restored_by_repair",
     "heldout_mutant_suite",
     "heldout_random_graph_suite",
+    "historical_engine_binary_differential",
     "identity_tokens_wired_into_canonical_steps",
     "independent_matrix_prover",
     "independent_prover_implementation",
@@ -172,7 +173,7 @@
     "wear_driven_automatic_failure",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 89,
+  "phase_count": 90,
   "phases_recorded": [
     1,
     2,
@@ -262,14 +263,15 @@
     86,
     87,
     88,
-    89
+    89,
+    90
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 923,
+    "library_total": 924,
     "poie_iccr": 196,
     "poie_ontology": 103,
-    "poie_viability": 363,
-    "total_with_other_packages": 939
+    "poie_viability": 364,
+    "total_with_other_packages": 940
   }
 }
