@@ -3511,3 +3511,71 @@ fn expansion_under_common_exogenous_failure_remains_positive() {
     assert_eq!(report.verdict, NativeVerdict::Positive, "{report:?}");
     assert!(report.output_delta >= 1.0, "{report:?}");
 }
+
+#[test]
+fn canonical_quality_gate_and_timeline_audit() {
+    let smelt = recipe("smelt", &[("ore", 1.0)], &[("steel", 1.0)]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["ore".into(), "steel".into()]),
+        equipment_types: BTreeMap::new(),
+        equipment: vec![],
+        recipes: vec![smelt],
+        initial_inventory: BTreeMap::from([("ore".into(), 2.0)]),
+    };
+    let run_with = |accepted: Vec<LotQuality>| {
+        let mut doc = doc_from_graph(&graph);
+        doc.processes[0].accepted_qualities = accepted;
+        let mut model = Model::from_doc(doc).expect("model");
+        // Simulate a runtime quality reassignment of the resource contract;
+        // the accepted lot remains in inventory, so only the quality gate can
+        // block or allow the process.
+        if let Some(resource) = model.resources.get_mut("ore") {
+            resource.quality = LotQuality::Quarantined;
+        }
+        let tasks = vec![ExplicitRepairTask {
+            task_id: "t0".into(),
+            process: "smelt".into(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: vec![],
+            steps: vec![],
+        }];
+        let group = ExplicitRepairGroup {
+            group_id: "quality".into(),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        let options = EngineOptions {
+            services: vec![],
+            horizon_s: 3600.0,
+            failures: vec![],
+            resupplies: vec![],
+            resources: vec!["robot-m1".into()],
+            alternative_pool: vec![],
+            battery: None,
+            load_kw: 0.0,
+        };
+        run_engine_with_repair_group_native(&model, &options, &group).expect("run")
+    };
+    let blocked = run_with(vec![LotQuality::Accepted]);
+    assert!(matches!(blocked.outcome.termination, EngineTermination::Blocked(_)), "{:?}", blocked.outcome.termination);
+    assert_eq!(blocked.outcome.final_inventory.get("steel").copied().unwrap_or(0.0), 0.0);
+    let accepted = run_with(vec![LotQuality::Quarantined]);
+    assert!(
+        matches!(accepted.outcome.termination, EngineTermination::CompletedHorizon),
+        "{:?}",
+        accepted.outcome.termination
+    );
+    assert!((accepted.outcome.final_inventory.get("steel").copied().unwrap_or(0.0) - 1.0).abs() < 1e-9);
+
+    let required = BTreeSet::from([LotQuality::Accepted]);
+    let samples = vec![
+        poie_iccr::quality_audit::QualitySample { at_s: 0.0, resource: "ore".into(), quality: LotQuality::Quarantined },
+        poie_iccr::quality_audit::QualitySample { at_s: 5.0, resource: "ore".into(), quality: LotQuality::Accepted },
+    ];
+    let audit = poie_iccr::quality_audit::audit_quality_samples(&required, &samples).expect("audit");
+    assert!(!audit.all_accepted());
+    assert_eq!(audit.rejected_samples.len(), 1);
+    assert_eq!(audit.accepted_samples, 1);
+}
