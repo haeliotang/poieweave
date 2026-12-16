@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-use poie_iccr::lifecycle_audit::{audit_lifecycle, LifecycleEventKind};
+use poie_iccr::lifecycle_audit::audit_lifecycle;
 use poie_iccr::lifecycle_export::lifecycle_events_from_native;
 use poie_iccr::model::{Hypergraph, Quantity, Recipe};
 use poie_ontology::model::{
