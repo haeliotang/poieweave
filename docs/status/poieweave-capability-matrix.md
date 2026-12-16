@@ -161,6 +161,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II construction service loss vs expansion gain | VERIFIED (SCOPED) | `audit/iccr2/phase89` |
 | ICCR-II cross-version crash differential (v12 vs full v1) | VERIFIED (SCOPED) | `audit/iccr2/phase90` |
 | ICCR-II capability-gated exact planning | VERIFIED (SCOPED) | `audit/iccr2/phase91` |
+| ICCR-II scrap-to-material recycling accounting | VERIFIED (SCOPED MODEL) | `audit/iccr2/phase92` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

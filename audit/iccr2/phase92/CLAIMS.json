@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase92-claims/1",
+  "claims": [
+    {"id": "scrap_recycling_mass_conservation", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "recovered_material_rebuild_feasibility", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "canonical_engine_scrap_material_recovery", "status": "NOT ESTABLISHED"}
+  ]
+}

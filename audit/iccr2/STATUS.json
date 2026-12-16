@@ -35,6 +35,7 @@
     "automatic_mutant_generation",
     "automatic_post_failure_replanning_repair",
     "autonomous_mid_run_replanning",
+    "canonical_engine_scrap_material_recovery",
     "canonical_in_engine_continuous_health_enforcement",
     "capability_loss_cancellation_replanning",
     "capacity_health_quality_authorization_enforcement",
@@ -174,7 +175,7 @@
     "wear_driven_automatic_failure",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 91,
+  "phase_count": 92,
   "phases_recorded": [
     1,
     2,
@@ -266,14 +267,15 @@
     88,
     89,
     90,
-    91
+    91,
+    92
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 925,
-    "poie_iccr": 197,
+    "library_total": 928,
+    "poie_iccr": 200,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 941
+    "total_with_other_packages": 944
   }
 }
