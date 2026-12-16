@@ -38,6 +38,7 @@ pub mod price_feedback;
 pub mod production_plan;
 pub mod properties;
 pub mod quality_audit;
+pub mod recycling;
 pub mod report;
 pub mod reproduction;
 pub mod sampling_gap;
@@ -86,6 +87,7 @@ pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quant
 pub use model_graph::{available_equipment_kinds, graph_from_model};
 pub use one_counter::{BadState, Guard, OneCounterSystem, SafetyResult, Transition};
 pub use quality_audit::{audit_quality_samples, QualityAudit, QualitySample};
+pub use recycling::{AssetMaterial, ScrapRecovery};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
 pub use sampling_gap::{WearSemantics, WearStep};
 pub use schedule_equivalence::{legally_equivalent, ScheduledTask};
