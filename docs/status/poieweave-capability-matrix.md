@@ -156,6 +156,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II independent Python matrix prover | VERIFIED (SCOPED) | `audit/iccr2/phase84` |
 | ICCR-II exact plan vs brute-force oracle | VERIFIED (8 SEEDS) | `audit/iccr2/phase85` |
 | ICCR-II quorum writer fence model | VERIFIED (SCOPED MODEL) | `audit/iccr2/phase86` |
+| ICCR-II allocator-level attribution (single run) | VERIFIED (SCOPED) | `audit/iccr2/phase87` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
