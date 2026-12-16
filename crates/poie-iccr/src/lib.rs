@@ -34,6 +34,7 @@ pub mod model;
 pub mod model_graph;
 pub mod mutation;
 pub mod one_counter;
+pub mod price_feedback;
 pub mod production_plan;
 pub mod properties;
 pub mod report;
