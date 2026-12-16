@@ -679,8 +679,11 @@ fn native_scrap_removes_failed_asset_and_capability() {
     let mut doc = doc_from_graph(&graph);
     doc.assets[0].status = AssetStatus::Failed;
     doc.processes[0].requires_capabilities.clear();
-    doc.process_scraps =
-        vec![poie_ontology::model::ProcessScrapDoc { process: "make-steel-0".into(), kind: "press".into() }];
+    doc.process_scraps = vec![poie_ontology::model::ProcessScrapDoc {
+        process: "make-steel-0".into(),
+        kind: "press".into(),
+        recovered: vec![],
+    }];
     let model = Model::from_doc(doc).expect("model");
     let group = group_from_graph(&graph);
     let options = EngineOptions {
@@ -3703,4 +3706,94 @@ fn construction_service_loss_is_measured_before_expansion_gain() {
     assert!(baseline_final.target_output < expanded_final.target_output);
     let report = compare_native_expansion(&baseline_final, &expanded_final);
     assert_eq!(report.verdict, NativeVerdict::Positive, "{report:?}");
+}
+
+#[test]
+fn engine_scrap_recovers_material_and_feeds_downstream_production() {
+    let scrap = recipe("scrap-press", &[], &[("marker", 1.0)]);
+    let make_part = recipe("make-part", &[("steel", 1.0)], &[("part", 1.0)]);
+    let mut stamp_push = recipe("stamp-part", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp_push.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["steel".into(), "part".into(), "marker".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![scrap, make_part, stamp_push],
+        initial_inventory: BTreeMap::new(),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.assets[0].status = AssetStatus::Failed;
+    doc.processes[0].requires_capabilities.clear();
+    doc.process_scraps = vec![poie_ontology::model::ProcessScrapDoc {
+        process: "scrap-press".into(),
+        kind: "press".into(),
+        recovered: vec![FlowDoc { resource: "steel".into(), quantity: "2 item".into() }],
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let run = |processes: &[&str]| {
+        let tasks: Vec<ExplicitRepairTask> = processes
+            .iter()
+            .enumerate()
+            .map(|(index, process)| ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: process.to_string(),
+                duration_s: 10.0,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                steps: vec![],
+            })
+            .collect();
+        let group = ExplicitRepairGroup {
+            group_id: "recycling".into(),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks,
+        };
+        run_engine_with_repair_group_native(&model, &options, &group).expect("run")
+    };
+    let recovered = run(&["scrap-press", "make-part"]);
+    assert!(
+        matches!(recovered.outcome.termination, EngineTermination::CompletedHorizon),
+        "{:?}",
+        recovered.outcome.termination
+    );
+    assert_eq!(recovered.outcome.final_inventory.get("part").copied().unwrap_or(0.0), 1.0);
+    assert_eq!(recovered.outcome.final_inventory.get("steel").copied().unwrap_or(0.0), 1.0);
+    assert!(recovered
+        .lifecycle_assets
+        .iter()
+        .any(|asset| asset.kind == "press" && asset.status == AssetStatus::Failed));
+
+    // The scrapped press no longer provides its capability.
+    let capability_lost = run(&["scrap-press", "stamp-part"]);
+    assert!(
+        matches!(capability_lost.outcome.termination, EngineTermination::Blocked(_)),
+        "{:?}",
+        capability_lost.outcome.termination
+    );
+    assert_eq!(capability_lost.outcome.final_inventory.get("part").copied().unwrap_or(0.0), 0.0);
 }

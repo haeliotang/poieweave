@@ -163,10 +163,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II capability-gated exact planning | VERIFIED (SCOPED) | `audit/iccr2/phase91` |
 | ICCR-II scrap-to-material recycling accounting | VERIFIED (SCOPED MODEL) | `audit/iccr2/phase92` |
 | ICCR-II asset lifecycle event audit | VERIFIED (SCOPED MODEL) | `audit/iccr2/phase93` |
+| ICCR-II canonical scrap material recovery | VERIFIED (SCOPED) | `audit/iccr2/phase94` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v55 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v55.json` |
+| v1–v56 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v56.json` |
 
 ## Explicitly not established
 

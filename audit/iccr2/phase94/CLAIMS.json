@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase94-claims/1",
+  "claims": [
+    {"id": "canonical_scrap_material_recovery", "status": "VERIFIED (SCOPED)"},
+    {"id": "recovered_material_feeds_downstream_production", "status": "VERIFIED (SCOPED)"},
+    {"id": "capability_revoked_on_scrap", "status": "VERIFIED (SCOPED)"},
+    {"id": "continuous_recovery_efficiency_and_quality_grading", "status": "NOT ESTABLISHED"}
+  ]
+}
