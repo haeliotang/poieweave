@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase97-claims/1",
+  "claims": [
+    {"id": "continuous_time_replanning_loop", "status": "VERIFIED (SCOPED PLANNING MODEL)"},
+    {"id": "mid_run_failure_interrupts_current_run", "status": "VERIFIED (SCOPED)"},
+    {"id": "canonical_engine_continuous_time_replanning", "status": "NOT ESTABLISHED"}
+  ]
+}

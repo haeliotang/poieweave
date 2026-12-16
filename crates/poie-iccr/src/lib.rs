@@ -47,6 +47,7 @@ pub mod sampling_gap;
 pub mod schedule_equivalence;
 pub mod sustainability;
 pub mod sustainability_scope;
+pub mod temporal_replan;
 pub mod verification;
 
 pub use approximation::{measure_gap, OptimalityGap};
@@ -97,4 +98,5 @@ pub use sampling_gap::{WearSemantics, WearStep};
 pub use schedule_equivalence::{legally_equivalent, ScheduledTask};
 pub use sustainability::{analyze, fresh_analysis, CycleCertificate, Invariants, SustainabilityReport};
 pub use sustainability_scope::{claim_text, supported_scopes, ScopeLevel, SustainabilityEvidence};
+pub use temporal_replan::{run_temporal_plan, EquipmentFailure, TemporalOutcome};
 pub use verification::{compare_snapshots, CreatedRecord, Mismatch, NativeSnapshot, OccupancyRecord};
