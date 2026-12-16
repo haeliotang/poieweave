@@ -16,10 +16,14 @@ def verify(system, weights, lam):
         return "dimension mismatch"
     if lam < 1.0:
         return "lambda below 1"
-    if any(w < 0 for w in weights) or all(w == 0 for w in weights):
-        return "negative or vacuous weights"
+    if any(w <= 0 for w in weights):
+        return "weights must be strictly positive"
     if any(entry < 0 for row in system["matrix"] for entry in row):
         return "negative matrix entry"
+    for row in range(n):
+        nxt = sum(system["matrix"][row][col] * system["threshold"][col] for col in range(n))
+        if nxt + 1e-9 < system["threshold"][row]:
+            return f"componentwise threshold closure failed at {row}"
     for i in range(n):
         transformed = sum(system["matrix"][j][i] * weights[j] for j in range(n))
         if transformed + 1e-9 < lam * weights[i]:
@@ -36,7 +40,7 @@ def prove(system):
     n = len(system["initial"])
     lam = system.get("lambda", 1.0)
     for weights in itertools.product(range(MAX_WEIGHT + 1), repeat=n):
-        if all(w == 0 for w in weights):
+        if any(w == 0 for w in weights):
             continue
         if verify(system, list(weights), lam) is None:
             return {"proven": True, "certificate": {"MatrixWeights": {"weights": list(weights), "lambda": lam}}}

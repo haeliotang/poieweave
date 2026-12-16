@@ -53,11 +53,14 @@ pub fn verify_matrix_certificate(system: &MatrixRecyclingSystem, weights: &[f64]
     if lambda < 1.0 {
         return Err("lambda below 1".into());
     }
-    if weights.iter().any(|weight| *weight < 0.0) {
-        return Err("negative weight".into());
+    if weights.iter().any(|weight| *weight <= 0.0) {
+        return Err("weights must be strictly positive".into());
     }
-    if weights.iter().all(|weight| *weight == 0.0) {
-        return Err("all-zero weights are vacuous".into());
+    for row in 0..dimension {
+        let next: f64 = (0..dimension).map(|column| system.matrix[row][column] * system.threshold[column]).sum();
+        if next + 1e-9 < system.threshold[row] {
+            return Err(format!("componentwise threshold closure failed at counter {row}"));
+        }
     }
     if system.matrix.iter().flatten().any(|entry| *entry < 0.0) {
         return Err("negative matrix entry".into());

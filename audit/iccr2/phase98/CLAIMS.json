@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase98-claims/1",
+  "claims": [
+    {"id": "affine_offset_linear_invariant", "status": "VERIFIED (SCOPED SUBCLASS)"},
+    {"id": "componentwise_threshold_soundness_correction", "status": "VERIFIED (SCOPED)"},
+    {"id": "unsound_partial_weight_and_negative_offset_rejected", "status": "VERIFIED (SCOPED)"},
+    {"id": "nonlinear_or_stochastic_invariants", "status": "NOT ESTABLISHED"}
+  ]
+}
