@@ -75,6 +75,7 @@
     "failure_trace_semantic_mutants",
     "full_historical_corpus_differential",
     "full_resume_after_process_kill",
+    "full_temporal_canonical_replanning",
     "full_temporal_expansion_integration",
     "full_temporal_expansion_integration",
     "full_trace_energy_cross_implementation",
@@ -171,7 +172,7 @@
     "wear_driven_automatic_failure",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 88,
+  "phase_count": 89,
   "phases_recorded": [
     1,
     2,
@@ -260,14 +261,15 @@
     85,
     86,
     87,
-    88
+    88,
+    89
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 922,
-    "poie_iccr": 195,
+    "library_total": 923,
+    "poie_iccr": 196,
     "poie_ontology": 103,
     "poie_viability": 363,
-    "total_with_other_packages": 938
+    "total_with_other_packages": 939
   }
 }

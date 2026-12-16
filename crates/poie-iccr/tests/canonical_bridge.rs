@@ -3579,3 +3579,128 @@ fn canonical_quality_gate_and_timeline_audit() {
     assert_eq!(audit.rejected_samples.len(), 1);
     assert_eq!(audit.accepted_samples, 1);
 }
+
+#[test]
+fn construction_service_loss_is_measured_before_expansion_gain() {
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut classic = recipe("stamp-classic", &[("steel", 1.0)], &[("part", 1.0)]);
+    classic.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let mut efficient = recipe("stamp-efficient", &[("steel", 0.25)], &[("part", 1.0)]);
+    efficient.requires_capabilities = BTreeSet::from(["stamp2".into()]);
+    efficient.duration_s = 5.0;
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["steel".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into(), "stamp2".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![make_press, classic, efficient],
+        initial_inventory: BTreeMap::from([("steel".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.assets[0].provides = vec!["stamp".into()];
+    doc.assets[0].capability_verification = BTreeMap::from([("stamp".to_string(), Verification::Verified)]);
+    doc.processes[0].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into(), "stamp2".into()],
+        capability_verification: BTreeMap::from([
+            ("stamp".to_string(), Verification::Verified),
+            ("stamp2".to_string(), Verification::Verified),
+        ]),
+        status_evidence: Some("expansion-construction".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let tasks_for = |order: &[(&str, f64)]| -> Vec<ExplicitRepairTask> {
+        order
+            .iter()
+            .enumerate()
+            .map(|(index, (process, duration))| ExplicitRepairTask {
+                task_id: format!("t{index}"),
+                process: process.to_string(),
+                duration_s: *duration,
+                robot_alternatives: vec!["robot-m1".into()],
+                requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+                steps: vec![],
+            })
+            .collect()
+    };
+    let options_with_failure = |failure: Option<f64>| EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: failure
+            .map(|at| vec![poie_viability::survival::FailureEvent { at_s: at, asset: "bootstrap".into() }])
+            .unwrap_or_default(),
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let baseline_order =
+        [("stamp-classic", 10.0), ("stamp-classic", 10.0), ("stamp-classic", 10.0), ("stamp-classic", 10.0)];
+    let expanded_order = [
+        ("make-press", 10.0),
+        ("stamp-efficient", 5.0),
+        ("stamp-efficient", 5.0),
+        ("stamp-efficient", 5.0),
+        ("stamp-efficient", 5.0),
+        ("stamp-efficient", 5.0),
+        ("stamp-efficient", 5.0),
+    ];
+    // Snapshot during construction (common exogenous failure at t=12).
+    let snapshot = |order: &[(&str, f64)]| -> f64 {
+        let group = ExplicitRepairGroup {
+            group_id: "construction-snapshot".into(),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks: tasks_for(order),
+        };
+        let options = options_with_failure(Some(12.0));
+        let (outcome, checkpoint) =
+            run_engine_with_repair_group_to_checkpoint(&model, &options, &group, "construction-snapshot")
+                .expect("checkpoint");
+        assert!(matches!(outcome.termination, EngineTermination::Blocked(_)));
+        let checkpoint = checkpoint.expect("checkpoint");
+        checkpoint.inventory.get("part").copied().unwrap_or(0.0)
+    };
+    let baseline_during = snapshot(&baseline_order);
+    let expanded_during = snapshot(&expanded_order);
+    assert_eq!(baseline_during, 1.0, "baseline produced one part before the snapshot");
+    assert_eq!(expanded_during, 0.0, "expanded lost output while building the replacement press");
+    assert!(baseline_during > expanded_during, "construction period must show a service loss");
+
+    // Final comparison without interruption.
+    let run_final = |order: &[(&str, f64)]| {
+        let group = ExplicitRepairGroup {
+            group_id: "construction-final".into(),
+            restoration_target: "robot-m1".into(),
+            lifecycle: RepairLifecycleMode::TaskRelease,
+            tasks: tasks_for(order),
+        };
+        let options = options_with_failure(None);
+        let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+        summarize_native_run(&native, &graph.initial_inventory, "part")
+    };
+    let baseline_final = run_final(&baseline_order);
+    let expanded_final = run_final(&expanded_order);
+    assert!(matches!(expanded_final.created_equipment, 1));
+    assert!(baseline_final.target_output < expanded_final.target_output);
+    let report = compare_native_expansion(&baseline_final, &expanded_final);
+    assert_eq!(report.verdict, NativeVerdict::Positive, "{report:?}");
+}
