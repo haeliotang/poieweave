@@ -166,6 +166,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II canonical scrap material recovery | VERIFIED (SCOPED) | `audit/iccr2/phase94` |
 | ICCR-II mid-run event timeline audit | VERIFIED (SCOPED MODEL) | `audit/iccr2/phase95` |
 | ICCR-II structural mutants and mutation adequacy | VERIFIED (58/58) | `audit/iccr2/phase96` |
+| ICCR-II continuous-time replanning loop | VERIFIED (SCOPED) | `audit/iccr2/phase97` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
