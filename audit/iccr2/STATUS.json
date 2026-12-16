@@ -27,6 +27,7 @@
     "allocator_level_memory_attribution",
     "approximate_optimality_gap_report",
     "arbitrary_dag_exact_optimality",
+    "arbitrary_gated_dag_exact_optimality",
     "arbitrary_policy_symbolic_proof",
     "authorization_bound_resume_replay",
     "authorization_boundary_completeness",
@@ -167,7 +168,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 84,
+  "phase_count": 85,
   "phases_recorded": [
     1,
     2,
@@ -252,14 +253,15 @@
     81,
     82,
     83,
-    84
+    84,
+    85
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 914,
-    "poie_iccr": 191,
+    "library_total": 915,
+    "poie_iccr": 192,
     "poie_ontology": 103,
     "poie_viability": 359,
-    "total_with_other_packages": 930
+    "total_with_other_packages": 931
   }
 }
