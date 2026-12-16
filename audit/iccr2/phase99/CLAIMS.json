@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase99-claims/1",
+  "claims": [
+    {"id": "allocator_current_and_peak_for_canonical_run", "status": "VERIFIED (SCOPED SINGLE TEST PROCESS)"},
+    {"id": "five_run_live_growth_bounded", "status": "VERIFIED (SCOPED)"},
+    {"id": "whole_process_multithreaded_leak_attribution", "status": "NOT ESTABLISHED"}
+  ]
+}
