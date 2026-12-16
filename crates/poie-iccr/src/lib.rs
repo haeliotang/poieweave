@@ -31,6 +31,7 @@ pub mod invariant_certificate;
 pub mod legacy_research_checkpoint;
 pub mod lifecycle_audit;
 pub mod matrix_invariant;
+pub mod midrun_events;
 pub mod model;
 pub mod model_graph;
 pub mod mutation;
@@ -85,6 +86,7 @@ pub use invariant_certificate::{
 pub use legacy_research_checkpoint::{migrate_phase21r_checkpoint, Phase21rLegacyCheckpoint};
 pub use lifecycle_audit::{audit_lifecycle, LifecycleEvent, LifecycleEventKind, LifecycleReport};
 pub use matrix_invariant::{LinearInvariantResult, MatrixRecyclingSystem};
+pub use midrun_events::{audit_midrun, MidrunEvent, MidrunKind, MidrunReport, TaskWindow};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use model_graph::{available_equipment_kinds, graph_from_model};
 pub use one_counter::{BadState, Guard, OneCounterSystem, SafetyResult, Transition};
