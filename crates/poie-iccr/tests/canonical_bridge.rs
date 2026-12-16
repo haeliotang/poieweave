@@ -3797,3 +3797,137 @@ fn engine_scrap_recovers_material_and_feeds_downstream_production() {
     );
     assert_eq!(capability_lost.outcome.final_inventory.get("part").copied().unwrap_or(0.0), 0.0);
 }
+
+#[test]
+fn occupancy_structural_mutants_are_detected() {
+    let mut make_press = recipe("make-press", &[("steel", 1.0)], &[("marker", 1.0)]);
+    make_press.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    make_press.outputs_equipment = vec![AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+    let mut stamp_part = recipe("stamp-part", &[("steel", 1.0)], &[("part", 1.0)]);
+    stamp_part.requires_capabilities = BTreeSet::from(["stamp".into()]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["steel".into(), "marker".into(), "part".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![make_press, stamp_part],
+        initial_inventory: BTreeMap::from([("steel".into(), 4.0)]),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.processes[0].creates_assets = vec![CreatesAssetDoc {
+        kind: "press".into(),
+        count: 1,
+        provides: vec!["stamp".into()],
+        capability_verification: BTreeMap::from([("stamp".to_string(), Verification::Verified)]),
+        status_evidence: Some("structural-mutant".into()),
+        verified_on_completion: true,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let tasks: Vec<ExplicitRepairTask> = ["make-press", "stamp-part"]
+        .iter()
+        .enumerate()
+        .map(|(index, process)| ExplicitRepairTask {
+            task_id: format!("t{index}"),
+            process: process.to_string(),
+            duration_s: 10.0,
+            robot_alternatives: vec!["robot-m1".into()],
+            requires: if index == 0 { vec![] } else { vec![format!("t{}", index - 1)] },
+            steps: vec![],
+        })
+        .collect();
+    let group = ExplicitRepairGroup {
+        group_id: "structural-mutants".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks,
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(matches!(native.outcome.termination, EngineTermination::CompletedHorizon));
+    let scenario = serde_json::json!({
+        "initial_inventory": {"steel": 4},
+        "assets": [{"id": "bootstrap", "kind": "press", "status": "available", "provides": ["stamp"]}],
+        "processes": {
+            "make-press": {
+                "inputs": [{"resource": "steel", "amount": 1}],
+                "outputs": [{"resource": "marker", "amount": 1}],
+                "requires_capabilities": ["stamp"],
+                "occupies": ["robot-m1"],
+                "creates": [{"kind": "press", "count": 1, "provides": ["stamp"], "verified_on_completion": true}]
+            },
+            "stamp-part": {
+                "inputs": [{"resource": "steel", "amount": 1}],
+                "outputs": [{"resource": "part", "amount": 1}],
+                "requires_capabilities": ["stamp"],
+                "occupies": ["robot-m1"]
+            }
+        },
+        "tasks": [
+            {"process": "make-press", "duration_s": 10},
+            {"process": "stamp-part", "duration_s": 10}
+        ]
+    });
+    let path = std::env::temp_dir().join(format!("iccr2-structural-mutants-{}.json", std::process::id()));
+    std::fs::write(&path, serde_json::to_vec(&scenario).unwrap()).unwrap();
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let output = std::process::Command::new("python3").arg(script).arg(&path).output().expect("python3");
+    let _ = std::fs::remove_file(&path);
+    let reference_value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+    assert!(reference_value["error"].is_null(), "{reference_value}");
+    let reference = NativeSnapshot::from_reference(&reference_value).expect("reference snapshot");
+    let mut actual = reference.clone();
+    actual.firings = native
+        .outcome
+        .trace
+        .iter()
+        .find(|entry| entry.kind.starts_with("repair_completed"))
+        .map(|entry| entry.plans.clone())
+        .unwrap_or_default();
+    assert!(compare_snapshots(&actual, &reference).is_empty());
+
+    let mutants = [
+        ("occupancy[0].process", serde_json::json!("mutant-process")),
+        ("occupancy[0].assets", serde_json::json!([])),
+        ("occupancy[1].interval", serde_json::json!([0.0, 1.0])),
+    ];
+    for (expected_field, _) in mutants {
+        let mut value = reference_value.clone();
+        match expected_field {
+            "occupancy[0].process" => value["occupancy"][0]["process"] = serde_json::json!("mutant-process"),
+            "occupancy[0].assets" => value["occupancy"][0]["assets"] = serde_json::json!([]),
+            "occupancy[1].interval" => {
+                value["occupancy"][1]["start_s"] = serde_json::json!(0.0);
+                value["occupancy"][1]["end_s"] = serde_json::json!(1.0);
+            }
+            other => panic!("unknown structural mutant {other}"),
+        }
+        let snapshot = NativeSnapshot::from_reference(&value).expect("mutant snapshot");
+        let mismatches = compare_snapshots(&actual, &snapshot);
+        assert!(
+            mismatches.iter().any(|mismatch| mismatch.field.starts_with(expected_field)),
+            "structural mutant {expected_field} not detected: {mismatches:?}"
+        );
+    }
+}
