@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase100-claims/1",
+  "claims": [
+    {"id": "native_create_commission_capability_lifecycle_export", "status": "VERIFIED (SCOPED)"},
+    {"id": "exported_lifecycle_audits_cleanly", "status": "VERIFIED (SCOPED)"},
+    {"id": "scrap_vs_failure_distinction_in_outcome_export", "status": "NOT ESTABLISHED"}
+  ]
+}

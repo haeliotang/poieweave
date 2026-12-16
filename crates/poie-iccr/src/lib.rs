@@ -30,6 +30,7 @@ pub mod inductive;
 pub mod invariant_certificate;
 pub mod legacy_research_checkpoint;
 pub mod lifecycle_audit;
+pub mod lifecycle_export;
 pub mod matrix_invariant;
 pub mod midrun_events;
 pub mod model;
@@ -86,6 +87,7 @@ pub use invariant_certificate::{
 };
 pub use legacy_research_checkpoint::{migrate_phase21r_checkpoint, Phase21rLegacyCheckpoint};
 pub use lifecycle_audit::{audit_lifecycle, LifecycleEvent, LifecycleEventKind, LifecycleReport};
+pub use lifecycle_export::lifecycle_events_from_native;
 pub use matrix_invariant::{
     AffineInvariantResult, AffineRecyclingSystem, LinearInvariantResult, MatrixRecyclingSystem,
 };
