@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase85-claims/1",
+  "claims": [
+    {"id": "random_dag_exact_matches_bruteforce_oracle", "status": "VERIFIED (8 SEEDS, SMALL DAG)"},
+    {"id": "exact_infeasible_matches_oracle", "status": "VERIFIED (8 SEEDS)"},
+    {"id": "arbitrary_gated_dag_exact_optimality", "status": "NOT ESTABLISHED"}
+  ]
+}
