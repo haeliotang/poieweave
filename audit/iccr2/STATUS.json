@@ -114,6 +114,7 @@
     "memory_profile_at_scale",
     "mid_step_revocation",
     "multi_host_consensus",
+    "multi_market_general_equilibrium",
     "multi_process_crash_recovery",
     "multiprocess_concurrent_crash_recovery",
     "multiprocess_crash_recovery",
@@ -165,7 +166,7 @@
     "user_runner_dynamic_replanning",
     "wear_driven_automatic_failure"
   ],
-  "phase_count": 82,
+  "phase_count": 83,
   "phases_recorded": [
     1,
     2,
@@ -248,14 +249,15 @@
     79,
     80,
     81,
-    82
+    82,
+    83
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 909,
-    "poie_iccr": 186,
+    "library_total": 913,
+    "poie_iccr": 190,
     "poie_ontology": 103,
     "poie_viability": 359,
-    "total_with_other_packages": 925
+    "total_with_other_packages": 929
   }
 }

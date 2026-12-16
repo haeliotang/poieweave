@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase83-claims/1",
+  "claims": [
+    {"id": "endogenous_price_feedback_trajectory", "status": "VERIFIED (SCOPED TOY MARKET)"},
+    {"id": "excess_demand_oscillation_negative_result", "status": "VERIFIED (RECORDED)"},
+    {"id": "multi_market_general_equilibrium", "status": "NOT ESTABLISHED"}
+  ]
+}
