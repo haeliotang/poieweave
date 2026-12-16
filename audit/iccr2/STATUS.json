@@ -140,6 +140,7 @@
     "native_capability_enforcement",
     "native_execution_scale",
     "nondeterministic_scheduler_equivalence",
+    "nonlinear_or_stochastic_invariants",
     "occupancy_release_cross_check",
     "occupancy_release_event_cross_check",
     "opportunity_cost_valuation",
@@ -180,7 +181,7 @@
     "wear_driven_automatic_failure",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 97,
+  "phase_count": 98,
   "phases_recorded": [
     1,
     2,
@@ -278,14 +279,15 @@
     94,
     95,
     96,
-    97
+    97,
+    98
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 940,
-    "poie_iccr": 212,
+    "library_total": 945,
+    "poie_iccr": 217,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 956
+    "total_with_other_packages": 961
   }
 }

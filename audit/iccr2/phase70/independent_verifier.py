@@ -49,10 +49,14 @@ def verify_matrix(data, cert):
         return "dimension mismatch"
     if lam < 1.0:
         return "lambda below 1"
-    if any(w < 0 for w in weights) or all(w == 0 for w in weights):
-        return "negative or vacuous weights"
+    if any(w <= 0 for w in weights):
+        return "weights must be strictly positive"
     if any(entry < 0 for row in data["matrix"] for entry in row):
         return "negative matrix entry"
+    for row in range(n):
+        nxt = sum(data["matrix"][row][col] * data["threshold"][col] for col in range(n))
+        if nxt + 1e-9 < data["threshold"][row]:
+            return f"componentwise threshold closure failed at {row}"
     for i in range(n):
         transformed = sum(data["matrix"][j][i] * weights[j] for j in range(n))
         if transformed + 1e-9 < lam * weights[i]:
