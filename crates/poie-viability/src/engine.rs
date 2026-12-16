@@ -1545,9 +1545,20 @@ fn repair_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, lifecy
     }
 }
 
-fn scrap_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, lifecycle: &mut Vec<CreatedAsset>) {
+fn scrap_assets_for_step(
+    model: &mut Model,
+    process_id: &str,
+    at_s: f64,
+    lifecycle: &mut Vec<CreatedAsset>,
+    inventory: &mut BTreeMap<String, f64>,
+) {
     let Some(specs) = model.process_scraps.get(process_id).cloned() else { return };
     for spec in specs {
+        let recoveries = model
+            .process_scrap_recoveries
+            .get(&(process_id.to_string(), spec.kind.clone()))
+            .cloned()
+            .unwrap_or_default();
         let doomed: Vec<(String, Vec<String>)> = model
             .assets
             .values()
@@ -1559,6 +1570,9 @@ fn scrap_assets_for_step(model: &mut Model, process_id: &str, at_s: f64, lifecyc
         for (id, provides) in doomed {
             model.assets.remove(&id);
             model.asset_health.remove(&id);
+            for flow in &recoveries {
+                *inventory.entry(flow.resource.clone()).or_insert(0.0) += flow.si;
+            }
             for capability in provides {
                 if let Some(list) = model.providers.get_mut(&capability) {
                     list.retain(|entry| entry != &id);
@@ -1638,7 +1652,7 @@ fn apply_all_step_materials(
         create_assets_for_step(model, &process_id, plan_index, step_index, 0.0, &used_providers, created);
         commission_assets_for_step(model, &process_id, 0.0, commissioned);
         repair_assets_for_step(model, &process_id, 0.0, lifecycle);
-        scrap_assets_for_step(model, &process_id, 0.0, lifecycle);
+        scrap_assets_for_step(model, &process_id, 0.0, lifecycle, inventory);
         health_changes.extend(apply_step_wear(model, &process));
         occupancy.push(OccupancyEvent {
             process: process.id.clone(),
@@ -1718,7 +1732,7 @@ fn apply_due_step_materials(
         create_assets_for_step(model, &process_id, plan_index, step_index, now_s, &used_providers, created);
         commission_assets_for_step(model, &process_id, now_s, commissioned);
         repair_assets_for_step(model, &process_id, now_s, lifecycle);
-        scrap_assets_for_step(model, &process_id, now_s, lifecycle);
+        scrap_assets_for_step(model, &process_id, now_s, lifecycle, inventory);
         health_changes.extend(apply_step_wear(model, &process));
         occupancy.push(OccupancyEvent {
             process: process.id.clone(),

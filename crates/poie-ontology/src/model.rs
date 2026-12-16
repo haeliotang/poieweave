@@ -197,7 +197,7 @@ pub struct LotDoc {
     pub evidence: Option<String>,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FlowDoc {
     pub resource: String,
@@ -250,6 +250,9 @@ pub struct ProcessRepairDoc {
 pub struct ProcessScrapDoc {
     pub process: String,
     pub kind: String,
+    /// Materials recovered when this scrap step removes a matching asset.
+    #[serde(default)]
+    pub recovered: Vec<FlowDoc>,
 }
 
 /// Optional per-process asset wear applied once per completed step to the
@@ -521,6 +524,8 @@ pub struct Model {
     pub process_repairs: BTreeMap<String, Vec<ProcessRepairDoc>>,
     /// process id -> scrap specifications by equipment kind.
     pub process_scraps: BTreeMap<String, Vec<ProcessScrapDoc>>,
+    /// (process id, asset kind) -> recovered material flows for that scrap spec.
+    pub process_scrap_recoveries: BTreeMap<(String, String), Vec<Flow>>,
     /// ICCR-II native semantics enabled for this model.
     pub native_semantics: bool,
     /// created asset id -> parent asset ids used to provide its capabilities.
@@ -931,11 +936,39 @@ impl Model {
             process_repairs.entry(entry.process.clone()).or_default().push(entry.clone());
         }
         let mut process_scraps: BTreeMap<String, Vec<ProcessScrapDoc>> = BTreeMap::new();
+        let mut process_scrap_recoveries: BTreeMap<(String, String), Vec<Flow>> = BTreeMap::new();
         for entry in &doc.process_scraps {
             if !process_ids.contains(&entry.process) {
                 bail!("process_scrap names unknown process {:?}", entry.process);
             }
             check_slug("asset", &entry.kind)?;
+            let recovered = entry
+                .recovered
+                .iter()
+                .map(|flow| {
+                    let resource = resources.get(&flow.resource).ok_or_else(|| {
+                        ModelError(format!(
+                            "process_scrap {} recovered: unknown resource {:?}",
+                            entry.process, flow.resource
+                        ))
+                    })?;
+                    let quantity = parse_dim(
+                        &format!("process_scrap {} recovered {}", entry.process, flow.resource),
+                        &flow.quantity,
+                        resource.unit.dim,
+                    )?;
+                    if quantity.si <= 0.0 {
+                        bail!("process_scrap {} recovered {}: quantity must be positive", entry.process, flow.resource);
+                    }
+                    Ok(Flow { resource: flow.resource.clone(), si: quantity.si })
+                })
+                .collect::<Result<Vec<_>, ModelError>>()?;
+            if !recovered.is_empty() {
+                process_scrap_recoveries
+                    .entry((entry.process.clone(), entry.kind.clone()))
+                    .or_default()
+                    .extend(recovered);
+            }
             process_scraps.entry(entry.process.clone()).or_default().push(entry.clone());
         }
 
@@ -984,6 +1017,7 @@ impl Model {
             asset_health,
             process_wear,
             process_repairs,
+            process_scrap_recoveries,
             process_scraps,
             process_capacity_required,
             process_accepted_qualities,
