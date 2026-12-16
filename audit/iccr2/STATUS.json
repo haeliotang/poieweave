@@ -167,9 +167,10 @@
     "user_network_dynamic_replanning",
     "user_network_end_to_end_execution",
     "user_runner_dynamic_replanning",
-    "wear_driven_automatic_failure"
+    "wear_driven_automatic_failure",
+    "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 86,
+  "phase_count": 87,
   "phases_recorded": [
     1,
     2,
@@ -256,14 +257,15 @@
     83,
     84,
     85,
-    86
+    86,
+    87
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 918,
+    "library_total": 919,
     "poie_iccr": 192,
     "poie_ontology": 103,
-    "poie_viability": 362,
-    "total_with_other_packages": 934
+    "poie_viability": 363,
+    "total_with_other_packages": 935
   }
 }

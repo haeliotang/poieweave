@@ -1,0 +1,7 @@
+{
+  "schema": "poie.iccr2-phase87-claims/1",
+  "claims": [
+    {"id": "allocator_attributed_bytes_for_canonical_creation_run", "status": "VERIFIED (SCOPED, SINGLE RUN)"},
+    {"id": "whole_process_peak_and_leak_attribution", "status": "NOT ESTABLISHED"}
+  ]
+}
