@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase101-claims/1",
+  "claims": [
+    {"id": "scrap_failure_lifecycle_export_with_model", "status": "VERIFIED (SCOPED)"},
+    {"id": "scrap_exported_stream_audits_cleanly", "status": "VERIFIED (SCOPED)"},
+    {"id": "outcome_only_scrap_failure_distinction", "status": "NOT ESTABLISHED"}
+  ]
+}

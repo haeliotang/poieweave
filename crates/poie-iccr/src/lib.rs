@@ -87,7 +87,7 @@ pub use invariant_certificate::{
 };
 pub use legacy_research_checkpoint::{migrate_phase21r_checkpoint, Phase21rLegacyCheckpoint};
 pub use lifecycle_audit::{audit_lifecycle, LifecycleEvent, LifecycleEventKind, LifecycleReport};
-pub use lifecycle_export::lifecycle_events_from_native;
+pub use lifecycle_export::{lifecycle_events_from_native, lifecycle_events_with_scraps};
 pub use matrix_invariant::{
     AffineInvariantResult, AffineRecyclingSystem, LinearInvariantResult, MatrixRecyclingSystem,
 };
