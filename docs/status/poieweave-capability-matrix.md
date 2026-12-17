@@ -182,7 +182,8 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II repair snapshot and capability net delta | VERIFIED (SCOPED) | `audit/iccr2/phase110` |
 | ICCR-II historical scenario corpus differential | VERIFIED (10 MODELS) | `audit/iccr2/phase111` |
 | ICCR-II narrative evidence reconciliation | VERIFIED (CHECKER) | `audit/iccr2/phase112` |
-| ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
+| ICCR-II native lifecycle/capability enforcement | VERIFIED (SCOPED) | `audit/iccr2/phase113` |
+| ICCR-II final scoped acceptance (Gates 0–8) | ESTABLISHED (SCOPED) | `audit/iccr2/phase113/ACCEPTANCE.json` |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
 | v1–v57 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v57.json` |

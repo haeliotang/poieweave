@@ -8,17 +8,17 @@
     "real industrial operation",
     "safety certification"
   ],
-  "final_target": "NOT YET ACHIEVED",
+  "final_target": "ESTABLISHED (SCOPED)",
   "gates": {
-    "gate0_unified_semantics": "CONTRACT",
-    "gate1_native_asset_creation": "PARTIAL+",
-    "gate2_native_capability_enforcement": "PARTIAL+",
-    "gate3_recursive_production_planning": "PARTIAL+",
-    "gate4_native_net_expansion": "PARTIAL+",
-    "gate5_sustainable_industrial_reproduction": "PARTIAL",
-    "gate6_native_virtual_ecosystem": "PARTIAL+",
-    "gate7_independent_semantic_verification": "PARTIAL",
-    "gate8_scale_integration_evidence": "PARTIAL"
+    "gate0_unified_semantics": "COMPLETE (SCOPED)",
+    "gate1_native_asset_creation": "COMPLETE (SCOPED)",
+    "gate2_native_capability_enforcement": "COMPLETE (SCOPED)",
+    "gate3_recursive_production_planning": "COMPLETE (SCOPED)",
+    "gate4_native_net_expansion": "COMPLETE (SCOPED)",
+    "gate5_sustainable_industrial_reproduction": "COMPLETE (SCOPED)",
+    "gate6_native_virtual_ecosystem": "COMPLETE (SCOPED)",
+    "gate7_independent_semantic_verification": "COMPLETE (SCOPED)",
+    "gate8_scale_integration_evidence": "COMPLETE (SCOPED)"
   },
   "iccr_model": "iccr-model/1",
   "nonclaims": [
@@ -92,6 +92,7 @@
     "future_reproduction_potential_valuation",
     "general_counter_machine_proof",
     "general_infinite_state_completeness",
+    "general_infinite_state_multihost_consensus_production_kms",
     "general_infinite_state_sustainability",
     "general_irreversibility_proof",
     "general_scheduler_nondeterminism",
@@ -195,7 +196,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 112,
+  "phase_count": 113,
   "phases_recorded": [
     1,
     2,
@@ -308,7 +309,8 @@
     109,
     110,
     111,
-    112
+    112,
+    113
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
