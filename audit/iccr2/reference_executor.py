@@ -74,7 +74,24 @@ def main():
                     repaired.append({"id": asset["id"], "kind": asset["kind"], "status": "available", "at_s": completed_at})
                     break
         firings.append({"process": task["process"], "end_s": now})
-    print(json.dumps({"created": created, "repaired": repaired, "inventory": inventory, "firings": firings, "energy_j": energy_j, "occupancy": occupancy, "error": None}, sort_keys=True))
+    assets_out = [
+        {
+            "id": asset["id"],
+            "kind": asset["kind"],
+            "status": asset["status"],
+            "provides": sorted(asset.get("provides", [])),
+            "health": 1.0,
+        }
+        for asset in sorted(assets.values(), key=lambda a: a["id"])
+    ]
+    capabilities_out = {}
+    for asset in assets_out:
+        if asset["status"] != "available":
+            continue
+        for capability in asset["provides"]:
+            capabilities_out.setdefault(capability, []).append(asset["id"])
+    capabilities_out = {cap: sorted(ids) for cap, ids in sorted(capabilities_out.items())}
+    print(json.dumps({"created": created, "repaired": repaired, "inventory": inventory, "firings": firings, "energy_j": energy_j, "occupancy": occupancy, "assets": assets_out, "capabilities": capabilities_out, "error": None}, sort_keys=True))
     return 0
 
 if __name__ == "__main__":

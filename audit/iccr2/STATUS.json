@@ -167,6 +167,7 @@
     "real_multihost_deployment_partition_clock_skew_byzantine",
     "real_multihost_failover_timeout_liveness",
     "reliability_probability_estimates",
+    "repair_state_and_expansion_delta_snapshot_fields",
     "repairable_free_disturbance_robustness",
     "scheduler_visibility_of_new_assets",
     "scrap_retirement_lifecycle",
@@ -191,7 +192,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 108,
+  "phase_count": 109,
   "phases_recorded": [
     1,
     2,
@@ -300,14 +301,15 @@
     105,
     106,
     107,
-    108
+    108,
+    109
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 968,
-    "poie_iccr": 240,
+    "library_total": 969,
+    "poie_iccr": 241,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 984
+    "total_with_other_packages": 985
   }
 }

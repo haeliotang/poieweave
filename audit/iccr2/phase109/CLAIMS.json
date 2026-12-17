@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase109-claims/1",
+  "claims": [
+    {"id": "snapshot_asset_status_health_capability_comparison", "status": "VERIFIED (SCOPED)"},
+    {"id": "canonical_asset_capability_view_from_native_outcome", "status": "VERIFIED (SCOPED)"},
+    {"id": "status_capability_health_mutants_detected", "status": "VERIFIED (3/3)"},
+    {"id": "repair_state_and_expansion_delta_snapshot_fields", "status": "NOT ESTABLISHED"}
+  ]
+}
