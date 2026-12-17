@@ -40,4 +40,25 @@ for required in ["physical calibration", "real industrial operation", "safety ce
     if required not in blocks:
         sys.exit(f"iccr2 external block missing: {required}")
 
+# Narrative docs must stay in sync with the machine-readable status.
+phase_count = STATUS.get("phase_count")
+nonclaim_count = len(derived)
+head = STATUS.get("certificate_head")
+declaration = (ROOT / "audit/iccr2/DECLARATION.md").read_text()
+final_audit = (ROOT / "audit/iccr2/FINAL-AUDIT.md").read_text()
+report = (ROOT / "audit/iccr2/REPORT.md").read_text()
+for name, text in [("DECLARATION", declaration), ("FINAL-AUDIT", final_audit), ("REPORT", report)]:
+    if head not in text:
+        sys.exit(f"iccr2 narrative {name} missing certificate head {head}")
+for name, text in [("DECLARATION", declaration), ("FINAL-AUDIT", final_audit)]:
+    if str(nonclaim_count) not in text:
+        sys.exit(f"iccr2 narrative {name} missing nonclaim count {nonclaim_count}")
+if f"phases 1–{phase_count}" not in report:
+    sys.exit(f"iccr2 REPORT phase range must be phases 1–{phase_count}")
+if "not yet" not in declaration.lower() or "not yet" not in final_audit.lower():
+    sys.exit("iccr2 narrative must not claim final completion while gates are partial")
+for gate, status in statuses.items():
+    if status not in final_audit:
+        sys.exit(f"iccr2 FINAL-AUDIT missing gate status {gate}: {status}")
+
 print(f"ok iccr2 status: {len(phase_dirs)} phases, {len(derived)} nonclaims, gates PARTIAL")
