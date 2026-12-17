@@ -61,6 +61,7 @@
     "creation_dense_1024",
     "creation_heavy_1024",
     "creation_heavy_native_scale",
+    "cross_binary_differential_and_full_expansion_decision_audit",
     "cross_version_crash_differential",
     "degraded_capacity_quality_authorization",
     "distributed_consensus",
@@ -192,7 +193,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 109,
+  "phase_count": 110,
   "phases_recorded": [
     1,
     2,
@@ -302,14 +303,15 @@
     106,
     107,
     108,
-    109
+    109,
+    110
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 969,
-    "poie_iccr": 241,
+    "library_total": 971,
+    "poie_iccr": 243,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 985
+    "total_with_other_packages": 987
   }
 }

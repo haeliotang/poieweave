@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase110-claims/1",
+  "claims": [
+    {"id": "repair_record_snapshot_comparison", "status": "VERIFIED (SCOPED)"},
+    {"id": "capability_net_delta_between_snapshots", "status": "VERIFIED (SCOPED)"},
+    {"id": "cross_binary_differential_and_full_expansion_decision_audit", "status": "NOT ESTABLISHED"}
+  ]
+}

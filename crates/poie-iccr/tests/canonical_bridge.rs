@@ -4071,3 +4071,127 @@ fn canonical_asset_status_health_capability_matches_reference_and_mutants_detect
     let mismatches = compare_snapshots(&actual, &NativeSnapshot::from_reference(&health_mutant).unwrap());
     assert!(mismatches.iter().any(|mismatch| mismatch.field.ends_with(".health")), "{mismatches:?}");
 }
+
+#[test]
+fn repaired_asset_snapshot_matches_reference_and_mutant_detects() {
+    let repair = recipe("repair-press", &[], &[("marker", 1.0)]);
+    let graph = Hypergraph {
+        resources: BTreeSet::from(["marker".into()]),
+        equipment_types: BTreeMap::from([(
+            "press".to_string(),
+            EquipmentType {
+                id: "press".into(),
+                capabilities: BTreeSet::from(["stamp".into()]),
+                initial_health: 1.0,
+                min_health: 0.2,
+                wear_per_use: 0.0,
+            },
+        )]),
+        equipment: vec![EquipmentInstance {
+            id: "bootstrap".into(),
+            kind: "press".into(),
+            health: 1.0,
+            verified: true,
+        }],
+        recipes: vec![repair],
+        initial_inventory: BTreeMap::new(),
+    };
+    let mut doc = doc_from_graph(&graph);
+    doc.assets[0].status = AssetStatus::Failed;
+    doc.process_repairs = vec![poie_ontology::model::ProcessRepairDoc {
+        process: "repair-press".into(),
+        kind: "press".into(),
+        restore_health: 1.0,
+    }];
+    let model = Model::from_doc(doc).expect("model");
+    let task = ExplicitRepairTask {
+        task_id: "t0".into(),
+        process: "repair-press".into(),
+        duration_s: 10.0,
+        robot_alternatives: vec!["robot-m1".into()],
+        requires: vec![],
+        steps: vec![],
+    };
+    let group = ExplicitRepairGroup {
+        group_id: "repair-snapshot".into(),
+        restoration_target: "robot-m1".into(),
+        lifecycle: RepairLifecycleMode::TaskRelease,
+        tasks: vec![task],
+    };
+    let options = EngineOptions {
+        services: vec![],
+        horizon_s: 3600.0,
+        failures: vec![],
+        resupplies: vec![],
+        resources: vec!["robot-m1".into()],
+        alternative_pool: vec![],
+        battery: None,
+        load_kw: 0.0,
+    };
+    let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
+    assert!(matches!(native.outcome.termination, EngineTermination::CompletedHorizon));
+    let scenario = serde_json::json!({
+        "initial_inventory": {},
+        "assets": [
+            {"id": "bootstrap", "kind": "press", "status": "failed", "provides": ["stamp"]},
+            {"id": "robot-m1", "kind": "robot", "status": "available", "provides": []}
+        ],
+        "processes": {
+            "repair-press": {
+                "inputs": [],
+                "outputs": [{"resource": "marker", "amount": 1}],
+                "occupies": ["robot-m1"],
+                "repairs": [{"kind": "press"}]
+            }
+        },
+        "tasks": [{"process": "repair-press", "duration_s": 10}]
+    });
+    let path = std::env::temp_dir().join(format!("iccr2-repair-snapshot-{}.json", std::process::id()));
+    std::fs::write(&path, serde_json::to_vec(&scenario).unwrap()).unwrap();
+    let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../audit/iccr2/reference_executor.py");
+    let output = std::process::Command::new("python3").arg(script).arg(&path).output().expect("python3");
+    let _ = std::fs::remove_file(&path);
+    let reference_value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("reference json");
+    assert!(reference_value["error"].is_null(), "{reference_value}");
+    let reference = NativeSnapshot::from_reference(&reference_value).expect("reference snapshot");
+    let mut actual = reference.clone();
+    actual.firings = native
+        .outcome
+        .trace
+        .iter()
+        .find(|entry| entry.kind.starts_with("repair_completed"))
+        .map(|entry| entry.plans.clone())
+        .unwrap_or_default();
+    let (assets, capabilities) = poie_iccr::verification::canonical_asset_snapshot(&native, &model);
+    actual.assets = assets;
+    actual.capabilities = capabilities;
+    actual.repaired = poie_iccr::verification::canonical_repaired_records(&native);
+    assert_eq!(actual.repaired.len(), 1);
+    assert_eq!(actual.repaired[0].id, "bootstrap");
+    assert!(actual.assets.iter().any(|asset| asset.id == "bootstrap" && asset.status == "available"));
+    assert!(actual.capabilities.get("stamp").is_some_and(|providers| providers.contains(&"bootstrap".to_string())));
+    assert!(compare_snapshots(&actual, &reference).is_empty(), "{:?}", compare_snapshots(&actual, &reference));
+
+    let mut repaired_mutant = reference_value.clone();
+    repaired_mutant["repaired"][0]["kind"] = serde_json::json!("wrong-kind");
+    let mismatches = compare_snapshots(&actual, &NativeSnapshot::from_reference(&repaired_mutant).unwrap());
+    assert!(mismatches.iter().any(|mismatch| mismatch.field == "repaired[0].kind"), "{mismatches:?}");
+}
+
+#[test]
+fn capability_delta_counts_net_added_providers() {
+    let before = NativeSnapshot::from_reference(&serde_json::json!({
+        "created": [], "firings": [], "inventory": {}, "energy_j": 0.0, "occupancy": [],
+        "capabilities": {"stamp": ["bootstrap"], "cut": ["robot-m1"]}
+    }))
+    .expect("before");
+    let after = NativeSnapshot::from_reference(&serde_json::json!({
+        "created": [], "firings": [], "inventory": {}, "energy_j": 0.0, "occupancy": [],
+        "capabilities": {"stamp": ["bootstrap", "created-make-press"], "cut": ["robot-m1"], "weld": ["created-welder"]}
+    }))
+    .expect("after");
+    let delta = poie_iccr::verification::capability_delta(&before, &after);
+    assert_eq!(delta.get("stamp").copied(), Some(1));
+    assert_eq!(delta.get("cut").copied(), Some(0));
+    assert_eq!(delta.get("weld").copied(), Some(1));
+}
