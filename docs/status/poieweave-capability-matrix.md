@@ -173,6 +173,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II scrap-vs-failure lifecycle export via model | VERIFIED (SCOPED) | `audit/iccr2/phase101` |
 | ICCR-II two-market coupled equilibrium | VERIFIED (SCOPED TOY MODEL) | `audit/iccr2/phase102` |
 | ICCR-II capacity- and energy-coupled exact planning | VERIFIED (SCOPED SMALL) | `audit/iccr2/phase103` |
+| ICCR-II authenticated quorum certificates and equivocation detection | VERIFIED (SCOPED MODEL) | `audit/iccr2/phase104` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

@@ -161,6 +161,7 @@
     "random_graph_mutant_campaign",
     "random_graph_semantic_verification",
     "random_production_graphs",
+    "real_multi_host_consensus_liveness_and_byzantine_network",
     "reliability_probability_estimates",
     "repairable_free_disturbance_robustness",
     "scheduler_visibility_of_new_assets",
@@ -186,7 +187,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 103,
+  "phase_count": 104,
   "phases_recorded": [
     1,
     2,
@@ -290,14 +291,15 @@
     100,
     101,
     102,
-    103
+    103,
+    104
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 955,
-    "poie_iccr": 227,
+    "library_total": 959,
+    "poie_iccr": 231,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 971
+    "total_with_other_packages": 975
   }
 }

@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase104-claims/1",
+  "claims": [
+    {"id": "authenticated_quorum_certificate_model", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "equivocation_detection_and_3f_plus_1_intersection", "status": "VERIFIED (SCOPED)"},
+    {"id": "real_multi_host_consensus_liveness_and_byzantine_network", "status": "NOT ESTABLISHED"}
+  ]
+}
