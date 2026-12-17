@@ -1,8 +1,8 @@
 {
   "baseline": "a80d24b0",
   "canonical_baseline_version": 40,
-  "certificate_chain": "v1-v55 frozen; v41-v56 issued",
-  "certificate_head": "v56",
+  "certificate_chain": "v1-v56 frozen; v41-v57 issued",
+  "certificate_head": "v57",
   "external_blocks": [
     "physical calibration",
     "real industrial operation",
@@ -130,6 +130,7 @@
     "multi_host_consensus",
     "multi_market_general_equilibrium",
     "multi_process_crash_recovery",
+    "multi_run_lifecycle_merging",
     "multiprocess_concurrent_crash_recovery",
     "multiprocess_crash_recovery",
     "mutation_adequacy_threshold",
@@ -190,7 +191,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 107,
+  "phase_count": 108,
   "phases_recorded": [
     1,
     2,
@@ -298,7 +299,8 @@
     104,
     105,
     106,
-    107
+    107,
+    108
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {

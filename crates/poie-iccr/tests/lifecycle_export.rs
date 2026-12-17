@@ -372,6 +372,10 @@ fn scrap_process_is_exported_as_failed_then_scrapped() {
     };
     let native = run_engine_with_repair_group_native(&model, &options, &group).expect("run");
     assert!(matches!(native.outcome.termination, EngineTermination::CompletedHorizon));
+    // Outcome-only export (no model scrap metadata) must distinguish scrap.
+    let outcome_only = poie_iccr::lifecycle_export::lifecycle_events_from_native(&native);
+    let outcome_kinds: Vec<String> = outcome_only.iter().map(|event| format!("{:?}", event.kind)).collect();
+    assert!(outcome_kinds.iter().any(|kind| kind == "Scrapped"), "{outcome_kinds:?}");
     let events = poie_iccr::lifecycle_export::lifecycle_events_with_scraps(&native, &model);
     let kinds: Vec<String> = events.iter().map(|event| format!("{:?}", event.kind)).collect();
     assert!(kinds.iter().any(|kind| kind == "Failed"), "{kinds:?}");

@@ -92,6 +92,17 @@ pub fn lifecycle_events_from_native(native: &NativeEngineOutcome) -> Vec<Lifecyc
                     state.insert(asset.id.clone(), "failed");
                     failed_at.entry(asset.id.clone()).or_default().push(asset.at_s);
                 }
+                let observed_scrap = native.scrapped_assets.iter().any(|scrapped| {
+                    scrapped.id == asset.id && scrapped.kind == asset.kind && (scrapped.at_s - asset.at_s).abs() <= 1e-9
+                });
+                if observed_scrap {
+                    events.push(LifecycleEvent {
+                        at_s: asset.at_s,
+                        asset: asset.id.clone(),
+                        kind: LifecycleEventKind::Scrapped,
+                    });
+                    state.insert(asset.id.clone(), "scrapped");
+                }
             }
             AssetStatus::Available => {
                 if state.get(&asset.id).copied() == Some("failed") {
@@ -118,36 +129,9 @@ pub fn lifecycle_events_from_native(native: &NativeEngineOutcome) -> Vec<Lifecyc
     events
 }
 
-/// Extends the outcome export with model scrap specifications: a failed
-/// lifecycle observation produced by a scrap process (process/kind match) is
-/// emitted as Failed followed by Scrapped at the same timestamp. Without the
-/// model, scrap and failure cannot be distinguished from outcomes alone.
-pub fn lifecycle_events_with_scraps(native: &NativeEngineOutcome, model: &Model) -> Vec<LifecycleEvent> {
-    let base = lifecycle_events_from_native(native);
-    let mut events = Vec::with_capacity(base.len() + 2);
-    for event in base {
-        let is_scrap_trigger = match &event.kind {
-            LifecycleEventKind::Failed => {
-                // Find the lifecycle record carrying the process that produced
-                // this failure and check whether that process scraps the kind.
-                native.lifecycle_assets.iter().any(|asset| {
-                    asset.id == event.asset
-                        && (asset.at_s - event.at_s).abs() <= 1e-9
-                        && asset.status == AssetStatus::Failed
-                        && model
-                            .process_scraps
-                            .get(&asset.process)
-                            .is_some_and(|specs| specs.iter().any(|spec| spec.kind == asset.kind))
-                })
-            }
-            _ => false,
-        };
-        let asset = event.asset.clone();
-        let at_s = event.at_s;
-        events.push(event);
-        if is_scrap_trigger {
-            events.push(LifecycleEvent { at_s, asset, kind: LifecycleEventKind::Scrapped });
-        }
-    }
-    events
+/// Compatibility wrapper: the native outcome now carries `scrapped_assets`, so
+/// the outcome-only export can distinguish scrap from failure without model
+/// metadata. The model argument is kept for existing callers.
+pub fn lifecycle_events_with_scraps(native: &NativeEngineOutcome, _model: &Model) -> Vec<LifecycleEvent> {
+    lifecycle_events_from_native(native)
 }
