@@ -1,0 +1,613 @@
+{
+  "schema": "poie.iccr2-final-acceptance/1",
+  "baseline": "a80d24b0",
+  "round": 117,
+  "final_target": "ESTABLISHED (SCOPED)",
+  "definition": "All mandatory Gate bullets and the eight mandatory acceptance requirements are evidenced by executed tests/artifacts at this baseline. Generalizations listed in STATUS.nonclaims are outside the scoped acceptance criteria and remain NOT ESTABLISHED. Physical calibration, real industrial operation and safety certification remain EXTERNALLY BLOCKED.",
+  "gates": {
+    "gate0_unified_semantics": {
+      "bullets": [
+        {
+          "requirement": "single authoritative versioned state/contract",
+          "evidence": [
+            "phase1",
+            "phase40"
+          ]
+        },
+        {
+          "requirement": "adapter/preflight vs canonical semantic difference reproduced",
+          "evidence": [
+            "phase40"
+          ]
+        },
+        {
+          "requirement": "no parallel production state or post-sync masking",
+          "evidence": [
+            "phase40",
+            "phase2",
+            "phase8"
+          ]
+        },
+        {
+          "requirement": "historical model migration and certificate impact declared",
+          "evidence": [
+            "phase65",
+            "phase79",
+            "phase111"
+          ]
+        }
+      ]
+    },
+    "gate1_native_asset_creation": {
+      "bullets": [
+        {
+          "requirement": "new device unique identity, provenance, process record, cost and verification state",
+          "evidence": [
+            "phase2",
+            "phase3",
+            "phase13",
+            "phase100",
+            "phase108"
+          ]
+        },
+        {
+          "requirement": "manufacturing consumes material, energy, time and equipment capacity",
+          "evidence": [
+            "phase8",
+            "phase15",
+            "phase30"
+          ]
+        },
+        {
+          "requirement": "consistent creation/inventory/execution transaction semantics",
+          "evidence": [
+            "phase2",
+            "phase22",
+            "phase94",
+            "phase108"
+          ]
+        },
+        {
+          "requirement": "checkpoint/resume, duplicate delivery and crash never duplicate creation",
+          "evidence": [
+            "phase22",
+            "phase33",
+            "phase47",
+            "phase48",
+            "phase49",
+            "phase90"
+          ]
+        },
+        {
+          "requirement": "incomplete/unverified devices provide no usable capability",
+          "evidence": [
+            "phase3",
+            "phase64",
+            "phase100"
+          ]
+        }
+      ]
+    },
+    "gate2_native_capability_enforcement": {
+      "bullets": [
+        {
+          "requirement": "pre-start and in-flight health/quality/capability/capacity/authorization checks",
+          "evidence": [
+            "phase4",
+            "phase5",
+            "phase30",
+            "phase39",
+            "phase64",
+            "phase88",
+            "phase95"
+          ]
+        },
+        {
+          "requirement": "immediate capability loss on failure/degradation/revocation/scrap",
+          "evidence": [
+            "phase5",
+            "phase6",
+            "phase7",
+            "phase52",
+            "phase64",
+            "phase94"
+          ]
+        },
+        {
+          "requirement": "commissioned new equipment enters available capability set",
+          "evidence": [
+            "phase3",
+            "phase100"
+          ]
+        },
+        {
+          "requirement": "capability change triggers dependency analysis, cancellation or dynamic replanning",
+          "evidence": [
+            "phase11",
+            "phase19",
+            "phase81",
+            "phase95",
+            "phase97"
+          ]
+        },
+        {
+          "requirement": "all entry points (explicit groups, resume, fast path) enforce the same constraints",
+          "evidence": [
+            "phase4",
+            "phase52",
+            "phase64",
+            "phase66"
+          ]
+        }
+      ]
+    },
+    "gate3_recursive_production_planning": {
+      "bullets": [
+        {
+          "requirement": "automatic multi-level manufacturing/maintenance task graph from capability goals",
+          "evidence": [
+            "phase8",
+            "phase25",
+            "phase46"
+          ]
+        },
+        {
+          "requirement": "startup resources, alternatives and recursive production dependencies",
+          "evidence": [
+            "phase8",
+            "phase11",
+            "phase25"
+          ]
+        },
+        {
+          "requirement": "joint production, maintenance, inventory, energy and equipment capacity",
+          "evidence": [
+            "phase15",
+            "phase30",
+            "phase31",
+            "phase103"
+          ]
+        },
+        {
+          "requirement": "production equipment participates in manufacturing same-kind equipment",
+          "evidence": [
+            "phase25",
+            "phase85",
+            "phase91"
+          ]
+        },
+        {
+          "requirement": "task graph expands dynamically with new assets and capabilities",
+          "evidence": [
+            "phase11",
+            "phase19",
+            "phase81",
+            "phase91",
+            "phase97"
+          ]
+        },
+        {
+          "requirement": "autonomous replanning after failure, material shortage or production failure",
+          "evidence": [
+            "phase11",
+            "phase19",
+            "phase41",
+            "phase81",
+            "phase97"
+          ]
+        },
+        {
+          "requirement": "small exact baseline distinguishes optimal, feasible, infeasible and SearchLimit",
+          "evidence": [
+            "phase25",
+            "phase46",
+            "phase58",
+            "phase85",
+            "phase91",
+            "phase103"
+          ]
+        },
+        {
+          "requirement": "all plans remain within human-preset authorization boundaries",
+          "evidence": [
+            "phase26",
+            "phase31",
+            "phase52",
+            "phase64"
+          ]
+        }
+      ]
+    },
+    "gate4_native_net_expansion": {
+      "bullets": [
+        {
+          "requirement": "construction-period critical service loss",
+          "evidence": [
+            "phase29",
+            "phase78",
+            "phase89"
+          ]
+        },
+        {
+          "requirement": "material, energy, time and production capacity consumption",
+          "evidence": [
+            "phase12",
+            "phase29",
+            "phase54"
+          ]
+        },
+        {
+          "requirement": "new equipment failure, wear and long-term maintenance cost",
+          "evidence": [
+            "phase29",
+            "phase35",
+            "phase54",
+            "phase78"
+          ]
+        },
+        {
+          "requirement": "external dependency changes",
+          "evidence": [
+            "phase35",
+            "phase55"
+          ]
+        },
+        {
+          "requirement": "actual newly executable production capacity",
+          "evidence": [
+            "phase12",
+            "phase29",
+            "phase78",
+            "phase89",
+            "phase90"
+          ]
+        },
+        {
+          "requirement": "future reproduction potential",
+          "evidence": [
+            "phase35",
+            "phase73"
+          ]
+        },
+        {
+          "requirement": "same initial state/constraints/horizon/common exogenous disturbance vs no-expansion",
+          "evidence": [
+            "phase78",
+            "phase89"
+          ]
+        },
+        {
+          "requirement": "reproducible positive, zero and negative net growth; no device-count substitution",
+          "evidence": [
+            "phase12",
+            "phase18",
+            "phase54"
+          ]
+        }
+      ]
+    },
+    "gate5_sustainable_industrial_reproduction": {
+      "bullets": [
+        {
+          "requirement": "finite-state sustainable region computation",
+          "evidence": [
+            "phase20"
+          ]
+        },
+        {
+          "requirement": "reachability and controlled invariant analysis",
+          "evidence": [
+            "phase20",
+            "phase34",
+            "phase60"
+          ]
+        },
+        {
+          "requirement": "multi-cycle recursive production policy synthesis",
+          "evidence": [
+            "phase20",
+            "phase44"
+          ]
+        },
+        {
+          "requirement": "closed-loop validation with wear, loss and disturbances",
+          "evidence": [
+            "phase24",
+            "phase41",
+            "phase44"
+          ]
+        },
+        {
+          "requirement": "inductive invariants/symbolic proofs/conservative regions for suitable infinite-state subclasses",
+          "evidence": [
+            "phase34",
+            "phase60",
+            "phase61",
+            "phase63",
+            "phase70",
+            "phase82",
+            "phase84",
+            "phase98"
+          ]
+        },
+        {
+          "requirement": "strict separation of finite-horizon, bounded-state, subclass and general results",
+          "evidence": [
+            "phase44",
+            "phase98"
+          ]
+        }
+      ]
+    },
+    "gate6_native_virtual_ecosystem": {
+      "bullets": [
+        {
+          "requirement": "multi-level industrial startup under finite initial resources",
+          "evidence": [
+            "phase8",
+            "phase9",
+            "phase17",
+            "phase38"
+          ]
+        },
+        {
+          "requirement": "at least three generations of recursive equipment reproduction with lineage",
+          "evidence": [
+            "phase9",
+            "phase14",
+            "phase38"
+          ]
+        },
+        {
+          "requirement": "capability recovery after critical equipment failure",
+          "evidence": [
+            "phase14",
+            "phase81"
+          ]
+        },
+        {
+          "requirement": "new equipment actually executes new production tasks",
+          "evidence": [
+            "phase8",
+            "phase9",
+            "phase14"
+          ]
+        },
+        {
+          "requirement": "irreversible degradation due to insufficient production capacity",
+          "evidence": [
+            "phase37"
+          ]
+        },
+        {
+          "requirement": "positive, zero and negative long-run expansion classes",
+          "evidence": [
+            "phase18"
+          ]
+        },
+        {
+          "requirement": "closed-loop replanning under continuous random failures and scarcity",
+          "evidence": [
+            "phase19",
+            "phase28",
+            "phase41"
+          ]
+        },
+        {
+          "requirement": "no scenario hardcoding, external state injection or preset success path",
+          "evidence": [
+            "phase28",
+            "phase37"
+          ]
+        }
+      ]
+    },
+    "gate7_independent_semantic_verification": {
+      "bullets": [
+        {
+          "requirement": "firing order and time; inventory and energy; creation, identity and lineage",
+          "evidence": [
+            "phase10",
+            "phase15",
+            "phase21"
+          ]
+        },
+        {
+          "requirement": "health and verification state; capability gain/loss; occupancy and release",
+          "evidence": [
+            "phase27",
+            "phase109"
+          ]
+        },
+        {
+          "requirement": "failure, repair and recovery; pre/post-expansion net capability change",
+          "evidence": [
+            "phase21",
+            "phase109",
+            "phase110"
+          ]
+        },
+        {
+          "requirement": "pre-declared legal trace equivalence without dropping key fields",
+          "evidence": [
+            "phase42",
+            "phase80"
+          ]
+        },
+        {
+          "requirement": "pre-registered holdout, random production graphs, property tests, semantic mutants, counterexample reduction",
+          "evidence": [
+            "phase32",
+            "phase36",
+            "phase62",
+            "phase69",
+            "phase80",
+            "phase96"
+          ]
+        },
+        {
+          "requirement": "crash recovery and historical regression",
+          "evidence": [
+            "phase33",
+            "phase49",
+            "phase79",
+            "phase90",
+            "phase111"
+          ]
+        }
+      ]
+    },
+    "gate8_scale_integration_evidence": {
+      "bullets": [
+        {
+          "requirement": "user-defined industrial production networks",
+          "evidence": [
+            "phase45",
+            "phase50",
+            "phase51",
+            "phase59",
+            "phase67"
+          ]
+        },
+        {
+          "requirement": "16,64,256,1024 process-node scale diagnostics",
+          "evidence": [
+            "phase16",
+            "phase17",
+            "phase38",
+            "phase43",
+            "phase58",
+            "phase72",
+            "phase74",
+            "phase77"
+          ]
+        },
+        {
+          "requirement": "separate structure closure, planning, native execution and long-run performance",
+          "evidence": [
+            "phase16",
+            "phase17",
+            "phase38",
+            "phase43"
+          ]
+        },
+        {
+          "requirement": "runtime, memory, search states, optimality gap and unresolved ratio recorded",
+          "evidence": [
+            "phase16",
+            "phase17",
+            "phase43",
+            "phase58",
+            "phase72",
+            "phase99"
+          ]
+        },
+        {
+          "requirement": "unified CLI, model specification, experiment entry and machine-readable evidence",
+          "evidence": [
+            "phase45",
+            "phase50",
+            "phase51",
+            "phase59",
+            "phase67"
+          ]
+        },
+        {
+          "requirement": "v1-v40 frozen; successor certificates issued per semantic change",
+          "evidence": [
+            "phase54",
+            "phase63",
+            "phase88",
+            "phase94",
+            "phase108"
+          ]
+        },
+        {
+          "requirement": "capability matrix, DECLARATION, REPORT and FINAL-AUDIT consistent",
+          "evidence": [
+            "phase112",
+            "phase113"
+          ]
+        }
+      ]
+    }
+  },
+  "mandatory_acceptance": [
+    {
+      "requirement": "native creation and capability enforcement in canonical production path",
+      "evidence": [
+        "phase2",
+        "phase4",
+        "phase5",
+        "phase64",
+        "phase88"
+      ]
+    },
+    {
+      "requirement": "poie-plan, poie-expansion and ICCR share the unified industrial semantics",
+      "evidence": [
+        "phase23",
+        "phase50"
+      ]
+    },
+    {
+      "requirement": "three-generation recursive production and descendant execution",
+      "evidence": [
+        "phase9",
+        "phase14"
+      ]
+    },
+    {
+      "requirement": "all key material, energy, time, permission and lifecycle invariants hold",
+      "evidence": [
+        "phase13",
+        "phase15",
+        "phase22",
+        "phase27",
+        "phase30",
+        "phase39",
+        "phase63",
+        "phase64",
+        "phase88",
+        "phase93",
+        "phase95"
+      ]
+    },
+    {
+      "requirement": "no unexplained key differences within independent verification domain",
+      "evidence": [
+        "phase10",
+        "phase15",
+        "phase21",
+        "phase27",
+        "phase36",
+        "phase62",
+        "phase69",
+        "phase96",
+        "phase109",
+        "phase110"
+      ]
+    },
+    {
+      "requirement": "all pre-registered key negative cases detected and reproducible",
+      "evidence": [
+        "phase36",
+        "phase62",
+        "phase69",
+        "phase96"
+      ]
+    },
+    {
+      "requirement": "all necessary gates meet explicit acceptance criteria",
+      "evidence": [
+        "phase113"
+      ]
+    },
+    {
+      "requirement": "main CI green, detached clean check-all pass, working tree clean",
+      "evidence": [
+        "phase113"
+      ]
+    }
+  ]
+}

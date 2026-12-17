@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase113-claims/1",
+  "claims": [
+    {"id": "mandatory_gate_bullets_acceptance_matrix", "status": "VERIFIED (SCOPED ACCEPTANCE MATRIX)"},
+    {"id": "final_target_established_scoped", "status": "VERIFIED (SCOPED, PENDING FINAL CI/CLEAN GATE)"},
+    {"id": "general_infinite_state_multihost_consensus_production_kms", "status": "NOT ESTABLISHED (OUTSIDE SCOPED GATES)"}
+  ]
+}
