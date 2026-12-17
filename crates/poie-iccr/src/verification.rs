@@ -22,6 +22,15 @@ pub struct OccupancyRecord {
     pub end_s: f64,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AssetRecord {
+    pub id: String,
+    pub kind: String,
+    pub status: String,
+    pub provides: Vec<String>,
+    pub health: u64,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NativeSnapshot {
     pub created: Vec<CreatedRecord>,
@@ -29,6 +38,10 @@ pub struct NativeSnapshot {
     pub inventory: BTreeMap<String, f64>,
     pub energy_j: f64,
     pub occupancy: Vec<OccupancyRecord>,
+    #[serde(default)]
+    pub assets: Vec<AssetRecord>,
+    #[serde(default)]
+    pub capabilities: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -93,8 +106,110 @@ impl NativeSnapshot {
                     .collect()
             })
             .unwrap_or_default();
-        Ok(NativeSnapshot { created, firings, inventory, energy_j, occupancy })
+        let mut assets: Vec<AssetRecord> = value
+            .get("assets")
+            .and_then(Value::as_array)
+            .map(|rows| {
+                rows.iter()
+                    .map(|entry| AssetRecord {
+                        id: entry.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+                        kind: entry.get("kind").and_then(Value::as_str).unwrap_or("").to_string(),
+                        status: entry.get("status").and_then(Value::as_str).unwrap_or("").to_string(),
+                        provides: entry
+                            .get("provides")
+                            .and_then(Value::as_array)
+                            .map(|items| items.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                            .unwrap_or_default(),
+                        health: (entry.get("health").and_then(Value::as_f64).unwrap_or(1.0) * 1_000_000.0) as u64,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        assets.sort_by(|left, right| left.id.cmp(&right.id));
+        let mut capabilities: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        if let Some(map) = value.get("capabilities").and_then(Value::as_object) {
+            for (capability, providers) in map {
+                let mut providers: Vec<String> = providers
+                    .as_array()
+                    .map(|items| items.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                    .unwrap_or_default();
+                providers.sort();
+                capabilities.insert(capability.clone(), providers);
+            }
+        }
+        Ok(NativeSnapshot { created, firings, inventory, energy_j, occupancy, assets, capabilities })
     }
+}
+
+/// Builds the canonical final asset and capability view from a native outcome
+/// plus its model. Health is stored in micro-units to keep ordering exact.
+pub fn canonical_asset_snapshot(
+    native: &poie_viability::engine::NativeEngineOutcome,
+    model: &poie_ontology::model::Model,
+) -> (Vec<AssetRecord>, BTreeMap<String, Vec<String>>) {
+    let mut states: BTreeMap<String, (String, String, Vec<String>, f64)> = BTreeMap::new();
+    for (id, asset) in &model.assets {
+        let health = model.asset_health.get(id).map(|entry| entry.health).unwrap_or(1.0);
+        states.insert(
+            id.clone(),
+            (
+                asset.kind.clone(),
+                match asset.status {
+                    poie_ontology::model::AssetStatus::Available => "available".into(),
+                    poie_ontology::model::AssetStatus::Failed => "failed".into(),
+                    poie_ontology::model::AssetStatus::Degraded => "degraded".into(),
+                    poie_ontology::model::AssetStatus::Unknown => "unknown".into(),
+                },
+                asset.provides.clone(),
+                health,
+            ),
+        );
+    }
+    let mut apply = |records: &[poie_viability::engine::CreatedAsset]| {
+        for record in records {
+            let status = match record.status {
+                poie_ontology::model::AssetStatus::Available => "available",
+                poie_ontology::model::AssetStatus::Failed => "failed",
+                poie_ontology::model::AssetStatus::Degraded => "degraded",
+                poie_ontology::model::AssetStatus::Unknown => "unknown",
+            };
+            let entry = states
+                .entry(record.id.clone())
+                .or_insert_with(|| (record.kind.clone(), status.to_string(), record.provides.clone(), 1.0));
+            entry.1 = status.to_string();
+            if !record.provides.is_empty() {
+                entry.2 = record.provides.clone();
+            }
+        }
+    };
+    apply(&native.created_assets);
+    apply(&native.commissioned_assets);
+    apply(&native.lifecycle_assets);
+    apply(&native.scrapped_assets);
+    let mut assets: Vec<AssetRecord> = states
+        .into_iter()
+        .map(|(id, (kind, status, provides, health))| AssetRecord {
+            id,
+            kind,
+            status,
+            provides,
+            health: (health * 1_000_000.0) as u64,
+        })
+        .collect();
+    assets.sort_by(|left, right| left.id.cmp(&right.id));
+    let mut capabilities: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for asset in &assets {
+        if asset.status != "available" {
+            continue;
+        }
+        for capability in &asset.provides {
+            capabilities.entry(capability.clone()).or_default().push(asset.id.clone());
+        }
+    }
+    for providers in capabilities.values_mut() {
+        providers.sort();
+    }
+    (assets, capabilities)
 }
 
 pub fn compare_snapshots(actual: &NativeSnapshot, reference: &NativeSnapshot) -> Vec<Mismatch> {
@@ -173,6 +288,54 @@ pub fn compare_snapshots(actual: &NativeSnapshot, reference: &NativeSnapshot) ->
                 detail: format!("[{},{}] != [{},{}]", left.start_s, left.end_s, right.start_s, right.end_s),
             });
         }
+    }
+    if actual.assets.len() != reference.assets.len() {
+        mismatches.push(Mismatch {
+            field: "assets.len".into(),
+            detail: format!("{} != {}", actual.assets.len(), reference.assets.len()),
+        });
+    }
+    for (index, (left, right)) in actual.assets.iter().zip(&reference.assets).enumerate() {
+        if left.id != right.id {
+            mismatches.push(Mismatch {
+                field: format!("assets[{index}].id"),
+                detail: format!("{} != {}", left.id, right.id),
+            });
+        }
+        if left.kind != right.kind {
+            mismatches.push(Mismatch {
+                field: format!("assets[{index}].kind"),
+                detail: format!("{} != {}", left.kind, right.kind),
+            });
+        }
+        if left.status != right.status {
+            mismatches.push(Mismatch {
+                field: format!("assets[{}].status", left.id),
+                detail: format!("{} != {}", left.status, right.status),
+            });
+        }
+        let mut left_provides = left.provides.clone();
+        left_provides.sort();
+        let mut right_provides = right.provides.clone();
+        right_provides.sort();
+        if left_provides != right_provides {
+            mismatches.push(Mismatch {
+                field: format!("assets[{}].provides", left.id),
+                detail: format!("{left_provides:?} != {right_provides:?}"),
+            });
+        }
+        if left.health != right.health {
+            mismatches.push(Mismatch {
+                field: format!("assets[{}].health", left.id),
+                detail: format!("{} != {}", left.health as f64 / 1_000_000.0, right.health as f64 / 1_000_000.0),
+            });
+        }
+    }
+    if actual.capabilities != reference.capabilities {
+        mismatches.push(Mismatch {
+            field: "capabilities".into(),
+            detail: format!("{:?} != {:?}", actual.capabilities, reference.capabilities),
+        });
     }
     mismatches
 }
