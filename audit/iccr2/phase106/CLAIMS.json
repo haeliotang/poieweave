@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase106-claims/1",
+  "claims": [
+    {"id": "two_phase_quorum_lock_protocol_safety_model", "status": "VERIFIED (SCOPED MODEL)"},
+    {"id": "higher_ballot_adopts_intersection_accepted_value", "status": "VERIFIED (SCOPED)"},
+    {"id": "networked_multihost_protocol_liveness_and_view_change", "status": "NOT ESTABLISHED"}
+  ]
+}

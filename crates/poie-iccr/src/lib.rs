@@ -44,6 +44,7 @@ pub mod production_plan;
 pub mod properties;
 pub mod quality_audit;
 pub mod quorum_certificate;
+pub mod quorum_protocol;
 pub mod recycling;
 pub mod report;
 pub mod reproduction;
@@ -105,6 +106,7 @@ pub use quorum_certificate::{
     certify_quorum, detect_equivocation, sign_vote, verify_quorum_certificate, verify_vote, QuorumCertificate,
     SignedVote,
 };
+pub use quorum_protocol::{committed_values, run_leader, AcceptedValue, Acceptor, CommitOutcome, PromiseAck};
 pub use recycling::{AssetMaterial, ScrapRecovery};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
 pub use sampling_gap::{WearSemantics, WearStep};
