@@ -6,7 +6,7 @@
 //! outcome structures and is intentionally not synthesized here.
 
 use crate::lifecycle_audit::{LifecycleEvent, LifecycleEventKind};
-use poie_ontology::model::AssetStatus;
+use poie_ontology::model::{AssetStatus, Model};
 use poie_viability::engine::NativeEngineOutcome;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -115,5 +115,39 @@ pub fn lifecycle_events_from_native(native: &NativeEngineOutcome) -> Vec<Lifecyc
     }
     // Stable chronological order; equal timestamps keep emission order.
     events.sort_by(|left, right| left.at_s.total_cmp(&right.at_s));
+    events
+}
+
+/// Extends the outcome export with model scrap specifications: a failed
+/// lifecycle observation produced by a scrap process (process/kind match) is
+/// emitted as Failed followed by Scrapped at the same timestamp. Without the
+/// model, scrap and failure cannot be distinguished from outcomes alone.
+pub fn lifecycle_events_with_scraps(native: &NativeEngineOutcome, model: &Model) -> Vec<LifecycleEvent> {
+    let base = lifecycle_events_from_native(native);
+    let mut events = Vec::with_capacity(base.len() + 2);
+    for event in base {
+        let is_scrap_trigger = match &event.kind {
+            LifecycleEventKind::Failed => {
+                // Find the lifecycle record carrying the process that produced
+                // this failure and check whether that process scraps the kind.
+                native.lifecycle_assets.iter().any(|asset| {
+                    asset.id == event.asset
+                        && (asset.at_s - event.at_s).abs() <= 1e-9
+                        && asset.status == AssetStatus::Failed
+                        && model
+                            .process_scraps
+                            .get(&asset.process)
+                            .is_some_and(|specs| specs.iter().any(|spec| spec.kind == asset.kind))
+                })
+            }
+            _ => false,
+        };
+        let asset = event.asset.clone();
+        let at_s = event.at_s;
+        events.push(event);
+        if is_scrap_trigger {
+            events.push(LifecycleEvent { at_s, asset, kind: LifecycleEventKind::Scrapped });
+        }
+    }
     events
 }

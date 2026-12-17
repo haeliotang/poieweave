@@ -145,6 +145,7 @@
     "occupancy_release_event_cross_check",
     "opportunity_cost_valuation",
     "optimal_joint_plan",
+    "outcome_only_scrap_failure_distinction",
     "parallel_occupancy_cross_check",
     "poie_expansion_unified_integration",
     "process_kill_durable_restart",
@@ -183,7 +184,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 100,
+  "phase_count": 101,
   "phases_recorded": [
     1,
     2,
@@ -284,14 +285,15 @@
     97,
     98,
     99,
-    100
+    100,
+    101
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 946,
-    "poie_iccr": 218,
+    "library_total": 947,
+    "poie_iccr": 219,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 962
+    "total_with_other_packages": 963
   }
 }
