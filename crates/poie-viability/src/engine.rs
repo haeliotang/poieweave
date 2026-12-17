@@ -99,6 +99,7 @@ pub struct NativeEngineOutcome {
     pub created_assets: Vec<CreatedAsset>,
     pub commissioned_assets: Vec<CreatedAsset>,
     pub lifecycle_assets: Vec<CreatedAsset>,
+    pub scrapped_assets: Vec<CreatedAsset>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -1551,6 +1552,7 @@ fn scrap_assets_for_step(
     at_s: f64,
     lifecycle: &mut Vec<CreatedAsset>,
     inventory: &mut BTreeMap<String, f64>,
+    scrapped: &mut Vec<CreatedAsset>,
 ) {
     let Some(specs) = model.process_scraps.get(process_id).cloned() else { return };
     for spec in specs {
@@ -1578,7 +1580,7 @@ fn scrap_assets_for_step(
                     list.retain(|entry| entry != &id);
                 }
             }
-            lifecycle.push(CreatedAsset {
+            let record = CreatedAsset {
                 id,
                 kind: spec.kind.clone(),
                 process: process_id.to_string(),
@@ -1588,7 +1590,9 @@ fn scrap_assets_for_step(
                 status: AssetStatus::Failed,
                 provides: Vec::new(),
                 parents: Vec::new(),
-            });
+            };
+            lifecycle.push(record.clone());
+            scrapped.push(record);
         }
     }
 }
@@ -1605,6 +1609,7 @@ fn apply_all_step_materials(
     lifecycle: &mut Vec<CreatedAsset>,
     health_changes: &mut Vec<(String, f64)>,
     occupancy: &mut Vec<OccupancyEvent>,
+    scrapped: &mut Vec<CreatedAsset>,
 ) -> Result<(), String> {
     let due: Vec<(usize, usize, String)> = repair
         .task_resources
@@ -1652,7 +1657,7 @@ fn apply_all_step_materials(
         create_assets_for_step(model, &process_id, plan_index, step_index, 0.0, &used_providers, created);
         commission_assets_for_step(model, &process_id, 0.0, commissioned);
         repair_assets_for_step(model, &process_id, 0.0, lifecycle);
-        scrap_assets_for_step(model, &process_id, 0.0, lifecycle, inventory);
+        scrap_assets_for_step(model, &process_id, 0.0, lifecycle, inventory, scrapped);
         health_changes.extend(apply_step_wear(model, &process));
         occupancy.push(OccupancyEvent {
             process: process.id.clone(),
@@ -1677,6 +1682,7 @@ fn apply_due_step_materials(
     lifecycle: &mut Vec<CreatedAsset>,
     health_changes: &mut Vec<(String, f64)>,
     occupancy: &mut Vec<OccupancyEvent>,
+    scrapped: &mut Vec<CreatedAsset>,
 ) -> Result<(), String> {
     if !repair.step_material {
         return Ok(());
@@ -1732,7 +1738,7 @@ fn apply_due_step_materials(
         create_assets_for_step(model, &process_id, plan_index, step_index, now_s, &used_providers, created);
         commission_assets_for_step(model, &process_id, now_s, commissioned);
         repair_assets_for_step(model, &process_id, now_s, lifecycle);
-        scrap_assets_for_step(model, &process_id, now_s, lifecycle, inventory);
+        scrap_assets_for_step(model, &process_id, now_s, lifecycle, inventory, scrapped);
         health_changes.extend(apply_step_wear(model, &process));
         occupancy.push(OccupancyEvent {
             process: process.id.clone(),
@@ -1985,6 +1991,7 @@ pub fn run_engine(model: &Model, options: &EngineOptions<'_>) -> Result<EngineOu
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
+        &mut Vec::new(),
     )
 }
 
@@ -2006,6 +2013,7 @@ pub fn run_engine_with_repair_group(
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
+        &mut Vec::new(),
     )
 }
 
@@ -2019,6 +2027,7 @@ pub fn run_engine_with_repair_group_native(
     let mut created_assets = Vec::new();
     let mut commissioned_assets = Vec::new();
     let mut lifecycle_assets = Vec::new();
+    let mut scrapped_assets = Vec::new();
     let outcome = run_engine_inner(
         model,
         options,
@@ -2029,8 +2038,9 @@ pub fn run_engine_with_repair_group_native(
         &mut lifecycle_assets,
         &mut Vec::new(),
         &mut Vec::new(),
+        &mut scrapped_assets,
     )?;
-    Ok(NativeEngineOutcome { outcome, created_assets, commissioned_assets, lifecycle_assets })
+    Ok(NativeEngineOutcome { outcome, created_assets, commissioned_assets, lifecycle_assets, scrapped_assets })
 }
 
 pub fn run_engine_with_repair_group_event_observed(
@@ -2046,6 +2056,7 @@ pub fn run_engine_with_repair_group_event_observed(
         Some(group),
         None,
         &mut created,
+        &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
@@ -2086,6 +2097,7 @@ pub fn run_engine_with_repair_group_to_checkpoint(
         Some(group),
         Some((execution_id, &mut checkpoint)),
         &mut created,
+        &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
@@ -2706,6 +2718,7 @@ fn resume_engine_with_authorization_inner(
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
+        &mut Vec::new(),
     ) {
         return Ok(EngineOutcome {
             energy_ledger: Default::default(),
@@ -3036,6 +3049,7 @@ fn run_engine_inner(
     lifecycle_assets: &mut Vec<CreatedAsset>,
     health_changes: &mut Vec<(String, f64)>,
     occupancy: &mut Vec<OccupancyEvent>,
+    scrapped_assets: &mut Vec<CreatedAsset>,
 ) -> Result<EngineOutcome, EngineError> {
     let mut services: Vec<&Service> = Vec::new();
     for service_id in &options.services {
@@ -3323,6 +3337,7 @@ fn run_engine_inner(
                 lifecycle_assets,
                 health_changes,
                 occupancy,
+                scrapped_assets,
             ) {
                 return Ok(EngineOutcome {
                     energy_ledger: Default::default(),

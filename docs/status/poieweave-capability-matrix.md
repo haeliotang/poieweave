@@ -177,10 +177,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II localhost TCP quorum exchange | VERIFIED (SCOPED LOCALHOST) | `audit/iccr2/phase105` |
 | ICCR-II two-phase quorum lock protocol safety | VERIFIED (SCOPED MODEL) | `audit/iccr2/phase106` |
 | ICCR-II two-phase quorum protocol over TCP | VERIFIED (SCOPED LOCALHOST) | `audit/iccr2/phase107` |
+| ICCR-II outcome-only scrap distinction (v57) | VERIFIED (SCOPED) | `audit/iccr2/phase108` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v56 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v56.json` |
+| v1–v57 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v57.json` |
 
 ## Explicitly not established
 

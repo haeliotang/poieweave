@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase108-claims/1",
+  "claims": [
+    {"id": "native_outcome_scrapped_assets_transaction", "status": "VERIFIED (SCOPED)"},
+    {"id": "outcome_only_scrap_vs_failure_lifecycle_distinction", "status": "VERIFIED (SCOPED)"},
+    {"id": "multi_run_lifecycle_merging", "status": "NOT ESTABLISHED"}
+  ]
+}
