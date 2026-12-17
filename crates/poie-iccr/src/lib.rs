@@ -11,6 +11,7 @@
 pub mod approximation;
 pub mod bench;
 pub mod bootstrap;
+pub mod capacity_exact;
 pub mod checkpoint_compat;
 pub mod closure;
 pub mod critical;
@@ -57,6 +58,7 @@ pub use bench::{chain_graph, measure_plan_scale, measure_scale, sweep, PlanScale
 pub use bootstrap::{
     minimal_bootstraps, BootstrapCandidate, BootstrapError, BootstrapItem, BootstrapSolution, SearchReport,
 };
+pub use capacity_exact::{solve_capacity_exact, CapacityOutcome, CapacityProblem, CapacityRecipe};
 pub use checkpoint_compat::{migrate_checkpoint_envelope, CURRENT_CHECKPOINT_SCHEMA, LEGACY_CHECKPOINT_SCHEMA};
 pub use closure::{closure, executable_closure, external_dependencies, ClosureReport, ExecutableReport};
 pub use critical::{single_point_failures, CutAnalysis};

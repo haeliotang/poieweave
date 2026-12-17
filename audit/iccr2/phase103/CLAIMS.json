@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase103-claims/1",
+  "claims": [
+    {"id": "capacity_energy_coupled_exact_planning_baseline", "status": "VERIFIED (SCOPED SMALL)"},
+    {"id": "optimal_infeasible_searchlimit_three_way_distinction", "status": "VERIFIED (SCOPED)"},
+    {"id": "large_capacity_coupled_parallel_scheduling", "status": "NOT ESTABLISHED"}
+  ]
+}
