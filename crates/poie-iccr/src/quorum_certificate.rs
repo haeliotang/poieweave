@@ -6,9 +6,10 @@
 //! This is a cryptographic safety model, not a networked consensus protocol.
 
 use poie_ontology::identity::hmac_sha256;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SignedVote {
     pub validator: String,
     pub height: u64,
@@ -16,7 +17,7 @@ pub struct SignedVote {
     pub mac: [u8; 32],
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QuorumCertificate {
     pub height: u64,
     pub value: String,
