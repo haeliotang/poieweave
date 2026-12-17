@@ -35,6 +35,7 @@ pub mod matrix_invariant;
 pub mod midrun_events;
 pub mod model;
 pub mod model_graph;
+pub mod multi_market;
 pub mod mutation;
 pub mod one_counter;
 pub mod price_feedback;
@@ -94,6 +95,7 @@ pub use matrix_invariant::{
 pub use midrun_events::{audit_midrun, MidrunEvent, MidrunKind, MidrunReport, TaskWindow};
 pub use model::{AssetOutput, EquipmentInstance, EquipmentType, Hypergraph, Quantity, Recipe, ValidationError};
 pub use model_graph::{available_equipment_kinds, graph_from_model};
+pub use multi_market::{TwoMarketParams, TwoMarketTrajectory};
 pub use one_counter::{BadState, Guard, OneCounterSystem, SafetyResult, Transition};
 pub use quality_audit::{audit_quality_samples, QualityAudit, QualitySample};
 pub use recycling::{AssetMaterial, ScrapRecovery};

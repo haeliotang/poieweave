@@ -134,6 +134,7 @@
     "mutation_adequacy_threshold",
     "mutation_adequacy_threshold",
     "mutation_score_broader_suite",
+    "n_market_general_equilibrium_and_strategic_agents",
     "native_asset_creation",
     "native_capability_enforcement",
     "native_capability_enforcement",
@@ -184,7 +185,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 101,
+  "phase_count": 102,
   "phases_recorded": [
     1,
     2,
@@ -286,14 +287,15 @@
     98,
     99,
     100,
-    101
+    101,
+    102
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 947,
-    "poie_iccr": 219,
+    "library_total": 951,
+    "poie_iccr": 223,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 963
+    "total_with_other_packages": 967
   }
 }

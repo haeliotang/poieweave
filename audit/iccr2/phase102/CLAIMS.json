@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase102-claims/1",
+  "claims": [
+    {"id": "two_market_coupled_equilibrium", "status": "VERIFIED (SCOPED TOY MODEL)"},
+    {"id": "cross_price_spillover_equilibrium", "status": "VERIFIED (SCOPED)"},
+    {"id": "n_market_general_equilibrium_and_strategic_agents", "status": "NOT ESTABLISHED"}
+  ]
+}
