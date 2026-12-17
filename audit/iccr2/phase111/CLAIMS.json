@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase111-claims/1",
+  "claims": [
+    {"id": "historical_scenario_corpus_legacy_load", "status": "VERIFIED (10 MODELS)"},
+    {"id": "native_flag_only_preserves_historical_outcome", "status": "VERIFIED (SCOPED CORPUS)"},
+    {"id": "multi_version_historical_engine_binary_differential", "status": "NOT ESTABLISHED"}
+  ]
+}

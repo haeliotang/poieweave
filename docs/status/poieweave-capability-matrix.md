@@ -180,6 +180,7 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II outcome-only scrap distinction (v57) | VERIFIED (SCOPED) | `audit/iccr2/phase108` |
 | ICCR-II asset status/health/capability snapshot comparison | VERIFIED (SCOPED) | `audit/iccr2/phase109` |
 | ICCR-II repair snapshot and capability net delta | VERIFIED (SCOPED) | `audit/iccr2/phase110` |
+| ICCR-II historical scenario corpus differential | VERIFIED (10 MODELS) | `audit/iccr2/phase111` |
 | ICCR-II native lifecycle/capability enforcement | NOT ESTABLISHED | pending |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |

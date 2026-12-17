@@ -132,6 +132,7 @@
     "multi_market_general_equilibrium",
     "multi_process_crash_recovery",
     "multi_run_lifecycle_merging",
+    "multi_version_historical_engine_binary_differential",
     "multiprocess_concurrent_crash_recovery",
     "multiprocess_crash_recovery",
     "mutation_adequacy_threshold",
@@ -193,7 +194,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 110,
+  "phase_count": 111,
   "phases_recorded": [
     1,
     2,
@@ -304,14 +305,15 @@
     107,
     108,
     109,
-    110
+    110,
+    111
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {
-    "library_total": 971,
-    "poie_iccr": 243,
+    "library_total": 972,
+    "poie_iccr": 244,
     "poie_ontology": 103,
     "poie_viability": 364,
-    "total_with_other_packages": 987
+    "total_with_other_packages": 988
   }
 }
