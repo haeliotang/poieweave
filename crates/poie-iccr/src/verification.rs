@@ -32,6 +32,13 @@ pub struct AssetRecord {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RepairRecord {
+    pub id: String,
+    pub kind: String,
+    pub at_s: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NativeSnapshot {
     pub created: Vec<CreatedRecord>,
     pub firings: Vec<String>,
@@ -42,6 +49,8 @@ pub struct NativeSnapshot {
     pub assets: Vec<AssetRecord>,
     #[serde(default)]
     pub capabilities: BTreeMap<String, Vec<String>>,
+    #[serde(default)]
+    pub repaired: Vec<RepairRecord>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -137,7 +146,20 @@ impl NativeSnapshot {
                 capabilities.insert(capability.clone(), providers);
             }
         }
-        Ok(NativeSnapshot { created, firings, inventory, energy_j, occupancy, assets, capabilities })
+        let repaired: Vec<RepairRecord> = value
+            .get("repaired")
+            .and_then(Value::as_array)
+            .map(|rows| {
+                rows.iter()
+                    .map(|entry| RepairRecord {
+                        id: entry.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
+                        kind: entry.get("kind").and_then(Value::as_str).unwrap_or("").to_string(),
+                        at_s: entry.get("at_s").and_then(Value::as_f64).unwrap_or(0.0),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        Ok(NativeSnapshot { created, firings, inventory, energy_j, occupancy, assets, capabilities, repaired })
     }
 }
 
@@ -210,6 +232,41 @@ pub fn canonical_asset_snapshot(
         providers.sort();
     }
     (assets, capabilities)
+}
+
+/// Lifespan observations that represent repairs: lifecycle records that became
+/// Available and were neither freshly created, commissioned nor scrapped.
+pub fn canonical_repaired_records(native: &poie_viability::engine::NativeEngineOutcome) -> Vec<RepairRecord> {
+    let excluded: std::collections::BTreeSet<String> = native
+        .created_assets
+        .iter()
+        .chain(&native.commissioned_assets)
+        .chain(&native.scrapped_assets)
+        .map(|record| record.id.clone())
+        .collect();
+    native
+        .lifecycle_assets
+        .iter()
+        .filter(|record| {
+            record.status == poie_ontology::model::AssetStatus::Available && !excluded.contains(&record.id)
+        })
+        .map(|record| RepairRecord { id: record.id.clone(), kind: record.kind.clone(), at_s: record.at_s })
+        .collect()
+}
+
+/// Net capability change between two snapshots: provider count delta per
+/// capability (positive = added executable capability providers).
+pub fn capability_delta(before: &NativeSnapshot, after: &NativeSnapshot) -> BTreeMap<String, i64> {
+    let mut capabilities: std::collections::BTreeSet<String> = before.capabilities.keys().cloned().collect();
+    capabilities.extend(after.capabilities.keys().cloned());
+    capabilities
+        .into_iter()
+        .map(|capability| {
+            let left = before.capabilities.get(&capability).map(Vec::len).unwrap_or(0) as i64;
+            let right = after.capabilities.get(&capability).map(Vec::len).unwrap_or(0) as i64;
+            (capability, right - left)
+        })
+        .collect()
 }
 
 pub fn compare_snapshots(actual: &NativeSnapshot, reference: &NativeSnapshot) -> Vec<Mismatch> {
@@ -336,6 +393,32 @@ pub fn compare_snapshots(actual: &NativeSnapshot, reference: &NativeSnapshot) ->
             field: "capabilities".into(),
             detail: format!("{:?} != {:?}", actual.capabilities, reference.capabilities),
         });
+    }
+    if actual.repaired.len() != reference.repaired.len() {
+        mismatches.push(Mismatch {
+            field: "repaired.len".into(),
+            detail: format!("{} != {}", actual.repaired.len(), reference.repaired.len()),
+        });
+    }
+    for (index, (left, right)) in actual.repaired.iter().zip(&reference.repaired).enumerate() {
+        if left.id != right.id {
+            mismatches.push(Mismatch {
+                field: format!("repaired[{index}].id"),
+                detail: format!("{} != {}", left.id, right.id),
+            });
+        }
+        if left.kind != right.kind {
+            mismatches.push(Mismatch {
+                field: format!("repaired[{index}].kind"),
+                detail: format!("{} != {}", left.kind, right.kind),
+            });
+        }
+        if (left.at_s - right.at_s).abs() > 1e-9 {
+            mismatches.push(Mismatch {
+                field: format!("repaired[{index}].at_s"),
+                detail: format!("{} != {}", left.at_s, right.at_s),
+            });
+        }
     }
     mismatches
 }
