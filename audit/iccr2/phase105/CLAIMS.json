@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase105-claims/1",
+  "claims": [
+    {"id": "localhost_tcp_quorum_vote_exchange", "status": "VERIFIED (SCOPED LOCALHOST)"},
+    {"id": "tcp_quorum_certificate_and_short_quorum_rejection", "status": "VERIFIED (SCOPED)"},
+    {"id": "tcp_conflicting_quorums_expose_double_signers", "status": "VERIFIED (SCOPED)"},
+    {"id": "real_multihost_deployment_partition_clock_skew_byzantine", "status": "NOT ESTABLISHED"}
+  ]
+}
