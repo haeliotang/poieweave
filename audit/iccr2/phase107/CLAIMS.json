@@ -1,0 +1,9 @@
+{
+  "schema": "poie.iccr2-phase107-claims/1",
+  "claims": [
+    {"id": "tcp_two_phase_promise_accept_exchange", "status": "VERIFIED (SCOPED LOCALHOST)"},
+    {"id": "tcp_higher_ballot_adoption_commit", "status": "VERIFIED (SCOPED LOCALHOST)"},
+    {"id": "tcp_minority_partition_no_commit", "status": "VERIFIED (SCOPED LOCALHOST)"},
+    {"id": "real_multihost_failover_timeout_liveness", "status": "NOT ESTABLISHED"}
+  ]
+}
