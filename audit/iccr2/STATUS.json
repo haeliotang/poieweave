@@ -23,6 +23,7 @@
   "iccr_model": "iccr-model/1",
   "nonclaims": [
     "actual_historical_v11_payload_migration",
+    "all_gates_final_acceptance",
     "allocator_level_memory_attribution",
     "allocator_level_memory_attribution",
     "approximate_optimality_gap_report",
@@ -194,7 +195,7 @@
     "whole_process_multithreaded_leak_attribution",
     "whole_process_peak_and_leak_attribution"
   ],
-  "phase_count": 111,
+  "phase_count": 112,
   "phases_recorded": [
     1,
     2,
@@ -306,7 +307,8 @@
     108,
     109,
     110,
-    111
+    111,
+    112
   ],
   "schema": "poie.iccr2-status/1",
   "tests": {

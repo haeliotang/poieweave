@@ -1,0 +1,8 @@
+{
+  "schema": "poie.iccr2-phase112-claims/1",
+  "claims": [
+    {"id": "narrative_declaration_report_audit_reconciled", "status": "VERIFIED (111 PHASES / 171 NONCLAIMS / v57)"},
+    {"id": "narrative_status_drift_check", "status": "VERIFIED (CHECKER)"},
+    {"id": "all_gates_final_acceptance", "status": "NOT ESTABLISHED"}
+  ]
+}
