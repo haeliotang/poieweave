@@ -43,6 +43,7 @@ pub mod price_feedback;
 pub mod production_plan;
 pub mod properties;
 pub mod quality_audit;
+pub mod quorum_certificate;
 pub mod recycling;
 pub mod report;
 pub mod reproduction;
@@ -100,6 +101,10 @@ pub use model_graph::{available_equipment_kinds, graph_from_model};
 pub use multi_market::{TwoMarketParams, TwoMarketTrajectory};
 pub use one_counter::{BadState, Guard, OneCounterSystem, SafetyResult, Transition};
 pub use quality_audit::{audit_quality_samples, QualityAudit, QualitySample};
+pub use quorum_certificate::{
+    certify_quorum, detect_equivocation, sign_vote, verify_quorum_certificate, verify_vote, QuorumCertificate,
+    SignedVote,
+};
 pub use recycling::{AssetMaterial, ScrapRecovery};
 pub use reproduction::{initial_state, run_cycles, CycleRecord, ReproductionRun, RuntimeState};
 pub use sampling_gap::{WearSemantics, WearStep};
