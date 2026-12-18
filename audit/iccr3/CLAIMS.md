@@ -139,3 +139,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `strict_occupancy_validator_new_module`: new `occupancy_v2` validates
   availability/health/capacity and explicit alternatives; legacy engine frozen.
+
+## Round 21 verified (see `round21/REPORT.md`)
+
+- `process_energy_flow_semantics_outputs_add_new_module`: new
+  `energy_flows_v2` treats electric-energy outputs as generation instead of
+  consumption; legacy engine frozen.
