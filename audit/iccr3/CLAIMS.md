@@ -145,3 +145,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `process_energy_flow_semantics_outputs_add_new_module`: new
   `energy_flows_v2` treats electric-energy outputs as generation instead of
   consumption; legacy engine frozen.
+
+## Round 22 verified (see `round22/REPORT.md`)
+
+- `expansion_integration_energy_flows_use_joules`: graph->Model expansion
+  integration formats electric-energy flows in J and round-trips them.

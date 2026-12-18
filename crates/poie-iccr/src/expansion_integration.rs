@@ -17,6 +17,14 @@ use poie_ontology::model::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+fn flow_unit(resource: &str) -> &'static str {
+    if resource == "electric-energy" {
+        "J"
+    } else {
+        "item"
+    }
+}
+
 pub fn model_from_graph(graph: &Hypergraph) -> Result<Model, ModelError> {
     let resources: Vec<ResourceDoc> = graph
         .resources
@@ -88,7 +96,7 @@ pub fn model_from_graph(graph: &Hypergraph) -> Result<Model, ModelError> {
                 .iter()
                 .map(|quantity| FlowDoc {
                     resource: quantity.resource.clone(),
-                    quantity: format!("{} item", quantity.amount),
+                    quantity: format!("{} {}", quantity.amount, flow_unit(&quantity.resource)),
                 })
                 .collect();
             for output in &recipe.outputs_equipment {
@@ -109,7 +117,7 @@ pub fn model_from_graph(graph: &Hypergraph) -> Result<Model, ModelError> {
                     .iter()
                     .map(|quantity| FlowDoc {
                         resource: quantity.resource.clone(),
-                        quantity: format!("{} item", quantity.amount),
+                        quantity: format!("{} {}", quantity.amount, flow_unit(&quantity.resource)),
                     })
                     .collect(),
                 outputs,
@@ -309,5 +317,31 @@ mod tests {
         assert!(gain.gained.iter().any(|outcome| outcome.label == "obtain:part"), "gain={gain:?}");
         assert!(gain.lost.is_empty(), "loss={:?}", gain.lost);
         assert!(stage_labels(&gain).contains("commissioned"));
+    }
+    #[test]
+    fn electric_energy_flows_round_trip_in_joules_not_items() {
+        let mut graph = graph();
+        graph.resources.insert("electric-energy".into());
+        graph.recipes.push(Recipe {
+            id: "energy-consumer".into(),
+            inputs: vec![
+                Quantity { resource: "ore".into(), amount: 1.0 },
+                Quantity { resource: "electric-energy".into(), amount: 5.0 },
+            ],
+            outputs: vec![Quantity { resource: "steel".into(), amount: 1.0 }],
+            outputs_equipment: Vec::new(),
+            requires_capabilities: BTreeSet::new(),
+            requires_equipment: vec![],
+            duration_s: 10.0,
+            energy_j: 0.0,
+            waste: vec![],
+            verified: true,
+        });
+        let model = model_from_graph(&graph).expect("model");
+        let process = model.processes.iter().find(|process| process.id == "energy-consumer").unwrap();
+        assert_eq!(model.resources["electric-energy"].unit.symbol, "J");
+        assert_eq!(process.inputs.len(), 2);
+        let energy = process.inputs.iter().find(|input| input.resource == "electric-energy").unwrap();
+        assert!((energy.si - 5.0).abs() < 1e-9, "{energy:?}");
     }
 }
