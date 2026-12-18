@@ -32,6 +32,11 @@ pub struct CapacityProblem {
     pub targets: BTreeMap<String, u32>,
     pub recipes: Vec<CapacityRecipe>,
     pub energy_budget: Option<f64>,
+    /// Equipment kind -> capabilities genuinely provided by that kind. A
+    /// recipe's `grants_capabilities` is only effective when a produced
+    /// equipment kind provides that capability here.
+    #[serde(default)]
+    pub equipment_capabilities: BTreeMap<String, BTreeSet<String>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -127,11 +132,20 @@ pub fn solve_capacity_exact(problem: &CapacityProblem, max_expansions: usize) ->
                 *next_equipment.entry(kind.clone()).or_insert(0) += *amount;
             }
             let mut next_capabilities = capabilities.clone();
-            // Capabilities are granted only by equipment actually produced by
-            // this firing; an unrelated pre-existing asset must not make a
-            // recipe with no equipment output grant a free capability.
-            if recipe.equipment_output.values().any(|amount| *amount > 0) {
-                next_capabilities.extend(recipe.grants_capabilities.iter().cloned());
+            // Capabilities are granted only by a verified equipment output
+            // whose kind actually provides that capability; recipe-wide
+            // grants without a provider kind binding are ignored.
+            for (kind, amount) in &recipe.equipment_output {
+                if *amount == 0 {
+                    continue;
+                }
+                if let Some(provided) = problem.equipment_capabilities.get(kind) {
+                    for capability in provided {
+                        if recipe.grants_capabilities.contains(capability) {
+                            next_capabilities.insert(capability.clone());
+                        }
+                    }
+                }
             }
             let mut next_steps = steps.clone();
             next_steps.push(recipe.id.clone());
@@ -180,6 +194,7 @@ mod tests {
             targets: BTreeMap::from([("part".into(), 1)]),
             recipes: vec![forge, make_part],
             energy_budget: None,
+            equipment_capabilities: BTreeMap::new(),
         }
     }
 
@@ -239,6 +254,7 @@ mod tests {
             targets: BTreeMap::from([("part".to_string(), 1)]),
             recipes: vec![expensive, cheap, finish],
             energy_budget: Some(8.0),
+            equipment_capabilities: BTreeMap::new(),
         };
         match solve_capacity_exact(&problem, 1000) {
             CapacityOutcome::Optimal { steps, energy_j, .. } => {
@@ -263,6 +279,7 @@ mod tests {
             targets: BTreeMap::from([("part".to_string(), 1)]),
             recipes: vec![free, uses],
             energy_budget: None,
+            equipment_capabilities: BTreeMap::new(),
         };
         assert!(matches!(solve_capacity_exact(&problem, 1000), CapacityOutcome::Infeasible));
     }
@@ -279,7 +296,29 @@ mod tests {
             targets: BTreeMap::from([("part".to_string(), 1)]),
             recipes: vec![irrelevant, reachable],
             energy_budget: None,
+            equipment_capabilities: BTreeMap::new(),
         };
         assert!(matches!(solve_capacity_exact(&problem, 100), CapacityOutcome::Optimal { .. }));
+    }
+    #[test]
+    fn capability_grant_requires_provider_kind_binding() {
+        let mut make = recipe("make-magic-machine", &[("ore", 1)], &[]);
+        make.equipment_output = BTreeMap::from([("magic-machine".into(), 1)]);
+        make.grants_capabilities = BTreeSet::from(["magic".to_string()]);
+        let mut uses = recipe("uses-magic", &[], &[("part", 1)]);
+        uses.requires_capabilities = BTreeSet::from(["magic".to_string()]);
+        let mut problem = CapacityProblem {
+            initial_inventory: BTreeMap::from([("ore".to_string(), 1)]),
+            initial_equipment: BTreeMap::new(),
+            initial_capabilities: BTreeSet::new(),
+            targets: BTreeMap::from([("part".to_string(), 1)]),
+            recipes: vec![make, uses],
+            energy_budget: None,
+            equipment_capabilities: BTreeMap::new(),
+        };
+        // Recipe claims magic but the produced kind is not bound to it.
+        assert_eq!(solve_capacity_exact(&problem, 1000), CapacityOutcome::Infeasible);
+        problem.equipment_capabilities.insert("magic-machine".into(), BTreeSet::from(["magic".to_string()]));
+        assert!(matches!(solve_capacity_exact(&problem, 1000), CapacityOutcome::Optimal { .. }));
     }
 }
