@@ -29,7 +29,7 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `iccr_user_run_postcondition_and_failure_exit`: `iccr-user-run` reports
   `executed:true` only for CompletedHorizon + met target; blocked/shortfall runs
   exit 1. Tests: `single_command_user_runner_rejects_blocked_execution`,
-  `single_command_user_runner_rejects_fractional_target_shortfall`.
+  `single_command_user_runner_rejects_non_integer_planner_quantity`.
 - `production_plan_unverified_equipment_rollback_run_budget_and_authorization_fixes`:
   five unit regressions for unverified equipment, failed-producer rollback,
   repeated-run budget, initial-equipment authorization bypass and Unauthorized
@@ -85,3 +85,10 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   are not re-applied to newly created equipment.
 - `capacity_exact_irrelevant_recipe_does_not_force_infeasible`: removed unsound
   static equipment precheck; BFS decides only on fired recipes.
+
+## Round 11 verified (see `round11/REPORT.md`)
+
+- `production_plan_visiting_leak_fixed`: visiting marker removed on all
+  ensure_equipment exits.
+- `production_plan_disallowed_created_equipment_rejected`: authorized recipe
+  cannot create disallowed equipment kinds or capabilities.

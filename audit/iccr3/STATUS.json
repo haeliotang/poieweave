@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 10,
+  "round": 11,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -88,7 +88,9 @@
     "round9_independent_review_recorded",
     "review_blockers_b1_b2_b3_addressed",
     "temporal_replan_stale_failures_not_reapplied",
-    "capacity_exact_irrelevant_recipe_does_not_force_infeasible"
+    "capacity_exact_irrelevant_recipe_does_not_force_infeasible",
+    "production_plan_visiting_leak_fixed",
+    "production_plan_disallowed_created_equipment_rejected"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
