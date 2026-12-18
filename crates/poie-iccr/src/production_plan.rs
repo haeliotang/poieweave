@@ -32,6 +32,9 @@ pub struct PlanningAuthorization {
     pub allowed_equipment_kinds: BTreeSet<String>,
 }
 
+type PlannerSnapshot =
+    (BTreeMap<String, u64>, BTreeMap<String, u64>, BTreeSet<String>, BTreeSet<String>, Vec<PlannedStep>);
+
 struct Planner<'a> {
     graph: &'a Hypergraph,
     inventory: BTreeMap<String, u64>,
@@ -71,7 +74,7 @@ impl<'a> Planner<'a> {
                 inventory.insert(resource.clone(), amount.round() as u64);
             }
         }
-        let equipment: BTreeSet<String> = match equipment_override {
+        let mut equipment: BTreeSet<String> = match equipment_override {
             Some(override_equipment) => override_equipment.clone(),
             None => graph
                 .equipment
@@ -80,6 +83,11 @@ impl<'a> Planner<'a> {
                 .map(|item| item.kind.clone())
                 .collect(),
         };
+        if let Some(authorization) = authorization {
+            // Initial equipment outside the human-preset allowlist must not
+            // smuggle its capabilities past the authorization boundary.
+            equipment.retain(|kind| authorization.allowed_equipment_kinds.contains(kind));
+        }
         let mut capabilities = BTreeSet::new();
         for kind in &equipment {
             if let Some(definition) = graph.equipment_types.get(kind) {
@@ -102,7 +110,10 @@ impl<'a> Planner<'a> {
     }
 
     fn push_step(&mut self, recipe: &Recipe, runs: u64) -> bool {
-        if self.steps.len() as u64 >= self.limit {
+        let planned_runs: u64 = self.steps.iter().map(|step| step.runs).sum();
+        // The budget is expressed in firing runs, not distinct step rows: a
+        // single recipe with `runs=3` still consumes three firings of budget.
+        if planned_runs + runs > self.limit {
             return false;
         }
         if let Some(step) = self.steps.iter_mut().find(|step| step.recipe == recipe.id) {
@@ -114,12 +125,42 @@ impl<'a> Planner<'a> {
             *self.remaining.entry(output.resource.clone()).or_insert(0) += (output.amount * runs as f64).round() as u64;
         }
         for output in &recipe.outputs_equipment {
-            self.equipment.insert(output.kind.clone());
-            if let Some(kind) = self.graph.equipment_types.get(&output.kind) {
-                self.capabilities.extend(kind.capabilities.iter().cloned());
+            // Unverified creation produces an Unknown asset which provides no
+            // capability until a commissioning step. This planner models no
+            // commissioning, so only verified creation contributes equipment.
+            if output.verified_on_completion && output.count > 0 {
+                self.equipment.insert(output.kind.clone());
+                if let Some(kind) = self.graph.equipment_types.get(&output.kind) {
+                    self.capabilities.extend(kind.capabilities.iter().cloned());
+                }
             }
         }
         true
+    }
+
+    fn snapshot(&self) -> PlannerSnapshot {
+        (
+            self.inventory.clone(),
+            self.remaining.clone(),
+            self.equipment.clone(),
+            self.capabilities.clone(),
+            self.steps.clone(),
+        )
+    }
+
+    fn restore(&mut self, snap: PlannerSnapshot) {
+        self.inventory = snap.0;
+        self.remaining = snap.1;
+        self.equipment = snap.2;
+        self.capabilities = snap.3;
+        self.steps = snap.4;
+    }
+
+    fn recipe_grants_equipment(recipe: &Recipe, kind: &str) -> bool {
+        recipe
+            .outputs_equipment
+            .iter()
+            .any(|output| output.kind == kind && output.verified_on_completion && output.count > 0)
     }
 
     fn ensure_equipment(&mut self, kind: &str) -> Result<(), PlanError> {
@@ -137,6 +178,10 @@ impl<'a> Planner<'a> {
         let candidates = self.equipment_producers.get(kind).cloned().unwrap_or_default();
         for index in candidates {
             let recipe = self.graph.recipes[index].clone();
+            if !Self::recipe_grants_equipment(&recipe, kind) {
+                continue;
+            }
+            let snap = self.snapshot();
             match self.ensure_recipe(&recipe) {
                 Ok(true) => {
                     self.equipment.insert(kind.to_string());
@@ -146,10 +191,16 @@ impl<'a> Planner<'a> {
                     self.visiting.remove(&format!("equipment:{kind}"));
                     return Ok(());
                 }
-                Ok(false) => continue,
+                Ok(false) => {
+                    self.restore(snap);
+                    continue;
+                }
                 Err(PlanError::SearchLimit { steps }) => return Err(PlanError::SearchLimit { steps }),
                 Err(PlanError::Unauthorized(value)) => return Err(PlanError::Unauthorized(value)),
-                Err(_) => continue,
+                Err(_) => {
+                    self.restore(snap);
+                    continue;
+                }
             }
         }
         Err(PlanError::Unreachable(format!("equipment:{kind}")))
@@ -172,8 +223,17 @@ impl<'a> Planner<'a> {
             .map(|kind| kind.id.clone())
             .collect();
         for kind in kinds {
-            if self.ensure_equipment(&kind).is_ok() && self.capabilities.contains(capability) {
-                return Ok(());
+            let snap = self.snapshot();
+            match self.ensure_equipment(&kind) {
+                Ok(()) => {
+                    if self.capabilities.contains(capability) {
+                        return Ok(());
+                    }
+                    self.restore(snap);
+                }
+                Err(PlanError::Unauthorized(value)) => return Err(PlanError::Unauthorized(value)),
+                Err(PlanError::SearchLimit { steps }) => return Err(PlanError::SearchLimit { steps }),
+                Err(_) => self.restore(snap),
             }
         }
         Err(PlanError::Unreachable(format!("capability:{capability}")))
@@ -264,6 +324,7 @@ impl<'a> Planner<'a> {
                 .max()
                 .unwrap_or(1);
             let runs = shortfall.div_ceil(output_amount.max(1));
+            let snap = self.snapshot();
             match self.ensure_recipe(&recipe) {
                 Ok(true) => {
                     // ensure_recipe planned one run; add additional runs when
@@ -272,7 +333,10 @@ impl<'a> Planner<'a> {
                         match self.ensure_recipe(&recipe) {
                             Ok(true) => {}
                             Ok(false) => break,
-                            Err(error) => return Err(error),
+                            Err(error) => {
+                                self.restore(snap);
+                                return Err(error);
+                            }
                         }
                     }
                     let produced = self.remaining.get(resource).copied().unwrap_or(0);
@@ -283,8 +347,16 @@ impl<'a> Planner<'a> {
                         return Ok(());
                     }
                 }
-                Ok(false) => continue,
-                Err(error) => return Err(error),
+                Ok(false) => {
+                    // A failed producer attempt must not leak consumed inputs or
+                    // partially pushed steps into the next candidate.
+                    self.restore(snap);
+                    continue;
+                }
+                Err(error) => {
+                    self.restore(snap);
+                    return Err(error);
+                }
             }
         }
         Err(PlanError::Unreachable(resource.to_string()))
@@ -425,6 +497,139 @@ mod tests {
         assert!(matches!(
             plan_production(&graph, &BTreeMap::from([("r2".to_string(), 1)]), 1),
             Err(PlanError::SearchLimit { .. })
+        ));
+    }
+    #[test]
+    fn unverified_equipment_does_not_grant_capability() {
+        let mut make = recipe("make-unverified", &[("steel", 1.0)], &[]);
+        make.outputs_equipment =
+            vec![crate::model::AssetOutput { kind: "press".into(), count: 1, verified_on_completion: false }];
+        let mut stamp = recipe("stamp", &[("steel", 1.0)], &[("part", 1.0)]);
+        stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["steel".into(), "part".into()]),
+            equipment_types: BTreeMap::from([(
+                "press".to_string(),
+                EquipmentType {
+                    id: "press".into(),
+                    capabilities: BTreeSet::from(["stamp".into()]),
+                    initial_health: 1.0,
+                    min_health: 0.2,
+                    wear_per_use: 0.0,
+                },
+            )]),
+            equipment: vec![],
+            recipes: vec![make, stamp],
+            initial_inventory: BTreeMap::from([("steel".into(), 2.0)]),
+        };
+        assert!(matches!(
+            plan_production(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8),
+            Err(PlanError::Unreachable(_))
+        ));
+    }
+
+    #[test]
+    fn failed_producer_attempt_is_rolled_back() {
+        let p1 = recipe("p1", &[("a", 1.0), ("b", 1.0)], &[("x", 1.0)]);
+        let p2 = recipe("p2", &[("a", 1.0)], &[("x", 1.0)]);
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["a".into(), "b".into(), "x".into()]),
+            equipment_types: BTreeMap::new(),
+            equipment: vec![],
+            recipes: vec![p1, p2],
+            initial_inventory: BTreeMap::from([("a".into(), 1.0)]),
+        };
+        let steps = plan_production(&graph, &BTreeMap::from([("x".to_string(), 1)]), 8);
+        match steps {
+            Ok(steps) => assert_eq!(steps, vec![PlannedStep { recipe: "p2".into(), runs: 1 }]),
+            Err(error) => panic!("feasible producer p2 was masked by failed p1: {error:?}"),
+        }
+    }
+
+    #[test]
+    fn run_budget_counts_repeated_runs() {
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["ore".into(), "steel".into(), "part".into()]),
+            equipment_types: BTreeMap::new(),
+            equipment: vec![],
+            recipes: vec![
+                recipe("grind", &[("ore", 1.0)], &[("steel", 1.0)]),
+                recipe("assemble", &[("steel", 3.0)], &[("part", 1.0)]),
+            ],
+            initial_inventory: BTreeMap::from([("ore".into(), 3.0)]),
+        };
+        assert!(matches!(
+            plan_production(&graph, &BTreeMap::from([("part".to_string(), 1)]), 2),
+            Err(PlanError::SearchLimit { .. })
+        ));
+    }
+
+    #[test]
+    fn authorization_blocks_initial_equipment_capability_bypass() {
+        let mut stamp = recipe("stamp", &[], &[("part", 1.0)]);
+        stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["part".into()]),
+            equipment_types: BTreeMap::from([(
+                "press".to_string(),
+                EquipmentType {
+                    id: "press".into(),
+                    capabilities: BTreeSet::from(["stamp".into()]),
+                    initial_health: 1.0,
+                    min_health: 0.2,
+                    wear_per_use: 0.0,
+                },
+            )]),
+            equipment: vec![crate::model::EquipmentInstance {
+                id: "press-1".into(),
+                kind: "press".into(),
+                health: 1.0,
+                verified: true,
+            }],
+            recipes: vec![stamp],
+            initial_inventory: BTreeMap::new(),
+        };
+        let authorization = PlanningAuthorization {
+            allowed_capabilities: BTreeSet::from(["stamp".into()]),
+            allowed_equipment_kinds: BTreeSet::new(),
+        };
+        assert!(matches!(
+            plan_production_authorized(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8, &authorization),
+            Err(PlanError::Unauthorized(_))
+        ));
+        assert!(plan_production(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8).is_ok());
+    }
+
+    #[test]
+    fn unauthorized_equipment_producer_is_reported_as_unauthorized() {
+        let mut make = recipe("make-press", &[("steel", 1.0)], &[]);
+        make.outputs_equipment =
+            vec![crate::model::AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true }];
+        let mut stamp = recipe("stamp", &[("steel", 1.0)], &[("part", 1.0)]);
+        stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["steel".into(), "part".into()]),
+            equipment_types: BTreeMap::from([(
+                "press".to_string(),
+                EquipmentType {
+                    id: "press".into(),
+                    capabilities: BTreeSet::from(["stamp".into()]),
+                    initial_health: 1.0,
+                    min_health: 0.2,
+                    wear_per_use: 0.0,
+                },
+            )]),
+            equipment: vec![],
+            recipes: vec![make, stamp],
+            initial_inventory: BTreeMap::from([("steel".into(), 2.0)]),
+        };
+        let authorization = PlanningAuthorization {
+            allowed_capabilities: BTreeSet::from(["stamp".into()]),
+            allowed_equipment_kinds: BTreeSet::new(),
+        };
+        assert!(matches!(
+            plan_production_authorized(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8, &authorization),
+            Err(PlanError::Unauthorized(_))
         ));
     }
 }

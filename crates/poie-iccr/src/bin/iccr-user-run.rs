@@ -6,7 +6,8 @@ use poie_iccr::model_graph::{available_equipment_kinds, graph_from_model};
 use poie_iccr::production_plan::plan_production_from;
 use poie_ontology::model::Model;
 use poie_viability::engine::{
-    run_engine_with_repair_group_native, EngineOptions, ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
+    run_engine_with_repair_group_native, EngineOptions, EngineTermination, ExplicitRepairGroup, ExplicitRepairTask,
+    RepairLifecycleMode,
 };
 use std::collections::BTreeMap;
 
@@ -84,11 +85,19 @@ fn main() {
         Ok(native) => {
             let steps: Vec<serde_json::Value> =
                 steps.iter().map(|step| serde_json::json!({"recipe": step.recipe, "runs": step.runs})).collect();
+            // Planning feasibility is not execution success. `executed` may be
+            // true only when the canonical run completed its horizon AND the
+            // requested target postcondition is actually met in final inventory.
+            let completed = matches!(native.outcome.termination, EngineTermination::CompletedHorizon);
+            let target_met = native.outcome.final_inventory.get(&target).copied().unwrap_or(0.0) + 1e-9 >= 1.0;
+            let executed_success = completed && target_met;
             println!(
                 "{}",
                 serde_json::to_string_pretty(&serde_json::json!({
                     "feasible": true,
-                    "executed": true,
+                    "executed": executed_success,
+                    "target": target,
+                    "target_met": target_met,
                     "steps": steps,
                     "termination": format!("{:?}", native.outcome.termination),
                     "final_inventory": native.outcome.final_inventory,
@@ -96,6 +105,9 @@ fn main() {
                 }))
                 .unwrap()
             );
+            if !executed_success {
+                std::process::exit(1);
+            }
         }
         Err(error) => {
             println!(

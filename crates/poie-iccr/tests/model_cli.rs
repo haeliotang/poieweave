@@ -241,3 +241,132 @@ verification = "demonstrated"
     assert_eq!(missing.status.code(), Some(1));
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn single_command_user_runner_rejects_blocked_execution() {
+    let dir = std::env::temp_dir();
+    let path = dir.join(format!("iccr3-wear-{}.toml", std::process::id()));
+    std::fs::write(
+        &path,
+        r#"
+schema = "poie.physical-ontology/0.3"
+name = "wear-blocked"
+native_semantics = true
+
+[[resource]]
+id = "ore"
+unit = "item"
+
+[[resource]]
+id = "steel"
+unit = "item"
+
+[[resource]]
+id = "part"
+unit = "item"
+
+[[asset]]
+id = "machine-1"
+kind = "machine"
+status = "available"
+provides = ["make"]
+
+[[asset_health]]
+id = "machine-1"
+health = 1.0
+min_health = 0.2
+
+[[lot]]
+id = "lot0"
+resource = "ore"
+quantity = "8 item"
+quality = "accepted"
+
+[[process]]
+id = "grind"
+inputs = [{ resource = "ore", quantity = "1 item" }]
+outputs = [{ resource = "steel", quantity = "1 item" }]
+requires_capabilities = ["make"]
+duration = "10 s"
+verification = "demonstrated"
+
+[[process]]
+id = "assemble"
+inputs = [{ resource = "steel", quantity = "3 item" }]
+outputs = [{ resource = "part", quantity = "1 item" }]
+duration = "10 s"
+verification = "demonstrated"
+
+[[process_wear]]
+process = "grind"
+per_use = 0.5
+"#,
+    )
+    .unwrap();
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_iccr-user-run"))
+        .arg(&path)
+        .arg("part")
+        .output()
+        .expect("run cli");
+    assert_eq!(output.status.code(), Some(1), "blocked execution must not exit 0");
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("json");
+    assert_eq!(value["feasible"], true);
+    assert_eq!(value["executed"], false);
+    assert_eq!(value["target_met"], false);
+    assert!(value["termination"].as_str().is_some_and(|text| text.contains("Blocked")), "{value}");
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn single_command_user_runner_rejects_fractional_target_shortfall() {
+    let dir = std::env::temp_dir();
+    let path = dir.join(format!("iccr3-shortfall-{}.toml", std::process::id()));
+    std::fs::write(
+        &path,
+        r#"
+schema = "poie.physical-ontology/0.3"
+name = "fractional-shortfall"
+
+[[resource]]
+id = "ore"
+unit = "item"
+
+[[resource]]
+id = "steel"
+unit = "item"
+
+[[asset]]
+id = "machine-1"
+kind = "machine"
+status = "available"
+provides = ["make"]
+
+[[lot]]
+id = "lot0"
+resource = "ore"
+quantity = "1 item"
+quality = "accepted"
+
+[[process]]
+id = "smelt"
+inputs = [{ resource = "ore", quantity = "1 item" }]
+outputs = [{ resource = "steel", quantity = "0.6 item" }]
+requires_capabilities = ["make"]
+duration = "10 s"
+verification = "demonstrated"
+"#,
+    )
+    .unwrap();
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_iccr-user-run"))
+        .arg(&path)
+        .arg("steel")
+        .output()
+        .expect("run cli");
+    assert_eq!(output.status.code(), Some(1), "target shortfall must not exit 0");
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("json");
+    assert_eq!(value["feasible"], true);
+    assert_eq!(value["executed"], false);
+    assert_eq!(value["target_met"], false);
+    assert!(value["final_inventory"]["steel"].as_f64().is_some_and(|steel| (steel - 0.6).abs() < 1e-9), "{value}");
+    let _ = std::fs::remove_file(&path);
+}

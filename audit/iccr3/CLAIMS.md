@@ -23,3 +23,14 @@ directory. No ICCR-III capability Gate (1–13) is claimed.
 ## Not claimed
 
 Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
+
+## Round 2 verified (see `round2/REPORT.md`)
+
+- `iccr_user_run_postcondition_and_failure_exit`: `iccr-user-run` reports
+  `executed:true` only for CompletedHorizon + met target; blocked/shortfall runs
+  exit 1. Tests: `single_command_user_runner_rejects_blocked_execution`,
+  `single_command_user_runner_rejects_fractional_target_shortfall`.
+- `production_plan_unverified_equipment_rollback_run_budget_and_authorization_fixes`:
+  five unit regressions for unverified equipment, failed-producer rollback,
+  repeated-run budget, initial-equipment authorization bypass and Unauthorized
+  producer propagation.
