@@ -37,7 +37,8 @@ fn generation_j_per_s(model: &Model) -> Option<f64> {
 
 /// Energy interval with declared-generator discovery. Does not assume any
 /// fixture-specific process or asset id.
-pub fn apply_energy_interval_general(
+#[allow(dead_code)]
+pub(crate) fn apply_energy_interval_general(
     model: &Model,
     inventory: &mut BTreeMap<String, f64>,
     elapsed_s: f64,
