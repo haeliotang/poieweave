@@ -1028,6 +1028,34 @@ fn recharge_j_per_s(model: &Model) -> Option<f64> {
     Some(output.si / duration)
 }
 
+/// General generator discovery (opt-in): first declared process with positive
+/// duration, electric-energy output and non-empty occupies; the process is
+/// usable only when every occupied asset is Available and health >= min_health.
+fn recharge_generation(model: &Model) -> Option<(Vec<String>, f64)> {
+    let process = model.processes.iter().find(|process| {
+        !process.occupies.is_empty()
+            && process.duration_s.is_some_and(|duration| duration > 0.0)
+            && process.outputs.iter().any(|output| output.resource == "electric-energy")
+    })?;
+    let duration = process.duration_s?;
+    let output = process.outputs.iter().find(|output| output.resource == "electric-energy")?;
+    Some((process.occupies.clone(), output.si / duration))
+}
+
+fn general_generation_j_per_s(model: &Model) -> Option<f64> {
+    let (occupied, raw_j_per_s) = recharge_generation(model)?;
+    let usable = occupied.iter().all(|id| {
+        model.assets.get(id).is_some_and(|asset| {
+            if asset.status != AssetStatus::Available {
+                return false;
+            }
+            let health = model.asset_health.get(id).map(|entry| (entry.health, entry.min_health)).unwrap_or((1.0, 0.0));
+            health.0 + 1e-9 >= health.1
+        })
+    });
+    usable.then_some(raw_j_per_s)
+}
+
 /// Energy flows for one interval, used by the canonical ledger.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct EnergyFlow {
@@ -1046,6 +1074,8 @@ pub(crate) fn apply_energy_interval(
     apply_energy_interval_ledger(model, inventory, elapsed_s, battery, load_kw).map(|_| ())
 }
 
+/// Legacy energy interval: preserves hardcoded `pv-1`/`recharge-energy`
+/// semantics for frozen conformance baselines.
 pub(crate) fn apply_energy_interval_ledger(
     model: &Model,
     inventory: &mut BTreeMap<String, f64>,
@@ -1053,18 +1083,47 @@ pub(crate) fn apply_energy_interval_ledger(
     battery: Option<BatteryLimits>,
     load_kw: f64,
 ) -> Result<EnergyFlow, f64> {
+    apply_energy_interval_ledger_with(model, inventory, elapsed_s, battery, load_kw, false)
+}
+
+/// Opt-in general generator discovery. New experiments should use this path;
+/// legacy conformance continues to call `apply_energy_interval_ledger`.
+#[allow(dead_code)]
+pub(crate) fn apply_energy_interval_ledger_general(
+    model: &Model,
+    inventory: &mut BTreeMap<String, f64>,
+    elapsed_s: f64,
+    battery: Option<BatteryLimits>,
+    load_kw: f64,
+) -> Result<EnergyFlow, f64> {
+    apply_energy_interval_ledger_with(model, inventory, elapsed_s, battery, load_kw, true)
+}
+
+fn apply_energy_interval_ledger_with(
+    model: &Model,
+    inventory: &mut BTreeMap<String, f64>,
+    elapsed_s: f64,
+    battery: Option<BatteryLimits>,
+    load_kw: f64,
+    generalize_generator: bool,
+) -> Result<EnergyFlow, f64> {
     if elapsed_s <= 0.0 {
         return Ok(EnergyFlow::default());
     }
     let energy = inventory.entry("electric-energy".into()).or_insert(0.0);
     let mut generated_j_per_s = 0.0;
-    if model.assets.get("pv-1").is_some_and(|asset| asset.status == AssetStatus::Available) {
-        if let Some(raw_j_per_s) = recharge_j_per_s(model) {
-            generated_j_per_s = match battery {
-                Some(battery) => raw_j_per_s.min(battery.charge_kw * 1000.0),
-                None => raw_j_per_s,
-            };
-        }
+    let raw_generation = if generalize_generator {
+        general_generation_j_per_s(model)
+    } else if model.assets.get("pv-1").is_some_and(|asset| asset.status == AssetStatus::Available) {
+        recharge_j_per_s(model)
+    } else {
+        None
+    };
+    if let Some(raw_j_per_s) = raw_generation {
+        generated_j_per_s = match battery {
+            Some(battery) => raw_j_per_s.min(battery.charge_kw * 1000.0),
+            None => raw_j_per_s,
+        };
     }
     let generated_j = generated_j_per_s * elapsed_s;
     let requested_load_j = load_kw.max(0.0) * 1000.0 * elapsed_s;
@@ -3348,5 +3407,27 @@ mod tests {
             .log
             .iter()
             .any(|entry| entry.blocked_by.as_deref() == Some("potable-water:approval_rejected:pump-p1")));
+    }
+    #[test]
+    fn opt_in_general_generator_uses_declared_process_and_occupied_asset() {
+        let mut model = base08();
+        set_energy_kwh(&mut model, 0.0);
+        let pv = model.assets.get("pv-1").unwrap().clone();
+        model.assets.remove("pv-1");
+        let mut solar = pv;
+        solar.id = "solar-array-9".into();
+        solar.kind = "solar-array".into();
+        solar.status = AssetStatus::Available;
+        model.assets.insert("solar-array-9".into(), solar);
+        let process = model.processes.iter_mut().find(|process| process.id == "recharge-energy").unwrap();
+        process.id = "solar-charge".into();
+        process.occupies = vec!["solar-array-9".into()];
+        let mut inventory = BTreeMap::from([("electric-energy".to_string(), 0.0)]);
+        let flow = apply_energy_interval_ledger_general(&model, &mut inventory, 3600.0, None, 0.0).expect("energy");
+        assert!(flow.generated_j > 0.0, "declared generator should generate: {flow:?}");
+        model.assets.get_mut("solar-array-9").unwrap().status = AssetStatus::Failed;
+        let mut inventory = BTreeMap::from([("electric-energy".to_string(), 0.0)]);
+        let flow = apply_energy_interval_ledger_general(&model, &mut inventory, 3600.0, None, 0.0).expect("energy");
+        assert_eq!(flow.generated_j, 0.0);
     }
 }

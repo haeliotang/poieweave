@@ -128,3 +128,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `poie_plan_opt_in_stock_accounting_preserves_legacy_plan`: new
   `plan_with_stock_accounting` deducts allocations across goals while legacy
   `plan` preserves frozen H2c baseline semantics.
+
+## Round 19 verified (see `round19/REPORT.md`)
+
+- `energy_generation_opt_in_general_path_preserves_legacy`: new opt-in
+  generalized generator path tested; legacy hardcoded path and conformance
+  baselines preserved.
