@@ -86,7 +86,14 @@ fn main() {
     let available_ids: Vec<String> = model
         .assets
         .values()
-        .filter(|asset| asset.status == poie_ontology::model::AssetStatus::Available)
+        .filter(|asset| {
+            if asset.status != poie_ontology::model::AssetStatus::Available {
+                return false;
+            }
+            let health = model.asset_health.get(&asset.id).map(|entry| entry.health).unwrap_or(1.0);
+            let min_health = model.asset_health.get(&asset.id).map(|entry| entry.min_health).unwrap_or(0.0);
+            health + 1e-9 >= min_health
+        })
         .map(|asset| asset.id.clone())
         .collect();
     let group = ExplicitRepairGroup {

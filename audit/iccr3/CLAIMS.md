@@ -104,3 +104,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `exact_plan_dead_feasible_variant_removed`: removed unreachable Feasible
   variant and its match arms; Optimal/SearchLimit/Infeasible remain.
+
+## Round 14 verified (see `round14/REPORT.md`)
+
+- `iccr_user_run_engine_resources_health_filtered`: runner engine resources and
+  alternatives exclude assets below min_health.
