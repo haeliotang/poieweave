@@ -20,8 +20,6 @@ pub struct ExactStep {
 pub enum ExactOutcome {
     /// Search completed; this is a minimum-cost plan.
     Optimal { steps: Vec<ExactStep>, cost: u32 },
-    /// A feasible plan exists but optimality was not proven within budget.
-    Feasible { steps: Vec<ExactStep>, cost: u32 },
     /// Search completed with no plan.
     Infeasible,
     /// Budget exhausted before completion.

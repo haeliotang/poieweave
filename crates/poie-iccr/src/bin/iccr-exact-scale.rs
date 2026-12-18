@@ -28,7 +28,6 @@ fn main() {
             let elapsed_ms = start.elapsed().as_secs_f64() * 1000.0;
             let (label, cost, explored) = match outcome {
                 ExactOutcome::Optimal { cost, .. } => ("optimal".to_string(), Some(cost), None),
-                ExactOutcome::Feasible { cost, .. } => ("feasible".to_string(), Some(cost), None),
                 ExactOutcome::Infeasible => ("infeasible".to_string(), None, None),
                 ExactOutcome::SearchLimit { explored } => ("search_limit".to_string(), None, Some(explored)),
             };

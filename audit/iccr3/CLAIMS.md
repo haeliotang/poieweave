@@ -99,3 +99,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   executed:false / already_satisfied:true, not executed:true.
 - `findings_nonclaims_round12_sync`: F5/F6 and NON-CLAIMS reflect rounds 2–11
   and open F11–F14.
+
+## Round 13 verified (see `round13/REPORT.md`)
+
+- `exact_plan_dead_feasible_variant_removed`: removed unreachable Feasible
+  variant and its match arms; Optimal/SearchLimit/Infeasible remain.
