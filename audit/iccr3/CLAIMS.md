@@ -122,3 +122,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 ## Round 17 negative result (see `round17/REPORT.md`)
 
 - Generalized generator discovery changed conformance/golden energy outputs; reverted.
+
+## Round 18 verified (see `round18/REPORT.md`)
+
+- `poie_plan_opt_in_stock_accounting_preserves_legacy_plan`: new
+  `plan_with_stock_accounting` deducts allocations across goals while legacy
+  `plan` preserves frozen H2c baseline semantics.

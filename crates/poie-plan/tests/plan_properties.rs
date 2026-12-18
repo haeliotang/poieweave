@@ -197,3 +197,38 @@ fn randomized_plans_are_ordered_unique_deterministic_and_sap_valid() {
         }
     }
 }
+
+#[test]
+fn opt_in_stock_accounting_prevents_joint_goal_double_spend() {
+    let base = base01();
+    // Both turn-sleeve-p1 and turn-lathe-nut need one cutting-insert. With
+    // only one insert in stock, the second goal cannot also be met.
+    let mut patch = Patch::default();
+    patch.lot_quantity.insert("lot-insert".into(), "1 item".into());
+    let model = base.patched(&patch).expect("patch");
+    let request = PlanningRequest {
+        model: &model,
+        now_s: 0.0,
+        horizon_s: 3600.0 * 100.0,
+        goals: vec![
+            PlanningGoal {
+                goal: Goal::Obtain {
+                    resource: "sleeve-p1-raw".into(),
+                    quantity: "1 item".parse::<Quantity>().unwrap(),
+                },
+                deadline_s: None,
+                priority: 2,
+            },
+            PlanningGoal {
+                goal: Goal::Obtain { resource: "lathe-nut".into(), quantity: "1 item".parse::<Quantity>().unwrap() },
+                deadline_s: None,
+                priority: 1,
+            },
+        ],
+        min_verification: Verification::Declared,
+        max_actions: 16,
+    };
+    let result = poie_plan::plan::plan_with_stock_accounting(&request).expect("plan");
+    assert_eq!(result.goals_met.len(), 1, "only one goal can consume the single cutting-insert: {result:?}");
+    assert_eq!(result.goals_unmet.len(), 1, "second goal must not reuse the same cutting-insert: {result:?}");
+}
