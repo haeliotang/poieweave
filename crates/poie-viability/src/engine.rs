@@ -2709,7 +2709,7 @@ fn resume_engine_with_authorization_inner(
     let mut resume_energy_ledger = crate::energy_decomposition::EnergyLedger::default();
     if let Err(reason) = apply_all_step_materials(
         checkpoint.at_s,
-        &mut current,
+        &mut committed,
         &mut committed_inventory,
         &mut running,
         &mut resume_energy_ledger,
