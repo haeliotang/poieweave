@@ -109,3 +109,7 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `iccr_user_run_engine_resources_health_filtered`: runner engine resources and
   alternatives exclude assets below min_health.
+
+## Round 15 negative result (see `round15/REPORT.md`)
+
+- Joint stock deduction changed frozen H2c dev replay outputs; reverted, B9 stays open.
