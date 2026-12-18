@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 9,
+  "round": 10,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -86,7 +86,9 @@
     "iccr_plan_check_uses_canonical_projection_and_declares_planning_only",
     "iccr_user_run_already_satisfied_target",
     "round9_independent_review_recorded",
-    "review_blockers_b1_b2_b3_addressed"
+    "review_blockers_b1_b2_b3_addressed",
+    "temporal_replan_stale_failures_not_reapplied",
+    "capacity_exact_irrelevant_recipe_does_not_force_infeasible"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",

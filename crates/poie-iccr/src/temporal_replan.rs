@@ -51,18 +51,27 @@ pub fn run_temporal_plan(
     let settled = |inventory: &BTreeMap<String, f64>| -> bool {
         targets.iter().all(|(resource, need)| inventory.get(resource).copied().unwrap_or(0.0) + 1e-9 >= *need as f64)
     };
-    let apply_failures = |equipment: &mut BTreeSet<String>, now: f64, failures: &[EquipmentFailure]| -> usize {
-        let mut applied = 0;
-        for failure in failures {
-            if failure.at_s <= now + 1e-9 && equipment.remove(&failure.kind) {
-                applied += 1;
+    let apply_failures =
+        |equipment: &mut BTreeSet<String>, now: f64, since: Option<f64>, failures: &[EquipmentFailure]| -> usize {
+            let mut applied = 0;
+            for failure in failures {
+                // Only failures whose time falls in the interval since the last
+                // check may fire. A stale event from before a replan (when the kind
+                // was absent) must not remove equipment created afterwards.
+                if since.is_some_and(|since| failure.at_s <= since + 1e-9) {
+                    continue;
+                }
+                if failure.at_s <= now + 1e-9 && equipment.remove(&failure.kind) {
+                    applied += 1;
+                }
             }
-        }
-        applied
-    };
+            applied
+        };
+    let mut failures_applied_through: Option<f64> = None;
 
     loop {
-        let _ = apply_failures(&mut equipment, now, &failures);
+        let _ = apply_failures(&mut equipment, now, failures_applied_through, &failures);
+        failures_applied_through = Some(now);
         if settled(&inventory) {
             return Ok(TemporalOutcome {
                 completed: true,
@@ -102,6 +111,7 @@ pub fn run_temporal_plan(
                 });
                 if let Some(failure) = next_failure {
                     now = failure.at_s;
+                    failures_applied_through = Some(now);
                     equipment.remove(&failure.kind);
                     interruptions += 1;
                     interrupted = true;
@@ -245,6 +255,19 @@ mod tests {
         let outcome = run_temporal_plan(&graph, &targets, &initial, &failures, false, 3).expect("run");
         assert!(outcome.completed, "{outcome:?}");
         assert_eq!(outcome.interruptions, 0);
+        assert_eq!(outcome.target_output, 1.0);
+    }
+    #[test]
+    fn stale_failure_before_replan_does_not_remove_new_equipment() {
+        let graph = graph();
+        let targets = BTreeMap::from([("part".to_string(), 2)]);
+        let initial = BTreeSet::from(["press-a".to_string()]);
+        let failures = vec![
+            EquipmentFailure { at_s: 15.0, kind: "press-b".into() },
+            EquipmentFailure { at_s: 25.0, kind: "press-a".into() },
+        ];
+        let outcome = run_temporal_plan(&graph, &targets, &initial, &failures, true, 3).expect("run");
+        assert!(outcome.completed, "{outcome:?}");
         assert_eq!(outcome.target_output, 1.0);
     }
 }
