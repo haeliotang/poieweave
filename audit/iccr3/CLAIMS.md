@@ -119,8 +119,6 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `capacity_exact_grants_bound_to_provider_equipment_kind`: grants require an
   equipment kind mapped to the capability, not merely any positive output.
 
-## Round 17 verified (see `round17/REPORT.md`)
+## Round 17 negative result (see `round17/REPORT.md`)
 
-- `energy_generation_uses_declared_process_and_occupied_assets`: survival energy
-  generation no longer hardcodes `recharge-energy`/`pv-1`; it uses declared
-  electric-energy generation process and its occupied healthy assets.
+- Generalized generator discovery changed conformance/golden energy outputs; reverted.

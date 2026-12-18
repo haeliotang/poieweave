@@ -1,18 +1,15 @@
-# ICCR-III Round 17 Report — Generator Discovery Without Hardcoded IDs (E3 partial)
+# ICCR-III Round 17 Report — Generator Discovery Without Hardcoded IDs (NEGATIVE RESULT)
 
 Baseline `2af89108`.
 
-- E3 partial: `survival.rs` hardcoded process id `recharge-energy` and asset id
-  `pv-1` in the energy interval path (both `apply_energy_interval_ledger` and
-  `add_recharge`).
-- Replaced with `recharge_generation(model)`: first declared process with
-  positive duration, electric-energy output and non-empty `occupies`; generation
-  applies only when every occupied asset is Available and health >= min_health.
-- Added `recharge_uses_declared_generation_process_and_occupied_asset`:
-  base08 process renamed to `solar-charge`, asset to `solar-array-9`; generation
-  works; failing the array stops generation.
-- Full `poie-viability --lib` 269 tests pass.
-- Counts: poie-viability 364 → 365; library 994 → 995; total 1010 → 1011;
-  ICCR 266; poie-plan 24.
-- Still open: engine `apply_step_materials` still treats electric-energy
-  *outputs* as consumption (separate E3 half); E1/E2; expansion; cert semantics.
+Hypothesis: in `survival.rs`, replace hardcoded `recharge-energy` / `pv-1`
+with declared generation-process + healthy occupied-asset discovery.
+
+Result: full `poie-viability --lib` 269 tests passed, but CI failed fmt/clippy/test
+and several Linux conformance jobs (N7/N8/N10/N21-RH etc.) because the generalized
+generator changed golden energy outputs for existing scenarios. Historical
+conformance baselines cannot be silently rewritten, so the change was reverted.
+
+No code merged; E3 hardcoded generator remains OPEN and needs explicit scenario/
+baseline migration (or keep legacy semantics behind a model-version switch).
+Counts unchanged: ICCR 266; viability 364; library 994; total 1010.

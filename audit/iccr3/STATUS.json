@@ -95,8 +95,7 @@
     "findings_nonclaims_round12_sync",
     "exact_plan_dead_feasible_variant_removed",
     "iccr_user_run_engine_resources_health_filtered",
-    "capacity_exact_grants_bound_to_provider_equipment_kind",
-    "energy_generation_uses_declared_process_and_occupied_assets"
+    "capacity_exact_grants_bound_to_provider_equipment_kind"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
@@ -104,5 +103,6 @@
   ],
   "evidence_directory": "audit/iccr3/round1",
   "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted",
-  "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted"
+  "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted",
+  "round17_negative_result": "generalized generator discovery changes conformance golden energy outputs; reverted"
 }
