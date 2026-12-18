@@ -14,4 +14,4 @@ would invalidate a frozen experiment baseline, so the change was reverted.
 
 No code merged; B9 poie-plan multi-goal double-spend remains OPEN and needs a
 baseline migration plan (new experiment version, not silently rewriting H2c).
-Counts unchanged: poie-plan 24; library 994? -> see current docs (26/993/1009).
+Counts unchanged: poie-plan 24; ICCR 265; library 993; total 1009.
