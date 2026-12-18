@@ -318,7 +318,7 @@ per_use = 0.5
 }
 
 #[test]
-fn single_command_user_runner_rejects_fractional_target_shortfall() {
+fn single_command_user_runner_rejects_non_integer_planner_quantity() {
     let dir = std::env::temp_dir();
     let path = dir.join(format!("iccr3-shortfall-{}.toml", std::process::id()));
     std::fs::write(
@@ -362,11 +362,9 @@ verification = "demonstrated"
         .arg("steel")
         .output()
         .expect("run cli");
-    assert_eq!(output.status.code(), Some(1), "target shortfall must not exit 0");
+    assert_eq!(output.status.code(), Some(1), "non-integer plan must fail closed, not fake success");
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("json");
-    assert_eq!(value["feasible"], true);
-    assert_eq!(value["executed"], false);
-    assert_eq!(value["target_met"], false);
-    assert!(value["final_inventory"]["steel"].as_f64().is_some_and(|steel| (steel - 0.6).abs() < 1e-9), "{value}");
+    assert_eq!(value["feasible"], false);
+    assert!(value["error"].as_str().is_some_and(|error| error.contains("UnsupportedAmount")), "{value}");
     let _ = std::fs::remove_file(&path);
 }

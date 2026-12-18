@@ -22,7 +22,12 @@ pub enum PlanError {
     Unreachable(String),
     Unauthorized(String),
     Cycle(String),
-    SearchLimit { steps: u64 },
+    SearchLimit {
+        steps: u64,
+    },
+    /// The first-feasible integer planner cannot represent a non-integer
+    /// quantity exactly; fail closed instead of rounding into a different plan.
+    UnsupportedAmount(String),
 }
 
 /// Human-preset planning authorization boundary.
@@ -363,6 +368,23 @@ impl<'a> Planner<'a> {
     }
 }
 
+fn validate_integer_amounts(graph: &Hypergraph) -> Result<(), PlanError> {
+    let integral = |amount: f64| amount.is_finite() && (amount - amount.round()).abs() < 1e-9;
+    for (resource, amount) in &graph.initial_inventory {
+        if !integral(*amount) {
+            return Err(PlanError::UnsupportedAmount(format!("initial_inventory.{resource}={amount}")));
+        }
+    }
+    for recipe in &graph.recipes {
+        for flow in recipe.inputs.iter().chain(recipe.outputs.iter()) {
+            if !integral(flow.amount) {
+                return Err(PlanError::UnsupportedAmount(format!("{}:{}={}", recipe.id, flow.resource, flow.amount)));
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn plan_production(
     graph: &Hypergraph,
     target: &BTreeMap<String, u64>,
@@ -380,6 +402,7 @@ pub fn plan_production_from(
     inventory: Option<&BTreeMap<String, f64>>,
     equipment: Option<&BTreeSet<String>>,
 ) -> Result<Vec<PlannedStep>, PlanError> {
+    validate_integer_amounts(graph)?;
     let mut planner = Planner::new(graph, max_steps, inventory, equipment, None);
     for (resource, need) in target {
         planner.ensure_resource(resource, *need)?;
@@ -395,6 +418,7 @@ pub fn plan_production_authorized(
     max_steps: u64,
     authorization: &PlanningAuthorization,
 ) -> Result<Vec<PlannedStep>, PlanError> {
+    validate_integer_amounts(graph)?;
     let mut planner = Planner::new(graph, max_steps, None, None, Some(authorization));
     for (resource, need) in target {
         planner.ensure_resource(resource, *need)?;
@@ -630,6 +654,21 @@ mod tests {
         assert!(matches!(
             plan_production_authorized(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8, &authorization),
             Err(PlanError::Unauthorized(_))
+        ));
+    }
+
+    #[test]
+    fn non_integer_amount_fails_closed_instead_of_rounding() {
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["ore".into(), "steel".into()]),
+            equipment_types: BTreeMap::new(),
+            equipment: vec![],
+            recipes: vec![recipe("smelt", &[("ore", 1.0)], &[("steel", 0.6)])],
+            initial_inventory: BTreeMap::from([("ore".into(), 1.0)]),
+        };
+        assert!(matches!(
+            plan_production(&graph, &BTreeMap::from([("steel".to_string(), 1)]), 8),
+            Err(PlanError::UnsupportedAmount(_))
         ));
     }
 }

@@ -47,3 +47,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   creation outputs, occupied-equipment kinds, per-asset health/min_health and
   creation capabilities; `available_equipment_kinds` filters healthy Available
   assets only.
+
+## Round 5 verified (see `round5/REPORT.md`)
+
+- `production_plan_non_integer_quantities_fail_closed`: non-integer recipe or
+  initial-inventory amounts return `PlanError::UnsupportedAmount`; `iccr-user-run`
+  reports feasible:false and exits non-zero instead of under-delivering.

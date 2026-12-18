@@ -151,6 +151,7 @@ pub fn measure_plan_scale(nodes: usize) -> PlanScalePoint {
                         PlanError::Unauthorized(value) => format!("unauthorized:{value}"),
                         PlanError::Cycle(value) => format!("cycle:{value}"),
                         PlanError::SearchLimit { steps } => format!("search_limit:{steps}"),
+                        PlanError::UnsupportedAmount(value) => format!("unsupported_amount:{value}"),
                     }),
                 },
             }
