@@ -134,3 +134,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `energy_generation_opt_in_general_module_preserves_legacy`: new opt-in
   generalized generator path tested; legacy hardcoded path and conformance
   baselines preserved.
+
+## Round 20 verified (see `round20/REPORT.md`)
+
+- `strict_occupancy_validator_new_module`: new `occupancy_v2` validates
+  availability/health/capacity and explicit alternatives; legacy engine frozen.
