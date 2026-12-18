@@ -70,3 +70,11 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - Applying resume lifecycle changes to `committed` broke 9 Linux conformance jobs
   (N21-R etc.); reverted, E1 remains open. No verified claim added.
+
+## Round 9 verified (see `round9/REPORT.md`)
+
+- `round9_independent_review_recorded`: independent review found BLOCKERs B-1..B-4
+  and H-1/H-2 in prior Gate 0 fixes.
+- `review_blockers_b1_b2_b3_addressed`: model_graph capability over-grant fixed,
+  exact_plan settle off-by-one fixed, fractional waste/override validation fixed;
+  B-4/H-1 remain open.

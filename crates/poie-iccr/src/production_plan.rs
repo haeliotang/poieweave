@@ -376,7 +376,7 @@ fn validate_integer_amounts(graph: &Hypergraph) -> Result<(), PlanError> {
         }
     }
     for recipe in &graph.recipes {
-        for flow in recipe.inputs.iter().chain(recipe.outputs.iter()) {
+        for flow in recipe.inputs.iter().chain(recipe.outputs.iter()).chain(recipe.waste.iter()) {
             if !integral(flow.amount) {
                 return Err(PlanError::UnsupportedAmount(format!("{}:{}={}", recipe.id, flow.resource, flow.amount)));
             }
@@ -403,6 +403,13 @@ pub fn plan_production_from(
     equipment: Option<&BTreeSet<String>>,
 ) -> Result<Vec<PlannedStep>, PlanError> {
     validate_integer_amounts(graph)?;
+    if let Some(override_inventory) = inventory {
+        for (resource, amount) in override_inventory {
+            if !amount.is_finite() || (amount - amount.round()).abs() >= 1e-9 {
+                return Err(PlanError::UnsupportedAmount(format!("inventory_override.{resource}={amount}")));
+            }
+        }
+    }
     let mut planner = Planner::new(graph, max_steps, inventory, equipment, None);
     for (resource, need) in target {
         planner.ensure_resource(resource, *need)?;
@@ -668,6 +675,24 @@ mod tests {
         };
         assert!(matches!(
             plan_production(&graph, &BTreeMap::from([("steel".to_string(), 1)]), 8),
+            Err(PlanError::UnsupportedAmount(_))
+        ));
+    }
+
+    #[test]
+    fn non_integer_waste_fails_closed() {
+        let mut first = recipe("a", &[("ore", 1.0)], &[("y", 1.0)]);
+        first.waste = vec![Quantity { resource: "x".into(), amount: 0.6 }];
+        let second = recipe("b", &[("y", 1.0), ("x", 1.0)], &[("part", 1.0)]);
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["ore".into(), "x".into(), "y".into(), "part".into()]),
+            equipment_types: BTreeMap::new(),
+            equipment: vec![],
+            recipes: vec![first, second],
+            initial_inventory: BTreeMap::from([("ore".into(), 1.0)]),
+        };
+        assert!(matches!(
+            plan_production(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8),
             Err(PlanError::UnsupportedAmount(_))
         ));
     }

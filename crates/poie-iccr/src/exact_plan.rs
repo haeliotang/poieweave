@@ -54,7 +54,7 @@ impl<'a> ExactSearch<'a> {
     fn settle(&self, state: &ExactState) -> bool {
         self.target.iter().all(|(resource, need)| {
             let index = self.resources.iter().position(|item| item == resource);
-            index.is_some_and(|index| state.inventory[index] + 1 >= micro(*need as f64))
+            index.is_some_and(|index| state.inventory[index] >= micro(*need as f64))
         })
     }
 
@@ -373,5 +373,16 @@ mod tests {
             exact_plan(&graph, &BTreeMap::from([("part".to_string(), 1)]), 4, 10_000),
             ExactOutcome::Optimal { cost: 2, .. }
         ));
+    }
+    #[test]
+    fn settle_requires_exact_target_not_one_micro_unit_short() {
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["x".into()]),
+            equipment_types: BTreeMap::new(),
+            equipment: vec![],
+            recipes: vec![],
+            initial_inventory: BTreeMap::from([("x".into(), 0.999999)]),
+        };
+        assert_eq!(exact_plan(&graph, &BTreeMap::from([("x".to_string(), 1)]), 1, 100), ExactOutcome::Infeasible);
     }
 }
