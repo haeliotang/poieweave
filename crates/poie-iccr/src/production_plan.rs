@@ -200,14 +200,21 @@ impl<'a> Planner<'a> {
                     self.restore(snap);
                     continue;
                 }
-                Err(PlanError::SearchLimit { steps }) => return Err(PlanError::SearchLimit { steps }),
-                Err(PlanError::Unauthorized(value)) => return Err(PlanError::Unauthorized(value)),
+                Err(PlanError::SearchLimit { steps }) => {
+                    self.visiting.remove(&format!("equipment:{kind}"));
+                    return Err(PlanError::SearchLimit { steps });
+                }
+                Err(PlanError::Unauthorized(value)) => {
+                    self.visiting.remove(&format!("equipment:{kind}"));
+                    return Err(PlanError::Unauthorized(value));
+                }
                 Err(_) => {
                     self.restore(snap);
                     continue;
                 }
             }
         }
+        self.visiting.remove(&format!("equipment:{kind}"));
         Err(PlanError::Unreachable(format!("equipment:{kind}")))
     }
 
@@ -273,6 +280,25 @@ impl<'a> Planner<'a> {
                 Err(_) => {
                     self.visiting.remove(&id);
                     return Ok(false);
+                }
+            }
+        }
+        if let Some(authorization) = self.authorization {
+            for output in &recipe.outputs_equipment {
+                if output.count == 0 || !output.verified_on_completion {
+                    continue;
+                }
+                if !authorization.allowed_equipment_kinds.contains(&output.kind) {
+                    self.visiting.remove(&id);
+                    return Err(PlanError::Unauthorized(format!("equipment:{}", output.kind)));
+                }
+                if let Some(definition) = self.graph.equipment_types.get(&output.kind) {
+                    for capability in &definition.capabilities {
+                        if !authorization.allowed_capabilities.contains(capability) {
+                            self.visiting.remove(&id);
+                            return Err(PlanError::Unauthorized(format!("capability:{capability}")));
+                        }
+                    }
                 }
             }
         }
@@ -694,6 +720,53 @@ mod tests {
         assert!(matches!(
             plan_production(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8),
             Err(PlanError::UnsupportedAmount(_))
+        ));
+    }
+
+    #[test]
+    fn authorized_recipe_cannot_create_disallowed_equipment_kind() {
+        let mut make = recipe("make-multi", &[], &[]);
+        make.outputs_equipment = vec![
+            crate::model::AssetOutput { kind: "press".into(), count: 1, verified_on_completion: true },
+            crate::model::AssetOutput { kind: "robot".into(), count: 1, verified_on_completion: true },
+        ];
+        let mut stamp = recipe("stamp", &[], &[("part", 1.0)]);
+        stamp.requires_capabilities = BTreeSet::from(["stamp".into()]);
+        let graph = Hypergraph {
+            resources: BTreeSet::from(["part".into()]),
+            equipment_types: BTreeMap::from([
+                (
+                    "press".to_string(),
+                    EquipmentType {
+                        id: "press".into(),
+                        capabilities: BTreeSet::from(["stamp".into()]),
+                        initial_health: 1.0,
+                        min_health: 0.2,
+                        wear_per_use: 0.0,
+                    },
+                ),
+                (
+                    "robot".to_string(),
+                    EquipmentType {
+                        id: "robot".into(),
+                        capabilities: BTreeSet::from(["lift".into()]),
+                        initial_health: 1.0,
+                        min_health: 0.2,
+                        wear_per_use: 0.0,
+                    },
+                ),
+            ]),
+            equipment: vec![],
+            recipes: vec![make, stamp],
+            initial_inventory: BTreeMap::new(),
+        };
+        let authorization = PlanningAuthorization {
+            allowed_capabilities: BTreeSet::from(["stamp".into()]),
+            allowed_equipment_kinds: BTreeSet::from(["press".into()]),
+        };
+        assert!(matches!(
+            plan_production_authorized(&graph, &BTreeMap::from([("part".to_string(), 1)]), 8, &authorization),
+            Err(PlanError::Unauthorized(value)) if value.contains("robot")
         ));
     }
 }
