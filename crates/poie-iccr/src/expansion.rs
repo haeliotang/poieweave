@@ -39,6 +39,9 @@ pub struct ExpansionReport {
     pub gained_capabilities: BTreeSet<String>,
     pub equipment_delta: i64,
     pub inventory_delta: f64,
+    /// Per-resource inventory change (expanded - baseline); unlike the legacy
+    /// scalar `inventory_delta` this is unit-safe and drives the verdict.
+    pub resource_deltas: BTreeMap<String, f64>,
     pub consumed_delta: f64,
     pub maintenance_delta: f64,
     pub verdict: ExpansionVerdict,
@@ -120,19 +123,34 @@ pub fn net_expansion(
         expanded_metrics.capabilities_final.difference(&baseline_metrics.capabilities_final).cloned().collect();
     let equipment_delta = expanded_metrics.equipment_count as i64 - baseline_metrics.equipment_count as i64;
     let inventory_delta = total_inventory_from(&expanded_metrics) - total_inventory_from(&baseline_metrics);
+    let mut resource_deltas: BTreeMap<String, f64> = BTreeMap::new();
+    for (resource, baseline_amount) in &baseline_metrics.final_inventory {
+        let expanded_amount = expanded_metrics.final_inventory.get(resource).copied().unwrap_or(0.0);
+        resource_deltas.insert(resource.clone(), expanded_amount - baseline_amount);
+    }
+    for (resource, expanded_amount) in &expanded_metrics.final_inventory {
+        if !baseline_metrics.final_inventory.contains_key(resource) {
+            resource_deltas.insert(resource.clone(), *expanded_amount);
+        }
+    }
     let consumed_delta =
         expanded_metrics.consumed.values().sum::<f64>() - baseline_metrics.consumed.values().sum::<f64>();
     let maintenance_delta = expanded_metrics.maintenance - baseline_metrics.maintenance;
     let service_not_lower = expanded_metrics.service_cycles >= baseline_metrics.service_cycles;
+    // Do not add quantities of different resources/units into a scalar verdict.
+    // Positive requires every resource non-decreasing, no extra consumption or
+    // maintenance burden, and positive capability-cycle delta.
+    let any_resource_declined = resource_deltas.values().any(|delta| *delta < -1e-9);
+    let extra_burden = consumed_delta > 1e-9 || maintenance_delta > 1e-9;
     let verdict = if capability_cycles_delta < 0
         || !lost_capabilities.is_empty()
         || !service_not_lower
-        || inventory_delta < -1e-9
+        || any_resource_declined
     {
         ExpansionVerdict::Negative
     } else if capability_cycles_delta == 0 && gained_capabilities.is_empty() {
         ExpansionVerdict::Zero
-    } else if capability_cycles_delta > 0 && service_not_lower && inventory_delta >= -1e-9 {
+    } else if capability_cycles_delta > 0 && service_not_lower && !extra_burden {
         ExpansionVerdict::Positive
     } else {
         ExpansionVerdict::Zero
@@ -145,6 +163,7 @@ pub fn net_expansion(
         gained_capabilities,
         equipment_delta,
         inventory_delta,
+        resource_deltas,
         consumed_delta,
         maintenance_delta,
         verdict,
@@ -255,7 +274,7 @@ mod tests {
     }
 
     #[test]
-    fn redundant_press_can_be_positive_when_total_inventory_is_preserved() {
+    fn free_extra_press_is_not_positive_without_construction_accounting() {
         let mut baseline = base_graph();
         baseline.initial_inventory = BTreeMap::from([("ore".into(), 10.0)]);
         baseline.equipment[0].health = 0.3;
@@ -271,9 +290,10 @@ mod tests {
             verified: true,
         });
         let report = net_expansion(&baseline, &expanded, 2, 2, &BTreeSet::from(["stamp".into()]));
-        assert_eq!(report.verdict, ExpansionVerdict::Positive);
+        // A full extra press injected for free is not evidence of positive
+        // expansion; construction/maintenance cost accounting is required.
+        assert_ne!(report.verdict, ExpansionVerdict::Positive, "{report:?}");
         assert!(report.capability_cycles_delta > 0);
-        assert!(report.inventory_delta >= -1e-9);
         assert!(report.lost_capabilities.is_empty());
     }
 }
