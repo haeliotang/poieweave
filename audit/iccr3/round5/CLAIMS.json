@@ -1,0 +1,6 @@
+{
+  "schema": "poie.iccr3-round5-claims/1",
+  "claims": [
+    {"id": "production_plan_non_integer_quantities_fail_closed", "status": "VERIFIED (SCOPED)"}
+  ]
+}
