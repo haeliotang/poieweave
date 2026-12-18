@@ -1,0 +1,7 @@
+{
+  "schema": "poie.iccr3-round2-claims/1",
+  "claims": [
+    {"id": "iccr_user_run_postcondition_and_failure_exit", "status": "VERIFIED (SCOPED)"},
+    {"id": "production_plan_unverified_equipment_rollback_run_budget_and_authorization_fixes", "status": "VERIFIED (UNIT REGRESSIONS)"}
+  ]
+}

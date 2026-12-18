@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 1,
+  "round": 2,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -76,7 +76,9 @@
     "iccr2_phase113_completion_claim_retracted",
     "capacity_exact_energy_dominance_and_capability_grant_fixed",
     "certificate_chain_completeness_pinned_manifest",
-    "iccr3_contract_files_created"
+    "iccr3_contract_files_created",
+    "iccr_user_run_postcondition_and_failure_exit",
+    "production_plan_unverified_equipment_rollback_run_budget_and_authorization_fixes"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
