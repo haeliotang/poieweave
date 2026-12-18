@@ -150,3 +150,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `expansion_integration_energy_flows_use_joules`: graph->Model expansion
   integration formats electric-energy flows in J and round-trips them.
+
+## Round 23 verified (see `round23/REPORT.md`)
+
+- `net_expansion_unit_safe_and_burden_sensitive_verdict`: per-resource deltas,
+  consumed/maintenance burden required for Positive; free extra press rejected.
