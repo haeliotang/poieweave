@@ -34,3 +34,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   five unit regressions for unverified equipment, failed-producer rollback,
   repeated-run budget, initial-equipment authorization bypass and Unauthorized
   producer propagation.
+
+## Round 3 verified (see `round3/REPORT.md`)
+
+- `exact_plan_state_space_bfs_equipment_health_order_fixes`: BFS fixed-point
+  state-space exact planner enforces `requires_equipment`, initial health and
+  order-independent capability creation; exact-oracle/boundary suites pass.
