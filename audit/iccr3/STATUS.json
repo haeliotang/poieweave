@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 7,
+  "round": 8,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -90,5 +90,6 @@
     "iccr3_gates_1_to_13_not_started",
     "remaining_gate0_audit_findings_open"
   ],
-  "evidence_directory": "audit/iccr3/round1"
+  "evidence_directory": "audit/iccr3/round1",
+  "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted"
 }
