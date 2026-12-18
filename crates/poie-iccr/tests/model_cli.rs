@@ -74,6 +74,8 @@ verification = "demonstrated"
     assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("json");
     assert_eq!(value["feasible"], true);
+    assert_eq!(value["planning_only"], true);
+    assert_eq!(value["execution_verified"], false);
     assert_eq!(value["steps"][0]["recipe"], "smelt");
     let missing = std::process::Command::new(env!("CARGO_BIN_EXE_iccr-plan-check"))
         .arg(&path)

@@ -53,3 +53,10 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `production_plan_non_integer_quantities_fail_closed`: non-integer recipe or
   initial-inventory amounts return `PlanError::UnsupportedAmount`; `iccr-user-run`
   reports feasible:false and exits non-zero instead of under-delivering.
+
+## Round 6 verified (see `round6/REPORT.md`)
+
+- `temporal_replan_absent_kind_failures_ignored`: absent equipment-kind failure
+  events no longer interrupt temporal runs.
+- `iccr_plan_check_uses_canonical_projection_and_declares_planning_only`: planner
+  CLI now uses library model_graph projection and marks execution_verified:false.

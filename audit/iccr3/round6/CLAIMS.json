@@ -1,0 +1,7 @@
+{
+  "schema": "poie.iccr3-round6-claims/1",
+  "claims": [
+    {"id": "temporal_replan_absent_kind_failures_ignored", "status": "VERIFIED (SCOPED)"},
+    {"id": "iccr_plan_check_uses_canonical_projection_and_declares_planning_only", "status": "VERIFIED (SCOPED)"}
+  ]
+}

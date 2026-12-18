@@ -93,9 +93,13 @@ pub fn run_temporal_plan(
                 .ok_or_else(|| format!("planned recipe {} missing from graph", step.recipe))?;
             let run_duration = recipe.duration_s.max(0.0);
             for _ in 0..step.runs {
-                let next_failure = failures
-                    .iter()
-                    .find(|failure| failure.at_s > now + 1e-9 && failure.at_s <= now + run_duration + 1e-9);
+                // A failure scheduled for an equipment kind that is not present
+                // at that moment is not an interruption of this run.
+                let next_failure = failures.iter().find(|failure| {
+                    equipment.contains(&failure.kind)
+                        && failure.at_s > now + 1e-9
+                        && failure.at_s <= now + run_duration + 1e-9
+                });
                 if let Some(failure) = next_failure {
                     now = failure.at_s;
                     equipment.remove(&failure.kind);
@@ -230,5 +234,17 @@ mod tests {
         let outcome = run_temporal_plan(&graph, &targets, &initial, &failures, true, 0).expect("run");
         assert!(!outcome.completed);
         assert_eq!(outcome.replans, 0);
+    }
+    #[test]
+    fn failure_of_absent_equipment_kind_does_not_interrupt() {
+        let graph = graph();
+        let targets = BTreeMap::from([("part".to_string(), 2)]);
+        let initial = BTreeSet::from(["press-a".to_string()]);
+        // press-z never exists; this failure event must not interrupt a run.
+        let failures = vec![EquipmentFailure { at_s: 25.0, kind: "press-z".into() }];
+        let outcome = run_temporal_plan(&graph, &targets, &initial, &failures, false, 3).expect("run");
+        assert!(outcome.completed, "{outcome:?}");
+        assert_eq!(outcome.interruptions, 0);
+        assert_eq!(outcome.target_output, 1.0);
     }
 }
