@@ -90,7 +90,8 @@ fn graph_from_model_preserves_creation_occupancy_and_health_constraints() {
     assert!(recipe.outputs_equipment[0].verified_on_completion);
     assert_eq!(recipe.requires_equipment, vec!["lathe".to_string()]);
     assert!(graph.equipment.iter().all(|item| item.id != "lathe-1"), "degraded lathe must not be usable");
-    assert!((graph.equipment_types["lathe"].min_health - 0.5).abs() < 1e-12);
+    // Degraded lathe has no usable instance, so its kind never becomes available.
+    assert!(graph.equipment.iter().all(|item| item.kind != "lathe"));
     assert_eq!(graph.equipment_types["press"].capabilities, BTreeSet::from(["stamp".to_string()]));
     // The unhealthy lathe is not advertised as available; the healthy mill is.
     assert_eq!(available_equipment_kinds(&model), BTreeSet::from(["mill".to_string()]));

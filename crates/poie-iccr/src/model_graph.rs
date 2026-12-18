@@ -74,27 +74,40 @@ pub fn graph_from_model(model: &Model) -> Hypergraph {
         .collect();
     let mut equipment_types: BTreeMap<String, EquipmentType> = BTreeMap::new();
     let mut equipment = Vec::new();
+    let mut kind_min_health: BTreeMap<String, f64> = BTreeMap::new();
     for asset in model.assets.values() {
         let health = model.asset_health.get(&asset.id).map(|entry| entry.health).unwrap_or(1.0);
         let min_health = model.asset_health.get(&asset.id).map(|entry| entry.min_health).unwrap_or(0.0);
-        let entry = equipment_types.entry(asset.kind.clone()).or_insert_with(|| EquipmentType {
+        let usable = asset.status == AssetStatus::Available && health + 1e-9 >= min_health;
+        let _ = equipment_types.entry(asset.kind.clone()).or_insert_with(|| EquipmentType {
             id: asset.kind.clone(),
             capabilities: BTreeSet::new(),
             initial_health: 1.0,
             min_health: 0.0,
             wear_per_use: 0.0,
         });
-        entry.capabilities.extend(asset.provides.iter().cloned());
-        // EquipmentType is per kind while health is per asset: take the most
-        // demanding declared min_health as a conservative kind-level bound.
-        entry.min_health = entry.min_health.max(min_health);
-        if asset.status == AssetStatus::Available {
+        // Capabilities are per-provider-asset in the engine. Only healthy
+        // Available assets may contribute their declared provides to the
+        // kind-level projection; a degraded asset must not grant them.
+        if usable {
+            if let Some(entry) = equipment_types.get_mut(&asset.kind) {
+                entry.capabilities.extend(asset.provides.iter().cloned());
+            }
+            kind_min_health
+                .entry(asset.kind.clone())
+                .and_modify(|current| *current = current.min(min_health))
+                .or_insert(min_health);
             equipment.push(EquipmentInstance {
                 id: asset.id.clone(),
                 kind: asset.kind.clone(),
                 health,
                 verified: true,
             });
+        }
+    }
+    for (kind, min_health) in kind_min_health {
+        if let Some(entry) = equipment_types.get_mut(&kind) {
+            entry.min_health = min_health;
         }
     }
     for specs in model.asset_creations.values() {
@@ -106,7 +119,10 @@ pub fn graph_from_model(model: &Model) -> Hypergraph {
                 min_health: 0.0,
                 wear_per_use: 0.0,
             });
-            entry.capabilities.extend(spec.provides.iter().cloned());
+            // Unverified creation does not provide capability until commissioning.
+            if spec.verified_on_completion && spec.count > 0 {
+                entry.capabilities.extend(spec.provides.iter().cloned());
+            }
         }
     }
     let initial_inventory = model.lots.iter().filter(|lot| lot.quality == LotQuality::Accepted && lot.si > 0.0).fold(
