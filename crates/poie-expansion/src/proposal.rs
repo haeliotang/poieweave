@@ -209,6 +209,24 @@ impl fmt::Display for ExpansionError {
 impl std::error::Error for ExpansionError {}
 
 impl ExpansionProposal {
+    /// Re-validate cost/failure structure for proposals constructed as struct
+    /// literals (bypassing `load`). Every added asset needs a failure mechanism,
+    /// construction duration must be positive, and additions must be non-empty.
+    pub fn validate_structure(&self) -> Result<(), ExpansionError> {
+        if self.adds.is_empty() {
+            return Err(ExpansionError::Invalid("proposal must add at least one entity".into()));
+        }
+        if !self.construction.duration_s.is_finite() || self.construction.duration_s <= 0.0 {
+            return Err(ExpansionError::Invalid("construction duration must be positive and finite".into()));
+        }
+        for asset in &self.adds.assets {
+            if !self.failure_modes.iter().any(|mode| mode.asset == asset.id) {
+                return Err(ExpansionError::Invalid(format!("added asset {} has no failure mechanism", asset.id)));
+            }
+        }
+        Ok(())
+    }
+
     pub fn load(path: &Path) -> Result<ExpansionProposal, ExpansionError> {
         let text = std::fs::read_to_string(path).map_err(|error| ExpansionError::Io(error.to_string()))?;
         let doc: ProposalDoc = toml::from_str(&text).map_err(|error| ExpansionError::Parse(error.to_string()))?;
@@ -483,5 +501,14 @@ inspection_method = "none"
         let error = ExpansionProposal::load(&path).unwrap_err();
         assert!(matches!(error, ExpansionError::Invalid(_)), "{error}");
         let _ = std::fs::remove_file(&path);
+    }
+    #[test]
+    fn structural_validator_rejects_loaded_shape_without_failure_mode() {
+        let proposal = ExpansionProposal::load(&proposal_path()).unwrap();
+        assert!(proposal.validate_structure().is_ok());
+        let mut proposal = proposal;
+        proposal.failure_modes.clear();
+        let error = proposal.validate_structure().unwrap_err();
+        assert!(matches!(error, ExpansionError::Invalid(_)), "{error}");
     }
 }
