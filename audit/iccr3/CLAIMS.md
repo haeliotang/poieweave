@@ -78,3 +78,10 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `review_blockers_b1_b2_b3_addressed`: model_graph capability over-grant fixed,
   exact_plan settle off-by-one fixed, fractional waste/override validation fixed;
   B-4/H-1 remain open.
+
+## Round 10 verified (see `round10/REPORT.md`)
+
+- `temporal_replan_stale_failures_not_reapplied`: stale pre-replan failure events
+  are not re-applied to newly created equipment.
+- `capacity_exact_irrelevant_recipe_does_not_force_infeasible`: removed unsound
+  static equipment precheck; BFS decides only on fired recipes.

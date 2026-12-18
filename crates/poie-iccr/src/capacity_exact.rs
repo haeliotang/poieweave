@@ -57,14 +57,10 @@ fn statically_infeasible(problem: &CapacityProblem) -> bool {
             return true;
         }
     }
-    for recipe in &problem.recipes {
-        for (kind, need) in &recipe.equipment_requirement {
-            let initial = problem.initial_equipment.get(kind).copied().unwrap_or(0);
-            if initial < *need && !problem.recipes.iter().any(|producer| producer.equipment_output.contains_key(kind)) {
-                return true;
-            }
-        }
-    }
+    // Do not reject the whole problem because some recipe has an
+    // unproducible equipment requirement: that recipe may be irrelevant to
+    // reaching the target. The BFS enforces requirements only when a recipe is
+    // fired, so unreachable irrelevant recipes naturally stay unused.
     false
 }
 
@@ -269,5 +265,21 @@ mod tests {
             energy_budget: None,
         };
         assert!(matches!(solve_capacity_exact(&problem, 1000), CapacityOutcome::Infeasible));
+    }
+    #[test]
+    fn irrelevant_recipe_with_unproducible_equipment_does_not_make_problem_infeasible() {
+        let mut reachable = recipe("reachable", &[("ore", 1)], &[("part", 1)]);
+        reachable.energy_j = 1.0;
+        let mut irrelevant = recipe("irrelevant", &[("ore", 1)], &[("junk", 1)]);
+        irrelevant.equipment_requirement = BTreeMap::from([("nonexistent".into(), 1)]);
+        let problem = CapacityProblem {
+            initial_inventory: BTreeMap::from([("ore".to_string(), 1)]),
+            initial_equipment: BTreeMap::new(),
+            initial_capabilities: BTreeSet::new(),
+            targets: BTreeMap::from([("part".to_string(), 1)]),
+            recipes: vec![irrelevant, reachable],
+            energy_budget: None,
+        };
+        assert!(matches!(solve_capacity_exact(&problem, 100), CapacityOutcome::Optimal { .. }));
     }
 }
