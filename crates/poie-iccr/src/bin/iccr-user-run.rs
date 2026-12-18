@@ -43,6 +43,28 @@ fn main() {
             std::process::exit(1);
         }
     };
+    if steps.is_empty() {
+        // A satisfied target needs no firing; the engine rejects an empty
+        // explicit repair group, so report the postcondition directly.
+        let target_met = graph.initial_inventory.get(&target).copied().unwrap_or(0.0) + 1e-9 >= 1.0;
+        if target_met {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&serde_json::json!({
+                    "feasible": true,
+                    "executed": true,
+                    "target": target,
+                    "target_met": true,
+                    "steps": [],
+                    "termination": "AlreadySatisfied",
+                    "final_inventory": graph.initial_inventory,
+                    "created": 0,
+                }))
+                .unwrap()
+            );
+            return;
+        }
+    }
     let mut tasks = Vec::new();
     for step in &steps {
         let duration =
