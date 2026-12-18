@@ -92,3 +92,10 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   ensure_equipment exits.
 - `production_plan_disallowed_created_equipment_rejected`: authorized recipe
   cannot create disallowed equipment kinds or capabilities.
+
+## Round 12 verified (see `round12/REPORT.md`)
+
+- `iccr_user_run_noop_does_not_claim_executed`: no-op target reports
+  executed:false / already_satisfied:true, not executed:true.
+- `findings_nonclaims_round12_sync`: F5/F6 and NON-CLAIMS reflect rounds 2–11
+  and open F11–F14.

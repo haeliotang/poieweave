@@ -401,7 +401,9 @@ quality = "accepted"
     assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("json");
     assert_eq!(value["feasible"], true);
-    assert_eq!(value["executed"], true);
+    // No-op targets do not claim engine execution.
+    assert_eq!(value["executed"], false);
+    assert_eq!(value["already_satisfied"], true);
     assert_eq!(value["target_met"], true);
     assert_eq!(value["termination"], "AlreadySatisfied");
     assert_eq!(value["steps"].as_array().map(Vec::len), Some(0));
