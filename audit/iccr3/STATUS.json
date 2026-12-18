@@ -1,0 +1,86 @@
+{
+  "schema": "poie.iccr3-status/1",
+  "baseline": "e842b4a9",
+  "iccr_ii_baseline": {
+    "cert_head": "v57",
+    "phases": 113,
+    "nonclaims": 173,
+    "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
+  },
+  "round": 1,
+  "final_target": "NOT YET ACHIEVED",
+  "gates": {
+    "gate0_independent_baseline_audit": {
+      "status": "PARTIAL",
+      "topic": "Independent baseline audit",
+      "findings": [
+        "audit/iccr3/round1/CORRECTION-ICCR2.md",
+        "audit/iccr3/round1/audit-status.md",
+        "audit/iccr3/round1/audit-planner.md"
+      ]
+    },
+    "gate1_unified_state_space": {
+      "status": "NOT_STARTED",
+      "topic": "Unified industrial capability state space"
+    },
+    "gate2_minimum_seed_search": {
+      "status": "NOT_STARTED",
+      "topic": "Minimum industrial seed search"
+    },
+    "gate3_self_maintenance_metabolism": {
+      "status": "NOT_STARTED",
+      "topic": "Self-maintenance and industrial metabolism"
+    },
+    "gate4_multi_generation_reproduction": {
+      "status": "NOT_STARTED",
+      "topic": "True multi-generation recursive reproduction"
+    },
+    "gate5_pathway_discovery": {
+      "status": "NOT_STARTED",
+      "topic": "Autonomous production pathway discovery"
+    },
+    "gate6_endogenous_evolution": {
+      "status": "NOT_STARTED",
+      "topic": "Endogenous industrial technology evolution"
+    },
+    "gate7_distributed_specialization": {
+      "status": "NOT_STARTED",
+      "topic": "Industrial ecosystem and distributed specialization"
+    },
+    "gate8_sustainability_criticality": {
+      "status": "NOT_STARTED",
+      "topic": "Sustainability and critical conditions"
+    },
+    "gate9_open_ended_evolution": {
+      "status": "NOT_STARTED",
+      "topic": "Open-ended evolution and capability boundary"
+    },
+    "gate10_independent_verification": {
+      "status": "NOT_STARTED",
+      "topic": "Independent verification and adversarial audit"
+    },
+    "gate11_scale_usability": {
+      "status": "NOT_STARTED",
+      "topic": "Scale and engineering usability"
+    },
+    "gate12_integrated_world": {
+      "status": "NOT_STARTED",
+      "topic": "Final integrated industrial ecosystem experiment"
+    },
+    "gate13_certificates_delivery": {
+      "status": "NOT_STARTED",
+      "topic": "Certificates and research delivery"
+    }
+  },
+  "claims_verified": [
+    "iccr2_phase113_completion_claim_retracted",
+    "capacity_exact_energy_dominance_and_capability_grant_fixed",
+    "certificate_chain_completeness_pinned_manifest",
+    "iccr3_contract_files_created"
+  ],
+  "nonclaims": [
+    "iccr3_gates_1_to_13_not_started",
+    "remaining_gate0_audit_findings_open"
+  ],
+  "evidence_directory": "audit/iccr3/round1"
+}

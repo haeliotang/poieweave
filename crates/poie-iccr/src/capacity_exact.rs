@@ -76,10 +76,20 @@ pub fn solve_capacity_exact(problem: &CapacityProblem, max_expansions: usize) ->
         (problem.initial_inventory.clone(), problem.initial_equipment.clone(), problem.initial_capabilities.clone());
     let mut queue: VecDeque<(StateKey, f64, f64, Vec<String>)> = VecDeque::new();
     queue.push_back((start.clone(), 0.0, 0.0, Vec::new()));
-    let mut visited: BTreeSet<StateKey> = BTreeSet::new();
-    visited.insert(start);
+    // For the same physical state, a path that has spent less energy dominates
+    // one that has spent more: future choices and budget depend only on the
+    // state and remaining budget. Keep the best energy per state (do not use a
+    // plain visited set), otherwise a more expensive prefix can prune a
+    // lower-energy path and cause a false Infeasible/SearchLimit result.
+    let mut best_energy: BTreeMap<StateKey, f64> = BTreeMap::new();
+    best_energy.insert(start, 0.0);
     let mut expanded = 0usize;
     while let Some((state, energy, duration, steps)) = queue.pop_front() {
+        if let Some(best) = best_energy.get(&state) {
+            if energy > *best + 1e-9 {
+                continue;
+            }
+        }
         let (inventory, equipment, capabilities) = &state;
         if target_met(inventory, &problem.targets) {
             return CapacityOutcome::Optimal { steps, energy_j: energy, duration_s: duration };
@@ -121,13 +131,21 @@ pub fn solve_capacity_exact(problem: &CapacityProblem, max_expansions: usize) ->
                 *next_equipment.entry(kind.clone()).or_insert(0) += *amount;
             }
             let mut next_capabilities = capabilities.clone();
-            if next_equipment.values().any(|amount| *amount > 0) {
+            // Capabilities are granted only by equipment actually produced by
+            // this firing; an unrelated pre-existing asset must not make a
+            // recipe with no equipment output grant a free capability.
+            if recipe.equipment_output.values().any(|amount| *amount > 0) {
                 next_capabilities.extend(recipe.grants_capabilities.iter().cloned());
             }
             let mut next_steps = steps.clone();
             next_steps.push(recipe.id.clone());
             let key = (next_inventory, next_equipment, next_capabilities);
-            if visited.insert(key.clone()) {
+            let improved = match best_energy.get(&key) {
+                Some(best) => next_energy + 1e-9 < *best,
+                None => true,
+            };
+            if improved {
+                best_energy.insert(key.clone(), next_energy);
                 queue.push_back((key, next_energy, duration + recipe.duration_s, next_steps));
             }
         }
@@ -209,5 +227,47 @@ mod tests {
             CapacityOutcome::Optimal { steps, .. } => assert_eq!(steps, vec!["direct-part".to_string()]),
             other => panic!("expected direct optimal, got {other:?}"),
         }
+    }
+    #[test]
+    fn lower_energy_path_to_same_state_is_not_pruned() {
+        let mut expensive = recipe("expensive", &[("ore", 1)], &[("mid", 1)]);
+        expensive.energy_j = 8.0;
+        let mut cheap = recipe("cheap", &[("ore", 1)], &[("mid", 1)]);
+        cheap.energy_j = 1.0;
+        let mut finish = recipe("finish", &[("mid", 1)], &[("part", 1)]);
+        finish.energy_j = 5.0;
+        let problem = CapacityProblem {
+            initial_inventory: BTreeMap::from([("ore".to_string(), 1)]),
+            initial_equipment: BTreeMap::new(),
+            initial_capabilities: BTreeSet::new(),
+            targets: BTreeMap::from([("part".to_string(), 1)]),
+            recipes: vec![expensive, cheap, finish],
+            energy_budget: Some(8.0),
+        };
+        match solve_capacity_exact(&problem, 1000) {
+            CapacityOutcome::Optimal { steps, energy_j, .. } => {
+                assert_eq!(steps, vec!["cheap".to_string(), "finish".to_string()]);
+                assert!((energy_j - 6.0).abs() < 1e-9);
+            }
+            other => panic!("lower-energy path must be found, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn capability_grant_requires_equipment_output() {
+        let mut free = recipe("free-capability", &[("ore", 1)], &[("marker", 1)]);
+        free.grants_capabilities = BTreeSet::from(["magic".to_string()]);
+        // no equipment_output at all
+        let mut uses = recipe("uses-magic", &[("marker", 1)], &[("part", 1)]);
+        uses.requires_capabilities = BTreeSet::from(["magic".to_string()]);
+        let problem = CapacityProblem {
+            initial_inventory: BTreeMap::from([("ore".to_string(), 1)]),
+            initial_equipment: BTreeMap::from([("base".to_string(), 1)]),
+            initial_capabilities: BTreeSet::new(),
+            targets: BTreeMap::from([("part".to_string(), 1)]),
+            recipes: vec![free, uses],
+            energy_budget: None,
+        };
+        assert!(matches!(solve_capacity_exact(&problem, 1000), CapacityOutcome::Infeasible));
     }
 }

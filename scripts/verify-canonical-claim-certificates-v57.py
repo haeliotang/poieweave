@@ -28,5 +28,5 @@ def main():
   if pred.get("path")!=v26[entry["claim"]]["certificate"] or sha(pred["path"])!=pred.get("sha256"): problems.append(f"{entry['claim']} predecessor")
   if c.get("replay")!=replay(): problems.append(f"{entry['claim']} replay")
  if problems: print("v57 verify FAIL: "+", ".join(problems[:10]),file=sys.stderr); return 1
- print(f"ok v18 certificates: {len(idx['certificates'])}"); return 0
+ print(f"ok v57 certificates: {len(idx['certificates'])}"); return 0
 if __name__=="__main__": raise SystemExit(main())
