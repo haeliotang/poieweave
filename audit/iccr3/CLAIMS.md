@@ -66,8 +66,7 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `iccr_user_run_already_satisfied_target`: no-op target reports
   AlreadySatisfied/executed true/exit 0 instead of empty-group failure.
 
-## Round 8 verified (see `round8/REPORT.md`)
+## Round 8 negative result (see `round8/REPORT.md`)
 
-- `resume_lifecycle_state_applied_to_committed_model`: resume applies native
-  step materials to the committed model instead of a discarded transient copy;
-  resume trace serialization remains open.
+- Applying resume lifecycle changes to `committed` broke 9 Linux conformance jobs
+  (N21-R etc.); reverted, E1 remains open. No verified claim added.
