@@ -1,0 +1,6 @@
+{
+  "schema": "poie.iccr3-round4-claims/1",
+  "claims": [
+    {"id": "graph_from_model_preserves_creation_consumes_equipment_and_health", "status": "VERIFIED (SCOPED PROJECTION)"}
+  ]
+}

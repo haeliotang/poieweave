@@ -23,48 +23,91 @@ pub fn graph_from_model(model: &Model) -> Hypergraph {
     let recipes: Vec<Recipe> = model
         .processes
         .iter()
-        .map(|process| Recipe {
-            id: process.id.clone(),
-            inputs: process
-                .inputs
-                .iter()
-                .map(|flow| Quantity { resource: flow.resource.clone(), amount: flow.si })
-                .collect(),
-            outputs: process
-                .outputs
-                .iter()
-                .map(|flow| Quantity { resource: flow.resource.clone(), amount: flow.si })
-                .collect(),
-            outputs_equipment: Vec::new(),
-            requires_capabilities: process.requires_capabilities.iter().cloned().collect(),
-            requires_equipment: Vec::new(),
-            duration_s: process.duration_s.unwrap_or(1.0),
-            energy_j: 0.0,
-            waste: Vec::new(),
-            verified: true,
+        .map(|process| {
+            // Preserve the constraints expressible in the planning hypergraph:
+            // equipment creation outputs, kinds of occupied assets, and native
+            // durability/verification state where the graph representation has
+            // fields for it. Constraints the hypergraph cannot express
+            // (specific asset identity, quality, wear dynamics, capacity) remain
+            // a planner/executor gap and must be confirmed by the canonical run.
+            let outputs_equipment: Vec<crate::model::AssetOutput> = model
+                .asset_creations
+                .get(&process.id)
+                .map(|specs| {
+                    specs
+                        .iter()
+                        .map(|spec| crate::model::AssetOutput {
+                            kind: spec.kind.clone(),
+                            count: spec.count,
+                            verified_on_completion: spec.verified_on_completion,
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            let mut requires_equipment: BTreeSet<String> = BTreeSet::new();
+            for occupied in &process.occupies {
+                if let Some(asset) = model.assets.get(occupied) {
+                    requires_equipment.insert(asset.kind.clone());
+                }
+            }
+            Recipe {
+                id: process.id.clone(),
+                inputs: process
+                    .inputs
+                    .iter()
+                    .map(|flow| Quantity { resource: flow.resource.clone(), amount: flow.si })
+                    .collect(),
+                outputs: process
+                    .outputs
+                    .iter()
+                    .map(|flow| Quantity { resource: flow.resource.clone(), amount: flow.si })
+                    .collect(),
+                outputs_equipment,
+                requires_capabilities: process.requires_capabilities.iter().cloned().collect(),
+                requires_equipment: requires_equipment.into_iter().collect(),
+                duration_s: process.duration_s.unwrap_or(1.0),
+                energy_j: 0.0,
+                waste: Vec::new(),
+                verified: true,
+            }
         })
         .collect();
     let mut equipment_types: BTreeMap<String, EquipmentType> = BTreeMap::new();
     let mut equipment = Vec::new();
-    for asset in model.assets.values().filter(|asset| asset.status == AssetStatus::Available) {
-        let capabilities: BTreeSet<String> = asset.provides.iter().cloned().collect();
-        equipment_types
-            .entry(asset.kind.clone())
-            .or_insert_with(|| EquipmentType {
-                id: asset.kind.clone(),
+    for asset in model.assets.values() {
+        let health = model.asset_health.get(&asset.id).map(|entry| entry.health).unwrap_or(1.0);
+        let min_health = model.asset_health.get(&asset.id).map(|entry| entry.min_health).unwrap_or(0.0);
+        let entry = equipment_types.entry(asset.kind.clone()).or_insert_with(|| EquipmentType {
+            id: asset.kind.clone(),
+            capabilities: BTreeSet::new(),
+            initial_health: 1.0,
+            min_health: 0.0,
+            wear_per_use: 0.0,
+        });
+        entry.capabilities.extend(asset.provides.iter().cloned());
+        // EquipmentType is per kind while health is per asset: take the most
+        // demanding declared min_health as a conservative kind-level bound.
+        entry.min_health = entry.min_health.max(min_health);
+        if asset.status == AssetStatus::Available {
+            equipment.push(EquipmentInstance {
+                id: asset.id.clone(),
+                kind: asset.kind.clone(),
+                health,
+                verified: true,
+            });
+        }
+    }
+    for specs in model.asset_creations.values() {
+        for spec in specs {
+            let entry = equipment_types.entry(spec.kind.clone()).or_insert_with(|| EquipmentType {
+                id: spec.kind.clone(),
                 capabilities: BTreeSet::new(),
                 initial_health: 1.0,
-                min_health: 0.2,
+                min_health: 0.0,
                 wear_per_use: 0.0,
-            })
-            .capabilities
-            .extend(capabilities);
-        equipment.push(EquipmentInstance {
-            id: asset.id.clone(),
-            kind: asset.kind.clone(),
-            health: 1.0,
-            verified: true,
-        });
+            });
+            entry.capabilities.extend(spec.provides.iter().cloned());
+        }
     }
     let initial_inventory = model.lots.iter().filter(|lot| lot.quality == LotQuality::Accepted && lot.si > 0.0).fold(
         BTreeMap::new(),
@@ -80,7 +123,14 @@ pub fn available_equipment_kinds(model: &Model) -> BTreeSet<String> {
     model
         .assets
         .values()
-        .filter(|asset| asset.status == AssetStatus::Available)
+        .filter(|asset| {
+            if asset.status != AssetStatus::Available {
+                return false;
+            }
+            let health = model.asset_health.get(&asset.id).map(|entry| entry.health).unwrap_or(1.0);
+            let min_health = model.asset_health.get(&asset.id).map(|entry| entry.min_health).unwrap_or(0.0);
+            health + 1e-9 >= min_health
+        })
         .map(|asset| asset.kind.clone())
         .collect()
 }

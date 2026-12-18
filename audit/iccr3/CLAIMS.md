@@ -40,3 +40,10 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `exact_plan_state_space_bfs_equipment_health_order_fixes`: BFS fixed-point
   state-space exact planner enforces `requires_equipment`, initial health and
   order-independent capability creation; exact-oracle/boundary suites pass.
+
+## Round 4 verified (see `round4/REPORT.md`)
+
+- `graph_from_model_preserves_creation_consumes_equipment_and_health`: preserves
+  creation outputs, occupied-equipment kinds, per-asset health/min_health and
+  creation capabilities; `available_equipment_kinds` filters healthy Available
+  assets only.
