@@ -94,13 +94,13 @@
     "iccr_user_run_noop_does_not_claim_executed",
     "findings_nonclaims_round12_sync",
     "exact_plan_dead_feasible_variant_removed",
-    "iccr_user_run_engine_resources_health_filtered",
-    "poie_plan_joint_goals_do_not_double_spend_stock"
+    "iccr_user_run_engine_resources_health_filtered"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
     "remaining_gate0_audit_findings_open"
   ],
   "evidence_directory": "audit/iccr3/round1",
-  "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted"
+  "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted",
+  "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted"
 }

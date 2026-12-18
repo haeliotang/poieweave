@@ -1,17 +1,17 @@
-# ICCR-III Round 15 Report — poie-plan Multi-Goal Stock Accounting
+# ICCR-III Round 15 Report — poie-plan Joint Stock Deduction (NEGATIVE RESULT)
 
 Baseline `b84ac8d0`.
 
-- `poie-plan::plan` previously planned every goal against the same `working`
-  inventory, so two goals could both plan to consume the same stock (B9).
-- Added `deduct_allocations`: after a goal's actions are appended, sums gross
-  `action.allocations` and subtracts them FIFO from accepted lots via
-  `Patch::lot_quantity`, updating `working` before later goals solve.
-- Added `joint_plan_does_not_double_spend_the_same_stock_across_goals`:
-  patch `lot-insert` to 1 item; goals `sleeve-p1-raw` (turn-sleeve-p1) and
-  `lathe-nut` (turn-lathe-nut) both need one cutting-insert; result has exactly
-  one goal met and one unmet.
-- `cargo test -p poie-plan` passes. Counts: poie-plan 24 → 25; library 993 → 994;
-  total 1009 → 1010.
-- Scope: gross allocations only (no production credits), and deductions occur
-  after Candidate plans; restore-path interleavings and expansion still open.
+Hypothesis: deduct gross action allocations from working lots after each goal
+so joint goals cannot double-spend the same initial stock.
+
+Result: implementation + new regression passed locally (`poie-plan` tests), but
+CI "fmt, clippy, test, Base-01" failed the frozen H2c development replay:
+several `A_joint`/`abl_no_replanning`/`abl_no_deadline` cases changed from
+success to `blocked: missing_resource electric-energy` because the previous
+planner double-counted shared stock. Updating the pre-registered H2c evidence
+would invalidate a frozen experiment baseline, so the change was reverted.
+
+No code merged; B9 poie-plan multi-goal double-spend remains OPEN and needs a
+baseline migration plan (new experiment version, not silently rewriting H2c).
+Counts unchanged: poie-plan 24; library 994? -> see current docs (26/993/1009).
