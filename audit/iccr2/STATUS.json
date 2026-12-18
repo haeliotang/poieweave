@@ -315,11 +315,11 @@
   "schema": "poie.iccr2-status/1",
   "status_correction": "ICCR-III Gate 0 audit (audit/iccr3/round1/CORRECTION-ICCR2.md) retracted the docs-only phase 113 ESTABLISHED (SCOPED) claim; gates restored to pre-claim PARTIAL/CONTRACT statuses.",
   "tests": {
-    "library_total": 996,
+    "library_total": 997,
     "poie_iccr": 266,
     "poie_ontology": 103,
     "poie_plan": 25,
-    "poie_viability": 365,
-    "total_with_other_packages": 1012
+    "poie_viability": 366,
+    "total_with_other_packages": 1013
   }
 }

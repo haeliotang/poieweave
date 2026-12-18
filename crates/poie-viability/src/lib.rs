@@ -46,6 +46,7 @@ pub mod metrics;
 pub mod multi_objective;
 pub mod native_expansion;
 pub mod observer;
+pub mod occupancy_v2;
 pub mod query;
 pub mod quorum_lease;
 pub mod recovery_apply;
