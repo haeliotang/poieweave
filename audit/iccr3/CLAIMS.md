@@ -155,3 +155,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `net_expansion_unit_safe_and_burden_sensitive_verdict`: per-resource deltas,
   consumed/maintenance burden required for Positive; free extra press rejected.
+
+## Round 24 verified (see `round24/REPORT.md`)
+
+- `expansion_proposal_structure_revalidation`: struct-literal proposals can be
+  revalidated for additions, construction duration and failure modes.
