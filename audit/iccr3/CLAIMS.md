@@ -60,3 +60,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   events no longer interrupt temporal runs.
 - `iccr_plan_check_uses_canonical_projection_and_declares_planning_only`: planner
   CLI now uses library model_graph projection and marks execution_verified:false.
+
+## Round 7 verified (see `round7/REPORT.md`)
+
+- `iccr_user_run_already_satisfied_target`: no-op target reports
+  AlreadySatisfied/executed true/exit 0 instead of empty-group failure.

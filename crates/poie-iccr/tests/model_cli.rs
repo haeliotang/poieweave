@@ -370,3 +370,40 @@ verification = "demonstrated"
     assert!(value["error"].as_str().is_some_and(|error| error.contains("UnsupportedAmount")), "{value}");
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn single_command_user_runner_accepts_already_satisfied_target() {
+    let dir = std::env::temp_dir();
+    let path = dir.join(format!("iccr3-already-{}.toml", std::process::id()));
+    std::fs::write(
+        &path,
+        r#"
+schema = "poie.physical-ontology/0.3"
+name = "already-satisfied"
+
+[[resource]]
+id = "steel"
+unit = "item"
+
+[[lot]]
+id = "lot0"
+resource = "steel"
+quantity = "1 item"
+quality = "accepted"
+"#,
+    )
+    .unwrap();
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_iccr-user-run"))
+        .arg(&path)
+        .arg("steel")
+        .output()
+        .expect("run cli");
+    assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("json");
+    assert_eq!(value["feasible"], true);
+    assert_eq!(value["executed"], true);
+    assert_eq!(value["target_met"], true);
+    assert_eq!(value["termination"], "AlreadySatisfied");
+    assert_eq!(value["steps"].as_array().map(Vec::len), Some(0));
+    let _ = std::fs::remove_file(&path);
+}
