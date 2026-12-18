@@ -36,14 +36,6 @@ pub fn measure_gap(graph: &Hypergraph, target: &str, max_runs: u64, budget: u64)
                 unresolved: false,
             }
         }
-        ExactOutcome::Feasible { cost, .. } => OptimalityGap {
-            greedy_cost,
-            exact_cost: Some(cost),
-            absolute_gap: None,
-            relative_gap: None,
-            exact_outcome: "feasible_only".into(),
-            unresolved: false,
-        },
         ExactOutcome::Infeasible => OptimalityGap {
             greedy_cost,
             exact_cost: None,

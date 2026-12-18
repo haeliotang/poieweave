@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 12,
+  "round": 13,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -92,7 +92,8 @@
     "production_plan_visiting_leak_fixed",
     "production_plan_disallowed_created_equipment_rejected",
     "iccr_user_run_noop_does_not_claim_executed",
-    "findings_nonclaims_round12_sync"
+    "findings_nonclaims_round12_sync",
+    "exact_plan_dead_feasible_variant_removed"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
