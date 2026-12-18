@@ -16,34 +16,14 @@ GATES = {
 statuses = STATUS.get("gates", {})
 if set(statuses) != GATES:
     sys.exit(f"iccr2 status gates mismatch: {sorted(set(statuses) ^ GATES)}")
-all_complete = all(status.startswith("COMPLETE") for status in statuses.values())
-if all_complete:
-    if STATUS.get("final_target") != "ESTABLISHED (SCOPED)":
-        sys.exit("all gates complete but final_target is not ESTABLISHED (SCOPED)")
-    acceptance_path = ROOT / "audit/iccr2/phase113/ACCEPTANCE.json"
-    if not acceptance_path.exists():
-        sys.exit("missing final acceptance matrix audit/iccr2/phase113/ACCEPTANCE.json")
-    acceptance = json.loads(acceptance_path.read_text())
-    if set(acceptance.get("gates", {})) != GATES:
-        sys.exit("acceptance matrix gates mismatch")
-    for gate, entry in acceptance["gates"].items():
-        if not entry.get("bullets"):
-            sys.exit(f"acceptance matrix has no bullets for {gate}")
-        for bullet in entry["bullets"]:
-            if not bullet.get("evidence"):
-                sys.exit(f"acceptance bullet has no evidence: {bullet}")
-            for evidence in bullet["evidence"]:
-                if not (ROOT / "audit/iccr2" / evidence).is_dir():
-                    sys.exit(f"acceptance evidence missing: {evidence}")
-    if len(acceptance.get("mandatory_acceptance", [])) < 8:
-        sys.exit("acceptance matrix must cover all eight mandatory requirements")
-    for item in acceptance["mandatory_acceptance"]:
-        for evidence in item.get("evidence", []):
-            if not (ROOT / "audit/iccr2" / evidence).is_dir():
-                sys.exit(f"mandatory evidence missing: {evidence}")
-else:
-    if STATUS.get("final_target") != "NOT YET ACHIEVED":
-        sys.exit("iccr2 status must not claim final target before gates complete")
+for gate, status in statuses.items():
+    if status.startswith("COMPLETE"):
+        sys.exit(
+            f"iccr2 status overclaim corrected by ICCR-III Gate 0 audit: {gate} is {status}; "
+            "see audit/iccr3/round1/CORRECTION-ICCR2.md"
+        )
+if STATUS.get("final_target") != "NOT YET ACHIEVED":
+    sys.exit("iccr2 status must remain NOT YET ACHIEVED after ICCR-III Gate 0 correction")
 
 phase_dirs = sorted(p for p in (ROOT / "audit/iccr2").glob("phase*") if (p / "CLAIMS.json").exists())
 if len(phase_dirs) != STATUS.get("phase_count"):
@@ -78,15 +58,12 @@ for name, text in [("DECLARATION", declaration), ("FINAL-AUDIT", final_audit)]:
         sys.exit(f"iccr2 narrative {name} missing nonclaim count {nonclaim_count}")
 if f"phases 1–{phase_count}" not in report:
     sys.exit(f"iccr2 REPORT phase range must be phases 1–{phase_count}")
-if all_complete:
-    if "ESTABLISHED (SCOPED)" not in declaration or "ESTABLISHED (SCOPED)" not in final_audit:
-        sys.exit("iccr2 narrative missing ESTABLISHED (SCOPED) completion verdict")
-else:
-    if "not yet" not in declaration.lower() or "not yet" not in final_audit.lower():
-        sys.exit("iccr2 narrative must not claim final completion while gates are partial")
+if "not yet" not in declaration.lower() or "not yet" not in final_audit.lower():
+    sys.exit("iccr2 narrative must not claim final completion while gates are partial")
+if "retract" not in declaration.lower() or "retract" not in final_audit.lower():
+    sys.exit("iccr2 narrative must record the ICCR-III Gate 0 retraction of phase113 acceptance")
 for gate, status in statuses.items():
     if status not in final_audit:
         sys.exit(f"iccr2 FINAL-AUDIT missing gate status {gate}: {status}")
 
-summary = "COMPLETE (SCOPED)" if all_complete else "PARTIAL"
-print(f"ok iccr2 status: {len(phase_dirs)} phases, {len(derived)} nonclaims, gates {summary}")
+print(f"ok iccr2 status: {len(phase_dirs)} phases, {len(derived)} nonclaims, gates PARTIAL (corrected)")

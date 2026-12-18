@@ -1,6 +1,6 @@
 # Poieweave Capability and Evidence Matrix
 
-Baseline: S5-V N31 `80b21230`; current main: `da7e44d7`.
+Baseline: S5-V N31 `80b21230`; ICCR-III audit baseline: `e842b4a9` (corrected; current main is whatever this matrix ships with).
 
 This matrix is the single index for what is executable, what is independently
 verified, what is explicitly not established, and what is externally blocked.
@@ -182,11 +182,11 @@ verified, what is explicitly not established, and what is externally blocked.
 | ICCR-II repair snapshot and capability net delta | VERIFIED (SCOPED) | `audit/iccr2/phase110` |
 | ICCR-II historical scenario corpus differential | VERIFIED (10 MODELS) | `audit/iccr2/phase111` |
 | ICCR-II narrative evidence reconciliation | VERIFIED (CHECKER) | `audit/iccr2/phase112` |
-| ICCR-II native lifecycle/capability enforcement | VERIFIED (SCOPED) | `audit/iccr2/phase113` |
-| ICCR-II final scoped acceptance (Gates 0–8) | ESTABLISHED (SCOPED) | `audit/iccr2/phase113/ACCEPTANCE.json` |
+| ICCR-II native lifecycle/capability enforcement | PARTIAL (EXPLICIT GROUPS; ICCR-II acceptance retracted) | `audit/iccr3/round1/audit-status.md` |
+| ICCR-II final scoped acceptance (Gates 0–8) | RETRACTED — NOT YET ACHIEVED | `audit/iccr3/round1/CORRECTION-ICCR2.md` |
 | ICCR ecosystem transport/repair layers | VERIFIED (SCOPED) | `audit/iccr/phase14` |
 | ICCR final scoped report / boundaries | ESTABLISHED (SCOPED) | `docs/iccr/ICCR-FINAL-SCOPED-REPORT.md` |
-| v1–v57 certificate chain | FROZEN / VERIFIED | `docs/research/canonical-claim-certificate-index-v57.json` |
+| v1–v56 certificate chain frozen; v57 issued | FROZEN / ISSUED (chain completeness audit in progress) | `docs/research/canonical-claim-certificate-index-v57.json` |
 
 ## Explicitly not established
 

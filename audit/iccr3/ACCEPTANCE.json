@@ -1,0 +1,178 @@
+{
+  "schema": "poie.iccr3-acceptance/1",
+  "baseline": "e842b4a9",
+  "objective": "ICCR-III Autonomous Industrial Evolution and Open-Ended Recursive Reproduction",
+  "final_verdict": "NOT YET ACHIEVED",
+  "gates": {
+    "gate0_independent_baseline_audit": {
+      "topic": "Independent baseline audit",
+      "status": "PARTIAL",
+      "criteria": [
+        "audit canonical engine, ontology, iccr, viability, plan, expansion, docs, certificates, nonclaims, CI/replay",
+        "replicate/record/fix findings with regression tests",
+        "freeze historical evidence; plan successor certificates",
+        "create ICCR-III contract files"
+      ]
+    },
+    "gate1_unified_state_space": {
+      "topic": "Unified industrial capability state space",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "12 state dimensions implemented and tested",
+        "typed directed hypergraph with alternatives and equipment-as-output",
+        "integer/fixed-point or rational core accounting with declared float error bounds",
+        "canonical-engine-only transitions; checkpoint/resume/journal/replay compatible",
+        "10 mandatory invariants fail-closed with replayable counterexamples"
+      ]
+    },
+    "gate2_minimum_seed_search": {
+      "topic": "Minimum industrial seed search",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "at least 100 exhaustively solvable small instances",
+        "independent exact solver agreement on optimum and classification",
+        "executable witness for every success; independent minimality evidence",
+        "8 outcome classes distinguished; timeout != infeasible",
+        "counterfactual seed-removal experiments"
+      ]
+    },
+    "gate3_self_maintenance_metabolism": {
+      "topic": "Self-maintenance and industrial metabolism",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "at least 10/100/1000 production cycles",
+        "at least 32 fixed seeds",
+        "at least 8 disturbance classes, each recoverable and unrecoverable cases",
+        "persistent inventory/health/resources across cycles; no hidden external supply",
+        "full resource ledger and equipment lineage; first failure time and root cause",
+        "bounded survival labelled explicitly"
+      ]
+    },
+    "gate4_multi_generation_reproduction": {
+      "topic": "True multi-generation recursive reproduction",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "G0 through G10 causal reproduction",
+        "at least 3 complete critical-equipment generational replacements",
+        "at least one case operating after all initial critical equipment exits",
+        "one generational degradation/collapse case; one capability growth case",
+        "six reproduction classes; causal removal experiments for all successes"
+      ]
+    },
+    "gate5_pathway_discovery": {
+      "topic": "Autonomous production pathway discovery",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "at least 100 held-out production goals",
+        "at least 30 novel-combination goals",
+        "at least 20 infeasible/resource-shortage negatives",
+        "frozen rules/holdout; no answer leakage",
+        "independent verification and canonical execution of candidates",
+        ">=80% pre-registered solvable novel goals execute; 0 illegal accepted",
+        "A/B/C/D class separation; report success, search cost, failure reasons, optimality gap"
+      ]
+    },
+    "gate6_endogenous_evolution": {
+      "topic": "Endogenous industrial technology evolution",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "at least 30 paired random experiments",
+        "five strategies: fixed, greedy expansion, maintenance-first, random feasible design, autonomous evolution",
+        "Design->Prototype->Production->Validation->Deployment->Observation->Revision ledger with full costs",
+        "one costed multi-generation positive endogenous improvement case or preserved negative result",
+        "all listed metrics with confidence/failure reporting"
+      ]
+    },
+    "gate7_distributed_specialization": {
+      "topic": "Industrial ecosystem and distributed specialization",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "2/4/8/16/32 subsystems",
+        "conservation, unique ownership, replayable trade semantics",
+        "individually impossible / jointly closed case",
+        "specialization efficiency vs dependency risk; cascade degradation; distributed risk reduction; local comparative advantage",
+        "no cross-host consensus overclaim"
+      ]
+    },
+    "gate8_sustainability_criticality": {
+      "topic": "Sustainability and critical conditions",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "definitions/units/domain/zero denominator/counterexample/replay/independent implementation for all metrics",
+        "exact finite-state analysis",
+        "at least two new industrially meaningful provable infinite-state subclasses with machine-checkable certificates",
+        "counterexamples for necessary and sufficient conditions",
+        "no finite-simulation inference of infinite sustainability"
+      ]
+    },
+    "gate9_open_ended_evolution": {
+      "topic": "Open-ended evolution and capability boundary",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "at least 10000 evolution decision steps",
+        "at least 30 independent seeds",
+        "fixed vs composable design space control",
+        "R&D cost, knowledge inheritance and resource constraint ablations",
+        "exclusion of pseudo-growth",
+        "bounded open-ended evidence only"
+      ]
+    },
+    "gate10_independent_verification": {
+      "topic": "Independent verification and adversarial audit",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "at least 1000 random industrial networks",
+        "at least 100 exactly solvable instances",
+        "at least 100 pre-registered semantic mutants",
+        "at least 50 certificate tamper controls",
+        "at least 100 crash/recovery injection cases",
+        "at least 100 cross-generation resource-causality negatives",
+        "unexplained critical divergence=0; false acceptance=0; invariant violations=0",
+        "all key non-equivalent mutants detected; tamper controls rejected; failures reducible and replayable"
+      ]
+    },
+    "gate11_scale_usability": {
+      "topic": "Scale and engineering usability",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "16/64/256/1024/4096/16384 nodes",
+        "report assets/processes/resource types/dependency edges/concurrent production/events",
+        "at least 8 topologies, not only chains",
+        "separate load/closure/plan/execute/replan/long-run/checkpoint/resume/replay/memory/states/throughput/gap/unresolved",
+        "1024 complex network end-to-end; 4096/16384 honest diagnosis with SEARCH_LIMIT allowed"
+      ]
+    },
+    "gate12_integrated_world": {
+      "topic": "Final integrated industrial ecosystem experiment",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "8 scenarios A-H, each at least 30 pre-registered seeds",
+        "main scenario: 10 generations, 1000 cycles, all initial critical equipment retired, successors build successors, target capabilities retained",
+        "verified endogenous improvement and net positive effective capacity after full costing",
+        "no undeclared external input; no conservation violation; full trace independently replayable"
+      ]
+    },
+    "gate13_certificates_delivery": {
+      "topic": "Certificates and research delivery",
+      "status": "NOT_STARTED",
+      "criteria": [
+        "v1-v57 frozen; successor certificates bound to source revision/model/predecessor/inputs/config/seeds/commands/exit codes/evidence hashes/claims/limitations/unresolved",
+        "independent verifier checks evidence content and claim semantics",
+        "dedicated ICCR-III CI + full tests + main CI + detached clean check-all + historical regression + clean tree",
+        "all listed model/planner/engine/oracle/solver/checker/experiments/datasets/failure corpus/reducer/CLI/reports/replay deliverables present"
+      ]
+    }
+  },
+  "scientific_boundaries": [
+    "GENERAL INDUSTRIAL SELF-SUFFICIENCY NOT ESTABLISHED",
+    "UNBOUNDED OPEN-ENDED EVOLUTION NOT ESTABLISHED",
+    "UNIVERSAL RECURSIVE REPRODUCTION NOT ESTABLISHED",
+    "GENERAL INFINITE-STATE SUSTAINABILITY NOT ESTABLISHED",
+    "GENERAL OPTIMAL INDUSTRIAL PLANNING NOT ESTABLISHED",
+    "UNRESTRICTED AUTONOMOUS AUTHORIZATION NOT ESTABLISHED",
+    "REAL-WORLD INDUSTRIAL AUTONOMY NOT ESTABLISHED",
+    "REAL MULTI-HOST BYZANTINE CONSENSUS NOT ESTABLISHED",
+    "PHYSICAL-WORLD CORRECTNESS NOT ESTABLISHED",
+    "INDUSTRIAL SAFETY CERTIFICATION NOT ESTABLISHED"
+  ]
+}

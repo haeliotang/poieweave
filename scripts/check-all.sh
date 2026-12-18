@@ -10,6 +10,7 @@ cargo test --workspace --locked --offline
 reuse lint
 python3 scripts/check-test-matrix.py
 python3 scripts/check-iccr2-status.py
+python3 scripts/check-iccr3-status.py
 python3 scripts/check-experiment-replays.py
 python3 scripts/check-status-counts.py
 python3 scripts/check-claims.py
@@ -70,6 +71,7 @@ python3 scripts/verify-canonical-claim-certificates-v54.py
 python3 scripts/verify-canonical-claim-certificates-v55.py
 python3 scripts/verify-canonical-claim-certificates-v56.py
 python3 scripts/verify-canonical-claim-certificates-v57.py
+python3 scripts/check-certificate-chain.py
 python3 scripts/check-canonical-claim-certificate-tamper-v11.py
 python3 scripts/check-canonical-claim-certificate-tamper-v12.py
 python3 scripts/check-canonical-claim-certificate-tamper-v13.py
