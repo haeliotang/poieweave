@@ -107,36 +107,6 @@ fn goal_label(goal: &Goal) -> String {
 }
 
 /// Plans goals in priority order. For each goal it takes the structural
-/// Deduct gross material allocations of planned actions from the working
-/// model's accepted lots, FIFO by lot order, so later goals in the same joint
-/// plan cannot spend the same initial stock a second time.
-fn deduct_allocations(working: &Model, actions: &[PlannedAction]) -> Result<Model, PlanError> {
-    let mut needed: std::collections::BTreeMap<String, f64> = std::collections::BTreeMap::new();
-    for action in actions {
-        for (resource, amount) in &action.allocations {
-            if *amount > 0.0 {
-                *needed.entry(resource.clone()).or_insert(0.0) += *amount;
-            }
-        }
-    }
-    if needed.is_empty() {
-        return Ok(working.clone());
-    }
-    let mut patch = Patch::default();
-    for lot in &working.lots {
-        let Some(remaining) = needed.get_mut(&lot.resource) else { continue };
-        if *remaining <= 1e-9 || lot.si <= 0.0 {
-            continue;
-        }
-        let take = lot.si.min(*remaining);
-        *remaining -= take;
-        let left = (lot.si - take).max(0.0);
-        let unit = working.resources.get(&lot.resource).map(|resource| resource.unit.symbol).unwrap_or("item");
-        patch.lot_quantity.insert(lot.id.clone(), format!("{left} {unit}"));
-    }
-    working.patched(&patch).map_err(|error| PlanError::Model(error.to_string()))
-}
-
 /// candidate route, schedules it after the current cursor, and when the route is
 /// blocked by a failed asset it tries to restore that asset (bounded rounds)
 /// before re-solving. It is a deterministic greedy planner, not a global
@@ -166,7 +136,6 @@ pub fn plan(request: &PlanningRequest<'_>) -> Result<Plan, PlanError> {
     for (goal_index, goal) in ordered.iter().enumerate() {
         let goal = *goal;
         let label = goal_label(&goal.goal);
-        let goal_action_start = actions.len();
         let mut met = false;
         for _round in 0..8 {
             let query = Query {
@@ -240,9 +209,6 @@ pub fn plan(request: &PlanningRequest<'_>) -> Result<Plan, PlanError> {
                         working =
                             working.patched(&restore_patch).map_err(|error| PlanError::Model(error.to_string()))?;
                     }
-                    // Consume the working stock for the actions just planned so
-                    // subsequent goals cannot double-spend the same inventory.
-                    working = deduct_allocations(&working, &actions[goal_action_start..])?;
                     cursor = cursor.max(report.instances.iter().map(|instance| instance.end_s).fold(cursor, f64::max));
                     if let Some(deadline) = goal.deadline_s {
                         if cursor > deadline + 1e-6 {
