@@ -97,7 +97,7 @@
     "iccr_user_run_engine_resources_health_filtered",
     "capacity_exact_grants_bound_to_provider_equipment_kind",
     "poie_plan_opt_in_stock_accounting_preserves_legacy_plan",
-    "energy_generation_opt_in_general_path_preserves_legacy"
+    "energy_generation_opt_in_general_module_preserves_legacy"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",

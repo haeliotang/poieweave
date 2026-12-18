@@ -131,6 +131,6 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 ## Round 19 verified (see `round19/REPORT.md`)
 
-- `energy_generation_opt_in_general_path_preserves_legacy`: new opt-in
+- `energy_generation_opt_in_general_module_preserves_legacy`: new opt-in
   generalized generator path tested; legacy hardcoded path and conformance
   baselines preserved.
