@@ -32,6 +32,7 @@ pub mod dynamic_lineage;
 pub mod dynamic_persist;
 pub mod dynamic_resume;
 pub mod energy_decomposition;
+pub mod energy_flows_v2;
 pub mod energy_generation;
 pub mod energy_material_plan;
 pub mod engine;

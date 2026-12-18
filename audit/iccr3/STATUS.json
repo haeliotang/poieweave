@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 20,
+  "round": 21,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -98,7 +98,8 @@
     "capacity_exact_grants_bound_to_provider_equipment_kind",
     "poie_plan_opt_in_stock_accounting_preserves_legacy_plan",
     "energy_generation_opt_in_general_module_preserves_legacy",
-    "strict_occupancy_validator_new_module"
+    "strict_occupancy_validator_new_module",
+    "process_energy_flow_semantics_outputs_add_new_module"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
