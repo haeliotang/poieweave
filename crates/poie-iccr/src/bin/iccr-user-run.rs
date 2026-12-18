@@ -52,7 +52,9 @@ fn main() {
                 "{}",
                 serde_json::to_string_pretty(&serde_json::json!({
                     "feasible": true,
-                    "executed": true,
+                    // No engine run happens for a no-op target; do not claim executed.
+                    "executed": false,
+                    "already_satisfied": true,
                     "target": target,
                     "target_met": true,
                     "steps": [],

@@ -14,8 +14,15 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
   multi-generation, pathway-discovery, endogenous-evolution, distributed,
   sustainability, open-ended, independent-verification, scale, integrated-world
   or final-certificate claim is made.
-- Gate 0 is PARTIAL: audit is complete in part; open findings F4–F6, F8–F10 must
-  be fixed or blocked before Gate 0 can close.
+- Gate 0 is PARTIAL: audit is complete in part; open findings F4–F6, F8–F14
+  must be fixed or blocked before Gate 0 can close. F1/F2 are fixed; F3 was a
+  retraction; F7 mitigated; rounds 9–11 closed review B1–B4/H1 and planner M
+  items, but F11–F14 (engine resume/occupancy/energy, certificate semantics)
+  remain open.
+- Not claimed: E1 resume lifecycle/trace preservation (round 8 attempt regressed
+  Linux conformance and was reverted); E2 failed occupied asset rejection/robot
+  substitution; E3 general energy semantics; poie-plan multi-goal allocation;
+  expansion cost/failure-aware gain; independent oracle/sustainability proofs.
 - The earlier ICCR-II phase113 `ESTABLISHED (SCOPED)` claim is retracted; no
   ICCR-II gate is currently claimed complete.
 
