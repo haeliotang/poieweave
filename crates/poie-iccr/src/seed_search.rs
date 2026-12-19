@@ -265,4 +265,30 @@ mod tests {
         let bounded = minimum_resource_seed(&base, "iron", 1, 1000).unwrap();
         assert_eq!(bounded.status, SeedStatus::Infeasible);
     }
+    #[test]
+    fn seed_pareto_frontier_keeps_tradeoff_between_two_alternative_equipment() {
+        let mut fast = recipe("part-with-a", &[("iron", 1)], &[("part", 1)]);
+        fast.equipment_requirement = BTreeMap::from([("press-a".into(), 1)]);
+        fast.energy_j = 5.0;
+        fast.duration_s = 0.5;
+        let mut efficient = recipe("part-with-b", &[("iron", 1)], &[("part", 1)]);
+        efficient.equipment_requirement = BTreeMap::from([("press-b".into(), 1)]);
+        efficient.energy_j = 1.0;
+        efficient.duration_s = 2.0;
+        let base = CapacityProblem {
+            initial_inventory: BTreeMap::from([("iron".into(), 1)]),
+            initial_equipment: BTreeMap::new(),
+            initial_capabilities: BTreeSet::new(),
+            targets: BTreeMap::from([("part".into(), 1)]),
+            recipes: vec![fast, efficient],
+            energy_budget: None,
+            equipment_capabilities: BTreeMap::new(),
+        };
+        let frontier = seed_pareto_frontier(&base, &["press-a".to_string(), "press-b".to_string()], 1000).unwrap();
+        assert_eq!(frontier.len(), 2, "both single-equipment seeds are non-dominated: {frontier:?}");
+        assert_eq!(frontier[0].added_equipment, vec!["press-b".to_string()]);
+        assert_eq!(frontier[1].added_equipment, vec!["press-a".to_string()]);
+        assert!(frontier[0].energy_j < frontier[1].energy_j);
+        assert!(frontier[0].duration_s > frontier[1].duration_s);
+    }
 }

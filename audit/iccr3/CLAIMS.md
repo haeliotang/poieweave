@@ -201,3 +201,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `minimum_initial_resource_seed_search`: minimum absolute initial amount of one
   resource with exact solver; Feasible/Infeasible/SearchLimit distinct.
+
+## Round 33 verified (see `round33/REPORT.md`)
+
+- `seed_pareto_frontier_tradeoff_test`: two alternative single-equipment seeds
+  with energy/duration tradeoff remain non-dominated.
