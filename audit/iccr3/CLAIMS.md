@@ -180,3 +180,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `robot_alternative_usability_validation`: tasks with alternatives require at
   least one usable alternative; strict runner enforces it before legacy call.
+
+## Round 29 verified (see `round29/REPORT.md`)
+
+- `iccr_user_run_uses_strict_runner_precheck`: user-facing runner now goes
+  through strict occupancy/alternative prechecks before legacy execution.

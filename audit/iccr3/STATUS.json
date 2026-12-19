@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 28,
+  "round": 29,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -106,7 +106,8 @@
     "structural_gain_validated_opt_in_entry",
     "group_occupancy_validation_helper",
     "strict_runner_wrapper_rejects_failed_occupancy_before_legacy",
-    "robot_alternative_usability_validation"
+    "robot_alternative_usability_validation",
+    "iccr_user_run_uses_strict_runner_precheck"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
