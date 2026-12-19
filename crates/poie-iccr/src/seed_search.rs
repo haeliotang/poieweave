@@ -252,6 +252,11 @@ pub fn replay_equipment_seed(
         energy_j += recipe.energy_j;
         duration_s += recipe.duration_s;
     }
+    if let Some(budget) = base.energy_budget {
+        if energy_j > budget + 1e-9 {
+            return Err(format!("witness energy {energy_j} exceeds budget {budget}"));
+        }
+    }
     for (resource, need) in &base.targets {
         if inventory.get(resource).copied().unwrap_or(0) < *need {
             return Err(format!("target {resource} not reached after witness replay"));
@@ -570,5 +575,18 @@ mod tests {
     fn small_instance_corpus_has_pinned_sha256() {
         let digest = corpus_sha256();
         assert_eq!(digest, "45fdad5607b4d687b704d4b4c69049a2af174f2e2d4b2a7d62f8708ef739145a");
+    }
+    #[test]
+    fn witness_replay_enforces_energy_budget() {
+        let mut base = base_problem();
+        base.energy_budget = Some(0.5);
+        let result = minimum_equipment_seed(&base, &["press".to_string()], 1000).unwrap();
+        assert_eq!(result.status, SeedStatus::Infeasible);
+        let error = replay_equipment_seed(&base_problem(), &["press".to_string()], &["make-part".to_string()]);
+        assert!(error.is_ok());
+        let mut tight = base_problem();
+        tight.energy_budget = Some(0.5);
+        let error = replay_equipment_seed(&tight, &["press".to_string()], &["make-part".to_string()]).unwrap_err();
+        assert!(error.contains("exceeds budget"), "{error}");
     }
 }
