@@ -2,7 +2,7 @@
 
 Baseline `f33834c5`.
 
-- Added `small_instance_corpus_sha256()` (SHA-256 over canonical JSON of the
+- Added test-local `corpus_sha256()` helper (SHA-256 via dev-dependency over canonical JSON of the
   frozen 100-instance `small_instance_corpus`).
 - Test pins digest:
   `45fdad5607b4d687b704d4b4c69049a2af174f2e2d4b2a7d62f8708ef739145a`.
