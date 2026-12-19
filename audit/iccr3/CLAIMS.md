@@ -223,3 +223,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `seed_proven_minimal_vs_feasible_classification`: ProvenMinimal only when all
   smaller candidates exactly exhausted; prior SearchLimit yields Feasible;
   budget 0 yields SearchLimit not Infeasible.
+
+## Round 37 verified (see `round37/REPORT.md`)
+
+- `seed_witness_ledger_replay`: seed witnesses replay step-by-step over a fresh
+  initial state with equipment/capability/input checks and target verification;
+  search validates returned witnesses before returning.

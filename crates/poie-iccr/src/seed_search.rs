@@ -9,6 +9,7 @@
 
 use crate::capacity_exact::{solve_capacity_exact, CapacityOutcome, CapacityProblem};
 use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SeedStatus {
@@ -64,6 +65,8 @@ pub fn minimum_equipment_seed(
             examined += 1;
             match solve_capacity_exact(&problem, max_expansions) {
                 CapacityOutcome::Optimal { steps, .. } => {
+                    replay_equipment_seed(&problem, &added, &steps)
+                        .map_err(|error| format!("seed witness replay failed: {error}"))?;
                     return Ok(SeedSearchResult {
                         status: if saw_limit { SeedStatus::Feasible } else { SeedStatus::ProvenMinimal },
                         added_equipment: Some(added),
@@ -171,6 +174,8 @@ pub fn minimum_resource_seed(
         let examined = amount as usize + 1;
         match solve_capacity_exact(&problem, max_expansions) {
             CapacityOutcome::Optimal { steps, .. } => {
+                replay_equipment_seed(&problem, &[], &steps)
+                    .map_err(|error| format!("resource seed witness replay failed: {error}"))?;
                 return Ok(ResourceSeedResult {
                     status: if saw_limit { SeedStatus::Feasible } else { SeedStatus::ProvenMinimal },
                     resource: resource.to_string(),
@@ -189,6 +194,75 @@ pub fn minimum_resource_seed(
         required_amount: None,
         steps: None,
         examined: max_amount as usize + 1,
+    })
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WitnessReplay {
+    pub final_inventory: BTreeMap<String, u32>,
+    pub final_equipment: BTreeMap<String, u32>,
+    pub final_capabilities: BTreeSet<String>,
+    pub energy_j: f64,
+    pub duration_s: f64,
+}
+
+/// Replay a seed witness (recipe ids) step by step over a fresh copy of the
+/// initial state, validating equipment, capabilities, inputs and targets.
+/// This is the model-level execution witness; it is not the canonical engine.
+pub fn replay_equipment_seed(
+    base: &CapacityProblem,
+    added_equipment: &[String],
+    steps: &[String],
+) -> Result<WitnessReplay, String> {
+    let mut inventory = base.initial_inventory.clone();
+    let mut equipment = base.initial_equipment.clone();
+    for kind in added_equipment {
+        *equipment.entry(kind.clone()).or_insert(0) += 1;
+    }
+    let mut capabilities = base.initial_capabilities.clone();
+    let mut energy_j = 0.0;
+    let mut duration_s = 0.0;
+    for (index, step) in steps.iter().enumerate() {
+        let Some(recipe) = base.recipes.iter().find(|recipe| &recipe.id == step) else {
+            return Err(format!("step {index}: unknown recipe {step}"));
+        };
+        for (kind, need) in &recipe.equipment_requirement {
+            if equipment.get(kind).copied().unwrap_or(0) < *need {
+                return Err(format!("step {index} ({step}): missing equipment {kind}"));
+            }
+        }
+        if !recipe.requires_capabilities.is_subset(&capabilities) {
+            return Err(format!("step {index} ({step}): missing capability"));
+        }
+        for (resource, need) in &recipe.inputs {
+            if inventory.get(resource).copied().unwrap_or(0) < *need {
+                return Err(format!("step {index} ({step}): insufficient {resource}"));
+            }
+        }
+        for (resource, need) in &recipe.inputs {
+            *inventory.entry(resource.clone()).or_insert(0) -= *need;
+        }
+        for (resource, amount) in &recipe.outputs {
+            *inventory.entry(resource.clone()).or_insert(0) += *amount;
+        }
+        for (kind, amount) in &recipe.equipment_output {
+            *equipment.entry(kind.clone()).or_insert(0) += *amount;
+        }
+        capabilities.extend(recipe.grants_capabilities.iter().cloned());
+        energy_j += recipe.energy_j;
+        duration_s += recipe.duration_s;
+    }
+    for (resource, need) in &base.targets {
+        if inventory.get(resource).copied().unwrap_or(0) < *need {
+            return Err(format!("target {resource} not reached after witness replay"));
+        }
+    }
+    Ok(WitnessReplay {
+        final_inventory: inventory,
+        final_equipment: equipment,
+        final_capabilities: capabilities,
+        energy_j,
+        duration_s,
     })
 }
 
@@ -439,5 +513,23 @@ mod tests {
         assert_eq!(result.status, SeedStatus::SearchLimit);
         let resource = minimum_resource_seed(&base, "iron", 2, 0).unwrap();
         assert_eq!(resource.status, SeedStatus::SearchLimit);
+    }
+    #[test]
+    fn seed_witness_replays_inventory_and_equipment_ledger() {
+        let base = base_problem();
+        let optional = vec!["press".to_string(), "lathe".to_string()];
+        let found = minimum_equipment_seed(&base, &optional, 1000).unwrap();
+        assert_eq!(found.status, SeedStatus::ProvenMinimal);
+        let replay =
+            replay_equipment_seed(&base, &found.added_equipment.clone().unwrap(), &found.steps.clone().unwrap())
+                .expect("witness replay");
+        assert_eq!(replay.final_inventory.get("part"), Some(&1));
+        assert_eq!(replay.final_inventory.get("iron"), Some(&0));
+        assert_eq!(replay.final_equipment.get("press"), Some(&1));
+        assert_eq!(replay.energy_j, 1.0);
+        assert_eq!(replay.duration_s, 1.0);
+        // A corrupted witness (wrong final step) is rejected.
+        let bad = vec!["make-part".to_string(), "make-part".to_string()];
+        assert!(replay_equipment_seed(&base, &found.added_equipment.clone().unwrap(), &bad).is_err());
     }
 }
