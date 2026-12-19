@@ -196,3 +196,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `seed_pareto_frontier_small_instance`: small-instance subset search returns
   non-dominated seeds on equipment count/energy/duration. Gate 2 not claimed.
+
+## Round 32 verified (see `round32/REPORT.md`)
+
+- `minimum_initial_resource_seed_search`: minimum absolute initial amount of one
+  resource with exact solver; Feasible/Infeasible/SearchLimit distinct.

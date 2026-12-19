@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 31,
+  "round": 32,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -109,7 +109,8 @@
     "robot_alternative_usability_validation",
     "iccr_user_run_uses_strict_runner_precheck",
     "minimum_equipment_seed_search_foundation",
-    "seed_pareto_frontier_small_instance"
+    "seed_pareto_frontier_small_instance",
+    "minimum_initial_resource_seed_search"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",

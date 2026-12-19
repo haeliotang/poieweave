@@ -141,6 +141,54 @@ pub fn seed_pareto_frontier(
     Ok(frontier)
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ResourceSeedResult {
+    pub status: SeedStatus,
+    pub resource: String,
+    pub required_amount: Option<u32>,
+    pub steps: Option<Vec<String>>,
+    pub examined: usize,
+}
+
+/// Search the minimum initial amount of one resource that makes the target
+/// reachable (other initial inventory as in `base`). SearchLimit is never
+/// reported as infeasible; if any amount reaches the expansion budget before a
+/// feasible amount is found, the result is SearchLimit.
+pub fn minimum_resource_seed(
+    base: &CapacityProblem,
+    resource: &str,
+    max_amount: u32,
+    max_expansions: usize,
+) -> Result<ResourceSeedResult, String> {
+    let mut saw_limit = false;
+    for amount in 0..=max_amount {
+        let mut problem = base.clone();
+        // `amount` is the absolute initial amount for this resource.
+        problem.initial_inventory.insert(resource.to_string(), amount);
+        let examined = amount as usize + 1;
+        match solve_capacity_exact(&problem, max_expansions) {
+            CapacityOutcome::Optimal { steps, .. } => {
+                return Ok(ResourceSeedResult {
+                    status: SeedStatus::Feasible,
+                    resource: resource.to_string(),
+                    required_amount: Some(amount),
+                    steps: Some(steps),
+                    examined,
+                });
+            }
+            CapacityOutcome::SearchLimit { .. } => saw_limit = true,
+            CapacityOutcome::Infeasible => {}
+        }
+    }
+    Ok(ResourceSeedResult {
+        status: if saw_limit { SeedStatus::SearchLimit } else { SeedStatus::Infeasible },
+        resource: resource.to_string(),
+        required_amount: None,
+        steps: None,
+        examined: max_amount as usize + 1,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -196,5 +244,25 @@ mod tests {
         assert_eq!(frontier[0].added_equipment, vec!["press".to_string()]);
         assert_eq!(frontier[0].steps, vec!["make-part".to_string()]);
         assert!(frontier[0].energy_j > 0.0);
+    }
+    #[test]
+    fn minimum_resource_seed_finds_minimum_initial_material() {
+        let mut make_part = recipe("make-part", &[("iron", 2)], &[("part", 1)]);
+        make_part.equipment_requirement = BTreeMap::new();
+        let base = CapacityProblem {
+            initial_inventory: BTreeMap::new(),
+            initial_equipment: BTreeMap::new(),
+            initial_capabilities: BTreeSet::new(),
+            targets: BTreeMap::from([("part".into(), 1)]),
+            recipes: vec![make_part],
+            energy_budget: None,
+            equipment_capabilities: BTreeMap::new(),
+        };
+        let result = minimum_resource_seed(&base, "iron", 4, 1000).unwrap();
+        assert_eq!(result.status, SeedStatus::Feasible);
+        assert_eq!(result.required_amount, Some(2));
+        assert_eq!(result.steps, Some(vec!["make-part".to_string()]));
+        let bounded = minimum_resource_seed(&base, "iron", 1, 1000).unwrap();
+        assert_eq!(bounded.status, SeedStatus::Infeasible);
     }
 }
