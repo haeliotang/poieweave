@@ -170,3 +170,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `group_occupancy_validation_helper`: group-level precheck rejects tasks whose
   occupied asset is failed; legacy engine untouched.
+
+## Round 27 verified (see `round27/REPORT.md`)
+
+- `strict_runner_wrapper_rejects_failed_occupancy_before_legacy`: opt-in wrapper
+  rejects failed occupied assets for no-alternative tasks before legacy engine.
