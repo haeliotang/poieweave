@@ -70,6 +70,34 @@ pub fn validate_group_occupancy(model: &Model, group: &ExplicitRepairGroup) -> R
     Ok(())
 }
 
+/// For tasks with robot_alternatives, at least one listed alternative must be
+/// a usable asset (Available and health >= min_health). Non-alternative
+/// occupied assets are checked by `validate_group_occupancy`.
+pub fn validate_robot_alternatives(model: &Model, group: &ExplicitRepairGroup) -> Result<(), String> {
+    for task in &group.tasks {
+        if task.robot_alternatives.is_empty() {
+            continue;
+        }
+        let usable = task.robot_alternatives.iter().any(|id| {
+            model.assets.get(id).is_some_and(|asset| {
+                if asset.status != AssetStatus::Available {
+                    return false;
+                }
+                let (health, min_health) =
+                    model.asset_health.get(id).map(|entry| (entry.health, entry.min_health)).unwrap_or((1.0, 0.0));
+                health + 1e-9 >= min_health
+            })
+        });
+        if !usable {
+            return Err(format!(
+                "no_usable_robot_alternative: task {} has no Available healthy alternative",
+                task.task_id
+            ));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,5 +155,25 @@ mod tests {
         };
         let error = validate_group_occupancy(&model, &group).expect_err("failed lathe must reject");
         assert!(error.contains("occupied_asset_unavailable"), "{error}");
+    }
+    #[test]
+    fn robot_alternative_validation_requires_a_usable_alternative() {
+        let model = base08();
+        let mut group = ExplicitRepairGroup {
+            group_id: "g".into(),
+            restoration_target: "lathe-1".into(),
+            tasks: vec![crate::engine::ExplicitRepairTask {
+                task_id: "t0".into(),
+                process: model.processes.iter().find(|process| !process.occupies.is_empty()).unwrap().id.clone(),
+                duration_s: 10.0,
+                robot_alternatives: vec!["ghost-robot".into()],
+                requires: vec![],
+                steps: vec![],
+            }],
+            lifecycle: crate::engine::RepairLifecycleMode::TaskRelease,
+        };
+        assert!(validate_robot_alternatives(&model, &group).is_err());
+        group.tasks[0].robot_alternatives = vec!["robot-m1".into()];
+        assert!(validate_robot_alternatives(&model, &group).is_ok());
     }
 }

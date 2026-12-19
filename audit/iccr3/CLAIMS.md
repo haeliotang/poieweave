@@ -175,3 +175,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `strict_runner_wrapper_rejects_failed_occupancy_before_legacy`: opt-in wrapper
   rejects failed occupied assets for no-alternative tasks before legacy engine.
+
+## Round 28 verified (see `round28/REPORT.md`)
+
+- `robot_alternative_usability_validation`: tasks with alternatives require at
+  least one usable alternative; strict runner enforces it before legacy call.

@@ -8,7 +8,7 @@
 //! unchanged legacy runner.
 
 use crate::engine::{run_engine_with_repair_group_native, EngineOptions, ExplicitRepairGroup, NativeEngineOutcome};
-use crate::occupancy_v2::validate_group_occupancy;
+use crate::occupancy_v2::{validate_group_occupancy, validate_robot_alternatives};
 use poie_ontology::model::Model;
 
 pub fn run_engine_with_repair_group_native_strict(
@@ -17,6 +17,7 @@ pub fn run_engine_with_repair_group_native_strict(
     group: &ExplicitRepairGroup,
 ) -> Result<NativeEngineOutcome, String> {
     validate_group_occupancy(model, group)?;
+    validate_robot_alternatives(model, group)?;
     run_engine_with_repair_group_native(model, options, group).map_err(|error| format!("{error:?}"))
 }
 
