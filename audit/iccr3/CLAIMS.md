@@ -206,3 +206,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `seed_pareto_frontier_tradeoff_test`: two alternative single-equipment seeds
   with energy/duration tradeoff remain non-dominated.
+
+## Round 34 verified (see `round34/REPORT.md`)
+
+- `seed_search_100_instance_independent_oracle_crosscheck`: 100 tiny seed
+  instances match an independent test-local BFS oracle on feasibility and
+  minimum seed cardinality. Gate 2 not claimed.
