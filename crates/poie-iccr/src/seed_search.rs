@@ -291,4 +291,119 @@ mod tests {
         assert!(frontier[0].energy_j < frontier[1].energy_j);
         assert!(frontier[0].duration_s > frontier[1].duration_s);
     }
+    fn oracle_reachable(base: &CapacityProblem, added: &[String]) -> bool {
+        let inventory = base.initial_inventory.clone();
+        let mut equipment: BTreeSet<String> = base.initial_equipment.keys().cloned().collect();
+        equipment.extend(added.iter().cloned());
+        let mut queue = std::collections::VecDeque::from([inventory.clone()]);
+        let mut seen: BTreeSet<Vec<(String, u32)>> = BTreeSet::new();
+        seen.insert(inventory.iter().map(|(k, v)| (k.clone(), *v)).collect());
+        while let Some(inv) = queue.pop_front() {
+            if base.targets.iter().all(|(r, need)| inv.get(r).copied().unwrap_or(0) >= *need) {
+                return true;
+            }
+            for recipe in &base.recipes {
+                if recipe
+                    .equipment_requirement
+                    .iter()
+                    .any(|(k, n)| equipment.iter().filter(|e| *e == k).count() < *n as usize)
+                {
+                    continue;
+                }
+                if !recipe.requires_capabilities.is_subset(&base.initial_capabilities) {
+                    continue;
+                }
+                if recipe.inputs.iter().any(|(r, n)| inv.get(r).copied().unwrap_or(0) < *n) {
+                    continue;
+                }
+                let mut next = inv.clone();
+                for (r, n) in &recipe.inputs {
+                    *next.entry(r.clone()).or_insert(0) -= *n;
+                }
+                for (r, n) in &recipe.outputs {
+                    *next.entry(r.clone()).or_insert(0) += *n;
+                }
+                let key: Vec<(String, u32)> = next.iter().map(|(k, v)| (k.clone(), *v)).collect();
+                if seen.insert(key) {
+                    queue.push_back(next);
+                }
+            }
+        }
+        false
+    }
+
+    fn oracle_min_added(base: &CapacityProblem, optional: &[String]) -> Option<Vec<String>> {
+        for size in 0..=optional.len() {
+            for mask in 0u32..(1u32 << optional.len()) {
+                if mask.count_ones() as usize != size {
+                    continue;
+                }
+                let mut added = Vec::new();
+                for (i, kind) in optional.iter().enumerate() {
+                    if mask & (1u32 << i) != 0 {
+                        added.push(kind.clone());
+                    }
+                }
+                if oracle_reachable(base, &added) {
+                    return Some(added);
+                }
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn independent_oracle_crosschecks_100_small_seed_instances() {
+        let mut state = 0x9e3779b97f4a7c15u64;
+        let mut feasible = 0;
+        let mut infeasible = 0;
+        for case in 0..100u64 {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let mut recipes = Vec::new();
+            let mut r = recipe("make-mid", &[("raw", 1)], &[("mid", 1)]);
+            if (state >> 8).is_multiple_of(2) {
+                r.equipment_requirement = BTreeMap::from([("press-a".into(), 1)]);
+            }
+            recipes.push(r);
+            let mut p = recipe("make-part", &[("mid", 1)], &[("part", 1)]);
+            if (state >> 16).is_multiple_of(2) {
+                p.equipment_requirement = BTreeMap::from([("press-b".into(), 1)]);
+            }
+            recipes.push(p);
+            if (state >> 24).is_multiple_of(2) {
+                let mut d = recipe("direct-part", &[("raw", 1)], &[("part", 1)]);
+                if (state >> 32).is_multiple_of(2) {
+                    d.equipment_requirement = BTreeMap::from([("press-c".into(), 1)]);
+                }
+                recipes.push(d);
+            }
+            if (state >> 48).is_multiple_of(4) {
+                // Some instances deliberately have no part-producing recipe.
+                recipes.retain(|recipe| recipe.id == "make-mid");
+            }
+            let base = CapacityProblem {
+                initial_inventory: BTreeMap::from([("raw".into(), 1 + ((state >> 40) % 2) as u32)]),
+                initial_equipment: BTreeMap::new(),
+                initial_capabilities: BTreeSet::new(),
+                targets: BTreeMap::from([("part".into(), 1)]),
+                recipes,
+                energy_budget: None,
+                equipment_capabilities: BTreeMap::new(),
+            };
+            let optional = vec!["press-a".to_string(), "press-b".to_string(), "press-c".to_string()];
+            let got = minimum_equipment_seed(&base, &optional, 100_000).unwrap();
+            let oracle = oracle_min_added(&base, &optional);
+            match (oracle, got.status) {
+                (Some(seed), SeedStatus::Feasible) => {
+                    feasible += 1;
+                    let added = got.added_equipment.clone().unwrap();
+                    assert_eq!(added.len(), seed.len(), "case {case}: non-minimal seed {added:?} vs {seed:?}");
+                    assert!(oracle_reachable(&base, &added), "case {case}: oracle rejects returned seed");
+                }
+                (None, SeedStatus::Infeasible) => infeasible += 1,
+                (oracle, status) => panic!("case {case}: oracle {oracle:?} vs solver {status:?}"),
+            }
+        }
+        assert!(feasible > 0 && infeasible > 0, "cases must include both outcomes ({feasible}/{infeasible})");
+    }
 }
