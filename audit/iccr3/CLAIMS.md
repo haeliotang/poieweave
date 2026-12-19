@@ -160,3 +160,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `expansion_proposal_structure_revalidation`: struct-literal proposals can be
   revalidated for additions, construction duration and failure modes.
+
+## Round 25 verified (see `round25/REPORT.md`)
+
+- `structural_gain_validated_opt_in_entry`: validated structural gain entry
+  rechecks failure modes/construction; legacy path untouched.
