@@ -292,7 +292,7 @@ mod tests {
         assert!(frontier[0].duration_s > frontier[1].duration_s);
     }
     fn oracle_reachable(base: &CapacityProblem, added: &[String]) -> bool {
-        let mut inventory = base.initial_inventory.clone();
+        let inventory = base.initial_inventory.clone();
         let mut equipment: BTreeSet<String> = base.initial_equipment.keys().cloned().collect();
         equipment.extend(added.iter().cloned());
         let mut queue = std::collections::VecDeque::from([inventory.clone()]);
@@ -361,23 +361,23 @@ mod tests {
             state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
             let mut recipes = Vec::new();
             let mut r = recipe("make-mid", &[("raw", 1)], &[("mid", 1)]);
-            if (state >> 8) % 2 == 0 {
+            if (state >> 8).is_multiple_of(2) {
                 r.equipment_requirement = BTreeMap::from([("press-a".into(), 1)]);
             }
             recipes.push(r);
             let mut p = recipe("make-part", &[("mid", 1)], &[("part", 1)]);
-            if (state >> 16) % 2 == 0 {
+            if (state >> 16).is_multiple_of(2) {
                 p.equipment_requirement = BTreeMap::from([("press-b".into(), 1)]);
             }
             recipes.push(p);
-            if (state >> 24) % 2 == 0 {
+            if (state >> 24).is_multiple_of(2) {
                 let mut d = recipe("direct-part", &[("raw", 1)], &[("part", 1)]);
-                if (state >> 32) % 2 == 0 {
+                if (state >> 32).is_multiple_of(2) {
                     d.equipment_requirement = BTreeMap::from([("press-c".into(), 1)]);
                 }
                 recipes.push(d);
             }
-            if (state >> 48) % 4 == 0 {
+            if (state >> 48).is_multiple_of(4) {
                 // Some instances deliberately have no part-producing recipe.
                 recipes.retain(|recipe| recipe.id == "make-mid");
             }
