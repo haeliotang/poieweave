@@ -88,6 +88,19 @@ fn label(goal: &Goal) -> String {
 ///
 /// Errors: the commissioning level is below the operating threshold, or the
 /// local stock cannot pay for the construction draw (`NotBuildable`).
+/// Opt-in validated entry point: re-checks proposal structure (failure modes,
+/// construction duration, non-empty additions) before structural gain analysis.
+/// Existing `structural_gain` is unchanged for historical baselines.
+pub fn structural_gain_validated(
+    base: &Model,
+    proposal: &ExpansionProposal,
+    goals: &[Goal],
+    operating_threshold: Verification,
+) -> Result<StructuralGain, ExpansionError> {
+    proposal.validate_structure()?;
+    structural_gain(base, proposal, goals, operating_threshold)
+}
+
 pub fn structural_gain(
     base: &Model,
     proposal: &ExpansionProposal,
@@ -231,5 +244,18 @@ mod tests {
         assert_eq!(label(&goals["service"]), "potable-water");
         assert_eq!(label(&goals["restore"]), "restore:pump-p1");
         assert_eq!(label(&goals["obtain"]), "obtain:sleeve-p1");
+    }
+    #[test]
+    fn validated_structural_gain_rejects_struct_literal_missing_failure_modes() {
+        let base = base01();
+        let goals = vec![obtain("sleeve-p1", "4 item")];
+        let proposal = proposal();
+        assert!(structural_gain_validated(&base, &proposal, &goals, Verification::Demonstrated).is_ok());
+        let mut invalid = proposal;
+        invalid.failure_modes.clear();
+        assert!(matches!(
+            structural_gain_validated(&base, &invalid, &goals, Verification::Demonstrated),
+            Err(ExpansionError::Invalid(_))
+        ));
     }
 }
