@@ -185,3 +185,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `iccr_user_run_uses_strict_runner_precheck`: user-facing runner now goes
   through strict occupancy/alternative prechecks before legacy execution.
+
+## Round 30 verified (see `round30/REPORT.md`)
+
+- `minimum_equipment_seed_search_foundation`: exact subset search over optional
+  equipment kinds returns minimal feasible seed + witness steps or Infeasible/
+  SearchLimit distinctly. Gate 2 not claimed.

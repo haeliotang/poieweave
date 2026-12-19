@@ -50,6 +50,7 @@ pub mod report;
 pub mod reproduction;
 pub mod sampling_gap;
 pub mod schedule_equivalence;
+pub mod seed_search;
 pub mod sustainability;
 pub mod sustainability_scope;
 pub mod temporal_replan;
