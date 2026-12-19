@@ -7,7 +7,7 @@
 //! reachable. This is a small-instance search only; search-limit results are
 //! never reported as infeasible.
 
-use crate::capacity_exact::{solve_capacity_exact, CapacityOutcome, CapacityProblem};
+use crate::capacity_exact::{solve_capacity_exact, CapacityOutcome, CapacityProblem, CapacityRecipe};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -266,6 +266,53 @@ pub fn replay_equipment_seed(
     })
 }
 
+pub const SMALL_INSTANCE_COUNT: usize = 100;
+pub const SMALL_INSTANCE_RNG_SEED: u64 = 0x9e3779b97f4a7c15;
+
+fn instance_recipe(id: &str, input: &str, output: &str, with_equipment: bool, kind: &str) -> CapacityRecipe {
+    CapacityRecipe {
+        id: id.into(),
+        inputs: BTreeMap::from([(input.to_string(), 1)]),
+        outputs: BTreeMap::from([(output.to_string(), 1)]),
+        equipment_requirement: if with_equipment { BTreeMap::from([(kind.into(), 1)]) } else { BTreeMap::new() },
+        equipment_output: BTreeMap::new(),
+        grants_capabilities: BTreeSet::new(),
+        requires_capabilities: BTreeSet::new(),
+        energy_j: 1.0,
+        duration_s: 1.0,
+    }
+}
+
+/// Frozen deterministic generation rule for the 100 tiny Gate 2 seed instances.
+/// Optional equipment candidates are always press-a, press-b, press-c.
+pub fn small_instance_corpus() -> Vec<CapacityProblem> {
+    let mut state = SMALL_INSTANCE_RNG_SEED;
+    let mut corpus = Vec::with_capacity(SMALL_INSTANCE_COUNT);
+    for _ in 0..SMALL_INSTANCE_COUNT {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        let mut recipes = vec![
+            instance_recipe("make-mid", "raw", "mid", (state >> 8).is_multiple_of(2), "press-a"),
+            instance_recipe("make-part", "mid", "part", (state >> 16).is_multiple_of(2), "press-b"),
+        ];
+        if (state >> 24).is_multiple_of(2) {
+            recipes.push(instance_recipe("direct-part", "raw", "part", (state >> 32).is_multiple_of(2), "press-c"));
+        }
+        if (state >> 48).is_multiple_of(4) {
+            recipes.retain(|recipe| recipe.id == "make-mid");
+        }
+        corpus.push(CapacityProblem {
+            initial_inventory: BTreeMap::from([("raw".to_string(), 1 + ((state >> 40) % 2) as u32)]),
+            initial_equipment: BTreeMap::new(),
+            initial_capabilities: BTreeSet::new(),
+            targets: BTreeMap::from([("part".to_string(), 1)]),
+            recipes,
+            energy_budget: None,
+            equipment_capabilities: BTreeMap::new(),
+        });
+    }
+    corpus
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -430,52 +477,33 @@ mod tests {
     }
 
     #[test]
+    fn small_instance_corpus_is_frozen_and_deterministic() {
+        let first = small_instance_corpus();
+        let second = small_instance_corpus();
+        assert_eq!(first.len(), SMALL_INSTANCE_COUNT);
+        assert_eq!(first, second);
+        let no_part =
+            first.iter().filter(|problem| !problem.recipes.iter().any(|r| r.outputs.contains_key("part"))).count();
+        assert!(no_part > 0);
+        assert!(first.iter().all(|problem| problem.targets.get("part") == Some(&1)));
+    }
+
+    #[test]
     fn independent_oracle_crosschecks_100_small_seed_instances() {
-        let mut state = 0x9e3779b97f4a7c15u64;
+        let corpus = small_instance_corpus();
+        assert_eq!(corpus.len(), SMALL_INSTANCE_COUNT);
         let mut feasible = 0;
         let mut infeasible = 0;
-        for case in 0..100u64 {
-            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-            let mut recipes = Vec::new();
-            let mut r = recipe("make-mid", &[("raw", 1)], &[("mid", 1)]);
-            if (state >> 8).is_multiple_of(2) {
-                r.equipment_requirement = BTreeMap::from([("press-a".into(), 1)]);
-            }
-            recipes.push(r);
-            let mut p = recipe("make-part", &[("mid", 1)], &[("part", 1)]);
-            if (state >> 16).is_multiple_of(2) {
-                p.equipment_requirement = BTreeMap::from([("press-b".into(), 1)]);
-            }
-            recipes.push(p);
-            if (state >> 24).is_multiple_of(2) {
-                let mut d = recipe("direct-part", &[("raw", 1)], &[("part", 1)]);
-                if (state >> 32).is_multiple_of(2) {
-                    d.equipment_requirement = BTreeMap::from([("press-c".into(), 1)]);
-                }
-                recipes.push(d);
-            }
-            if (state >> 48).is_multiple_of(4) {
-                // Some instances deliberately have no part-producing recipe.
-                recipes.retain(|recipe| recipe.id == "make-mid");
-            }
-            let base = CapacityProblem {
-                initial_inventory: BTreeMap::from([("raw".into(), 1 + ((state >> 40) % 2) as u32)]),
-                initial_equipment: BTreeMap::new(),
-                initial_capabilities: BTreeSet::new(),
-                targets: BTreeMap::from([("part".into(), 1)]),
-                recipes,
-                energy_budget: None,
-                equipment_capabilities: BTreeMap::new(),
-            };
+        for (case, base) in corpus.iter().enumerate() {
             let optional = vec!["press-a".to_string(), "press-b".to_string(), "press-c".to_string()];
-            let got = minimum_equipment_seed(&base, &optional, 100_000).unwrap();
-            let oracle = oracle_min_added(&base, &optional);
+            let got = minimum_equipment_seed(base, &optional, 100_000).unwrap();
+            let oracle = oracle_min_added(base, &optional);
             match (oracle, got.status) {
                 (Some(seed), SeedStatus::ProvenMinimal) => {
                     feasible += 1;
                     let added = got.added_equipment.clone().unwrap();
                     assert_eq!(added.len(), seed.len(), "case {case}: non-minimal seed {added:?} vs {seed:?}");
-                    assert!(oracle_reachable(&base, &added), "case {case}: oracle rejects returned seed");
+                    assert!(oracle_reachable(base, &added), "case {case}: oracle rejects returned seed");
                 }
                 (None, SeedStatus::Infeasible) => infeasible += 1,
                 (oracle, status) => panic!("case {case}: oracle {oracle:?} vs solver {status:?}"),

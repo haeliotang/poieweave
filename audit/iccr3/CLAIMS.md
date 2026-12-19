@@ -229,3 +229,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `seed_witness_ledger_replay`: seed witnesses replay step-by-step over a fresh
   initial state with equipment/capability/input checks and target verification;
   search validates returned witnesses before returning.
+
+## Round 38 verified (see `round38/REPORT.md`)
+
+- `frozen_100_instance_seed_corpus_generator`: deterministic 100-instance tiny
+  seed corpus exposed as `small_instance_corpus`; consumed by oracle crosscheck.
