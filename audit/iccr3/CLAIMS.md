@@ -212,3 +212,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `seed_search_100_instance_independent_oracle_crosscheck`: 100 tiny seed
   instances match an independent test-local BFS oracle on feasibility and
   minimum seed cardinality. Gate 2 not claimed.
+
+## Round 35 verified (see `round35/REPORT.md`)
+
+- `seed_counterfactual_removal_test`: removing critical press from optional
+  candidates yields Infeasible; redundant gantry does not change minimum seed.
