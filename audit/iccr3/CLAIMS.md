@@ -249,3 +249,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `seed_witness_canonical_engine_single_instance`: press seed witness runs via
   canonical engine and produces part; without press canonical run cannot.
+
+## Round 42 verified (see `round42/REPORT.md`)
+
+- `all_feasible_corpus_seeds_execute_witness_via_canonical_engine`: 81 feasible
+  seeds in the frozen 100-instance corpus execute through canonical engine and
+  cover targets; 19 infeasible are solver/oracle-infeasible.
