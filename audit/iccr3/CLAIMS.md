@@ -239,3 +239,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `seed_corpus_pinned_sha256_manifest`: SHA-256 pinned for the frozen
   100-instance seed corpus; manifest records count/seed/digest.
+
+## Round 40 verified (see `round40/REPORT.md`)
+
+- `witness_replay_energy_budget_enforcement`: witness replay rejects accumulated
+  energy over base.energy_budget; seed search reports Infeasible for tight budget.
