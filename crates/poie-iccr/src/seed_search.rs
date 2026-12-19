@@ -496,14 +496,14 @@ mod tests {
         let mut infeasible = 0;
         for (case, base) in corpus.iter().enumerate() {
             let optional = vec!["press-a".to_string(), "press-b".to_string(), "press-c".to_string()];
-            let got = minimum_equipment_seed(&base, &optional, 100_000).unwrap();
-            let oracle = oracle_min_added(&base, &optional);
+            let got = minimum_equipment_seed(base, &optional, 100_000).unwrap();
+            let oracle = oracle_min_added(base, &optional);
             match (oracle, got.status) {
                 (Some(seed), SeedStatus::ProvenMinimal) => {
                     feasible += 1;
                     let added = got.added_equipment.clone().unwrap();
                     assert_eq!(added.len(), seed.len(), "case {case}: non-minimal seed {added:?} vs {seed:?}");
-                    assert!(oracle_reachable(&base, &added), "case {case}: oracle rejects returned seed");
+                    assert!(oracle_reachable(base, &added), "case {case}: oracle rejects returned seed");
                 }
                 (None, SeedStatus::Infeasible) => infeasible += 1,
                 (oracle, status) => panic!("case {case}: oracle {oracle:?} vs solver {status:?}"),
