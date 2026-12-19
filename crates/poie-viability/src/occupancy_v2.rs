@@ -9,6 +9,7 @@
 //! `task_resources`, occupied ids outside that set are treated as replaced by
 //! the chosen alternative (e.g. robot substitution).
 
+use crate::engine::{ExplicitRepairGroup, RepairLifecycleMode};
 use poie_ontology::model::{AssetStatus, Model, Process};
 use std::collections::BTreeSet;
 
@@ -53,6 +54,22 @@ pub fn validate_task_occupancy(
     Ok(used)
 }
 
+/// Validate occupancy for a group's single-step tasks without explicit robot
+/// alternatives. Tasks with robot_alternatives are left to the scheduler (the
+/// chosen alternative is only known at execution time).
+pub fn validate_group_occupancy(model: &Model, group: &ExplicitRepairGroup) -> Result<(), String> {
+    for task in &group.tasks {
+        if !task.robot_alternatives.is_empty() || !task.steps.is_empty() {
+            continue;
+        }
+        let Some(process) = model.processes.iter().find(|process| process.id == task.process) else {
+            return Err(format!("unknown process {} in task {}", task.process, task.task_id));
+        };
+        validate_task_occupancy(model, process, None)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -82,5 +99,33 @@ mod tests {
         let replacement = BTreeSet::from(["gauge-1".to_string()]);
         let used = validate_task_occupancy(&degraded, &process, Some(&replacement)).expect("alternative allowed");
         assert_eq!(used, vec!["gauge-1".to_string()]);
+    }
+    #[test]
+    fn group_validation_rejects_task_occupying_failed_asset() {
+        let mut model = base08();
+        let process = model
+            .processes
+            .iter()
+            .find(|process| {
+                process.occupies.contains(&"lathe-1".to_string()) && process.occupies.contains(&"gauge-1".to_string())
+            })
+            .expect("process")
+            .clone();
+        model.assets.get_mut("lathe-1").unwrap().status = AssetStatus::Failed;
+        let group = ExplicitRepairGroup {
+            group_id: "g".into(),
+            restoration_target: "lathe-1".into(),
+            tasks: vec![crate::engine::ExplicitRepairTask {
+                task_id: "t0".into(),
+                process: process.id.clone(),
+                duration_s: 10.0,
+                robot_alternatives: vec![],
+                requires: vec![],
+                steps: vec![],
+            }],
+            lifecycle: RepairLifecycleMode::TaskRelease,
+        };
+        let error = validate_group_occupancy(&model, &group).expect_err("failed lathe must reject");
+        assert!(error.contains("occupied_asset_unavailable"), "{error}");
     }
 }

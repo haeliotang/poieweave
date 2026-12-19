@@ -165,3 +165,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `structural_gain_validated_opt_in_entry`: validated structural gain entry
   rechecks failure modes/construction; legacy path untouched.
+
+## Round 26 verified (see `round26/REPORT.md`)
+
+- `group_occupancy_validation_helper`: group-level precheck rejects tasks whose
+  occupied asset is failed; legacy engine untouched.
