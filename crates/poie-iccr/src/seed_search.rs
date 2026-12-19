@@ -560,4 +560,15 @@ mod tests {
         let bad = vec!["make-part".to_string(), "make-part".to_string()];
         assert!(replay_equipment_seed(&base, &found.added_equipment.clone().unwrap(), &bad).is_err());
     }
+    fn corpus_sha256() -> String {
+        use sha2::{Digest, Sha256};
+        let bytes = serde_json::to_vec(&small_instance_corpus()).expect("corpus serialization");
+        format!("{:x}", Sha256::digest(&bytes))
+    }
+
+    #[test]
+    fn small_instance_corpus_has_pinned_sha256() {
+        let digest = corpus_sha256();
+        assert_eq!(digest, "45fdad5607b4d687b704d4b4c69049a2af174f2e2d4b2a7d62f8708ef739145a");
+    }
 }
