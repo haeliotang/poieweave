@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 25,
+  "round": 26,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -103,7 +103,8 @@
     "expansion_integration_energy_flows_use_joules",
     "net_expansion_unit_safe_and_burden_sensitive_verdict",
     "expansion_proposal_structure_revalidation",
-    "structural_gain_validated_opt_in_entry"
+    "structural_gain_validated_opt_in_entry",
+    "group_occupancy_validation_helper"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
