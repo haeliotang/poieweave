@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 37,
+  "round": 38,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -115,7 +115,8 @@
     "seed_search_100_instance_independent_oracle_crosscheck",
     "seed_counterfactual_removal_test",
     "seed_proven_minimal_vs_feasible_classification",
-    "seed_witness_ledger_replay"
+    "seed_witness_ledger_replay",
+    "frozen_100_instance_seed_corpus_generator"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
