@@ -6,9 +6,9 @@ use poie_iccr::model_graph::{available_equipment_kinds, graph_from_model};
 use poie_iccr::production_plan::plan_production_from;
 use poie_ontology::model::Model;
 use poie_viability::engine::{
-    run_engine_with_repair_group_native, EngineOptions, EngineTermination, ExplicitRepairGroup, ExplicitRepairTask,
-    RepairLifecycleMode,
+    EngineOptions, EngineTermination, ExplicitRepairGroup, ExplicitRepairTask, RepairLifecycleMode,
 };
+use poie_viability::strict_runner::run_engine_with_repair_group_native_strict;
 use std::collections::BTreeMap;
 
 fn main() {
@@ -112,7 +112,7 @@ fn main() {
         battery: None,
         load_kw: 0.0,
     };
-    match run_engine_with_repair_group_native(&model, &options, &group) {
+    match run_engine_with_repair_group_native_strict(&model, &options, &group) {
         Ok(native) => {
             let steps: Vec<serde_json::Value> =
                 steps.iter().map(|step| serde_json::json!({"recipe": step.recipe, "runs": step.runs})).collect();
