@@ -12,7 +12,10 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SeedStatus {
+    /// Feasible minimum found, but some smaller candidate hit the search budget.
     Feasible,
+    /// Minimum proven by exhausting all smaller candidates exactly.
+    ProvenMinimal,
     Infeasible,
     SearchLimit,
 }
@@ -62,7 +65,7 @@ pub fn minimum_equipment_seed(
             match solve_capacity_exact(&problem, max_expansions) {
                 CapacityOutcome::Optimal { steps, .. } => {
                     return Ok(SeedSearchResult {
-                        status: SeedStatus::Feasible,
+                        status: if saw_limit { SeedStatus::Feasible } else { SeedStatus::ProvenMinimal },
                         added_equipment: Some(added),
                         steps: Some(steps),
                         examined,
@@ -169,7 +172,7 @@ pub fn minimum_resource_seed(
         match solve_capacity_exact(&problem, max_expansions) {
             CapacityOutcome::Optimal { steps, .. } => {
                 return Ok(ResourceSeedResult {
-                    status: SeedStatus::Feasible,
+                    status: if saw_limit { SeedStatus::Feasible } else { SeedStatus::ProvenMinimal },
                     resource: resource.to_string(),
                     required_amount: Some(amount),
                     steps: Some(steps),
@@ -228,7 +231,7 @@ mod tests {
         let base = base_problem();
         let optional = vec!["lathe".to_string(), "press".to_string(), "gantry".to_string()];
         let result = minimum_equipment_seed(&base, &optional, 1000).unwrap();
-        assert_eq!(result.status, SeedStatus::Feasible);
+        assert_eq!(result.status, SeedStatus::ProvenMinimal);
         assert_eq!(result.added_equipment, Some(vec!["press".to_string()]));
         assert_eq!(result.steps, Some(vec!["make-part".to_string()]));
         assert!(result.examined >= 2);
@@ -259,7 +262,7 @@ mod tests {
             equipment_capabilities: BTreeMap::new(),
         };
         let result = minimum_resource_seed(&base, "iron", 4, 1000).unwrap();
-        assert_eq!(result.status, SeedStatus::Feasible);
+        assert_eq!(result.status, SeedStatus::ProvenMinimal);
         assert_eq!(result.required_amount, Some(2));
         assert_eq!(result.steps, Some(vec!["make-part".to_string()]));
         let bounded = minimum_resource_seed(&base, "iron", 1, 1000).unwrap();
@@ -394,7 +397,7 @@ mod tests {
             let got = minimum_equipment_seed(&base, &optional, 100_000).unwrap();
             let oracle = oracle_min_added(&base, &optional);
             match (oracle, got.status) {
-                (Some(seed), SeedStatus::Feasible) => {
+                (Some(seed), SeedStatus::ProvenMinimal) => {
                     feasible += 1;
                     let added = got.added_equipment.clone().unwrap();
                     assert_eq!(added.len(), seed.len(), "case {case}: non-minimal seed {added:?} vs {seed:?}");
@@ -411,7 +414,7 @@ mod tests {
         let base = base_problem();
         let optional = vec!["press".to_string(), "lathe".to_string()];
         let found = minimum_equipment_seed(&base, &optional, 1000).unwrap();
-        assert_eq!(found.status, SeedStatus::Feasible);
+        assert_eq!(found.status, SeedStatus::ProvenMinimal);
         let seed = found.added_equipment.clone().unwrap();
         assert_eq!(seed, vec!["press".to_string()]);
         for removed in &seed {
@@ -428,5 +431,13 @@ mod tests {
         with_extra.push("gantry".to_string());
         let again = minimum_equipment_seed(&base, &with_extra, 1000).unwrap();
         assert_eq!(again.added_equipment, Some(vec!["press".to_string()]));
+    }
+    #[test]
+    fn seed_search_limit_is_not_reported_as_infeasible() {
+        let base = base_problem();
+        let result = minimum_equipment_seed(&base, &["press".to_string()], 0).unwrap();
+        assert_eq!(result.status, SeedStatus::SearchLimit);
+        let resource = minimum_resource_seed(&base, "iron", 2, 0).unwrap();
+        assert_eq!(resource.status, SeedStatus::SearchLimit);
     }
 }

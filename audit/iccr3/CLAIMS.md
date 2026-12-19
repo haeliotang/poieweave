@@ -217,3 +217,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `seed_counterfactual_removal_test`: removing critical press from optional
   candidates yields Infeasible; redundant gantry does not change minimum seed.
+
+## Round 36 verified (see `round36/REPORT.md`)
+
+- `seed_proven_minimal_vs_feasible_classification`: ProvenMinimal only when all
+  smaller candidates exactly exhausted; prior SearchLimit yields Feasible;
+  budget 0 yields SearchLimit not Infeasible.
