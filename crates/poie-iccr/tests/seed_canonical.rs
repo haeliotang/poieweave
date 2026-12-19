@@ -110,9 +110,7 @@ fn seed_press_witness_enables_canonical_engine_production() {
     assert_eq!(found.steps, Some(vec!["make-part".to_string()]));
     let produced = run(true).expect("canonical engine should execute the seeded process");
     assert!(produced >= 1.0, "press seed must produce part, got {produced}");
-    let without = run(false);
-    match without {
-        Ok(amount) => assert!(amount < 1.0, "without press the target must not be produced, got {amount}"),
-        Err(_) => {}
+    if let Ok(amount) = run(false) {
+        assert!(amount < 1.0, "without press the target must not be produced, got {amount}");
     }
 }
