@@ -9,6 +9,7 @@
 
 use crate::capacity_exact::{solve_capacity_exact, CapacityOutcome, CapacityProblem, CapacityRecipe};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -313,6 +314,12 @@ pub fn small_instance_corpus() -> Vec<CapacityProblem> {
     corpus
 }
 
+/// Pinned SHA-256 of the canonical JSON serialization of `small_instance_corpus`.
+pub fn small_instance_corpus_sha256() -> String {
+    let bytes = serde_json::to_vec(&small_instance_corpus()).expect("corpus serialization");
+    format!("{:x}", Sha256::digest(&bytes))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -559,5 +566,10 @@ mod tests {
         // A corrupted witness (wrong final step) is rejected.
         let bad = vec!["make-part".to_string(), "make-part".to_string()];
         assert!(replay_equipment_seed(&base, &found.added_equipment.clone().unwrap(), &bad).is_err());
+    }
+    #[test]
+    fn small_instance_corpus_has_pinned_sha256() {
+        let digest = small_instance_corpus_sha256();
+        assert_eq!(digest, "45fdad5607b4d687b704d4b4c69049a2af174f2e2d4b2a7d62f8708ef739145a");
     }
 }

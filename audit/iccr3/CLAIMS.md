@@ -234,3 +234,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `frozen_100_instance_seed_corpus_generator`: deterministic 100-instance tiny
   seed corpus exposed as `small_instance_corpus`; consumed by oracle crosscheck.
+
+## Round 39 verified (see `round39/REPORT.md`)
+
+- `seed_corpus_pinned_sha256_manifest`: SHA-256 pinned for the frozen
+  100-instance seed corpus; manifest records count/seed/digest.

@@ -1,0 +1,1 @@
+{"schema":"poie.iccr3-seed-corpus-manifest/1","count":100,"rng_seed_hex":"0x9e3779b97f4a7c15","optional_equipment":["press-a","press-b","press-c"],"canonical_json_sha256":"45fdad5607b4d687b704d4b4c69049a2af174f2e2d4b2a7d62f8708ef739145a","generator":"crates/poie-iccr/src/seed_search.rs::small_instance_corpus","status":"pre-registered small-instance corpus; Gate 2 NOT claimed"}
