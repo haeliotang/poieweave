@@ -81,6 +81,66 @@ pub fn minimum_equipment_seed(
     })
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SeedCandidate {
+    pub added_equipment: Vec<String>,
+    pub energy_j: f64,
+    pub duration_s: f64,
+    pub steps: Vec<String>,
+}
+
+/// Enumerate all additional-equipment subsets (<=12 optional kinds), collect
+/// optimal seeds, and return the non-dominated frontier on
+/// (added equipment count, energy, duration).
+pub fn seed_pareto_frontier(
+    base: &CapacityProblem,
+    optional_equipment: &[String],
+    max_expansions: usize,
+) -> Result<Vec<SeedCandidate>, String> {
+    let n = optional_equipment.len();
+    if n > 12 {
+        return Err("seed_pareto_frontier supports at most 12 optional equipment kinds".into());
+    }
+    let mut candidates = Vec::new();
+    for mask in 0u32..(1u32 << n) {
+        let mut problem = base.clone();
+        let mut added = Vec::new();
+        for (index, kind) in optional_equipment.iter().enumerate() {
+            if mask & (1u32 << index) != 0 {
+                *problem.initial_equipment.entry(kind.clone()).or_insert(0) += 1;
+                added.push(kind.clone());
+            }
+        }
+        added.sort();
+        if let CapacityOutcome::Optimal { steps, energy_j, duration_s } = solve_capacity_exact(&problem, max_expansions)
+        {
+            candidates.push(SeedCandidate { added_equipment: added, energy_j, duration_s, steps });
+        }
+    }
+    let mut frontier: Vec<SeedCandidate> = Vec::new();
+    for candidate in &candidates {
+        let dominated = candidates.iter().any(|other| {
+            other.added_equipment.len() <= candidate.added_equipment.len()
+                && other.energy_j <= candidate.energy_j + 1e-9
+                && other.duration_s <= candidate.duration_s + 1e-9
+                && (other.added_equipment.len() < candidate.added_equipment.len()
+                    || other.energy_j + 1e-9 < candidate.energy_j
+                    || other.duration_s + 1e-9 < candidate.duration_s)
+        });
+        if !dominated {
+            frontier.push(candidate.clone());
+        }
+    }
+    frontier.sort_by(|a, b| {
+        a.added_equipment
+            .len()
+            .cmp(&b.added_equipment.len())
+            .then(a.energy_j.total_cmp(&b.energy_j))
+            .then(a.duration_s.total_cmp(&b.duration_s))
+    });
+    Ok(frontier)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -126,5 +186,15 @@ mod tests {
         assert!(result.examined >= 2);
         let absent = minimum_equipment_seed(&base, &["lathe".to_string()], 1000).unwrap();
         assert_eq!(absent.status, SeedStatus::Infeasible);
+    }
+    #[test]
+    fn seed_pareto_frontier_keeps_only_non_dominated_minimum_seed() {
+        let base = base_problem();
+        let optional = vec!["lathe".to_string(), "press".to_string()];
+        let frontier = seed_pareto_frontier(&base, &optional, 1000).unwrap();
+        assert_eq!(frontier.len(), 1, "{frontier:?}");
+        assert_eq!(frontier[0].added_equipment, vec!["press".to_string()]);
+        assert_eq!(frontier[0].steps, vec!["make-part".to_string()]);
+        assert!(frontier[0].energy_j > 0.0);
     }
 }
