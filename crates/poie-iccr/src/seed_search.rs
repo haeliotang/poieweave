@@ -406,4 +406,27 @@ mod tests {
         }
         assert!(feasible > 0 && infeasible > 0, "cases must include both outcomes ({feasible}/{infeasible})");
     }
+    #[test]
+    fn removing_each_added_seed_component_breaks_reachability() {
+        let base = base_problem();
+        let optional = vec!["press".to_string(), "lathe".to_string()];
+        let found = minimum_equipment_seed(&base, &optional, 1000).unwrap();
+        assert_eq!(found.status, SeedStatus::Feasible);
+        let seed = found.added_equipment.clone().unwrap();
+        assert_eq!(seed, vec!["press".to_string()]);
+        for removed in &seed {
+            let reduced: Vec<String> = optional.iter().filter(|kind| *kind != removed).cloned().collect();
+            let result = minimum_equipment_seed(&base, &reduced, 1000).unwrap();
+            assert_eq!(
+                result.status,
+                SeedStatus::Infeasible,
+                "removing critical seed component {removed} must make target unreachable"
+            );
+        }
+        // Adding a redundant optional kind does not change the minimum seed.
+        let mut with_extra = optional.clone();
+        with_extra.push("gantry".to_string());
+        let again = minimum_equipment_seed(&base, &with_extra, 1000).unwrap();
+        assert_eq!(again.added_equipment, Some(vec!["press".to_string()]));
+    }
 }
