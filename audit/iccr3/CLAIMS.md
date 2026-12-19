@@ -244,3 +244,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 
 - `witness_replay_energy_budget_enforcement`: witness replay rejects accumulated
   energy over base.energy_budget; seed search reports Infeasible for tight budget.
+
+## Round 41 verified (see `round41/REPORT.md`)
+
+- `seed_witness_canonical_engine_single_instance`: press seed witness runs via
+  canonical engine and produces part; without press canonical run cannot.
