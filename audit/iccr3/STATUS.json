@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 41,
+  "round": 42,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -119,7 +119,8 @@
     "frozen_100_instance_seed_corpus_generator",
     "seed_corpus_pinned_sha256_manifest",
     "witness_replay_energy_budget_enforcement",
-    "seed_witness_canonical_engine_single_instance"
+    "seed_witness_canonical_engine_single_instance",
+    "all_feasible_corpus_seeds_execute_witness_via_canonical_engine"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
