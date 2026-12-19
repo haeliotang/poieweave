@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 26,
+  "round": 27,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -104,7 +104,8 @@
     "net_expansion_unit_safe_and_burden_sensitive_verdict",
     "expansion_proposal_structure_revalidation",
     "structural_gain_validated_opt_in_entry",
-    "group_occupancy_validation_helper"
+    "group_occupancy_validation_helper",
+    "strict_runner_wrapper_rejects_failed_occupancy_before_legacy"
   ],
   "nonclaims": [
     "iccr3_gates_1_to_13_not_started",
