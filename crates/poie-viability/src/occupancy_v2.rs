@@ -9,7 +9,7 @@
 //! `task_resources`, occupied ids outside that set are treated as replaced by
 //! the chosen alternative (e.g. robot substitution).
 
-use crate::engine::{ExplicitRepairGroup, RepairLifecycleMode};
+use crate::engine::ExplicitRepairGroup;
 use poie_ontology::model::{AssetStatus, Model, Process};
 use std::collections::BTreeSet;
 
@@ -123,7 +123,7 @@ mod tests {
                 requires: vec![],
                 steps: vec![],
             }],
-            lifecycle: RepairLifecycleMode::TaskRelease,
+            lifecycle: crate::engine::RepairLifecycleMode::TaskRelease,
         };
         let error = validate_group_occupancy(&model, &group).expect_err("failed lathe must reject");
         assert!(error.contains("occupied_asset_unavailable"), "{error}");
