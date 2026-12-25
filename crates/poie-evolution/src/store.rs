@@ -67,6 +67,20 @@ pub fn replay(spec: WorldSpec, entries: &[Entry]) -> Result<World, String> {
     Ok(world)
 }
 
+/// Accept a certificate (world, journal, checkpoint) only by re-executing it.
+/// `trusted` is the digest of the world the *verifier* is asking about: a
+/// journal can be perfectly consistent with premises somebody rewrote.
+pub fn verify(trusted: &str, spec: WorldSpec, entries: &[Entry], checkpoint: &Checkpoint) -> Result<World, String> {
+    if spec_sha(&spec) != trusted {
+        return Err("certificate is about another world".into());
+    }
+    let world = replay(spec, entries)?;
+    if Checkpoint::of(&world) != *checkpoint {
+        return Err("checkpoint is not the result of the journal".into());
+    }
+    Ok(world)
+}
+
 #[derive(Debug, PartialEq)]
 pub enum Delivery {
     Applied(Entry),

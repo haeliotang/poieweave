@@ -313,6 +313,80 @@ fn max_generation(entries: &[Entry]) -> i64 {
     made.max().unwrap_or(0)
 }
 
+fn destroy(kind: &str, generation: i64) -> Disturbance {
+    Disturbance::AssetDestruction { kind: kind.to_string(), count: ALL, max_generation: Some(generation) }
+}
+
+/// Rerun a world in which `what` strikes right after `tick`.
+fn removal(world: &WorldSpec, id: String, n: i64, tick: i64, what: Vec<Disturbance>, out: Option<&Path>) -> Removal {
+    let policy = shop_policy();
+    let mut spec = world.clone();
+    spec.hidden.disturbances = what.into_iter().map(|w| at(tick + 1, w)).collect();
+    let run = execute(spec, &policy, tick / policy.cycle + 200);
+    keep(&run, &id, out);
+    let possible = still_possible(&run.world, "shop");
+    Removal {
+        id,
+        parent_generation: n,
+        tick,
+        max_generation: max_generation(&run.entries),
+        service_possible_at_end: possible.contains("serve"),
+        fine_service_possible_at_end: possible.contains("serve-fine"),
+        state_sha256: run.world.state.digest(),
+        report: run.report,
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Causality {
+    /// Highest generation per world when nothing is removed.
+    pub control: BTreeMap<u64, i64>,
+    pub without_lathe: Vec<Removal>,
+    pub without_assembler: Vec<Removal>,
+    pub without_material: Vec<Removal>,
+}
+
+/// Gate 10: in randomly parameterised shops, take away one cause of
+/// generation n+1 at the moment its first member is being built.
+pub fn causality(seeds: &[u64], depth: i64, out: Option<&Path>) -> Causality {
+    let mut c = Causality {
+        control: BTreeMap::new(),
+        without_lathe: vec![],
+        without_assembler: vec![],
+        without_material: vec![],
+    };
+    let worlds = parallel(seeds, |seed| {
+        let mut rng = Rng(*seed);
+        let spec = machine_shop(Shop {
+            ore: rng.range(2_000, 8_000),
+            ore_regen: rng.range(1, 3),
+            copy_delta: rng.range(-10, 10),
+        });
+        let (run, m) = milestones(spec.clone(), &shop_policy(), 150 * depth, depth);
+        (*seed, spec, m.conceived, max_generation(&run.entries))
+    });
+    c.control = worlds.iter().map(|w| (w.0, w.3)).collect();
+    let tasks: Vec<_> = worlds
+        .iter()
+        .flat_map(|(seed, spec, ticks, _)| ticks.range(..depth).map(move |(n, t)| (*seed, spec, *n, *t)))
+        .collect();
+    let without = |label: &str, what: &(dyn Fn(i64, &WorldSpec) -> Vec<Disturbance> + Sync)| {
+        parallel(&tasks, |(seed, spec, n, tick)| {
+            removal(spec, format!("{label}-{seed}-{n}"), *n, *tick, what(*n, spec), out)
+        })
+    };
+    c.without_lathe = without("lathe", &|n, _| vec![destroy("lathe", n)]);
+    c.without_assembler = without("assembler", &|n, _| vec![destroy("assembler", n)]);
+    c.without_material = without("material", &|_, spec| {
+        let lost = |r: &String| Disturbance::StockLoss { resource: r.clone(), ppm: PPM };
+        let mut what: Vec<Disturbance> = spec.resources.keys().map(lost).collect();
+        what.push(Disturbance::ReserveLoss { resource: "ore".into(), ppm: PPM });
+        what.push(Disturbance::RegenDrop { ppm: PPM, duration: FOREVER });
+        what
+    });
+    c
+}
+
 /// Gate 4: ten causal generations, six reproduction classes, removals.
 pub fn generations(depth: i64, cycles: i64, out: Option<&Path>) -> Generations {
     let policy = shop_policy();
@@ -356,26 +430,7 @@ pub fn generations(depth: i64, cycles: i64, out: Option<&Path>) -> Generations {
     let remove = |world: &WorldSpec, label: &str, ticks: &BTreeMap<i64, i64>, depth: i64, kinds: &[&str]| {
         let tasks: Vec<(i64, i64)> = ticks.iter().filter(|(n, _)| **n < depth).map(|(n, t)| (*n, *t)).collect();
         parallel(&tasks, |(n, tick)| {
-            let mut spec = world.clone();
-            let destroy = |k: &&str| {
-                let what = Disturbance::AssetDestruction { kind: k.to_string(), count: ALL, max_generation: Some(*n) };
-                at(tick + 1, what)
-            };
-            spec.hidden.disturbances = kinds.iter().map(destroy).collect();
-            let run = execute(spec, &policy, tick / policy.cycle + 200);
-            let id = format!("{label}-{n}");
-            keep(&run, &id, out);
-            let possible = still_possible(&run.world, "shop");
-            Removal {
-                id,
-                parent_generation: *n,
-                tick: *tick,
-                max_generation: max_generation(&run.entries),
-                service_possible_at_end: possible.contains("serve"),
-                fine_service_possible_at_end: possible.contains("serve-fine"),
-                state_sha256: run.world.state.digest(),
-                report: run.report,
-            }
+            removal(world, format!("{label}-{n}"), *n, *tick, kinds.iter().map(|k| destroy(k, *n)).collect(), out)
         })
     };
     let (makers, everything) = (["lathe", "assembler"], machine_kinds());

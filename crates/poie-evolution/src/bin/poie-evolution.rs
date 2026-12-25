@@ -9,9 +9,22 @@ use std::process::ExitCode;
 const USAGE: &str = "usage:
   poie-evolution validate SPEC.json
   poie-evolution replay SPEC.json JOURNAL.jsonl
+  poie-evolution verify CERTIFICATES.jsonl
+  poie-evolution rerun SCRIPTS.jsonl
+  poie-evolution causality FIRST_SEED COUNT DEPTH [EVIDENCE_DIR]
+  poie-evolution crashes FIRST_SEED COUNT STEPS SCRATCH_DIR
   poie-evolution metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution generations DEPTH CYCLES [EVIDENCE_DIR]
-  poie-evolution fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
+  poie-evolution fuzz|deep-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
+
+#[derive(serde::Deserialize)]
+struct Certificate {
+    /// World digest known to the verifier, never taken from the prover.
+    trusted: String,
+    spec: WorldSpec,
+    entries: Vec<Entry>,
+    checkpoint: store::Checkpoint,
+}
 
 fn read<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
@@ -53,6 +66,31 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
             let world = store::replay(read(spec)?, &entries.map_err(|e| e.to_string())?)?;
             Ok(format!("replayed {} entries, state {}", world.seq, world.state.digest()))
         }
+        ["verify", path] => {
+            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            // One verdict per line; a certificate that does not parse is refused.
+            let verdict = |line: &str| {
+                let c: Certificate = serde_json::from_str(line).map_err(|e| e.to_string())?;
+                store::verify(&c.trusted, c.spec, &c.entries, &c.checkpoint).map(|w| w.state.digest())
+            };
+            let verdicts = text.lines().map(|line| match verdict(line) {
+                Ok(state) => format!("accepted {state}"),
+                Err(why) => format!("rejected {}", why.replace('\n', " ")),
+            });
+            Ok(verdicts.collect::<Vec<_>>().join("\n"))
+        }
+        ["rerun", path] => {
+            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            let line = |c: &fuzz::Case| serde_json::to_string(c).map_err(|e| e.to_string());
+            Ok(fuzz::rerun(&text)?.iter().map(line).collect::<Result<Vec<_>, _>>()?.join("\n"))
+        }
+        ["causality", first, count, depth, rest @ ..] => {
+            let out = rest.first().map(PathBuf::from);
+            json(&experiments::causality(&seeds(first, count)?, number(depth)?, out.as_deref()))
+        }
+        ["crashes", first, count, steps, dir] => {
+            json(&fuzz::crashes(&seeds(first, count)?, number(steps)?, Path::new(dir))?)
+        }
         ["metabolism", strategy, first, count, horizon, shock, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);
             json(&experiments::metabolism(
@@ -67,8 +105,8 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
             let out = rest.first().map(PathBuf::from);
             json(&experiments::generations(number(depth)?, number(cycles)?, out.as_deref()))
         }
-        ["fuzz", first, count, steps, dir] => {
-            json(&fuzz::campaign(&seeds(first, count)?, number(steps)?, Path::new(dir)))
+        [mode @ ("fuzz" | "deep-fuzz"), first, count, steps, dir] => {
+            json(&fuzz::campaign(&seeds(first, count)?, number(steps)?, *mode == "deep-fuzz", Path::new(dir)))
         }
         _ => Err(USAGE.into()),
     }
