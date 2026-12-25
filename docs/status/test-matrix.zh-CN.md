@@ -22,9 +22,10 @@
 | `poie-exec` | 19 | 执行门 120 trials | M10 |
 | `poie-expansion` | 26 | 结构 40/时序 40 trials；提案 TOML 变异不 panic（120） | M11 |
 | `poie-federation` | 13 | HLC 80 trials；分区/重连 120 trials | M12 |
-| `poie-iccr` | 280 | ICCR Gate1 超图/闭合/设备门控/循环死锁负例 | ICCR |
+| `poie-iccr` | 281 | ICCR Gate1 超图/闭合/设备门控/循环死锁负例 | ICCR |
+| `poie-evolution` | 12 | 41 个随机网络不变量；120 个崩溃点；81 个 legacy 差分 | ICCR-III |
 
-**库 crate 测试合计：1017 个已列出的测试**；另有其他包 16 个（`poie-h1-baseline` 5、`poie-vec-base01` 2、`poie-basyx-shadow` 9），总计 1033。
+**库 crate 测试合计：1030 个已列出的测试**；另有其他包 16 个（`poie-h1-baseline` 5、`poie-vec-base01` 2、`poie-basyx-shadow` 9），总计 1046。
 
 ## 2. 场景与实验重放
 

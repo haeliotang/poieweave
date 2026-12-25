@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 42,
+  "round": 44,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -20,20 +20,56 @@
       ]
     },
     "gate1_unified_state_space": {
-      "status": "NOT_STARTED",
-      "topic": "Unified industrial capability state space"
+      "status": "PARTIAL",
+      "topic": "Unified industrial capability state space",
+      "progress": [
+        "audit/iccr3/MODEL-SPEC.md",
+        "audit/iccr3/round43/REPORT.md"
+      ],
+      "open": [
+        "energy conversion between carriers",
+        "infrastructure",
+        "resource budgets",
+        "queues as kernel state"
+      ]
     },
     "gate2_minimum_seed_search": {
-      "status": "NOT_STARTED",
-      "topic": "Minimum industrial seed search"
+      "status": "PARTIAL",
+      "topic": "Minimum industrial seed search",
+      "progress": [
+        "audit/iccr3/round42/REPORT.md",
+        "audit/iccr3/round43/REPORT.md"
+      ],
+      "open": [
+        "all eight outcome classes",
+        "mass, cost, time and dependency objectives",
+        "redundant and failure-tolerant seeds",
+        "seed search on the successor kernel"
+      ]
     },
     "gate3_self_maintenance_metabolism": {
-      "status": "NOT_STARTED",
-      "topic": "Self-maintenance and industrial metabolism"
+      "status": "PARTIAL",
+      "topic": "Self-maintenance and industrial metabolism",
+      "progress": [
+        "audit/iccr3/round44/results/score.json"
+      ],
+      "open": [
+        "predictive maintenance",
+        "energy shortage management",
+        "infrastructure degradation",
+        "more than one world"
+      ]
     },
     "gate4_multi_generation_reproduction": {
-      "status": "NOT_STARTED",
-      "topic": "True multi-generation recursive reproduction"
+      "status": "PARTIAL",
+      "topic": "True multi-generation recursive reproduction",
+      "progress": [
+        "audit/iccr3/round44/results/score.json"
+      ],
+      "open": [
+        "independent review",
+        "more than one world"
+      ]
     },
     "gate5_pathway_discovery": {
       "status": "NOT_STARTED",
@@ -56,8 +92,19 @@
       "topic": "Open-ended evolution and capability boundary"
     },
     "gate10_independent_verification": {
-      "status": "NOT_STARTED",
-      "topic": "Independent verification and adversarial audit"
+      "status": "PARTIAL",
+      "topic": "Independent verification and adversarial audit",
+      "progress": [
+        "audit/iccr3/reference/kernel_ref.py",
+        "audit/iccr3/round44/results/verify-fuzz.json"
+      ],
+      "open": [
+        "100 registered semantic mutants",
+        "50 certificate tamper controls",
+        "100 causality negatives",
+        "counterexample reducer",
+        "independent sustainability checker"
+      ]
     },
     "gate11_scale_usability": {
       "status": "NOT_STARTED",
@@ -120,13 +167,23 @@
     "seed_corpus_pinned_sha256_manifest",
     "witness_replay_energy_budget_enforcement",
     "seed_witness_canonical_engine_single_instance",
-    "all_feasible_corpus_seeds_execute_witness_via_canonical_engine"
+    "all_feasible_corpus_seeds_execute_witness_via_canonical_engine",
+    "seed_component_irreplaceability_refuted_and_corrected",
+    "successor_kernel_ten_invariants_fail_closed",
+    "successor_kernel_120_crash_points_exactly_once",
+    "successor_kernel_matches_legacy_on_81_witnesses",
+    "bounded_metabolism_1000_cycles_32_seeds_8_classes",
+    "rebuild_kit_and_spares_outperform_lean",
+    "ten_generation_causal_reproduction_with_removals",
+    "independent_reference_agrees_on_1665_runs_and_1000_networks"
   ],
   "nonclaims": [
-    "iccr3_gates_1_to_13_not_started",
+    "iccr3_gates_5_to_9_and_11_to_13_not_started",
+    "gates_1_2_3_4_10_partial_only",
+    "successor_kernel_not_certified",
     "remaining_gate0_audit_findings_open"
   ],
-  "evidence_directory": "audit/iccr3/round1",
+  "evidence_directory": "audit/iccr3",
   "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted",
   "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted",
   "round17_negative_result": "generalized generator discovery changes conformance golden energy outputs; reverted"

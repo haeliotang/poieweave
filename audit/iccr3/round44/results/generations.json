@@ -1,0 +1,947 @@
+{
+  "milestones": {
+    "conceived": {
+      "0": 2957,
+      "1": 6552,
+      "2": 10307,
+      "3": 12607,
+      "4": 19607,
+      "5": 24129,
+      "6": 30309,
+      "7": 33439,
+      "8": 37462,
+      "9": 46507,
+      "10": 48310,
+      "11": 57112,
+      "12": 61211,
+      "13": 67503
+    },
+    "succeeded": {
+      "0": 12016,
+      "1": 12016,
+      "2": 12617,
+      "3": 24019,
+      "4": 24108,
+      "5": 36017,
+      "6": 36017,
+      "7": 37613,
+      "8": 48040,
+      "9": 50634
+    }
+  },
+  "initial_assets_alive": 0,
+  "complete_replacements": 12,
+  "classes": [
+    {
+      "id": "full",
+      "suite": "full",
+      "seed": 0,
+      "state_sha256": "51a5fc2fbe502f2572159288674f213768e1c26a8ce40814d3085660ee015849",
+      "entries": 17505,
+      "delivered": {
+        "goods": 5600
+      },
+      "regenerated": {
+        "ore": 9040
+      },
+      "waste_g": 3447000,
+      "verdict": "BOUNDED_SURVIVAL",
+      "cycles": 1400,
+      "served": 1400,
+      "first_failure": null,
+      "root_cause": null,
+      "served_at_end": true,
+      "irrecoverable_at": null,
+      "min_generation": {
+        "assembler": 13,
+        "furnace": 13,
+        "gauge": 14,
+        "lathe": 12,
+        "miner": 13,
+        "solar": 12
+      }
+    },
+    {
+      "id": "functionally-equivalent",
+      "suite": "functionally-equivalent",
+      "seed": 0,
+      "state_sha256": "76accfb154718afe620f49e3f2b672388ace866bffea8fb3184ba9c1b20702ee",
+      "entries": 4924,
+      "delivered": {
+        "goods": 1600
+      },
+      "regenerated": {
+        "ore": 2552
+      },
+      "waste_g": 956000,
+      "verdict": "BOUNDED_SURVIVAL",
+      "cycles": 400,
+      "served": 400,
+      "first_failure": null,
+      "root_cause": null,
+      "served_at_end": true,
+      "irrecoverable_at": null,
+      "min_generation": {
+        "assembler": 4,
+        "furnace": 4,
+        "gauge": 3,
+        "lathe": 4,
+        "miner": 4,
+        "solar": 2
+      }
+    },
+    {
+      "id": "degrading",
+      "suite": "degrading",
+      "seed": 0,
+      "state_sha256": "0abc49c850b882778954fee32fe251075340d312c202080121c77fd1c77ee0f8",
+      "entries": 9044,
+      "delivered": {
+        "goods": 2564
+      },
+      "regenerated": {
+        "ore": 4072
+      },
+      "waste_g": 1524000,
+      "verdict": "PROVEN_IRRECOVERABLE",
+      "cycles": 1400,
+      "served": 642,
+      "first_failure": 643,
+      "root_cause": {
+        "tick": 32150,
+        "lost_capabilities": [
+          "heat"
+        ],
+        "imprecise_capabilities": [
+          "turn"
+        ],
+        "exhausted_reserves": [],
+        "energy": 6000,
+        "active_conditions": []
+      },
+      "served_at_end": false,
+      "irrecoverable_at": 736,
+      "min_generation": {}
+    },
+    {
+      "id": "partial",
+      "suite": "partial",
+      "seed": 0,
+      "state_sha256": "1f51de27e9963112c581c47ef503d1eb405b9e9150ff6b3bf0c6b0281798b45c",
+      "entries": 3899,
+      "delivered": {
+        "goods": 784
+      },
+      "regenerated": {
+        "ore": 1192
+      },
+      "waste_g": 417000,
+      "verdict": "PROVEN_IRRECOVERABLE",
+      "cycles": 1400,
+      "served": 197,
+      "first_failure": 198,
+      "root_cause": {
+        "tick": 9900,
+        "lost_capabilities": [
+          "heat",
+          "measure",
+          "mine"
+        ],
+        "imprecise_capabilities": [],
+        "exhausted_reserves": [],
+        "energy": 6000,
+        "active_conditions": []
+      },
+      "served_at_end": false,
+      "irrecoverable_at": 298,
+      "min_generation": {}
+    },
+    {
+      "id": "failing",
+      "suite": "failing",
+      "seed": 0,
+      "state_sha256": "aff9ceaf17f7346783f1fb17c11a0337719e625f93305b651ec8e49cd9810a3d",
+      "entries": 1142,
+      "delivered": {
+        "goods": 84
+      },
+      "regenerated": {},
+      "waste_g": 29000,
+      "verdict": "PROVEN_IRRECOVERABLE",
+      "cycles": 400,
+      "served": 20,
+      "first_failure": 21,
+      "root_cause": {
+        "tick": 1050,
+        "lost_capabilities": [],
+        "imprecise_capabilities": [],
+        "exhausted_reserves": [
+          "ore"
+        ],
+        "energy": 6000,
+        "active_conditions": []
+      },
+      "served_at_end": false,
+      "irrecoverable_at": 158,
+      "min_generation": {}
+    },
+    {
+      "id": "enhancing",
+      "suite": "enhancing",
+      "seed": 0,
+      "state_sha256": "b4ab61a997267ed3df7d2fa8d6350f528f2e55eb6a975b10fcc478b22a5693b0",
+      "entries": 7892,
+      "delivered": {
+        "goods": 1600,
+        "optic": 400
+      },
+      "regenerated": {
+        "ore": 3424
+      },
+      "waste_g": 1424000,
+      "verdict": "BOUNDED_SURVIVAL",
+      "cycles": 200,
+      "served": 200,
+      "first_failure": null,
+      "root_cause": null,
+      "served_at_end": true,
+      "irrecoverable_at": null,
+      "min_generation": {
+        "assembler": 5,
+        "furnace": 6,
+        "gauge": 7,
+        "lathe": 6,
+        "miner": 7,
+        "solar": 5
+      }
+    },
+    {
+      "id": "enhancing-control",
+      "suite": "enhancing-control",
+      "seed": 0,
+      "state_sha256": "1bb9869134c61a213bd4870cd8f51b6c093edde2ed7c8a1c50d80b1acc59324a",
+      "entries": 5214,
+      "delivered": {
+        "goods": 1600
+      },
+      "regenerated": {
+        "ore": 2616
+      },
+      "waste_g": 979000,
+      "verdict": "PROVEN_IRRECOVERABLE",
+      "cycles": 200,
+      "served": 1,
+      "first_failure": 402,
+      "root_cause": {
+        "tick": 20100,
+        "lost_capabilities": [],
+        "imprecise_capabilities": [
+          "turn"
+        ],
+        "exhausted_reserves": [],
+        "energy": 6000,
+        "active_conditions": []
+      },
+      "served_at_end": false,
+      "irrecoverable_at": 402,
+      "min_generation": {}
+    }
+  ],
+  "parent_removal": [
+    {
+      "id": "parent-removal-0",
+      "parent_generation": 0,
+      "tick": 2957,
+      "max_generation": 0,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "8176b9cc440d80bcd7b2cfc8418c5eb7e19776a11dc70587b7ce70f72a6a1c18",
+      "report": {
+        "cycles": 259,
+        "served": 61,
+        "first_failure": 62,
+        "root_cause": {
+          "tick": 3100,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 62,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-1",
+      "parent_generation": 1,
+      "tick": 6552,
+      "max_generation": 1,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "2d2fea0292bac5ee88e1cef78c16d62874db7605f7f84468865825f89431cec1",
+      "report": {
+        "cycles": 331,
+        "served": 132,
+        "first_failure": 133,
+        "root_cause": {
+          "tick": 6650,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 133,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-2",
+      "parent_generation": 2,
+      "tick": 10307,
+      "max_generation": 2,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "c553915dff4f2efab1848ce75077e0f71e136277ba9ddce07b1cb467853369b7",
+      "report": {
+        "cycles": 406,
+        "served": 208,
+        "first_failure": 209,
+        "root_cause": {
+          "tick": 10450,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 209,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-3",
+      "parent_generation": 3,
+      "tick": 12607,
+      "max_generation": 3,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "1bd32ea9298eb189352f5f48c36577d484c7bbd4316076ad7541acb99b960bf1",
+      "report": {
+        "cycles": 452,
+        "served": 254,
+        "first_failure": 255,
+        "root_cause": {
+          "tick": 12750,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 255,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-4",
+      "parent_generation": 4,
+      "tick": 19607,
+      "max_generation": 4,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "0110070134645024b5908e909ab4231c586e9eadd8cc090757b28ebe0706d5dd",
+      "report": {
+        "cycles": 592,
+        "served": 394,
+        "first_failure": 395,
+        "root_cause": {
+          "tick": 19750,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 395,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-5",
+      "parent_generation": 5,
+      "tick": 24129,
+      "max_generation": 5,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "c17326dcda3b606de99bcbc46b5c2df2e1edfcd8d1c55db253d45eacfa3912e4",
+      "report": {
+        "cycles": 682,
+        "served": 484,
+        "first_failure": 485,
+        "root_cause": {
+          "tick": 24250,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 485,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-6",
+      "parent_generation": 6,
+      "tick": 30309,
+      "max_generation": 6,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "24a60ef57798f4c7830072a82a5ef17980409da374e3697b656db11851ece524",
+      "report": {
+        "cycles": 806,
+        "served": 608,
+        "first_failure": 609,
+        "root_cause": {
+          "tick": 30450,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 609,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-7",
+      "parent_generation": 7,
+      "tick": 33439,
+      "max_generation": 7,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "0b6f99a83e9637685e5455921f237d318354a592e13de5f7c49bfa221f0d39df",
+      "report": {
+        "cycles": 868,
+        "served": 670,
+        "first_failure": 671,
+        "root_cause": {
+          "tick": 33550,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 671,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-8",
+      "parent_generation": 8,
+      "tick": 37462,
+      "max_generation": 8,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "ca1ace9047a559a36fb4d84fa936d34f8088c7f5e718011b7de4f2643e5a7a57",
+      "report": {
+        "cycles": 949,
+        "served": 751,
+        "first_failure": 752,
+        "root_cause": {
+          "tick": 37600,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 752,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-9",
+      "parent_generation": 9,
+      "tick": 46507,
+      "max_generation": 9,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "93cf7eedeb5b7af3ce95375afe97bb07beeef14e21eeec3cf80a0d8f97659b22",
+      "report": {
+        "cycles": 1130,
+        "served": 932,
+        "first_failure": 933,
+        "root_cause": {
+          "tick": 46650,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 933,
+        "min_generation": {}
+      }
+    }
+  ],
+  "successor_independence": [
+    {
+      "id": "successor-independence-0",
+      "parent_generation": 0,
+      "tick": 12016,
+      "max_generation": 5,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "5c0b6bebd586a244f9b3cb39a5586824f2edcd738cf6f23908ff725f33c9b094",
+      "report": {
+        "cycles": 440,
+        "served": 440,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 4,
+          "furnace": 5,
+          "gauge": 3,
+          "lathe": 3,
+          "miner": 4,
+          "solar": 2
+        }
+      }
+    },
+    {
+      "id": "successor-independence-1",
+      "parent_generation": 1,
+      "tick": 12016,
+      "max_generation": 6,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "af476475fae36cd865cecb7ef9732b7e300c5c8ad2f3ac41a3a7d9469e9dd3de",
+      "report": {
+        "cycles": 440,
+        "served": 440,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 5,
+          "furnace": 6,
+          "gauge": 5,
+          "lathe": 4,
+          "miner": 6,
+          "solar": 2
+        }
+      }
+    },
+    {
+      "id": "successor-independence-2",
+      "parent_generation": 2,
+      "tick": 12617,
+      "max_generation": 6,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "4aa23db09fe73ec2e4f225520f7ead4715f8372f2310a04ae72c2908e1097998",
+      "report": {
+        "cycles": 452,
+        "served": 452,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 5,
+          "furnace": 6,
+          "gauge": 5,
+          "lathe": 4,
+          "miner": 6,
+          "solar": 3
+        }
+      }
+    },
+    {
+      "id": "successor-independence-3",
+      "parent_generation": 3,
+      "tick": 24019,
+      "max_generation": 8,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "bbffae717ca3ed7e8204d609a9e6bf37a5813f103ff5a9fa77a593de0f37b4d3",
+      "report": {
+        "cycles": 680,
+        "served": 680,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 7,
+          "furnace": 8,
+          "gauge": 6,
+          "lathe": 6,
+          "miner": 7,
+          "solar": 5
+        }
+      }
+    },
+    {
+      "id": "successor-independence-4",
+      "parent_generation": 4,
+      "tick": 24108,
+      "max_generation": 8,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "b09f8867f0bd98e684214274f1d7ea6624f038285d0d5d0b4656e6e7c0226b88",
+      "report": {
+        "cycles": 682,
+        "served": 682,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 7,
+          "furnace": 8,
+          "gauge": 6,
+          "lathe": 6,
+          "miner": 7,
+          "solar": 5
+        }
+      }
+    },
+    {
+      "id": "successor-independence-5",
+      "parent_generation": 5,
+      "tick": 36017,
+      "max_generation": 10,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "dce6b9892fdf75856d9a1889b3a77e8522a07f8364d1fcc9d0c38b16898c6b2e",
+      "report": {
+        "cycles": 920,
+        "served": 920,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 9,
+          "furnace": 9,
+          "gauge": 10,
+          "lathe": 8,
+          "miner": 9,
+          "solar": 8
+        }
+      }
+    },
+    {
+      "id": "successor-independence-6",
+      "parent_generation": 6,
+      "tick": 36017,
+      "max_generation": 10,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "de78cb53724dddf8ec2736cff25b758814fa8e9f31d229f98993545daa46912a",
+      "report": {
+        "cycles": 920,
+        "served": 920,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 9,
+          "furnace": 10,
+          "gauge": 10,
+          "lathe": 9,
+          "miner": 10,
+          "solar": 8
+        }
+      }
+    },
+    {
+      "id": "successor-independence-7",
+      "parent_generation": 7,
+      "tick": 37613,
+      "max_generation": 11,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "302d77d9d513e807714bfb7384cbf9d82f3600ec8f0349759a46c9b9d6f2172e",
+      "report": {
+        "cycles": 952,
+        "served": 952,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 10,
+          "furnace": 11,
+          "gauge": 11,
+          "lathe": 10,
+          "miner": 11,
+          "solar": 8
+        }
+      }
+    },
+    {
+      "id": "successor-independence-8",
+      "parent_generation": 8,
+      "tick": 48040,
+      "max_generation": 12,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "69597c3cd5436aa2f5eb53777923e5a68f44d9d73fa9ad5747a003c80d9e189f",
+      "report": {
+        "cycles": 1160,
+        "served": 1160,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 11,
+          "furnace": 12,
+          "gauge": 11,
+          "lathe": 10,
+          "miner": 11,
+          "solar": 10
+        }
+      }
+    },
+    {
+      "id": "successor-independence-9",
+      "parent_generation": 9,
+      "tick": 50634,
+      "max_generation": 13,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "b13b06ebf5292fb62f10a4b8e6dbd43e061713256c88d999a76323dfe887bcc9",
+      "report": {
+        "cycles": 1212,
+        "served": 1212,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 12,
+          "furnace": 13,
+          "gauge": 12,
+          "lathe": 12,
+          "miner": 13,
+          "solar": 12
+        }
+      }
+    }
+  ],
+  "enhancing_parent_removal": [
+    {
+      "id": "enhancing-parent-removal-0",
+      "parent_generation": 0,
+      "tick": 2957,
+      "max_generation": 0,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "8176b9cc440d80bcd7b2cfc8418c5eb7e19776a11dc70587b7ce70f72a6a1c18",
+      "report": {
+        "cycles": 259,
+        "served": 61,
+        "first_failure": 62,
+        "root_cause": {
+          "tick": 3100,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 62,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "enhancing-parent-removal-1",
+      "parent_generation": 1,
+      "tick": 6552,
+      "max_generation": 1,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "5bb3d310c64653f2d79bb63a256ff6da6cea026d103a92bdfcef6796903b8ddb",
+      "report": {
+        "cycles": 331,
+        "served": 132,
+        "first_failure": 133,
+        "root_cause": {
+          "tick": 6650,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 133,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "enhancing-parent-removal-2",
+      "parent_generation": 2,
+      "tick": 10307,
+      "max_generation": 2,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "8299245113145b5740b337d8953b137e8c5376893e4a8f49c2e359baa4b11de8",
+      "report": {
+        "cycles": 406,
+        "served": 208,
+        "first_failure": 209,
+        "root_cause": {
+          "tick": 10450,
+          "lost_capabilities": [
+            "assemble",
+            "turn"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 6000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 209,
+        "min_generation": {}
+      }
+    }
+  ],
+  "enhancing_successor_independence": [
+    {
+      "id": "enhancing-successor-independence-0",
+      "parent_generation": 0,
+      "tick": 12016,
+      "max_generation": 5,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": true,
+      "state_sha256": "38e7e7a99b3348bccad35dd1b95d9c5442d747ac3541b008a1e5b2a4c59005e3",
+      "report": {
+        "cycles": 440,
+        "served": 440,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 4,
+          "furnace": 5,
+          "gauge": 3,
+          "lathe": 3,
+          "miner": 4,
+          "solar": 2
+        }
+      }
+    },
+    {
+      "id": "enhancing-successor-independence-1",
+      "parent_generation": 1,
+      "tick": 12016,
+      "max_generation": 6,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": true,
+      "state_sha256": "961a596ae39e50ab1b9bb60fe5046167e165af95e7beec583672c025bb20f3ca",
+      "report": {
+        "cycles": 440,
+        "served": 440,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 5,
+          "furnace": 6,
+          "gauge": 5,
+          "lathe": 4,
+          "miner": 6,
+          "solar": 2
+        }
+      }
+    },
+    {
+      "id": "enhancing-successor-independence-2",
+      "parent_generation": 2,
+      "tick": 12617,
+      "max_generation": 6,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": true,
+      "state_sha256": "fbfe32e4e162ab097305c4cada10bb54e9130b1bea9229c7f696118e24dd6644",
+      "report": {
+        "cycles": 452,
+        "served": 452,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "assembler": 5,
+          "furnace": 6,
+          "gauge": 5,
+          "lathe": 4,
+          "miner": 6,
+          "solar": 3
+        }
+      }
+    }
+  ]
+}
