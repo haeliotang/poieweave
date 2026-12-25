@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[package]
+name = "poie-evolution"
+version = "0.1.0"
+description = "ICCR-III successor kernel: integer, event-sourced industrial worlds with conserved matter, wearing equipment and generational lineage."
+edition.workspace = true
+license = "AGPL-3.0-or-later"
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+poie-iccr = { path = "../poie-iccr", version = "0.1.0" }
+poie-viability = { path = "../poie-viability", version = "0.1.0" }

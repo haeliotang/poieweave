@@ -1,0 +1,992 @@
+// SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Deterministic event-sourced kernel. A command either applies completely and
+//! is journalled, or is rejected and leaves the state byte-identical.
+
+use crate::spec::{Amounts, Disturbance, Effect, Performance, WorldSpec, PPM};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Lot {
+    pub id: u64,
+    pub qty: i64,
+    pub grade: i64,
+    /// Producing job, 0 for declared initial stock.
+    pub origin: u64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AssetStatus {
+    Uncommissioned,
+    Available,
+    Failed,
+    InTransit,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Asset {
+    pub kind: String,
+    pub design: Option<String>,
+    pub site: String,
+    pub status: AssetStatus,
+    pub health: i64,
+    pub max_health: i64,
+    pub precision: i64,
+    /// 0 for seed assets, else 1 + the *lowest* generation among its makers.
+    pub generation: i64,
+    pub makers: Vec<u64>,
+    pub made_by: u64,
+    pub mass_g: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Job {
+    pub site: String,
+    pub recipe: String,
+    pub design: Option<String>,
+    pub start: i64,
+    pub end: i64,
+    pub tools: Vec<u64>,
+    pub target: Option<u64>,
+    pub mass_g: i64,
+    /// Material built into the asset beyond the base kind.
+    pub added_g: i64,
+    pub input_grade: i64,
+    pub input_lots: Vec<u64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Shipment {
+    pub from: String,
+    pub to: String,
+    pub arrives: i64,
+    pub vehicle: u64,
+    pub lots: BTreeMap<String, Vec<Lot>>,
+    pub assets: Vec<u64>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DesignStatus {
+    Researched,
+    Validated,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Design {
+    pub kind: String,
+    pub levels: Amounts,
+    pub status: DesignStatus,
+    pub parent: Option<String>,
+    pub measured: Option<Performance>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Condition {
+    /// `energy`, `yield`, `wear`, `regen` or `link:<site>`.
+    pub what: String,
+    pub ppm: i64,
+    pub until: i64,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct EnergyLedger {
+    pub initial: i64,
+    pub generated: i64,
+    pub used: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Site {
+    pub energy: i64,
+    pub energy_ledger: EnergyLedger,
+    pub reserves: Amounts,
+    pub lots: BTreeMap<String, Vec<Lot>>,
+    pub waste_g: i64,
+    pub exported: Amounts,
+    /// Declared renewable inflow actually received.
+    pub regenerated: Amounts,
+    pub conditions: Vec<Condition>,
+    /// Fractional good units (ppm) owed per `recipe/product`, so that long-run
+    /// output equals the yield exactly instead of rounding single pieces away.
+    pub yield_carry: Amounts,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct MassLedger {
+    pub initial_g: i64,
+    pub regenerated_g: i64,
+    pub exported_g: i64,
+    /// Reserve destroyed by a declared disturbance.
+    pub lost_g: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct State {
+    pub tick: i64,
+    pub next_id: u64,
+    pub next_disturbance: usize,
+    pub sites: BTreeMap<String, Site>,
+    pub assets: BTreeMap<u64, Asset>,
+    pub jobs: BTreeMap<u64, Job>,
+    pub shipments: BTreeMap<u64, Shipment>,
+    pub designs: BTreeMap<String, Design>,
+    pub mass: MassLedger,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Consignment {
+    pub from: String,
+    pub to: String,
+    pub vehicle: u64,
+    #[serde(default)]
+    pub resources: Amounts,
+    #[serde(default)]
+    pub assets: Vec<u64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum Command {
+    Start {
+        site: String,
+        recipe: String,
+        /// One asset per recipe use, in declaration order.
+        tools: Vec<u64>,
+        #[serde(default)]
+        target: Option<u64>,
+        #[serde(default)]
+        design: Option<String>,
+    },
+    /// Declare design parameters and start paying for their research.
+    Research {
+        site: String,
+        recipe: String,
+        tools: Vec<u64>,
+        design: String,
+        levels: Amounts,
+        #[serde(default)]
+        parent: Option<String>,
+    },
+    /// All consignments depart, or none does. Two opposite legs form a trade.
+    Ship {
+        legs: Vec<Consignment>,
+    },
+    Advance {
+        to: i64,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Event {
+    JobStarted { job: u64, end: i64, energy: i64 },
+    JobCompleted { job: u64, recipe: String, tick: i64 },
+    JobAborted { job: u64, recipe: String, tick: i64, asset: u64 },
+    AssetCreated { asset: u64, job: u64, generation: i64, precision: i64 },
+    AssetCommissioned { asset: u64, tick: i64 },
+    AssetRepaired { asset: u64, health: i64, max_health: i64 },
+    AssetFailed { asset: u64, tick: i64, cause: String },
+    AssetRetired { asset: u64, tick: i64, cause: String },
+    DesignResearched { design: String },
+    DesignValidated { design: String, measured: Performance },
+    Shipped { shipment: u64, arrives: i64 },
+    Arrived { shipment: u64, tick: i64 },
+    Disturbed { tick: i64, index: usize },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Entry {
+    pub seq: u64,
+    pub command: Command,
+    pub events: Vec<Event>,
+    /// SHA-256 over the previous link and this entry's content.
+    pub chain: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct World {
+    pub spec: Arc<WorldSpec>,
+    pub state: State,
+    pub seq: u64,
+    pub chain: String,
+}
+
+pub fn sha(bytes: &[u8]) -> String {
+    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Canonical JSON: object keys sorted, no whitespace.
+pub fn canonical<T: Serialize>(value: &T) -> String {
+    serde_json::to_value(value).expect("serializable").to_string()
+}
+
+pub fn link(previous: &str, seq: u64, command: &Command, events: &[Event]) -> String {
+    sha(canonical(&(previous, seq, command, events)).as_bytes())
+}
+
+type Res<T> = Result<T, String>;
+
+fn deny<T>(message: impl Into<String>) -> Res<T> {
+    Err(message.into())
+}
+
+impl State {
+    pub fn digest(&self) -> String {
+        sha(canonical(self).as_bytes())
+    }
+
+    fn id(&mut self) -> u64 {
+        self.next_id += 1;
+        self.next_id
+    }
+
+    /// Number of active jobs holding an asset as tool or target.
+    pub fn load(&self, asset: u64) -> i64 {
+        let jobs = self.jobs.values().filter(|j| j.tools.contains(&asset) || j.target == Some(asset)).count();
+        let trips = self.shipments.values().filter(|s| s.vehicle == asset).count();
+        (jobs + trips) as i64
+    }
+
+    pub fn stock(&self, site: &str, resource: &str, min_grade: i64) -> i64 {
+        self.sites[site]
+            .lots
+            .get(resource)
+            .map_or(0, |lots| lots.iter().filter(|l| l.grade >= min_grade).map(|l| l.qty).sum())
+    }
+
+    pub fn space_used(&self, spec: &WorldSpec, site: &str) -> i64 {
+        let built: i64 = self.assets.values().filter(|a| a.site == site).map(|a| spec.kinds[&a.kind].space).sum();
+        let building: i64 = self
+            .jobs
+            .values()
+            .filter(|j| j.site == site)
+            .filter_map(|j| match &spec.recipes.get(&j.recipe)?.effect {
+                Effect::Build { kind } => Some(spec.kinds[kind].space),
+                _ => None,
+            })
+            .sum();
+        let arriving: i64 = self
+            .shipments
+            .values()
+            .filter(|s| s.to == site)
+            .flat_map(|s| &s.assets)
+            .map(|a| spec.kinds[&self.assets[a].kind].space)
+            .sum();
+        built + building + arriving
+    }
+}
+
+impl World {
+    pub fn new(spec: WorldSpec) -> Res<World> {
+        spec.validate()?;
+        let mut state = State {
+            tick: 0,
+            next_id: 0,
+            next_disturbance: 0,
+            sites: BTreeMap::new(),
+            assets: BTreeMap::new(),
+            jobs: BTreeMap::new(),
+            shipments: BTreeMap::new(),
+            designs: BTreeMap::new(),
+            mass: MassLedger::default(),
+        };
+        for (name, s) in &spec.sites {
+            let mut lots = BTreeMap::new();
+            for (r, qty) in s.inventory.iter().filter(|(_, q)| **q > 0) {
+                let id = state.id();
+                lots.insert(r.clone(), vec![Lot { id, qty: *qty, grade: s.inventory_grade, origin: 0 }]);
+            }
+            for a in &s.assets {
+                let k = &spec.kinds[&a.kind];
+                let id = state.id();
+                let asset = Asset {
+                    kind: a.kind.clone(),
+                    design: None,
+                    site: name.clone(),
+                    status: AssetStatus::Available,
+                    health: k.life,
+                    max_health: k.life,
+                    precision: a.precision,
+                    generation: 0,
+                    makers: vec![],
+                    made_by: 0,
+                    mass_g: k.mass_g,
+                };
+                state.assets.insert(id, asset);
+            }
+            let site = Site {
+                energy: s.energy,
+                energy_ledger: EnergyLedger { initial: s.energy, ..Default::default() },
+                reserves: s.reserves.iter().map(|(r, v)| (r.clone(), v.amount)).collect(),
+                lots,
+                waste_g: 0,
+                exported: Amounts::new(),
+                regenerated: Amounts::new(),
+                conditions: vec![],
+                yield_carry: Amounts::new(),
+            };
+            state.sites.insert(name.clone(), site);
+        }
+        let chain = sha(canonical(&spec).as_bytes());
+        let mut world = World { spec: Arc::new(spec), state, seq: 0, chain };
+        world.state.mass.initial_g = world.present_mass();
+        Ok(world)
+    }
+
+    /// Matter currently inside the world boundary.
+    pub fn present_mass(&self) -> i64 {
+        let lots = |m: &BTreeMap<String, Vec<Lot>>| -> i64 {
+            m.iter().map(|(r, ls)| self.spec.resources[r].mass_g * ls.iter().map(|l| l.qty).sum::<i64>()).sum()
+        };
+        let s = &self.state;
+        s.sites.values().map(|x| lots(&x.lots) + x.waste_g + self.spec.mass(&x.reserves)).sum::<i64>()
+            + s.assets.values().map(|a| a.mass_g).sum::<i64>()
+            + s.jobs.values().map(|j| j.mass_g).sum::<i64>()
+            + s.shipments.values().map(|x| lots(&x.lots)).sum::<i64>()
+    }
+
+    pub fn performance(&self, kind: &str, design: Option<&str>) -> Performance {
+        let none = Amounts::new();
+        let levels = design.and_then(|d| self.state.designs.get(d)).map_or(&none, |d| &d.levels);
+        self.spec.kinds[kind]
+            .performance(levels, |axis| *self.spec.hidden.truth_pct.get(&format!("{kind}/{axis}")).unwrap_or(&100))
+    }
+
+    /// Apply one command. On rejection nothing changes.
+    pub fn apply(&mut self, command: Command) -> Res<Entry> {
+        let events = match &command {
+            Command::Start { site, recipe, tools, target, design } => {
+                if matches!(self.spec.recipes.get(recipe).map(|r| &r.effect), Some(Effect::Research { .. })) {
+                    return deny("research must declare design levels");
+                }
+                self.start(site, recipe, tools, *target, design.as_deref())?
+            }
+            Command::Research { site, recipe, tools, design, levels, parent } => {
+                self.research(site, recipe, tools, design, levels, parent)?
+            }
+            Command::Ship { legs } => self.ship(legs)?,
+            Command::Advance { to } => {
+                if *to <= self.state.tick {
+                    return deny("time must advance");
+                }
+                self.advance(*to)
+            }
+        };
+        self.seq += 1;
+        self.chain = link(&self.chain, self.seq, &command, &events);
+        Ok(Entry { seq: self.seq, command, events, chain: self.chain.clone() })
+    }
+
+    fn research(
+        &mut self,
+        site: &str,
+        recipe: &str,
+        tools: &[u64],
+        design: &str,
+        levels: &Amounts,
+        parent: &Option<String>,
+    ) -> Res<Vec<Event>> {
+        let Some(Effect::Research { kind }) = self.spec.recipes.get(recipe).map(|r| r.effect.clone()) else {
+            return deny("not a research recipe");
+        };
+        if self.state.designs.contains_key(design)
+            || self.state.jobs.values().any(|j| j.design.as_deref() == Some(design))
+        {
+            return deny("design already exists");
+        }
+        if levels.is_empty() || self.state.designs.values().any(|d| d.kind == kind && d.levels == *levels) {
+            return deny("design is not new");
+        }
+        for (axis, level) in levels {
+            match self.spec.kinds[&kind].axes.get(axis) {
+                Some(a) if (1..=a.max_level).contains(level) => {}
+                _ => return deny(format!("level {level} of {axis} is outside the authorized design space")),
+            }
+        }
+        if let Some(p) = parent {
+            if self.state.designs.get(p).is_none_or(|d| d.kind != kind) {
+                return deny("unknown parent design");
+            }
+        }
+        let events = self.start(site, recipe, tools, None, Some(design))?;
+        let record = Design {
+            kind,
+            levels: levels.clone(),
+            status: DesignStatus::Researched,
+            parent: parent.clone(),
+            measured: None,
+        };
+        self.state.designs.insert(design.into(), record);
+        Ok(events)
+    }
+
+    /// A design is knowledge only once its research job has completed.
+    fn known_design(&self, design: &str) -> Option<&Design> {
+        let pending = self.state.jobs.values().any(|j| {
+            j.design.as_deref() == Some(design)
+                && matches!(self.spec.recipes[&j.recipe].effect, Effect::Research { .. })
+        });
+        if pending {
+            None
+        } else {
+            self.state.designs.get(design)
+        }
+    }
+
+    fn start(
+        &mut self,
+        site: &str,
+        recipe: &str,
+        tools: &[u64],
+        target: Option<u64>,
+        design: Option<&str>,
+    ) -> Res<Vec<Event>> {
+        let spec = self.spec.clone();
+        let r = spec.recipes.get(recipe).ok_or("unknown recipe")?;
+        let s = spec.sites.get(site).ok_or("unknown site")?;
+        if !s.authorized.contains(recipe) {
+            return deny(format!("{recipe} is not authorized at {site}"));
+        }
+        if tools.len() != r.uses.len() {
+            return deny("one tool per use is required");
+        }
+        if tools.iter().chain(target.iter()).collect::<BTreeSet<_>>().len() != tools.len() + target.iter().count() {
+            return deny("an asset cannot be counted twice in one job");
+        }
+        let (mut speed, mut energy_pct) = (i64::MAX, 0);
+        for (id, u) in tools.iter().zip(&r.uses) {
+            let a = self.state.assets.get(id).ok_or("unknown tool")?;
+            let k = &spec.kinds[&a.kind];
+            if a.site != site || a.status != AssetStatus::Available {
+                return deny(format!("tool {id} is not available at {site}"));
+            }
+            if !k.capabilities.contains(&u.capability) {
+                return deny(format!("tool {id} lacks capability {}", u.capability));
+            }
+            if a.precision < u.min_precision {
+                return deny(format!("tool {id} precision {} is below {}", a.precision, u.min_precision));
+            }
+            if self.state.jobs.values().any(|j| j.target == Some(*id)) {
+                return deny(format!("tool {id} is itself being worked on"));
+            }
+            if self.state.load(*id) >= k.slots {
+                return deny(format!("tool {id} has no free capacity"));
+            }
+            let p = self.performance(&a.kind, a.design.as_deref());
+            speed = speed.min(p.speed_pct);
+            energy_pct = energy_pct.max(p.energy_pct);
+        }
+        if tools.is_empty() {
+            (speed, energy_pct) = (100, 100);
+        }
+        match (r.effect.target_kind(), target) {
+            (None, None) => {}
+            (Some(kind), Some(id)) => {
+                let a = self.state.assets.get(&id).ok_or("unknown target")?;
+                if a.kind != kind || a.site != site || self.state.load(id) > 0 {
+                    return deny("target has the wrong kind, place or is busy");
+                }
+                let validated = |d: &Option<String>| match d {
+                    None => true,
+                    Some(d) => self.state.designs[d].status == DesignStatus::Validated,
+                };
+                let allowed = match r.effect {
+                    Effect::Commission { .. } => a.status == AssetStatus::Uncommissioned && validated(&a.design),
+                    Effect::Repair { .. } => {
+                        matches!(a.status, AssetStatus::Available | AssetStatus::Failed)
+                            && a.max_health > spec.kinds[kind].fatigue
+                    }
+                    Effect::Validate { .. } => {
+                        a.status == AssetStatus::Uncommissioned && a.design.is_some() && !validated(&a.design)
+                    }
+                    _ => a.status != AssetStatus::InTransit,
+                };
+                if !allowed {
+                    return deny(format!("target {id} is not eligible for {recipe}"));
+                }
+            }
+            _ => return deny("target asset does not match the recipe effect"),
+        }
+        let mut inputs = r.inputs.clone();
+        let (mut added_g, mut energy) = (0, r.energy);
+        match (&r.effect, design) {
+            (_, None) | (Effect::Research { .. }, Some(_)) => {}
+            (Effect::Build { kind }, Some(d)) => {
+                let known = self.known_design(d).ok_or("design is unknown or still being researched")?;
+                if known.kind != *kind {
+                    return deny("design belongs to another kind");
+                }
+                let added = spec.added_inputs(kind, &known.levels);
+                added_g = spec.mass(&added);
+                for (res, n) in &added {
+                    *inputs.entry(res.clone()).or_default() += n;
+                }
+                energy += known.levels.iter().map(|(a, l)| spec.kinds[kind].axes[a].added_energy * l).sum::<i64>();
+            }
+            _ => return deny("recipe does not take a design"),
+        }
+        if let Effect::Build { kind } = &r.effect {
+            if self.state.space_used(&spec, site) + spec.kinds[kind].space > s.space {
+                return deny("no space for a new asset");
+            }
+        }
+        energy = energy * energy_pct / 100;
+        if self.state.sites[site].energy < energy {
+            return deny("insufficient energy");
+        }
+        for (res, n) in &inputs {
+            if self.state.stock(site, res, r.min_grade) < *n {
+                return deny(format!("insufficient {res}"));
+            }
+        }
+        for (res, n) in &r.extracts {
+            if self.state.sites[site].reserves.get(res).copied().unwrap_or(0) < *n {
+                return deny(format!("reserve of {res} is exhausted"));
+            }
+        }
+
+        // Every precondition holds: commit.
+        let place = self.state.sites.get_mut(site).expect("validated site");
+        place.energy -= energy;
+        place.energy_ledger.used += energy;
+        let (mut input_grade, mut input_lots) = (i64::MAX, vec![]);
+        for (res, n) in &inputs {
+            for lot in take(place.lots.entry(res.clone()).or_default(), *n, r.min_grade) {
+                input_grade = input_grade.min(lot.grade);
+                input_lots.push(lot.id);
+            }
+        }
+        place.lots.retain(|_, l| !l.is_empty());
+        for (res, n) in &r.extracts {
+            *place.reserves.get_mut(res).expect("validated reserve") -= n;
+        }
+        let id = self.state.id();
+        let start = self.state.tick;
+        let end = start + (r.duration * 100 + speed - 1) / speed;
+        let job = Job {
+            site: site.into(),
+            recipe: recipe.into(),
+            design: design.map(Into::into),
+            start,
+            end,
+            tools: tools.to_vec(),
+            target,
+            mass_g: spec.mass(&inputs) + spec.mass(&r.extracts),
+            added_g,
+            input_grade: if input_grade == i64::MAX { 1000 } else { input_grade },
+            input_lots,
+        };
+        self.state.jobs.insert(id, job);
+        Ok(vec![Event::JobStarted { job: id, end, energy }])
+    }
+
+    fn ship(&mut self, legs: &[Consignment]) -> Res<Vec<Event>> {
+        // Legs may interact, so stage them on a copy and commit all or nothing.
+        let mut staged = self.state.clone();
+        let mut events = vec![];
+        if legs.is_empty() {
+            return deny("no consignment");
+        }
+        for leg in legs {
+            let spec = &self.spec;
+            let l = spec.links.iter().find(|l| l.from == leg.from && l.to == leg.to).ok_or("no such link")?;
+            let blocked = format!("link:{}", leg.to);
+            if staged.sites[&leg.from].conditions.iter().any(|c| c.what == blocked) {
+                return deny("link is interrupted");
+            }
+            let v = staged.assets.get(&leg.vehicle).ok_or("unknown vehicle")?;
+            if v.site != leg.from || v.status != AssetStatus::Available || staged.load(leg.vehicle) > 0 {
+                return deny("vehicle is not available");
+            }
+            let haul = spec.kinds[&v.kind].haul_g;
+            if leg.assets.iter().collect::<BTreeSet<_>>().len() != leg.assets.len() || leg.assets.contains(&leg.vehicle)
+            {
+                return deny("an asset cannot be shipped twice");
+            }
+            let mut cargo_g = 0;
+            for (r, n) in &leg.resources {
+                if *n < 1 || staged.sites[&leg.from].lots.get(r).map_or(0, |x| x.iter().map(|l| l.qty).sum()) < *n {
+                    return deny(format!("insufficient {r} to ship"));
+                }
+                cargo_g += spec.resources[r].mass_g * n;
+            }
+            let mut space = 0;
+            for id in &leg.assets {
+                let a = staged.assets.get(id).ok_or("unknown asset")?;
+                if a.site != leg.from || a.status != AssetStatus::Available || staged.load(*id) > 0 {
+                    return deny("asset cannot be shipped now");
+                }
+                cargo_g += a.mass_g;
+                space += spec.kinds[&a.kind].space;
+            }
+            if cargo_g == 0 || cargo_g > haul {
+                return deny("cargo is empty or exceeds the vehicle");
+            }
+            if staged.space_used(spec, &leg.to) + space > spec.sites[&leg.to].space {
+                return deny("destination has no space");
+            }
+            let energy = (cargo_g + 999) / 1000 * l.energy_per_kg;
+            let origin = staged.sites.get_mut(&leg.from).expect("linked site");
+            if origin.energy < energy {
+                return deny("insufficient energy to ship");
+            }
+            origin.energy -= energy;
+            origin.energy_ledger.used += energy;
+            let mut lots = BTreeMap::new();
+            for (r, n) in &leg.resources {
+                lots.insert(r.clone(), take(origin.lots.get_mut(r).expect("stocked"), *n, i64::MIN));
+            }
+            origin.lots.retain(|_, l| !l.is_empty());
+            for id in &leg.assets {
+                let a = staged.assets.get_mut(id).expect("validated asset");
+                a.status = AssetStatus::InTransit;
+                a.site = String::new();
+            }
+            let id = staged.id();
+            for part in lots.values_mut().flatten() {
+                // A split lot gets a fresh identity; its provenance is kept.
+                part.id = staged.id();
+            }
+            let arrives = staged.tick + l.delay;
+            let shipment = Shipment {
+                from: leg.from.clone(),
+                to: leg.to.clone(),
+                arrives,
+                vehicle: leg.vehicle,
+                lots,
+                assets: leg.assets.clone(),
+            };
+            staged.shipments.insert(id, shipment);
+            events.push(Event::Shipped { shipment: id, arrives });
+        }
+        self.state = staged;
+        Ok(events)
+    }
+
+    fn next_event(&self, to: i64) -> i64 {
+        let s = &self.state;
+        let epoch = (s.tick / self.spec.epoch + 1) * self.spec.epoch;
+        let scheduled = self.spec.hidden.disturbances.get(s.next_disturbance).map(|d| d.tick);
+        s.jobs
+            .values()
+            .map(|j| j.end)
+            .chain(s.shipments.values().map(|x| x.arrives))
+            .chain(s.sites.values().flat_map(|x| x.conditions.iter().map(|c| c.until)))
+            .chain(scheduled)
+            .chain([epoch, to])
+            .min()
+            .expect("non-empty")
+    }
+
+    /// Order at each instant: accrual, expiry, disturbance, arrival, job, ageing.
+    fn advance(&mut self, to: i64) -> Vec<Event> {
+        let mut events = vec![];
+        while self.state.tick < to {
+            let t = self.next_event(to);
+            self.accrue(t - self.state.tick);
+            self.state.tick = t;
+            for site in self.state.sites.values_mut() {
+                site.conditions.retain(|c| c.until > t);
+            }
+            while self.spec.hidden.disturbances.get(self.state.next_disturbance).is_some_and(|d| d.tick == t) {
+                self.disturb(&mut events);
+            }
+            let due: Vec<u64> = self.state.shipments.iter().filter(|(_, x)| x.arrives == t).map(|(i, _)| *i).collect();
+            for id in due {
+                self.arrive(id, &mut events);
+            }
+            let due: Vec<u64> = self.state.jobs.iter().filter(|(_, j)| j.end == t).map(|(i, _)| *i).collect();
+            for id in due {
+                // An earlier completion at this instant may have aborted it.
+                if self.state.jobs.contains_key(&id) {
+                    self.complete(id, &mut events);
+                }
+            }
+            if t % self.spec.epoch == 0 {
+                let ids: Vec<u64> = self.state.assets.keys().copied().collect();
+                for id in ids {
+                    let ageing = self.spec.kinds[&self.state.assets[&id].kind].ageing;
+                    self.wear(id, ageing, "ageing", &mut events);
+                }
+            }
+        }
+        events
+    }
+
+    fn accrue(&mut self, dt: i64) {
+        let spec = self.spec.clone();
+        for (name, limits) in &spec.sites {
+            let (mut rate, mut cap) = (0, limits.energy_store);
+            for a in self.state.assets.values().filter(|a| a.site == *name && a.status == AssetStatus::Available) {
+                rate += self.performance(&a.kind, a.design.as_deref()).generates;
+                cap += spec.kinds[&a.kind].stores;
+            }
+            let site = self.state.sites.get_mut(name).expect("declared site");
+            let drop = |what: &str| site.conditions.iter().filter(|c| c.what == what).map(|c| c.ppm).max().unwrap_or(0);
+            let (dark, dry) = (drop("energy"), drop("regen"));
+            rate = rate.min(limits.energy_inflow) * (PPM - dark) / PPM;
+            let gained = (rate * dt).min((cap - site.energy).max(0));
+            site.energy += gained;
+            site.energy_ledger.generated += gained;
+            for (r, v) in &limits.reserves {
+                let have = site.reserves.get_mut(r).expect("declared reserve");
+                let gained = (v.regen * (PPM - dry) / PPM * dt).min(v.capacity - *have).max(0);
+                *have += gained;
+                if gained > 0 {
+                    *site.regenerated.entry(r.clone()).or_default() += gained;
+                    self.state.mass.regenerated_g += gained * spec.resources[r].mass_g;
+                }
+            }
+        }
+    }
+
+    fn arrive(&mut self, id: u64, events: &mut Vec<Event>) {
+        let x = self.state.shipments.remove(&id).expect("due shipment");
+        let site = self.state.sites.get_mut(&x.to).expect("linked site");
+        for (r, lots) in x.lots {
+            site.lots.entry(r).or_default().extend(lots);
+        }
+        events.push(Event::Arrived { shipment: id, tick: self.state.tick });
+        for id in x.assets {
+            let a = self.state.assets.get_mut(&id).expect("shipped asset");
+            a.status = AssetStatus::Available;
+            a.site = x.to.clone();
+            if a.health == 0 {
+                self.fail(id, "ageing", events);
+            }
+        }
+        self.wear(x.vehicle, 1, "haulage", events);
+    }
+
+    /// Lower health; at zero the asset fails and any job depending on it aborts.
+    fn wear(&mut self, id: u64, amount: i64, cause: &str, events: &mut Vec<Event>) {
+        let Some(a) = self.state.assets.get_mut(&id) else { return };
+        if a.status == AssetStatus::Failed || amount == 0 {
+            return;
+        }
+        a.health = (a.health - amount).max(0);
+        // An asset worn out in transit fails on arrival.
+        if a.health == 0 && a.status != AssetStatus::InTransit {
+            self.fail(id, cause, events);
+        }
+    }
+
+    fn fail(&mut self, id: u64, cause: &str, events: &mut Vec<Event>) {
+        let tick = self.state.tick;
+        let a = self.state.assets.get_mut(&id).expect("failing asset");
+        a.status = AssetStatus::Failed;
+        a.health = 0;
+        events.push(Event::AssetFailed { asset: id, tick, cause: cause.into() });
+        let hit: Vec<u64> = self.state.jobs.iter().filter(|(_, j)| j.tools.contains(&id)).map(|(i, _)| *i).collect();
+        for job in hit {
+            self.abort(job, id, events);
+        }
+    }
+
+    fn abort(&mut self, id: u64, asset: u64, events: &mut Vec<Event>) {
+        let j = self.state.jobs.remove(&id).expect("aborting job");
+        self.state.sites.get_mut(&j.site).expect("job site").waste_g += j.mass_g;
+        if matches!(self.spec.recipes[&j.recipe].effect, Effect::Research { .. }) {
+            self.state.designs.remove(j.design.as_ref().expect("research has a design"));
+        }
+        events.push(Event::JobAborted { job: id, recipe: j.recipe, tick: self.state.tick, asset });
+    }
+
+    fn retire(&mut self, id: u64, cause: &str, events: &mut Vec<Event>) -> i64 {
+        let a = self.state.assets.remove(&id).expect("retiring asset");
+        events.push(Event::AssetRetired { asset: id, tick: self.state.tick, cause: cause.into() });
+        a.mass_g
+    }
+
+    fn complete(&mut self, id: u64, events: &mut Vec<Event>) {
+        let tick = self.state.tick;
+        let j = self.state.jobs.remove(&id).expect("due job");
+        let spec = self.spec.clone();
+        let r = &spec.recipes[&j.recipe];
+        events.push(Event::JobCompleted { job: id, recipe: j.recipe.clone(), tick });
+        let condition = |s: &State, what: &str| {
+            s.sites[&j.site].conditions.iter().filter(|c| c.what == what).map(|c| c.ppm).max().unwrap_or(0)
+        };
+        let quality = r.yield_ppm * (PPM - condition(&self.state, "yield")) / PPM;
+        let surge = condition(&self.state, "wear");
+        let tool_grade =
+            j.tools.iter().zip(&r.uses).filter(|(_, u)| u.sets_grade).map(|(t, _)| self.state.assets[t].precision);
+        let grade =
+            (tool_grade.min().unwrap_or(j.input_grade).min(j.input_grade) + r.grade_delta).clamp(0, r.max_grade);
+        let mut left_g = j.mass_g;
+        let carry = &mut self.state.sites.get_mut(&j.site).expect("job site").yield_carry;
+        let mut good_units = |product: &str, n: i64| -> i64 {
+            let owed = carry.entry(format!("{}/{product}", j.recipe)).or_default();
+            let total = *owed + n * quality;
+            *owed = total % PPM;
+            total / PPM
+        };
+        let built = matches!(r.effect, Effect::Build { .. }) && good_units("", 1) == 1;
+        let good: Vec<(String, i64)> = r.outputs.iter().map(|(res, n)| (res.clone(), good_units(res, *n))).collect();
+        carry.retain(|_, owed| *owed != 0);
+
+        match &r.effect {
+            Effect::Build { kind } if built => {
+                let asset = self.state.id();
+                let generation = 1 + j.tools.iter().map(|t| self.state.assets[t].generation).min().unwrap_or(0);
+                let mass_g = spec.kinds[kind].mass_g + j.added_g;
+                let life = self.performance(kind, j.design.as_deref()).life;
+                let made = Asset {
+                    kind: kind.clone(),
+                    design: j.design.clone(),
+                    site: j.site.clone(),
+                    status: AssetStatus::Uncommissioned,
+                    health: life,
+                    max_health: life,
+                    precision: grade,
+                    generation,
+                    makers: j.tools.clone(),
+                    made_by: id,
+                    mass_g,
+                };
+                left_g -= mass_g;
+                self.state.assets.insert(asset, made);
+                events.push(Event::AssetCreated { asset, job: id, generation, precision: grade });
+            }
+            Effect::Commission { .. } => {
+                let asset = j.target.expect("commission target");
+                let a = self.state.assets.get_mut(&asset).expect("target");
+                // It may have aged out while being inspected.
+                if a.status == AssetStatus::Uncommissioned {
+                    a.status = AssetStatus::Available;
+                    events.push(Event::AssetCommissioned { asset, tick });
+                }
+            }
+            Effect::Repair { kind, restore } => {
+                let asset = j.target.expect("repair target");
+                let a = self.state.assets.get_mut(&asset).expect("target");
+                a.max_health -= spec.kinds[kind].fatigue;
+                a.health = (a.health + restore).min(a.max_health);
+                a.status = AssetStatus::Available;
+                events.push(Event::AssetRepaired { asset, health: a.health, max_health: a.max_health });
+            }
+            Effect::Scrap { .. } => left_g += self.retire(j.target.expect("scrap target"), "scrapped", events),
+            Effect::Research { .. } => {
+                events.push(Event::DesignResearched { design: j.design.clone().expect("research design") })
+            }
+            Effect::Validate { .. } => {
+                let asset = &self.state.assets[&j.target.expect("prototype")];
+                let design = asset.design.clone().expect("prototype design");
+                let measured = self.performance(&asset.kind, Some(&design));
+                let record = self.state.designs.get_mut(&design).expect("recorded design");
+                record.status = DesignStatus::Validated;
+                record.measured = Some(measured.clone());
+                events.push(Event::DesignValidated { design, measured });
+            }
+            Effect::Build { .. } | Effect::Transform => {}
+        }
+
+        for (res, good) in good.into_iter().filter(|(_, n)| *n > 0) {
+            left_g -= good * spec.resources[&res].mass_g;
+            if r.exports {
+                self.state.mass.exported_g += good * spec.resources[&res].mass_g;
+                let site = self.state.sites.get_mut(&j.site).expect("job site");
+                *site.exported.entry(res.clone()).or_default() += good;
+            } else {
+                let lot = Lot { id: self.state.id(), qty: good, grade, origin: id };
+                self.state.sites.get_mut(&j.site).expect("job site").lots.entry(res.clone()).or_default().push(lot);
+            }
+        }
+        self.state.sites.get_mut(&j.site).expect("job site").waste_g += left_g;
+
+        for (tool, u) in j.tools.iter().zip(&r.uses) {
+            self.wear(*tool, (u.wear * (PPM + surge) + PPM - 1) / PPM, "use", events);
+        }
+    }
+
+    fn disturb(&mut self, events: &mut Vec<Event>) {
+        let index = self.state.next_disturbance;
+        self.state.next_disturbance += 1;
+        let tick = self.state.tick;
+        let d = self.spec.hidden.disturbances[index].clone();
+        events.push(Event::Disturbed { tick, index });
+        let pick = |s: &State, kind: &str, count: i64, failed: bool, oldest: Option<i64>| -> Vec<u64> {
+            s.assets
+                .iter()
+                .filter(|(_, a)| a.site == d.site && a.kind == *kind && (failed || a.status != AssetStatus::Failed))
+                .filter(|(_, a)| oldest.is_none_or(|g| a.generation <= g))
+                .map(|(i, _)| *i)
+                .take(count.max(0) as usize)
+                .collect()
+        };
+        let mut condition = |what: String, ppm: i64, duration: i64| {
+            let site = self.state.sites.get_mut(&d.site).expect("declared site");
+            site.conditions.push(Condition { what, ppm: ppm.max(0), until: tick + duration.max(1) });
+        };
+        match &d.what {
+            Disturbance::AssetFailure { kind, count } => {
+                for id in pick(&self.state, kind, *count, false, None) {
+                    self.fail(id, "disturbance", events);
+                }
+            }
+            Disturbance::AssetDestruction { kind, count, max_generation } => {
+                for id in pick(&self.state, kind, *count, true, *max_generation) {
+                    let held: Vec<u64> = self
+                        .state
+                        .jobs
+                        .iter()
+                        .filter(|(_, j)| j.tools.contains(&id) || j.target == Some(id))
+                        .map(|(i, _)| *i)
+                        .collect();
+                    for job in held {
+                        self.abort(job, id, events);
+                    }
+                    // A vehicle already on the road is beyond this site's reach.
+                    if self.state.load(id) == 0 {
+                        let mass = self.retire(id, "destroyed", events);
+                        self.state.sites.get_mut(&d.site).expect("declared site").waste_g += mass;
+                    }
+                }
+            }
+            Disturbance::StockLoss { resource, ppm } => {
+                let site = self.state.sites.get_mut(&d.site).expect("declared site");
+                if let Some(lots) = site.lots.get_mut(resource) {
+                    let gone = lots.iter().map(|l| l.qty).sum::<i64>() * ppm.clamp(&0, &PPM) / PPM;
+                    take(lots, gone, i64::MIN);
+                    site.waste_g += gone * self.spec.resources[resource].mass_g;
+                }
+                site.lots.retain(|_, l| !l.is_empty());
+            }
+            Disturbance::ReserveLoss { resource, ppm } => {
+                let site = self.state.sites.get_mut(&d.site).expect("declared site");
+                if let Some(have) = site.reserves.get_mut(resource) {
+                    let gone = *have * ppm.clamp(&0, &PPM) / PPM;
+                    *have -= gone;
+                    self.state.mass.lost_g += gone * self.spec.resources[resource].mass_g;
+                }
+            }
+            Disturbance::EnergyDrought { ppm, duration } => condition("energy".into(), *ppm.min(&PPM), *duration),
+            Disturbance::YieldDrop { ppm, duration } => condition("yield".into(), *ppm.min(&PPM), *duration),
+            Disturbance::WearSurge { ppm, duration } => condition("wear".into(), *ppm, *duration),
+            Disturbance::RegenDrop { ppm, duration } => condition("regen".into(), *ppm.min(&PPM), *duration),
+            Disturbance::LinkOutage { to, duration } => condition(format!("link:{to}"), PPM, *duration),
+        }
+    }
+}
+
+/// Remove `qty` units of sufficient grade, first in first out.
+fn take(lots: &mut Vec<Lot>, mut qty: i64, min_grade: i64) -> Vec<Lot> {
+    let mut taken = vec![];
+    for lot in lots.iter_mut().filter(|l| l.grade >= min_grade) {
+        if qty == 0 {
+            break;
+        }
+        let n = lot.qty.min(qty);
+        lot.qty -= n;
+        qty -= n;
+        taken.push(Lot { qty: n, ..lot.clone() });
+    }
+    lots.retain(|l| l.qty > 0);
+    taken
+}

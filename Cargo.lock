@@ -138,6 +138,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "poie-evolution"
+version = "0.1.0"
+dependencies = [
+ "poie-iccr",
+ "poie-viability",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "poie-exec"
 version = "0.1.0"
 dependencies = [

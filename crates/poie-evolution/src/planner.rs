@@ -1,0 +1,594 @@
+// SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Goal-driven planner. It is given target fleets, a service and thresholds;
+//! which recipes to run, which tools to build and in what order is derived
+//! from the public specification and the currently observed state.
+
+use crate::kernel::{Asset, AssetStatus, Command, DesignStatus, Entry, State, World};
+use crate::spec::{Amounts, Effect, RecipeSpec, WorldSpec};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// What a planner may see: no future disturbances, no true design gains, no
+/// end time of an ongoing condition, and health only to a tenth of nominal.
+pub struct View {
+    pub spec: WorldSpec,
+    pub state: State,
+}
+
+impl View {
+    pub fn of(world: &World) -> View {
+        let mut view = View { spec: world.spec.public(), state: world.state.clone() };
+        view.blur();
+        view
+    }
+
+    fn refresh(&mut self, world: &World) {
+        self.state = world.state.clone();
+        self.blur();
+    }
+
+    fn blur(&mut self) {
+        self.state.next_disturbance = 0;
+        for c in self.state.sites.values_mut().flat_map(|s| &mut s.conditions) {
+            c.until = 0;
+        }
+        for a in self.state.assets.values_mut() {
+            let step = (self.spec.kinds[&a.kind].life / 10).max(1);
+            a.health = a.health / step * step;
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Policy {
+    pub site: String,
+    /// Commissioned assets to keep per kind.
+    pub fleet: Amounts,
+    pub service: String,
+    pub batches_per_cycle: i64,
+    pub cycle: i64,
+    /// Cycles elapsed before this service was contracted.
+    #[serde(default)]
+    pub since: i64,
+    pub buffers: Amounts,
+    /// Repair below this percentage of nominal life; 0 disables repair.
+    pub repair_pct: i64,
+    /// Replace once maximum health is below this percentage; 0 disables renewal.
+    pub renew_pct: i64,
+    /// Keep the service from consuming the materials needed to rebuild any one
+    /// machine: some machines are needed to make their own ingredients.
+    #[serde(default)]
+    pub protect_kit: bool,
+    /// Longest wait before looking at the world again, in ticks.
+    pub poll: i64,
+}
+
+struct Pass<'a> {
+    world: &'a mut World,
+    view: &'a mut View,
+    entries: &'a mut Vec<Entry>,
+    site: String,
+    reserved: Amounts,
+    reserved_energy: i64,
+    /// Goals already expanded in this pass, so recursion terminates.
+    open: BTreeSet<String>,
+    started: bool,
+}
+
+pub fn act(world: &mut World, policy: &Policy, entries: &mut Vec<Entry>) {
+    let mut view = View::of(world);
+    // Every iteration but the last starts a job, and tools are finite.
+    loop {
+        let mut pass = Pass {
+            world,
+            view: &mut view,
+            entries,
+            site: policy.site.clone(),
+            reserved: Amounts::new(),
+            reserved_energy: 0,
+            open: BTreeSet::new(),
+            started: false,
+        };
+        pass.run(policy);
+        if !pass.started {
+            break;
+        }
+    }
+}
+
+impl Pass<'_> {
+    fn run(&mut self, p: &Policy) {
+        let mine: Vec<(u64, Asset)> =
+            self.view.state.assets.iter().filter(|(_, a)| a.site == p.site).map(|(i, a)| (*i, a.clone())).collect();
+        let idle = |v: &View, id: u64| v.state.load(id) == 0;
+
+        for (id, a) in &mine {
+            let ready = match &a.design {
+                None => true,
+                Some(d) => self.view.state.designs[d].status == DesignStatus::Validated,
+            };
+            if a.status == AssetStatus::Uncommissioned && ready && idle(self.view, *id) {
+                self.on_asset(|e, k| matches!(e, Effect::Commission { kind } if kind == k), &a.kind, *id);
+            }
+        }
+
+        let due = (self.view.state.tick / p.cycle + 1 - p.since) * p.batches_per_cycle;
+        let running =
+            self.view.state.jobs.values().filter(|j| j.site == p.site && j.recipe == p.service).count() as i64;
+        if self.delivered(p) + running < due {
+            let kit = if p.protect_kit { self.rebuild_kit(p) } else { Amounts::new() };
+            for (r, n) in &kit {
+                *self.reserved.entry(r.clone()).or_default() += n;
+            }
+            self.want(&p.service, None);
+            for (r, n) in &kit {
+                *self.reserved.get_mut(r).expect("reserved above") -= n;
+            }
+        }
+
+        let renewable = |k: &str, a: &Asset, v: &View| a.max_health * 100 >= v.spec.kinds[k].life * p.renew_pct;
+        let mut sound: BTreeMap<&str, i64> = BTreeMap::new();
+        for (_, a) in &mine {
+            let usable = a.status != AssetStatus::Failed || (p.repair_pct > 0 && renewable(&a.kind, a, self.view));
+            if usable && renewable(&a.kind, a, self.view) {
+                *sound.entry(&a.kind).or_default() += 1;
+            }
+        }
+        // Scarcest maintenance first: a failed or nearly worn asset outranks others.
+        let mut worn: Vec<&(u64, Asset)> = mine
+            .iter()
+            .filter(|(id, a)| {
+                let life = self.view.spec.kinds[&a.kind].life;
+                matches!(a.status, AssetStatus::Available | AssetStatus::Failed)
+                    && a.health * 100 < life * p.repair_pct
+                    && idle(self.view, *id)
+                    && (renewable(&a.kind, a, self.view) || sound.get(a.kind.as_str()).copied().unwrap_or(0) == 0)
+            })
+            .collect();
+        worn.sort_by_key(|(id, a)| (a.health * 100 / self.view.spec.kinds[&a.kind].life, *id));
+        for (id, a) in worn {
+            self.on_asset(|e, k| matches!(e, Effect::Repair { kind, .. } if kind == k), &a.kind, *id);
+        }
+
+        if p.renew_pct > 0 {
+            for (kind, n) in &p.fleet {
+                let building = self.building(kind);
+                if sound.get(kind.as_str()).copied().unwrap_or(0) + building < *n {
+                    self.build(kind);
+                }
+            }
+        }
+        for (id, a) in &mine {
+            let spent = !renewable(&a.kind, a, self.view);
+            let spare =
+                sound.get(a.kind.as_str()).copied().unwrap_or(0) >= p.fleet.get(&a.kind).copied().unwrap_or(0).max(1);
+            if spent && spare && idle(self.view, *id) && a.status != AssetStatus::Uncommissioned {
+                self.on_asset(|e, k| matches!(e, Effect::Scrap { kind } if kind == k), &a.kind, *id);
+            }
+        }
+        let kit = if p.protect_kit { self.rebuild_kit(p) } else { Amounts::new() };
+        for (r, n) in &p.buffers {
+            let n = &(n + kit.get(r).copied().unwrap_or(0));
+            if self.available(r, 0) < *n && !self.incoming(r) {
+                self.produce(r);
+            }
+        }
+    }
+
+    /// Largest single build requirement per resource over the target fleet.
+    fn rebuild_kit(&self, p: &Policy) -> Amounts {
+        let mut kit = Amounts::new();
+        for (_, r) in self.authorized() {
+            if matches!(&r.effect, Effect::Build { kind } if p.fleet.contains_key(kind)) {
+                for (res, n) in &r.inputs {
+                    let most = kit.entry(res.clone()).or_default();
+                    *most = (*most).max(*n);
+                }
+            }
+        }
+        kit
+    }
+
+    fn delivered(&self, p: &Policy) -> i64 {
+        let r = &self.view.spec.recipes[&p.service];
+        let (res, n) = r.outputs.iter().next().expect("service delivers something");
+        self.view.state.sites[&p.site].exported.get(res).copied().unwrap_or(0) / n
+    }
+
+    fn building(&self, kind: &str) -> i64 {
+        let s = &self.view.state;
+        s.jobs
+            .values()
+            .filter(|j| j.site == self.site)
+            .filter(|j| matches!(&self.view.spec.recipes[&j.recipe].effect, Effect::Build { kind: k } if k == kind))
+            .count() as i64
+    }
+
+    fn incoming(&self, resource: &str) -> bool {
+        self.view.state.jobs.values().any(|j| {
+            let r = &self.view.spec.recipes[&j.recipe];
+            j.site == self.site && r.outputs.contains_key(resource) && matches!(r.effect, Effect::Transform)
+        })
+    }
+
+    fn available(&self, resource: &str, grade: i64) -> i64 {
+        self.view.state.stock(&self.site, resource, grade) - self.reserved.get(resource).copied().unwrap_or(0)
+    }
+
+    fn authorized(&self) -> Vec<(String, RecipeSpec)> {
+        let spec = &self.view.spec;
+        spec.sites[&self.site].authorized.iter().map(|r| (r.clone(), spec.recipes[r].clone())).collect()
+    }
+
+    fn on_asset(&mut self, is: impl Fn(&Effect, &str) -> bool, kind: &str, asset: u64) {
+        if let Some((id, _)) = self.authorized().into_iter().find(|(_, r)| is(&r.effect, kind)) {
+            self.want(&id, Some(asset));
+        }
+    }
+
+    fn build(&mut self, kind: &str) {
+        let recipe =
+            self.authorized().into_iter().find(|(_, r)| matches!(&r.effect, Effect::Build { kind: k } if k == kind));
+        if let Some((id, _)) = recipe {
+            self.want(&id, None);
+        }
+    }
+
+    /// Choose the producer with the least derivation cost.
+    fn produce(&mut self, resource: &str) {
+        let recipes: Vec<(String, RecipeSpec)> = self
+            .authorized()
+            .into_iter()
+            .filter(|(_, r)| matches!(r.effect, Effect::Transform) && !r.exports)
+            .filter(|(_, r)| {
+                let reserves = &self.view.state.sites[&self.site].reserves;
+                r.extracts.iter().all(|(e, n)| reserves.get(e).copied().unwrap_or(0) >= *n)
+            })
+            .collect();
+        let costs = self.derivation_costs(&recipes);
+        let choice = recipes
+            .iter()
+            .filter(|(_, r)| r.outputs.contains_key(resource))
+            .filter_map(|(id, r)| Some((self.batch_cost(r, &costs)? / r.outputs[resource], id)))
+            .min();
+        if let Some((_, id)) = choice {
+            self.want(id, None);
+        }
+    }
+
+    /// Energy to run one batch from what is in stock now; `None` if some input
+    /// has no derivation at all.
+    fn batch_cost(&self, r: &RecipeSpec, unit: &BTreeMap<String, i64>) -> Option<i64> {
+        r.inputs.iter().try_fold((r.energy + 1) * 1000, |sum, (i, n)| {
+            let short = n - self.available(i, r.min_grade).clamp(0, *n);
+            Some(sum + if short == 0 { 0 } else { short * unit.get(i)? })
+        })
+    }
+
+    /// Least fixed point of unit costs over the production hypergraph. Costs
+    /// are positive, so a resource can never be justified by itself.
+    fn derivation_costs(&self, recipes: &[(String, RecipeSpec)]) -> BTreeMap<String, i64> {
+        let mut unit: BTreeMap<String, i64> = BTreeMap::new();
+        loop {
+            let mut changed = false;
+            for (_, r) in recipes {
+                let Some(batch) = self.batch_cost(r, &unit) else { continue };
+                for (o, n) in &r.outputs {
+                    let cost = batch / n + 1;
+                    if unit.get(o).is_none_or(|c| cost < *c) {
+                        unit.insert(o.clone(), cost);
+                        changed = true;
+                    }
+                }
+            }
+            if !changed {
+                return unit;
+            }
+        }
+    }
+
+    /// Start a recipe now, or work towards what it is missing.
+    fn want(&mut self, recipe: &str, target: Option<u64>) {
+        if !self.open.insert(format!("{recipe}/{target:?}")) {
+            return;
+        }
+        let r = self.view.spec.recipes[recipe].clone();
+        let mut ready = true;
+        let mut tools: Vec<u64> = vec![];
+        for u in &r.uses {
+            let capable: Vec<(u64, i64, bool)> = self
+                .view
+                .state
+                .assets
+                .iter()
+                .filter(|(id, a)| {
+                    Some(**id) != target
+                        && !tools.contains(id)
+                        && a.site == self.site
+                        && a.status == AssetStatus::Available
+                        && a.precision >= u.min_precision
+                        && self.view.spec.kinds[&a.kind].capabilities.contains(&u.capability)
+                })
+                .map(|(id, a)| (*id, a.health, self.view.state.load(*id) < self.view.spec.kinds[&a.kind].slots))
+                .collect();
+            if capable.is_empty() {
+                ready = false;
+                self.acquire(&u.capability);
+            } else if let Some((id, ..)) = capable.iter().filter(|c| c.2).max_by_key(|c| (c.1, std::cmp::Reverse(c.0)))
+            {
+                tools.push(*id);
+            } else {
+                ready = false;
+            }
+        }
+        let mut short = vec![];
+        for (res, n) in &r.inputs {
+            let have = self.available(res, r.min_grade).max(0);
+            *self.reserved.entry(res.clone()).or_default() += have.min(*n);
+            if have < *n {
+                short.push(res.clone());
+            }
+        }
+        ready &= short.is_empty();
+        for res in short {
+            if !self.incoming(&res) {
+                self.produce(&res);
+            }
+        }
+        let energy = self.view.state.sites[&self.site].energy - self.reserved_energy;
+        ready &= energy >= r.energy;
+        if !ready {
+            self.reserved_energy += r.energy;
+            return;
+        }
+        let command = Command::Start { site: self.site.clone(), recipe: recipe.into(), tools, target, design: None };
+        // A refusal (space, exhausted reserve) is information, not an error.
+        if let Ok(entry) = self.world.apply(command) {
+            self.entries.push(entry);
+            self.view.refresh(self.world);
+            self.started = true;
+            for (res, n) in &r.inputs {
+                *self.reserved.get_mut(res).expect("reserved above") -= n;
+            }
+        }
+    }
+
+    /// No commissioned asset offers a capability: revive one, or build one.
+    fn acquire(&mut self, capability: &str) {
+        let spec = &self.view.spec;
+        let kinds: Vec<String> =
+            spec.kinds.iter().filter(|(_, k)| k.capabilities.contains(capability)).map(|(id, _)| id.clone()).collect();
+        for kind in kinds {
+            let failed = self.view.state.assets.iter().find(|(id, a)| {
+                a.kind == kind
+                    && a.site == self.site
+                    && a.status == AssetStatus::Failed
+                    && self.view.state.load(**id) == 0
+            });
+            if let Some(id) = failed.map(|(id, _)| *id) {
+                self.on_asset(|e, k| matches!(e, Effect::Repair { kind, .. } if kind == k), &kind, id);
+            }
+            let coming = self.building(&kind) > 0
+                || self
+                    .view
+                    .state
+                    .assets
+                    .values()
+                    .any(|a| a.kind == kind && a.site == self.site && a.status == AssetStatus::Uncommissioned);
+            if !coming {
+                self.build(&kind);
+            }
+        }
+    }
+}
+
+/// Sound over-approximation of everything a site could still ever do: it
+/// ignores quantities, time and capacity but never forgets an option. If the
+/// recipe is absent from the result, no plan whatsoever can run it again.
+pub fn still_possible(world: &World, site: &str) -> BTreeSet<String> {
+    let (spec, s) = (&*world.spec, &world.state);
+    let limits = &spec.sites[site];
+    // Best grade obtainable per resource, best precision per kind.
+    let mut stock: BTreeMap<&str, i64> = BTreeMap::new();
+    let mut fleet: BTreeMap<&str, i64> = BTreeMap::new();
+    for (r, lots) in &s.sites[site].lots {
+        stock.insert(r, lots.iter().map(|l| l.grade).max().unwrap_or(0));
+    }
+    for j in s.jobs.values().filter(|j| j.site == site) {
+        let r = &spec.recipes[&j.recipe];
+        for o in r.outputs.keys() {
+            stock.insert(o, 1000);
+        }
+        if let Effect::Build { kind } = &r.effect {
+            fleet.insert(kind, 1000);
+        }
+    }
+    let mut broken: BTreeSet<&str> = BTreeSet::new();
+    for a in s.assets.values().filter(|a| a.site == site) {
+        if a.status == AssetStatus::Failed {
+            broken.insert(&a.kind);
+        } else {
+            let best = fleet.entry(&a.kind).or_insert(0);
+            *best = (*best).max(a.precision);
+        }
+    }
+    let mut possible: BTreeSet<String> = BTreeSet::new();
+    loop {
+        let before = (possible.len(), stock.clone(), fleet.clone());
+        let powered =
+            s.sites[site].energy > 0 || fleet.keys().any(|k| spec.kinds[*k].generates > 0) && limits.energy_inflow > 0;
+        for id in &limits.authorized {
+            let r = &spec.recipes[id];
+            let made = |res: &str| {
+                spec.recipes
+                    .iter()
+                    .any(|(other, q)| possible.contains(other) && q.outputs.contains_key(res) && !q.exports)
+                    || s.jobs.values().any(|j| j.site == site && spec.recipes[&j.recipe].outputs.contains_key(res))
+            };
+            let inputs = r.inputs.iter().all(|(res, n)| {
+                stock.get(res.as_str()).is_some_and(|g| *g >= r.min_grade) && (made(res) || s.stock(site, res, 0) >= *n)
+            });
+            let extracts = r.extracts.iter().all(|(res, n)| {
+                let renews = limits.reserves.get(res).is_some_and(|v| v.regen > 0 && v.capacity >= *n);
+                renews || s.sites[site].reserves.get(res).copied().unwrap_or(0) >= *n
+            });
+            let tool = |u: &crate::spec::Use| {
+                let able = fleet.iter().filter(|(k, _)| spec.kinds[**k].capabilities.contains(&u.capability));
+                able.map(|(_, p)| *p).max().filter(|p| *p >= u.min_precision)
+            };
+            let tools: Option<Vec<i64>> = r.uses.iter().map(tool).collect();
+            let target = r.effect.target_kind().is_none_or(|k| fleet.contains_key(k) || broken.contains(k));
+            let Some(tools) = tools.filter(|_| inputs && extracts && target && (powered || r.energy == 0)) else {
+                continue;
+            };
+            possible.insert(id.clone());
+            let bound = tools.iter().zip(&r.uses).filter(|(_, u)| u.sets_grade).map(|(p, _)| *p);
+            let bound = bound.chain(r.inputs.keys().map(|i| stock[i.as_str()])).min().unwrap_or(1000);
+            let grade = (bound + r.grade_delta).clamp(0, r.max_grade);
+            for o in r.outputs.keys().filter(|_| !r.exports) {
+                let best = stock.entry(o).or_insert(0);
+                *best = (*best).max(grade);
+            }
+            match &r.effect {
+                Effect::Build { kind } => {
+                    let best = fleet.entry(kind).or_insert(0);
+                    *best = (*best).max(grade);
+                }
+                Effect::Repair { kind, .. } if broken.contains(kind.as_str()) => {
+                    let revived = s.assets.values().filter(|a| a.site == site && a.kind == *kind);
+                    let precision = revived.map(|a| a.precision).max().unwrap_or(0);
+                    let best = fleet.entry(kind).or_insert(0);
+                    *best = (*best).max(precision);
+                }
+                _ => {}
+            }
+        }
+        if before == (possible.len(), stock.clone(), fleet.clone()) {
+            return possible;
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CycleReport {
+    pub cycles: i64,
+    /// Cycles at whose end every batch contracted up to the previous cycle had
+    /// been delivered. This is bounded survival, never a perpetual claim.
+    pub served: i64,
+    pub first_failure: Option<i64>,
+    /// Observable state of the world when service first failed.
+    pub root_cause: Option<Diagnosis>,
+    pub served_at_end: bool,
+    /// First cycle at which no plan whatsoever could run the service again.
+    pub irrecoverable_at: Option<i64>,
+    /// Lowest generation among commissioned assets, per kind.
+    pub min_generation: BTreeMap<String, i64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Diagnosis {
+    pub tick: i64,
+    /// Capabilities with no commissioned asset at all.
+    pub lost_capabilities: Vec<String>,
+    /// Capabilities present but below the precision some recipe demands.
+    pub imprecise_capabilities: Vec<String>,
+    pub exhausted_reserves: Vec<String>,
+    pub energy: i64,
+    pub active_conditions: Vec<String>,
+}
+
+pub fn diagnose(world: &World, site: &str, service: &str) -> Diagnosis {
+    let (spec, s) = (&*world.spec, &world.state);
+    let (mut lost, mut imprecise) = (BTreeSet::new(), BTreeSet::new());
+    let mut exhausted = BTreeSet::new();
+    for id in &spec.sites[site].authorized {
+        let r = &spec.recipes[id];
+        if r.exports && id != service {
+            continue;
+        }
+        for u in &r.uses {
+            let able = s.assets.values().filter(|a| {
+                a.site == site
+                    && a.status == AssetStatus::Available
+                    && spec.kinds[&a.kind].capabilities.contains(&u.capability)
+            });
+            match able.map(|a| a.precision).max() {
+                None => drop(lost.insert(u.capability.clone())),
+                Some(p) if p < u.min_precision => drop(imprecise.insert(u.capability.clone())),
+                _ => {}
+            }
+        }
+        for (res, n) in &r.extracts {
+            if s.sites[site].reserves.get(res).copied().unwrap_or(0) < *n {
+                exhausted.insert(res.clone());
+            }
+        }
+    }
+    Diagnosis {
+        tick: s.tick,
+        lost_capabilities: lost.into_iter().collect(),
+        imprecise_capabilities: imprecise.into_iter().collect(),
+        exhausted_reserves: exhausted.into_iter().collect(),
+        energy: s.sites[site].energy,
+        active_conditions: s.sites[site].conditions.iter().map(|c| c.what.clone()).collect(),
+    }
+}
+
+/// Closed loop for `cycles` service cycles; state is never reset. `watch` sees
+/// the world after planning and before time advances.
+pub fn run(
+    world: &mut World,
+    p: &Policy,
+    cycles: i64,
+    entries: &mut Vec<Entry>,
+    watch: &mut dyn FnMut(&World),
+) -> CycleReport {
+    let first = world.state.tick / p.cycle;
+    let mut report = CycleReport {
+        cycles,
+        served: 0,
+        first_failure: None,
+        root_cause: None,
+        served_at_end: false,
+        irrecoverable_at: None,
+        min_generation: BTreeMap::new(),
+    };
+    let output = world.spec.recipes[&p.service].outputs.iter().next();
+    let (res, per_batch) = output.map(|(r, n)| (r.clone(), *n)).expect("service delivers something");
+    for cycle in first + 1..=first + cycles {
+        let end = cycle * p.cycle;
+        while world.state.tick < end {
+            // Once no plan can ever serve again, planning cannot change a verdict.
+            let to = if report.irrecoverable_at.is_some() {
+                end
+            } else {
+                act(world, p, entries);
+                watch(world);
+                let job = world.state.jobs.values().map(|j| j.end).min().unwrap_or(i64::MAX);
+                job.min(world.state.tick + p.poll).min(end)
+            };
+            entries.push(world.apply(Command::Advance { to }).expect("time advances"));
+        }
+        let delivered = world.state.sites[&p.site].exported.get(&res).copied().unwrap_or(0);
+        report.served_at_end = delivered >= (cycle - 1 - p.since) * p.batches_per_cycle * per_batch;
+        if report.served_at_end {
+            report.served += 1;
+            continue;
+        }
+        if report.first_failure.is_none() {
+            report.first_failure = Some(cycle);
+            report.root_cause = Some(diagnose(world, &p.site, &p.service));
+        }
+        if report.irrecoverable_at.is_none() && !still_possible(world, &p.site).contains(&p.service) {
+            report.irrecoverable_at = Some(cycle);
+        }
+    }
+    for kind in p.fleet.keys() {
+        let live = world.state.assets.values().filter(|a| a.kind == *kind && a.status == AssetStatus::Available);
+        if let Some(g) = live.map(|a| a.generation).min() {
+            report.min_generation.insert(kind.clone(), g);
+        }
+    }
+    report
+}
