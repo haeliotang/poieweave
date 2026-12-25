@@ -23,9 +23,8 @@
 | `poie-expansion` | 26 | 结构 40/时序 40 trials；提案 TOML 变异不 panic（120） | M11 |
 | `poie-federation` | 13 | HLC 80 trials；分区/重连 120 trials | M12 |
 | `poie-iccr` | 281 | ICCR Gate1 超图/闭合/设备门控/循环死锁负例 | ICCR |
-| `poie-evolution` | 12 | 41 个随机网络不变量；120 个崩溃点；81 个 legacy 差分 | ICCR-III |
 
-**库 crate 测试合计：1030 个已列出的测试**；另有其他包 16 个（`poie-h1-baseline` 5、`poie-vec-base01` 2、`poie-basyx-shadow` 9），总计 1046。
+**库 crate 测试合计：1018 个已列出的测试**；另有其他包 16 个（`poie-h1-baseline` 5、`poie-vec-base01` 2、`poie-basyx-shadow` 9），总计 1034。独立工作区 `poie-evolution`（ICCR-III 后继内核）另有 12 个，不计入本表。
 
 ## 2. 场景与实验重放
 

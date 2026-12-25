@@ -51,7 +51,7 @@ SPDX-FileCopyrightText = "2026 Inceptless <support@inceptless.com>"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = ["Cargo.lock", "apps/desktop/pnpm-lock.yaml", "apps/desktop/src-tauri/Cargo.lock", ".gitignore"]
+path = ["Cargo.lock", "crates/poie-evolution/Cargo.lock", "apps/desktop/pnpm-lock.yaml", "apps/desktop/src-tauri/Cargo.lock", ".gitignore"]
 SPDX-FileCopyrightText = "2026 Inceptless <support@inceptless.com>"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 

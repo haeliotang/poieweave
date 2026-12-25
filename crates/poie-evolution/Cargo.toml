@@ -1,13 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+# A workspace of its own: certificates v1-v57 bind the root Cargo.toml and
+# Cargo.lock by hash, so the successor kernel must not appear in either.
+[workspace]
+
 [package]
 name = "poie-evolution"
 version = "0.1.0"
 description = "ICCR-III successor kernel: integer, event-sourced industrial worlds with conserved matter, wearing equipment and generational lineage."
-edition.workspace = true
+edition = "2021"
 license = "AGPL-3.0-or-later"
-repository.workspace = true
+repository = "https://github.com/haeliotang/poieweave"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

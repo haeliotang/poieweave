@@ -9,15 +9,24 @@ out=$1
 mkdir -p "$out"
 traces=$(mktemp -d)
 trap 'rm -rf "$traces"' EXIT
-cargo build --release --locked --offline -q -p poie-evolution
-run=target/release/poie-evolution
+target=${CARGO_TARGET_DIR:-target/evolution}
+CARGO_TARGET_DIR=$target cargo build --release --locked --offline -q --manifest-path crates/poie-evolution/Cargo.toml
+run=$target/release/poie-evolution
 verify() { python3 audit/iccr3/reference/verify_batch.py "$1" "$traces/$2" > "$out/verify-$2.json" || true; rm -rf "${traces:?}/$2"; }
-for strategy in lean kit kit-and-spares; do
-  "$run" metabolism "$strategy" 1 32 1000 150 "$traces/$strategy" > "$out/$strategy.json"
-  verify runs "$strategy"
-done
+metabolism() {
+  "$run" metabolism "$1" 1 32 1000 150 "$traces/$1" > "$out/$1.json"
+  verify runs "$1"
+}
+# Two lanes keep the cores busy without exhausting memory or disk.
+{
+  metabolism lean
+  metabolism kit
+} &
+lane=$!
+metabolism kit-and-spares
 "$run" generations 10 1400 "$traces/generations" > "$out/generations.json"
 verify runs generations
 "$run" fuzz 1 1000 150 "$traces/fuzz" > "$out/fuzz.json"
 verify fuzz fuzz
+wait "$lane"
 python3 audit/iccr3/reference/score.py "$out" > "$out/score.json"

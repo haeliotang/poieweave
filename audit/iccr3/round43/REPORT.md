@@ -20,3 +20,7 @@ Baseline `5f3c002d`.
   specification, so a misreading common to both would go unnoticed. The kernel
   is not covered by any certificate. Gate 1 is not claimed: see the dimension
   table for energy conversion, infrastructure, budgets and queues.
+- **Packaging.** The first CI run failed because certificates v57 bind the root
+  `Cargo.toml` and `Cargo.lock` by hash, so adding a workspace member made all
+  41 stale. The kernel is now a workspace of its own with its own lockfile; both
+  root files are byte-identical to the baseline and round 44 reproduces exactly.

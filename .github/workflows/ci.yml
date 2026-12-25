@@ -29,9 +29,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@1.94.0
+        with:
+          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Fetch dependencies
-        run: cargo fetch --locked
+        with:
+          workspaces: crates/poie-evolution
+      - name: Format, lint and test the successor kernel
+        working-directory: crates/poie-evolution
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
       - name: Reproduce round 44 byte for byte
         run: |
           audit/iccr3/reference/round44.sh /tmp/round44
