@@ -60,8 +60,27 @@ pub struct Policy {
     /// machine: some machines are needed to make their own ingredients.
     #[serde(default)]
     pub protect_kit: bool,
+    /// Run several batches of one material at once when one is not enough, and
+    /// keep machines that are due for repair out of ordinary production: under
+    /// full load they would otherwise never be free to be repaired.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub parallel: bool,
+    /// Validated design to use when building a kind.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub standard: BTreeMap<String, String>,
+    /// Design being developed: research, prototype, validation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub project: Option<Project>,
     /// Longest wait before looking at the world again, in ticks.
     pub poll: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Project {
+    pub name: String,
+    pub kind: String,
+    pub levels: Amounts,
+    pub parent: Option<String>,
 }
 
 struct Pass<'a> {
@@ -74,6 +93,10 @@ struct Pass<'a> {
     /// Goals already expanded in this pass, so recursion terminates.
     open: BTreeSet<String>,
     started: bool,
+    parallel: bool,
+    repair_pct: i64,
+    standard: BTreeMap<String, String>,
+    project: Option<Project>,
 }
 
 pub fn act(world: &mut World, policy: &Policy, entries: &mut Vec<Entry>) {
@@ -89,6 +112,10 @@ pub fn act(world: &mut World, policy: &Policy, entries: &mut Vec<Entry>) {
             reserved_energy: 0,
             open: BTreeSet::new(),
             started: false,
+            parallel: policy.parallel,
+            repair_pct: policy.repair_pct,
+            standard: policy.standard.clone(),
+            project: policy.project.clone(),
         };
         pass.run(policy);
         if !pass.started {
@@ -116,7 +143,7 @@ impl Pass<'_> {
         let due = (self.view.state.tick / p.cycle + 1 - p.since) * p.batches_per_cycle;
         let running =
             self.view.state.jobs.values().filter(|j| j.site == p.site && j.recipe == p.service).count() as i64;
-        if self.delivered(p) + running < due {
+        if self.delivered(p) + running < due && !self.endangered(p, &mine) {
             let kit = if p.protect_kit { self.rebuild_kit(p) } else { Amounts::new() };
             for (r, n) in &kit {
                 *self.reserved.entry(r.clone()).or_default() += n;
@@ -159,6 +186,7 @@ impl Pass<'_> {
                 }
             }
         }
+        self.develop();
         for (id, a) in &mine {
             let spent = !renewable(&a.kind, a, self.view);
             let spare =
@@ -170,9 +198,45 @@ impl Pass<'_> {
         let kit = if p.protect_kit { self.rebuild_kit(p) } else { Amounts::new() };
         for (r, n) in &p.buffers {
             let n = &(n + kit.get(r).copied().unwrap_or(0));
-            if self.available(r, 0) < *n && !self.incoming(r) {
+            let have = self.available(r, 0);
+            if have < *n && !self.incoming(r, n - have) {
                 self.produce(r);
             }
+        }
+    }
+
+    /// Advance the current project by its next unpaid step.
+    fn develop(&mut self) {
+        let Some(p) = self.project.clone() else { return };
+        let state = &self.view.state;
+        let is = |e: &Effect, k: &str| matches!(e, Effect::Research { kind } if kind == k);
+        let Some(design) = state.designs.get(&p.name) else {
+            return self.on_kind(is, &p.kind, None);
+        };
+        let busy = state.jobs.values().any(|j| j.design.as_ref() == Some(&p.name));
+        if design.status == DesignStatus::Validated || busy {
+            return;
+        }
+        let prototype = state.assets.iter().find(|(_, a)| a.design.as_ref() == Some(&p.name)).map(|(id, _)| *id);
+        match prototype {
+            None => {
+                let usual = self.standard.insert(p.kind.clone(), p.name.clone());
+                self.build(&p.kind);
+                match usual {
+                    Some(d) => drop(self.standard.insert(p.kind.clone(), d)),
+                    None => drop(self.standard.remove(&p.kind)),
+                }
+            }
+            Some(id) if state.load(id) == 0 => {
+                self.on_kind(|e, k| matches!(e, Effect::Validate { kind } if kind == k), &p.kind, Some(id))
+            }
+            Some(_) => {}
+        }
+    }
+
+    fn on_kind(&mut self, is: impl Fn(&Effect, &str) -> bool, kind: &str, asset: Option<u64>) {
+        if let Some((id, _)) = self.authorized().into_iter().find(|(_, r)| is(&r.effect, kind)) {
+            self.want(&id, asset);
         }
     }
 
@@ -180,8 +244,15 @@ impl Pass<'_> {
     fn rebuild_kit(&self, p: &Policy) -> Amounts {
         let mut kit = Amounts::new();
         for (_, r) in self.authorized() {
-            if matches!(&r.effect, Effect::Build { kind } if p.fleet.contains_key(kind)) {
-                for (res, n) in &r.inputs {
+            let Effect::Build { kind } = &r.effect else { continue };
+            if p.fleet.contains_key(kind) {
+                let mut inputs = r.inputs.clone();
+                if let Some(d) = self.standard.get(kind) {
+                    for (res, n) in self.view.spec.added_inputs(kind, &self.view.state.designs[d].levels) {
+                        *inputs.entry(res).or_default() += n;
+                    }
+                }
+                for (res, n) in &inputs {
                     let most = kit.entry(res.clone()).or_default();
                     *most = (*most).max(*n);
                 }
@@ -205,7 +276,13 @@ impl Pass<'_> {
             .count() as i64
     }
 
-    fn incoming(&self, resource: &str) -> bool {
+    /// Whether running jobs already cover a shortage.
+    fn incoming(&self, resource: &str, lacking: i64) -> bool {
+        if self.parallel {
+            let jobs = self.view.state.jobs.values().filter(|j| j.site == self.site);
+            let recipes = jobs.map(|j| &self.view.spec.recipes[&j.recipe]).filter(|r| !r.exports);
+            return recipes.filter_map(|r| r.outputs.get(resource)).sum::<i64>() >= lacking;
+        }
         self.view.state.jobs.values().any(|j| {
             let r = &self.view.spec.recipes[&j.recipe];
             j.site == self.site && r.outputs.contains_key(resource) && matches!(r.effect, Effect::Transform)
@@ -249,7 +326,7 @@ impl Pass<'_> {
         let costs = self.derivation_costs(&recipes);
         let choice = recipes
             .iter()
-            .filter(|(_, r)| r.outputs.contains_key(resource))
+            .filter(|(_, r)| r.outputs.contains_key(resource) && self.is_purpose(r, resource))
             .filter_map(|(id, r)| Some((self.batch_cost(r, &costs)? / r.outputs[resource], id)))
             .min();
         if let Some((_, id)) = choice {
@@ -274,7 +351,7 @@ impl Pass<'_> {
             let mut changed = false;
             for (_, r) in recipes {
                 let Some(batch) = self.batch_cost(r, &unit) else { continue };
-                for (o, n) in &r.outputs {
+                for (o, n) in r.outputs.iter().filter(|(o, _)| self.is_purpose(r, o)) {
                     let cost = batch / n + 1;
                     if unit.get(o).is_none_or(|c| cost < *c) {
                         unit.insert(o.clone(), cost);
@@ -288,12 +365,63 @@ impl Pass<'_> {
         }
     }
 
+    /// Survival before output: some kind is down to its last machine, or has
+    /// none left that is worth repairing.
+    fn endangered(&self, p: &Policy, mine: &[(u64, Asset)]) -> bool {
+        self.parallel
+            && p.fleet.iter().any(|(kind, n)| {
+                let life = self.view.spec.kinds[kind].life;
+                let of_kind = || mine.iter().map(|(_, a)| a).filter(|a| a.kind == *kind);
+                let working = of_kind().filter(|a| a.status == AssetStatus::Available).count() as i64;
+                working < 2.min(*n) || !of_kind().any(|a| a.max_health * 100 >= life * p.renew_pct)
+            })
+    }
+
+    /// Whether running a recipe for this output makes sense, or whether it is
+    /// only a by-product.
+    fn is_purpose(&self, r: &RecipeSpec, output: &str) -> bool {
+        let mass = |o: &str| self.view.spec.resources[o].mass_g * r.outputs[o];
+        !self.parallel || 2 * mass(output) >= r.outputs.keys().map(|o| mass(o)).sum::<i64>()
+    }
+
+    /// Whether a machine is due for a repair that could start as soon as the
+    /// machine is idle. Without parts or a second tool it had better work on.
+    fn awaits_repair(&self, id: u64, a: &Asset) -> bool {
+        let due = self.view.spec.kinds[&a.kind].life * self.repair_pct;
+        if !self.parallel || a.health * 100 >= due || a.max_health * 100 < due {
+            return false;
+        }
+        let repair = |e: &Effect| matches!(e, Effect::Repair { kind, .. } if *kind == a.kind);
+        let Some((_, r)) = self.authorized().into_iter().find(|(_, r)| repair(&r.effect)) else { return false };
+        let other = |u: &crate::spec::Use| {
+            self.view.state.assets.iter().any(|(i, b)| {
+                *i != id
+                    && b.site == self.site
+                    && b.status == AssetStatus::Available
+                    && b.precision >= u.min_precision
+                    && self.view.spec.kinds[&b.kind].capabilities.contains(&u.capability)
+            })
+        };
+        r.inputs.iter().all(|(i, n)| self.view.state.stock(&self.site, i, r.min_grade) >= *n)
+            && r.uses.iter().all(other)
+    }
+
     /// Start a recipe now, or work towards what it is missing.
     fn want(&mut self, recipe: &str, target: Option<u64>) {
         if !self.open.insert(format!("{recipe}/{target:?}")) {
             return;
         }
-        let r = self.view.spec.recipes[recipe].clone();
+        let mut r = self.view.spec.recipes[recipe].clone();
+        let mut design = None;
+        if let Effect::Build { kind } = &r.effect {
+            design = self.standard.get(kind).cloned();
+            if let Some(d) = &design {
+                for (res, n) in self.view.spec.added_inputs(kind, &self.view.state.designs[d].levels) {
+                    *r.inputs.entry(res).or_default() += n;
+                }
+            }
+        }
+        let production = matches!(r.effect, Effect::Transform);
         let mut ready = true;
         let mut tools: Vec<u64> = vec![];
         for u in &r.uses {
@@ -310,7 +438,10 @@ impl Pass<'_> {
                         && a.precision >= u.min_precision
                         && self.view.spec.kinds[&a.kind].capabilities.contains(&u.capability)
                 })
-                .map(|(id, a)| (*id, a.health, self.view.state.load(*id) < self.view.spec.kinds[&a.kind].slots))
+                .map(|(id, a)| {
+                    let free = self.view.state.load(*id) < self.view.spec.kinds[&a.kind].slots;
+                    (*id, a.health, free && !(production && self.awaits_repair(*id, a)))
+                })
                 .collect();
             if capable.is_empty() {
                 ready = false;
@@ -327,12 +458,12 @@ impl Pass<'_> {
             let have = self.available(res, r.min_grade).max(0);
             *self.reserved.entry(res.clone()).or_default() += have.min(*n);
             if have < *n {
-                short.push(res.clone());
+                short.push((res.clone(), n - have));
             }
         }
         ready &= short.is_empty();
-        for res in short {
-            if !self.incoming(&res) {
+        for (res, lacking) in short {
+            if !self.incoming(&res, lacking) {
                 self.produce(&res);
             }
         }
@@ -342,7 +473,13 @@ impl Pass<'_> {
             self.reserved_energy += r.energy;
             return;
         }
-        let command = Command::Start { site: self.site.clone(), recipe: recipe.into(), tools, target, design: None };
+        let (site, recipe) = (self.site.clone(), recipe.to_string());
+        let command = match (&r.effect, self.project.clone()) {
+            (Effect::Research { .. }, Some(p)) => {
+                Command::Research { site, recipe, tools, design: p.name, levels: p.levels, parent: p.parent }
+            }
+            _ => Command::Start { site, recipe, tools, target, design },
+        };
         // A refusal (space, exhausted reserve) is information, not an error.
         if let Ok(entry) = self.world.apply(command) {
             self.entries.push(entry);

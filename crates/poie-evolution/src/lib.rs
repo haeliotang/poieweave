@@ -8,6 +8,7 @@
 //! Contract: `audit/iccr3/MODEL-SPEC.md`.
 
 pub mod discover;
+pub mod evolve;
 pub mod experiments;
 pub mod fuzz;
 pub mod goals;
