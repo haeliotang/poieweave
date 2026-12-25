@@ -1,0 +1,30 @@
+{
+ "schema": "poie.iccr3-tamper/1",
+ "honest": 200,
+ "forged": 3853,
+ "by_forgery": {
+  "approve_design": 195,
+  "better_grade": 200,
+  "bigger_cargo": 141,
+  "break_seal": 200,
+  "cheaper_job": 200,
+  "cut_tail": 200,
+  "drop_entry": 200,
+  "early_arrival": 142,
+  "faster_job": 200,
+  "forget_waste": 195,
+  "ghost_tool": 190,
+  "hide_disturbance": 189,
+  "hide_failure": 124,
+  "improve_precision": 168,
+  "raise_generation": 168,
+  "renew_machine": 198,
+  "repeat_entry": 200,
+  "richer_start": 200,
+  "steal_machine": 144,
+  "stock_from_nothing": 200,
+  "younger_lineage": 199
+ },
+ "misjudged": {},
+ "consistent_if_premises_were_not_pinned": 158
+}

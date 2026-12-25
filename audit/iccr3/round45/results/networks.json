@@ -1,0 +1,20 @@
+{
+  "cases": 1000,
+  "accepted": {
+    "arrived": 5630,
+    "asset_commissioned": 1938,
+    "asset_created": 4838,
+    "asset_failed": 2026,
+    "asset_repaired": 1552,
+    "asset_retired": 1426,
+    "design_researched": 8855,
+    "design_validated": 648,
+    "disturbed": 1182,
+    "job_aborted": 408,
+    "job_completed": 33078,
+    "job_started": 45427,
+    "shipped": 6510
+  },
+  "refused": 66093,
+  "invariant_violations": 0
+}
