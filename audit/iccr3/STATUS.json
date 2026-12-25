@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 46,
+  "round": 47,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -85,8 +85,17 @@
       ]
     },
     "gate6_endogenous_evolution": {
-      "status": "NOT_STARTED",
-      "topic": "Endogenous industrial technology evolution"
+      "status": "PARTIAL",
+      "topic": "Endogenous industrial technology evolution",
+      "progress": [
+        "audit/iccr3/round47/REPORT.md",
+        "audit/iccr3/round47/results/score.json"
+      ],
+      "open": [
+        "material-saving, recycling, precision and process designs",
+        "more than one world",
+        "causes of the remaining collapses"
+      ]
     },
     "gate7_distributed_specialization": {
       "status": "NOT_STARTED",
@@ -191,7 +200,9 @@
     "counterexamples_reduce_and_replay",
     "pathway_discovery_solves_126_of_126_solvable_novel_goals",
     "no_infeasible_goal_or_forged_plan_accepted",
-    "designs_revised_after_refuting_experiment"
+    "designs_revised_after_refuting_experiment",
+    "directed_development_outperforms_expansion_when_space_is_scarce",
+    "fully_costed_multi_generation_gain_exists"
   ],
   "nonclaims": [
     "iccr3_gates_5_to_9_and_11_to_13_not_started",

@@ -286,3 +286,10 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   `no_infeasible_goal_or_forged_plan_accepted`,
   `designs_revised_after_refuting_experiment`: one network schema, reproduced by
   `reference/round46.sh`.
+
+## Round 47 verified (see `round47/REPORT.md`)
+
+- `directed_development_outperforms_expansion_when_space_is_scarce`,
+  `fully_costed_multi_generation_gain_exists`: one shop, reproduced by
+  `reference/round47.sh`. Negative result: with scarce ore development has no
+  advantage over adding machines.
