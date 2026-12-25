@@ -1,0 +1,12 @@
+{
+ "schema": "poie.iccr3-judgement/1",
+ "plans": {
+  "ghost_tool": 259,
+  "honest": 259,
+  "late": 259,
+  "overstated_yield": 259,
+  "unauthorized_recipe": 259,
+  "unfinished": 259
+ },
+ "misjudged": []
+}

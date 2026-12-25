@@ -271,3 +271,18 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   `ten_generation_causal_reproduction_with_removals`,
   `independent_reference_agrees_on_1665_runs_and_1000_networks`: one world,
   bounded horizon, reproduced by `reference/round44.sh`.
+
+## Round 45 verified (see `round45/REPORT.md`)
+
+- `differential_test_catches_418_of_425_mutants_rest_equivalent`,
+  `forged_certificates_refused_by_both_verifiers`,
+  `200_random_crashes_recover_exactly`,
+  `no_successor_without_tools_or_material_144_removals`,
+  `counterexamples_reduce_and_replay`: reproduced by `reference/round45.sh`.
+
+## Round 46 verified (see `round46/REPORT.md`)
+
+- `pathway_discovery_solves_126_of_126_solvable_novel_goals`,
+  `no_infeasible_goal_or_forged_plan_accepted`,
+  `designs_revised_after_refuting_experiment`: one network schema, reproduced by
+  `reference/round46.sh`.

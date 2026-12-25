@@ -24,7 +24,7 @@ env:
 
 jobs:
   iccr3:
-    name: ICCR-III experiments and independent reference
+    name: ICCR-III successor kernel
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -40,10 +40,28 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
-      - name: Reproduce round 44 byte for byte
+
+  iccr3-rounds:
+    name: ICCR-III round ${{ matrix.round }} byte for byte
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        round: [44, 45, 46]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@1.94.0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/poie-evolution
+      - name: Reproduce
         run: |
-          audit/iccr3/reference/round44.sh /tmp/round44
-          diff -r audit/iccr3/round44/results /tmp/round44
+          cargo fetch --locked --manifest-path crates/poie-evolution/Cargo.toml
+          audit/iccr3/reference/round${{ matrix.round }}.sh /tmp/results
+          diff -r audit/iccr3/round${{ matrix.round }}/results /tmp/results
 
   rust:
     name: fmt, clippy, test, Base-01

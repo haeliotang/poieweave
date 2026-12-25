@@ -1,4 +1,4 @@
-# ICCR-III Non-Claims (Round 44)
+# ICCR-III Non-Claims (Round 46)
 
 ## Scientific boundaries (remain NOT ESTABLISHED)
 
@@ -10,10 +10,15 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
 
 ## ICCR-III gates
 
-- Gates 5–9 and 11–13 are NOT STARTED: no pathway-discovery,
-  endogenous-evolution, distributed, criticality, open-ended, scale,
-  integrated-world or final-certificate claim is made.
-- Gates 1, 2, 3, 4 and 10 are PARTIAL; `STATUS.json` lists what each lacks. The
+- Gates 6–9 and 11–13 are NOT STARTED: no endogenous-evolution, distributed,
+  criticality, open-ended, scale, integrated-world or final-certificate claim is
+  made.
+- Pathway discovery (round 46) is combinatorial search over declared primitives
+  in one network schema written by the planner's author. It discovers no physical
+  law, and its 100% is relative to goals a simpler oracle could solve.
+- The mutants of round 45 live in the reference executor: they measure how
+  sensitive the comparison is. An error shared by both stays invisible.
+- Gates 1–5 and 10 are PARTIAL; `STATUS.json` lists what each lacks. The
   round 44 results concern one hand-built world, are bounded in time, and
   assume rather than discover how precision is inherited.
 - The successor kernel is not covered by certificates v1–v57, and its reference

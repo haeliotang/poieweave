@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 44,
+  "round": 46,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -72,8 +72,17 @@
       ]
     },
     "gate5_pathway_discovery": {
-      "status": "NOT_STARTED",
-      "topic": "Autonomous production pathway discovery"
+      "status": "PARTIAL",
+      "topic": "Autonomous production pathway discovery",
+      "progress": [
+        "audit/iccr3/round46/REPORT.md",
+        "audit/iccr3/round46/results/score.json"
+      ],
+      "open": [
+        "a structurally different second family of networks",
+        "discovery under disturbances",
+        "proofs instead of search limits on infeasible goals"
+      ]
     },
     "gate6_endogenous_evolution": {
       "status": "NOT_STARTED",
@@ -96,13 +105,12 @@
       "topic": "Independent verification and adversarial audit",
       "progress": [
         "audit/iccr3/reference/kernel_ref.py",
-        "audit/iccr3/round44/results/verify-fuzz.json"
+        "audit/iccr3/round44/results/verify-fuzz.json",
+        "audit/iccr3/round45/REPORT.md",
+        "audit/iccr3/round45/results/score.json"
       ],
       "open": [
-        "100 registered semantic mutants",
-        "50 certificate tamper controls",
-        "100 causality negatives",
-        "counterexample reducer",
+        "100 exactly solvable instances of the successor kernel under Gate 2",
         "independent sustainability checker"
       ]
     },
@@ -175,7 +183,15 @@
     "bounded_metabolism_1000_cycles_32_seeds_8_classes",
     "rebuild_kit_and_spares_outperform_lean",
     "ten_generation_causal_reproduction_with_removals",
-    "independent_reference_agrees_on_1665_runs_and_1000_networks"
+    "independent_reference_agrees_on_1665_runs_and_1000_networks",
+    "differential_test_catches_418_of_425_mutants_rest_equivalent",
+    "forged_certificates_refused_by_both_verifiers",
+    "200_random_crashes_recover_exactly",
+    "no_successor_without_tools_or_material_144_removals",
+    "counterexamples_reduce_and_replay",
+    "pathway_discovery_solves_126_of_126_solvable_novel_goals",
+    "no_infeasible_goal_or_forged_plan_accepted",
+    "designs_revised_after_refuting_experiment"
   ],
   "nonclaims": [
     "iccr3_gates_5_to_9_and_11_to_13_not_started",
