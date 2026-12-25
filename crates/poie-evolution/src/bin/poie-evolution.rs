@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! ICCR-III command line.
 
-use poie_evolution::{experiments, fuzz, kernel::Entry, spec::WorldSpec, store};
+use poie_evolution::{
+    discover, experiments, fuzz, goals,
+    kernel::{Command, Entry},
+    spec::WorldSpec,
+    store,
+};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -13,6 +18,9 @@ const USAGE: &str = "usage:
   poie-evolution rerun SCRIPTS.jsonl
   poie-evolution causality FIRST_SEED COUNT DEPTH [EVIDENCE_DIR]
   poie-evolution crashes FIRST_SEED COUNT STEPS SCRATCH_DIR
+  poie-evolution goals FIRST_SEED COUNT
+  poie-evolution discover PROBLEMS.jsonl
+  poie-evolution check-plans PROPOSALS.jsonl
   poie-evolution metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution generations DEPTH CYCLES [EVIDENCE_DIR]
   poie-evolution fuzz|deep-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
@@ -24,6 +32,12 @@ struct Certificate {
     spec: WorldSpec,
     entries: Vec<Entry>,
     checkpoint: store::Checkpoint,
+}
+
+#[derive(serde::Deserialize)]
+struct Proposal {
+    problem: goals::Problem,
+    commands: Vec<Command>,
 }
 
 fn read<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, String> {
@@ -90,6 +104,29 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
         }
         ["crashes", first, count, steps, dir] => {
             json(&fuzz::crashes(&seeds(first, count)?, number(steps)?, Path::new(dir))?)
+        }
+        ["goals", first, count] => {
+            let line = |seed: &u64| serde_json::to_string(&goals::problem(*seed)).map_err(|e| e.to_string());
+            Ok(seeds(first, count)?.iter().map(line).collect::<Result<Vec<_>, _>>()?.join("\n"))
+        }
+        ["discover", path] => {
+            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            let problems: Result<Vec<goals::Problem>, _> = text.lines().map(serde_json::from_str).collect();
+            let found = experiments::parallel(&problems.map_err(|e| e.to_string())?, discover::solve);
+            let line = |d: Result<discover::Discovery, String>| serde_json::to_string(&d?).map_err(|e| e.to_string());
+            Ok(found.into_iter().map(line).collect::<Result<Vec<_>, _>>()?.join("\n"))
+        }
+        ["check-plans", path] => {
+            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            let verdict = |line: &str| {
+                let p: Proposal = serde_json::from_str(line).map_err(|e| e.to_string())?;
+                discover::check(&p.problem, &p.commands)
+            };
+            let verdicts = text.lines().map(|line| match verdict(line) {
+                Ok(()) => "accepted".to_string(),
+                Err(why) => format!("rejected {}", why.replace('\n', " ")),
+            });
+            Ok(verdicts.collect::<Vec<_>>().join("\n"))
         }
         ["metabolism", strategy, first, count, horizon, shock, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);

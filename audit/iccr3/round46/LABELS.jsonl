@@ -1,0 +1,360 @@
+{"energy_as_is": 722, "energy_bound": 508, "equipment": null, "id": "1-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 885, "energy_bound": 561, "equipment": null, "id": "2-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 774, "energy_bound": 547, "equipment": null, "id": "3-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 311, "energy_bound": 311, "equipment": null, "id": "4-3b60", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 356, "equipment": null, "id": "5-bf37", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "6-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 452, "energy_bound": 256, "equipment": null, "id": "7-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "8-24fe", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 936, "energy_bound": 622, "equipment": null, "id": "9-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 778, "equipment": null, "id": "10-05a0", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 633, "energy_bound": 311, "equipment": null, "id": "11-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 313, "energy_bound": 313, "equipment": null, "id": "12-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "13-6895", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "14-5bf8", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 272, "energy_bound": 192, "equipment": null, "id": "15-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "16-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 835, "energy_bound": 537, "equipment": null, "id": "17-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 240, "energy_bound": 240, "equipment": null, "id": "18-e6e2", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 213, "energy_bound": 170, "equipment": null, "id": "19-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "20-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 360, "energy_bound": 262, "equipment": null, "id": "21-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 421, "energy_bound": 421, "equipment": null, "id": "22-05a0", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "23-a77d", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 570, "energy_bound": 400, "equipment": null, "id": "24-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 361, "energy_bound": 210, "equipment": null, "id": "25-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 293, "energy_bound": 186, "equipment": null, "id": "26-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "27-0545", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "28-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 383, "energy_bound": 361, "equipment": null, "id": "29-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "30-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 498, "energy_bound": 324, "equipment": null, "id": "31-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 204, "energy_bound": 187, "equipment": null, "id": "32-24fe", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 324, "energy_bound": 187, "equipment": null, "id": "33-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 175, "energy_bound": 142, "equipment": null, "id": "34-05a0", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 630, "energy_bound": 326, "equipment": null, "id": "35-a77d", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 300, "energy_bound": 247, "equipment": null, "id": "36-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 701, "energy_bound": 463, "equipment": null, "id": "37-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 194, "energy_bound": 142, "equipment": null, "id": "38-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 514, "energy_bound": 259, "equipment": null, "id": "39-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "40-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 466, "energy_bound": 344, "equipment": null, "id": "41-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "42-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 359, "energy_bound": 257, "equipment": null, "id": "43-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 176, "energy_bound": 123, "equipment": null, "id": "44-24fe", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 645, "energy_bound": 259, "equipment": null, "id": "45-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "46-05a0", "label": "INFEASIBLE", "novel": true, "why": "too slow"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "47-a77d", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 462, "energy_bound": 383, "equipment": null, "id": "48-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 571, "energy_bound": 408, "equipment": null, "id": "49-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 470, "energy_bound": 432, "equipment": null, "id": "50-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 499, "energy_bound": 263, "equipment": null, "id": "51-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "52-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "53-bf37", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "54-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 524, "energy_bound": 230, "equipment": null, "id": "55-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "56-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 613, "energy_bound": 321, "equipment": null, "id": "57-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 192, "energy_bound": 160, "equipment": null, "id": "58-05a0", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 856, "equipment": null, "id": "59-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 221, "energy_bound": 187, "equipment": null, "id": "60-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 288, "energy_bound": 117, "equipment": null, "id": "61-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 181, "energy_bound": 140, "equipment": null, "id": "62-5bf8", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 450, "energy_bound": 349, "equipment": null, "id": "63-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "64-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "65-bf37", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "66-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 263, "energy_bound": 147, "equipment": null, "id": "67-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "68-24fe", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 396, "energy_bound": 311, "equipment": null, "id": "69-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 989, "energy_bound": 486, "equipment": null, "id": "70-05a0", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "71-a77d", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 659, "energy_bound": 478, "equipment": null, "id": "72-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 630, "energy_bound": 382, "equipment": null, "id": "73-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 623, "energy_bound": 345, "equipment": null, "id": "74-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 205, "energy_bound": 202, "equipment": null, "id": "75-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "76-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 42, "energy_bound": 42, "equipment": null, "id": "77-bf37", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "78-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 172, "energy_bound": 139, "equipment": null, "id": "79-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "80-24fe", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": null, "energy_bound": 297, "equipment": null, "id": "81-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "82-05a0", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "83-a77d", "label": "INFEASIBLE", "novel": true, "why": "too slow"}
+{"energy_as_is": 181, "energy_bound": 137, "equipment": null, "id": "84-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "85-6895", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 167, "energy_bound": 167, "equipment": null, "id": "86-5bf8", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 22, "energy_bound": 22, "equipment": null, "id": "87-0545", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "88-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 147, "energy_bound": 106, "equipment": null, "id": "89-bf37", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 145, "energy_bound": 145, "equipment": null, "id": "90-e6e2", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 714, "energy_bound": 630, "equipment": null, "id": "91-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "92-24fe", "label": "INFEASIBLE", "novel": true, "why": "too slow"}
+{"energy_as_is": null, "energy_bound": 281, "equipment": null, "id": "93-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 464, "energy_bound": 363, "equipment": null, "id": "94-05a0", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "95-a77d", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 20, "energy_bound": 20, "equipment": null, "id": "96-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "97-6895", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 449, "energy_bound": 260, "equipment": null, "id": "98-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 761, "energy_bound": 398, "equipment": null, "id": "99-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "100-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "101-bf37", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "102-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 509, "energy_bound": 269, "equipment": null, "id": "103-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "104-24fe", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 660, "energy_bound": 406, "equipment": null, "id": "105-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 501, "energy_bound": 400, "equipment": null, "id": "106-05a0", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "107-a77d", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 195, "energy_bound": 178, "equipment": null, "id": "108-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 229, "energy_bound": 131, "equipment": null, "id": "109-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 36, "energy_bound": 36, "equipment": null, "id": "110-5bf8", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "111-0545", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "112-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "113-bf37", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "114-e6e2", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "115-5217", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 206, "energy_bound": 168, "equipment": null, "id": "116-24fe", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 652, "energy_bound": 312, "equipment": null, "id": "117-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "118-05a0", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "119-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 141, "energy_bound": 139, "equipment": null, "id": "120-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 606, "energy_bound": 311, "equipment": null, "id": "121-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 586, "energy_bound": 408, "equipment": null, "id": "122-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 800, "energy_bound": 628, "equipment": null, "id": "123-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "124-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 424, "energy_bound": 329, "equipment": null, "id": "125-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 150, "energy_bound": 150, "equipment": null, "id": "126-e6e2", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 103, "energy_bound": 103, "equipment": null, "id": "127-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "128-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 273, "equipment": null, "id": "129-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 80, "equipment": null, "id": "130-05a0", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "131-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "132-0559", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 512, "energy_bound": 346, "equipment": null, "id": "133-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 577, "energy_bound": 508, "equipment": null, "id": "134-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 836, "energy_bound": 622, "equipment": null, "id": "135-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "136-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "137-bf37", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 144, "energy_bound": 144, "equipment": null, "id": "138-e6e2", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 247, "energy_bound": 178, "equipment": null, "id": "139-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "140-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "141-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "142-05a0", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 400, "equipment": null, "id": "143-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 548, "energy_bound": 276, "equipment": null, "id": "144-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 652, "energy_bound": 287, "equipment": null, "id": "145-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 184, "energy_bound": 157, "equipment": null, "id": "146-5bf8", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 387, "energy_bound": 247, "equipment": null, "id": "147-0545", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 397, "energy_bound": 397, "equipment": null, "id": "148-3b60", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 453, "energy_bound": 237, "equipment": null, "id": "149-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "150-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 449, "energy_bound": 183, "equipment": null, "id": "151-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 401, "energy_bound": 324, "equipment": null, "id": "152-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 354, "energy_bound": 312, "equipment": null, "id": "153-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 405, "energy_bound": 257, "equipment": null, "id": "154-05a0", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 307, "equipment": null, "id": "155-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 396, "energy_bound": 256, "equipment": null, "id": "156-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 550, "energy_bound": 327, "equipment": null, "id": "157-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 399, "energy_bound": 111, "equipment": null, "id": "158-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 932, "energy_bound": 694, "equipment": null, "id": "159-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "160-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 379, "energy_bound": 290, "equipment": null, "id": "161-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 209, "energy_bound": 209, "equipment": null, "id": "162-e6e2", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "163-5217", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 257, "energy_bound": 250, "equipment": null, "id": "164-24fe", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 309, "energy_bound": 263, "equipment": null, "id": "165-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 267, "energy_bound": 267, "equipment": null, "id": "166-05a0", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 661, "energy_bound": 514, "equipment": null, "id": "167-a77d", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 385, "energy_bound": 284, "equipment": null, "id": "168-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "169-6895", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 822, "energy_bound": 640, "equipment": null, "id": "170-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 296, "energy_bound": 132, "equipment": null, "id": "171-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 498, "energy_bound": 498, "equipment": null, "id": "172-3b60", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 315, "energy_bound": 315, "equipment": null, "id": "173-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "174-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "175-5217", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "176-24fe", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 432, "energy_bound": 272, "equipment": null, "id": "177-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 478, "energy_bound": 288, "equipment": null, "id": "178-05a0", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 392, "equipment": null, "id": "179-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 389, "energy_bound": 267, "equipment": null, "id": "180-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 635, "energy_bound": 515, "equipment": null, "id": "181-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 154, "energy_bound": 87, "equipment": null, "id": "182-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 550, "energy_bound": 406, "equipment": null, "id": "183-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "184-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "185-bf37", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 90, "energy_bound": 90, "equipment": null, "id": "186-e6e2", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 241, "energy_bound": 182, "equipment": null, "id": "187-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 330, "equipment": null, "id": "188-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 632, "energy_bound": 320, "equipment": null, "id": "189-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "190-05a0", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "191-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 759, "energy_bound": 759, "equipment": null, "id": "192-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 503, "energy_bound": 245, "equipment": null, "id": "193-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 988, "energy_bound": 606, "equipment": null, "id": "194-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 324, "energy_bound": 192, "equipment": null, "id": "195-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 750, "energy_bound": 750, "equipment": null, "id": "196-3b60", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 405, "energy_bound": 351, "equipment": null, "id": "197-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 51, "energy_bound": 51, "equipment": null, "id": "198-e6e2", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 199, "energy_bound": 199, "equipment": null, "id": "199-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "200-24fe", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "201-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 651, "energy_bound": 228, "equipment": null, "id": "202-05a0", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "203-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 610, "energy_bound": 391, "equipment": null, "id": "204-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "205-6895", "label": "INFEASIBLE", "novel": true, "why": "too slow"}
+{"energy_as_is": 1146, "energy_bound": 431, "equipment": null, "id": "206-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 671, "energy_bound": 653, "equipment": null, "id": "207-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "208-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "209-bf37", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "210-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 476, "energy_bound": 374, "equipment": null, "id": "211-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 107, "energy_bound": 86, "equipment": null, "id": "212-24fe", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 420, "energy_bound": 305, "equipment": null, "id": "213-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 210, "energy_bound": 210, "equipment": null, "id": "214-05a0", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 790, "energy_bound": 790, "equipment": null, "id": "215-a77d", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 375, "energy_bound": 207, "equipment": null, "id": "216-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 459, "equipment": null, "id": "217-6895", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 763, "energy_bound": 670, "equipment": null, "id": "218-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 320, "energy_bound": 167, "equipment": null, "id": "219-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "220-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 691, "energy_bound": 483, "equipment": null, "id": "221-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "222-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "223-5217", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": 172, "equipment": null, "id": "224-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 904, "energy_bound": 831, "equipment": null, "id": "225-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 190, "energy_bound": 153, "equipment": null, "id": "226-05a0", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "227-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 411, "energy_bound": 322, "equipment": null, "id": "228-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "229-6895", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 422, "energy_bound": 422, "equipment": null, "id": "230-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 196, "energy_bound": 102, "equipment": null, "id": "231-0545", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 38, "energy_bound": 38, "equipment": null, "id": "232-3b60", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 236, "energy_bound": 158, "equipment": null, "id": "233-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "234-e6e2", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 248, "energy_bound": 248, "equipment": null, "id": "235-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 341, "equipment": null, "id": "236-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 473, "equipment": null, "id": "237-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 231, "energy_bound": 189, "equipment": null, "id": "238-05a0", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 466, "energy_bound": 342, "equipment": null, "id": "239-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 386, "equipment": null, "id": "240-0559", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 730, "energy_bound": 318, "equipment": null, "id": "241-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 327, "energy_bound": 228, "equipment": null, "id": "242-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "243-0545", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "244-3b60", "label": "INFEASIBLE", "novel": true, "why": "too slow"}
+{"energy_as_is": 710, "energy_bound": 570, "equipment": null, "id": "245-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "246-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "247-5217", "label": "INFEASIBLE", "novel": true, "why": "too slow"}
+{"energy_as_is": null, "energy_bound": 205, "equipment": null, "id": "248-24fe", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 372, "energy_bound": 184, "equipment": null, "id": "249-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 338, "equipment": null, "id": "250-05a0", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 393, "energy_bound": 350, "equipment": null, "id": "251-a77d", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 284, "energy_bound": 243, "equipment": null, "id": "252-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 459, "equipment": null, "id": "253-6895", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 292, "energy_bound": 183, "equipment": null, "id": "254-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 799, "equipment": null, "id": "255-0545", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "256-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 503, "energy_bound": 209, "equipment": null, "id": "257-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "258-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 213, "energy_bound": 169, "equipment": null, "id": "259-5217", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 147, "energy_bound": 147, "equipment": null, "id": "260-24fe", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 345, "energy_bound": 178, "equipment": null, "id": "261-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 606, "energy_bound": 225, "equipment": null, "id": "262-05a0", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": 204, "equipment": null, "id": "263-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 398, "energy_bound": 398, "equipment": null, "id": "264-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 399, "energy_bound": 299, "equipment": null, "id": "265-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 182, "energy_bound": 84, "equipment": null, "id": "266-5bf8", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "267-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 501, "energy_bound": 501, "equipment": null, "id": "268-3b60", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "269-bf37", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 283, "energy_bound": 283, "equipment": null, "id": "270-e6e2", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 146, "energy_bound": 124, "equipment": null, "id": "271-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 436, "energy_bound": 263, "equipment": null, "id": "272-24fe", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 250, "energy_bound": 202, "equipment": ["home", "heat", []], "id": "273-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 223, "equipment": null, "id": "274-05a0", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 504, "energy_bound": 293, "equipment": null, "id": "275-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 443, "energy_bound": 300, "equipment": null, "id": "276-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 199, "energy_bound": 171, "equipment": null, "id": "277-6895", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "278-5bf8", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 701, "energy_bound": 467, "equipment": null, "id": "279-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 40, "energy_bound": 40, "equipment": null, "id": "280-3b60", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 171, "energy_bound": 126, "equipment": null, "id": "281-bf37", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 221, "energy_bound": 221, "equipment": null, "id": "282-e6e2", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 367, "energy_bound": 160, "equipment": null, "id": "283-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 123, "energy_bound": 74, "equipment": null, "id": "284-24fe", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 321, "energy_bound": 196, "equipment": null, "id": "285-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "286-05a0", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "287-a77d", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 390, "energy_bound": 223, "equipment": null, "id": "288-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 779, "energy_bound": 340, "equipment": null, "id": "289-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 360, "energy_bound": 341, "equipment": null, "id": "290-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "291-0545", "label": "INFEASIBLE", "novel": true, "why": "too slow"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "292-3b60", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "293-bf37", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "294-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "295-5217", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "296-24fe", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 394, "energy_bound": 184, "equipment": null, "id": "297-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "298-05a0", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": null, "energy_bound": 351, "equipment": null, "id": "299-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 443, "energy_bound": 265, "equipment": null, "id": "300-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "301-6895", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": 358, "energy_bound": 149, "equipment": null, "id": "302-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 368, "energy_bound": 264, "equipment": null, "id": "303-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "304-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 203, "energy_bound": 130, "equipment": null, "id": "305-bf37", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "306-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 364, "energy_bound": 269, "equipment": null, "id": "307-5217", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 158, "energy_bound": 158, "equipment": null, "id": "308-24fe", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 498, "energy_bound": 336, "equipment": ["home", "coat", []], "id": "309-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 421, "equipment": null, "id": "310-05a0", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "311-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 307, "energy_bound": 154, "equipment": null, "id": "312-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "313-6895", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 918, "energy_bound": 604, "equipment": null, "id": "314-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 451, "energy_bound": 399, "equipment": null, "id": "315-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 527, "energy_bound": 527, "equipment": null, "id": "316-3b60", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 702, "energy_bound": 347, "equipment": null, "id": "317-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "318-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 319, "energy_bound": 241, "equipment": null, "id": "319-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 107, "energy_bound": 96, "equipment": null, "id": "320-24fe", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 484, "energy_bound": 244, "equipment": null, "id": "321-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 278, "energy_bound": 170, "equipment": null, "id": "322-05a0", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "323-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 268, "energy_bound": 190, "equipment": null, "id": "324-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 136, "energy_bound": 95, "equipment": null, "id": "325-6895", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 523, "energy_bound": 420, "equipment": null, "id": "326-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 684, "energy_bound": 632, "equipment": null, "id": "327-0545", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 1503, "energy_bound": 1503, "equipment": null, "id": "328-3b60", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 193, "energy_bound": 193, "equipment": null, "id": "329-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "330-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 601, "energy_bound": 510, "equipment": null, "id": "331-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 357, "energy_bound": 189, "equipment": null, "id": "332-24fe", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 454, "energy_bound": 275, "equipment": null, "id": "333-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "334-05a0", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 630, "energy_bound": 207, "equipment": null, "id": "335-a77d", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 179, "energy_bound": 152, "equipment": null, "id": "336-0559", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 730, "energy_bound": 508, "equipment": null, "id": "337-6895", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 1015, "energy_bound": 713, "equipment": null, "id": "338-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "339-0545", "label": "INFEASIBLE", "novel": true, "why": "too little energy"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "340-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 727, "energy_bound": 424, "equipment": null, "id": "341-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "342-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "343-5217", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 212, "energy_bound": 177, "equipment": null, "id": "344-24fe", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "345-da24", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": 273, "equipment": null, "id": "346-05a0", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "347-a77d", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 661, "energy_bound": 477, "equipment": null, "id": "348-0559", "label": "UNKNOWN", "novel": false, "why": null}
+{"energy_as_is": 649, "energy_bound": 590, "equipment": null, "id": "349-6895", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 731, "energy_bound": 312, "equipment": null, "id": "350-5bf8", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "351-0545", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "352-3b60", "label": "INFEASIBLE", "novel": true, "why": "no route"}
+{"energy_as_is": 213, "energy_bound": 149, "equipment": null, "id": "353-bf37", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": null, "energy_bound": null, "equipment": null, "id": "354-e6e2", "label": "UNKNOWN", "novel": true, "why": null}
+{"energy_as_is": 308, "energy_bound": 294, "equipment": null, "id": "355-5217", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 45, "energy_bound": 33, "equipment": null, "id": "356-24fe", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 278, "energy_bound": 131, "equipment": null, "id": "357-da24", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 280, "energy_bound": 61, "equipment": null, "id": "358-05a0", "label": "SOLVABLE", "novel": true, "why": null}
+{"energy_as_is": 498, "energy_bound": 354, "equipment": null, "id": "359-a77d", "label": "SOLVABLE", "novel": false, "why": null}
+{"energy_as_is": 567, "energy_bound": 539, "equipment": null, "id": "360-0559", "label": "SOLVABLE", "novel": false, "why": null}
