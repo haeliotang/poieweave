@@ -589,4 +589,42 @@ mod tests {
         let error = replay_equipment_seed(&tight, &["press".to_string()], &["make-part".to_string()]).unwrap_err();
         assert!(error.contains("exceeds budget"), "{error}");
     }
+
+    /// Removing a component from a minimum seed always breaks *that* seed, but
+    /// not necessarily the problem: corpus case 3 has the substitute `press-c`
+    /// for `press-b`. A substitute may never be smaller than the proven minimum.
+    #[test]
+    fn counterfactual_removal_for_all_feasible_corpus_seeds() {
+        let corpus = small_instance_corpus();
+        let optional = vec!["press-a".to_string(), "press-b".to_string(), "press-c".to_string()];
+        let (mut irreplaceable, mut substitutable) = (0usize, Vec::new());
+        for (case, problem) in corpus.iter().enumerate() {
+            let found = minimum_equipment_seed(problem, &optional, 100_000).unwrap();
+            let seed = match found.status {
+                SeedStatus::ProvenMinimal => found.added_equipment.clone().unwrap(),
+                SeedStatus::Infeasible => continue,
+                other => panic!("case {case}: unexpected status {other:?}"),
+            };
+            for removed in &seed {
+                let rest: Vec<String> = seed.iter().filter(|kind| *kind != removed).cloned().collect();
+                let within_seed = minimum_equipment_seed(problem, &rest, 100_000).unwrap();
+                assert_eq!(within_seed.status, SeedStatus::Infeasible, "case {case}: {seed:?} minus {removed}");
+
+                let others: Vec<String> = optional.iter().filter(|kind| *kind != removed).cloned().collect();
+                let global = minimum_equipment_seed(problem, &others, 100_000).unwrap();
+                match global.status {
+                    SeedStatus::Infeasible => irreplaceable += 1,
+                    SeedStatus::ProvenMinimal => {
+                        let substitute = global.added_equipment.unwrap();
+                        assert!(!substitute.contains(removed), "case {case}: {substitute:?}");
+                        assert!(substitute.len() >= seed.len(), "case {case}: {substitute:?} beats {seed:?}");
+                        substitutable.push(case);
+                    }
+                    other => panic!("case {case}: unexpected status {other:?}"),
+                }
+            }
+        }
+        assert!(irreplaceable > 0, "corpus must contain irreplaceable seed components");
+        assert!(substitutable.contains(&3), "case 3 is the recorded counterexample to irreplaceability");
+    }
 }
