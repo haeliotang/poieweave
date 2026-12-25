@@ -1,4 +1,4 @@
-# ICCR-III Non-Claims (Round 1)
+# ICCR-III Non-Claims (Round 44)
 
 ## Scientific boundaries (remain NOT ESTABLISHED)
 
@@ -10,10 +10,14 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
 
 ## ICCR-III gates
 
-- Gates 1–13 are NOT STARTED: no state-space, seed search, metabolism,
-  multi-generation, pathway-discovery, endogenous-evolution, distributed,
-  sustainability, open-ended, independent-verification, scale, integrated-world
-  or final-certificate claim is made.
+- Gates 5–9 and 11–13 are NOT STARTED: no pathway-discovery,
+  endogenous-evolution, distributed, criticality, open-ended, scale,
+  integrated-world or final-certificate claim is made.
+- Gates 1, 2, 3, 4 and 10 are PARTIAL; `STATUS.json` lists what each lacks. The
+  round 44 results concern one hand-built world, are bounded in time, and
+  assume rather than discover how precision is inherited.
+- The successor kernel is not covered by certificates v1–v57, and its reference
+  executor is independent in code, not in authorship.
 - Gate 0 is PARTIAL: audit is complete in part; open findings F4–F6, F8–F14
   must be fixed or blocked before Gate 0 can close. F1/F2 are fixed; F3 was a
   retraction; F7 mitigated; rounds 9–11 closed review B1–B4/H1 and planner M

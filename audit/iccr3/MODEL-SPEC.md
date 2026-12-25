@@ -1,4 +1,7 @@
-# ICCR-III Model Specification (v0.1 draft)
+# ICCR-III Model Specification (v0.2)
+
+v0.2 adds the implemented successor kernel (last section). The v0.1 text below
+remains the target; where they differ, the last section states what exists.
 
 Baseline model: `ICCR iccr-model/1`, canonical `poie-ontology` Model, certificate
 v57. ICCR-III adds dimensions only through versioned, additive model contracts;
@@ -53,3 +56,82 @@ cases.
 The v0.1 table is a contract target, not evidence of implementation. Gate 1
 must implement and test each missing dimension and invariant; until then
 ICCR-III remains `PARTIALLY ESTABLISHED` / `NOT_STARTED`.
+
+# v0.2 — Successor kernel `poie.iccr3-world/1`
+
+Implementation: `crates/poie-evolution`. Independent reference:
+`audit/iccr3/reference/kernel_ref.py`.
+
+## Decision: a versioned successor instead of patching the legacy engine
+
+The legacy engine is bound by source hash to certificates v1–v57 and to frozen
+goldens. Rounds 8, 15 and 17 showed that repairing its resume, stock and energy
+semantics in place breaks that evidence; rounds 18–29 therefore added wrappers
+around it, which cannot supply wear, lineage or matter conservation. From v0.2:
+
+- the legacy engine is frozen and only replays historical evidence;
+- an ICCR-III world is owned by exactly one successor kernel, which holds its
+  only production state. No state is shared or synchronised between engines;
+- on the fragment both can express, their final inventories must be equal
+  (`tests/legacy_conformance.rs`, 81 corpus witnesses).
+
+This supersedes the v0.1 sentence that `poie_ontology::model::Model` stays the
+single fact source: it does so for legacy models only. Findings F11–F13 are thus
+absent from ICCR-III worlds but remain OPEN for the legacy engine.
+
+## Semantics
+
+Quantities are integers: grams, kJ, ticks, parts per million. There is no
+floating point. Integer division rounds down unless stated.
+
+**State.** Per site: stored energy, reserves, lots `(id, qty, grade, origin)`,
+waste in grams, deliveries, temporary conditions, yield carries. Globally:
+assets, jobs, shipments, designs, mass ledger. One counter issues all ids.
+
+**Commands** are atomic; a refused command has no effect.
+
+- `start(site, recipe, tools, target?, design?)`: one distinct tool per declared
+  use, commissioned, present, capable, precise enough, with a free slot and not
+  itself being worked on; recipe authorized at the site; space, energy, graded
+  inputs (FIFO) and reserves sufficient. Inputs and energy are spent at start.
+  Duration is `ceil(d*100/slowest speed)`, energy scales with the worst tool.
+- `research`: as `start`, declaring design levels inside the kind's axes.
+- `ship(legs)`: all legs depart or none; two opposite legs are a trade.
+- `advance(to)`: at each instant, in order: accrue energy and renewables;
+  expire conditions; disturbances; arrivals; completions by job id; ageing at
+  epochs.
+
+**Completion.** Good units are `floor(carry + n * yield)` with the fraction
+carried to the next batch; all other mass becomes waste. Product grade is
+`clamp(min(grade-setting tool precision, input grade) + delta, 0, max)`. Every
+recipe must balance mass exactly or the world is refused.
+
+**Assets.** A build yields an *uncommissioned* asset whose precision is the
+product grade, whose makers are the tools used and whose generation is
+`1 + min(generation of its makers)`; one old maker holds the number down. Use
+and age lower health; at zero the asset fails and jobs using it abort, their
+matter becoming waste. Repair restores health but permanently lowers the
+maximum by `fatigue`, so every asset must eventually be replaced.
+
+**Designs.** researched -> prototype -> validated -> deployed. The realised gain
+of an axis is hidden from planners until validation measures it.
+
+**Records.** The journal hash-chains `(previous, seq, command, events)` from the
+specification hash. Checkpoints bind specification, chain and state digests.
+
+## Dimension status
+
+| # | Dimension | v0.2 |
+| --- | --- | --- |
+| 1 | materials, co-products, waste | implemented |
+| 2 | equipment, tools, transport | implemented; lines only as sets of assets |
+| 3 | energy generation, storage, use | implemented; one carrier, no conversion |
+| 4 | wear, repair, replacement, retirement | implemented |
+| 5 | precision, quality, yield | implemented; one scalar grade |
+| 6 | capacity, transport, lead time | implemented; queues live in planners |
+| 7 | knowledge, designs, validation | kernel only; no planner uses it yet |
+| 8 | space, infrastructure | space only |
+| 9 | renewable and finite reserves | implemented |
+| 10 | external input | implemented as declared inflow limits |
+| 11 | partial observation | health to a tenth of life; futures and true gains hidden |
+| 12 | authorization, budgets | recipes and design space; no resource budgets |

@@ -7,6 +7,10 @@ cd "$(dirname "$0")/.."
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --offline -- -D warnings
 cargo test --workspace --locked --offline
+# The successor kernel is a separate workspace; see its Cargo.toml.
+cargo fmt --manifest-path crates/poie-evolution/Cargo.toml -- --check
+cargo clippy --manifest-path crates/poie-evolution/Cargo.toml --all-targets --locked --offline -- -D warnings
+cargo test --manifest-path crates/poie-evolution/Cargo.toml --locked --offline
 reuse lint
 python3 scripts/check-test-matrix.py
 python3 scripts/check-iccr2-status.py

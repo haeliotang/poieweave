@@ -1,7 +1,7 @@
 # ICCR-III Claims (Round 1)
 
 Machine-readable: `STATUS.json.claims_verified`; round evidence in this
-directory. No ICCR-III capability Gate (1–13) is claimed.
+directory. No ICCR-III capability Gate (1–13) is claimed as passed.
 
 ## Verified this round
 
@@ -255,3 +255,19 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - `all_feasible_corpus_seeds_execute_witness_via_canonical_engine`: 81 feasible
   seeds in the frozen 100-instance corpus execute through canonical engine and
   cover targets; 19 infeasible are solver/oracle-infeasible.
+
+## Round 43 verified (see `round43/REPORT.md`)
+
+- `seed_component_irreplaceability_refuted_and_corrected`: corpus case 3 is the
+  counterexample; the corrected property holds on the corpus.
+- `successor_kernel_ten_invariants_fail_closed`,
+  `successor_kernel_120_crash_points_exactly_once`,
+  `successor_kernel_matches_legacy_on_81_witnesses`: `crates/poie-evolution/tests`.
+
+## Round 44 verified (see `round44/REPORT.md`)
+
+- `bounded_metabolism_1000_cycles_32_seeds_8_classes`,
+  `rebuild_kit_and_spares_outperform_lean`,
+  `ten_generation_causal_reproduction_with_removals`,
+  `independent_reference_agrees_on_1665_runs_and_1000_networks`: one world,
+  bounded horizon, reproduced by `reference/round44.sh`.

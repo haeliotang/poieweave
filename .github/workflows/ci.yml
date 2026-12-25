@@ -23,6 +23,28 @@ env:
   RUSTFLAGS: -D warnings
 
 jobs:
+  iccr3:
+    name: ICCR-III experiments and independent reference
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@1.94.0
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/poie-evolution
+      - name: Format, lint and test the successor kernel
+        working-directory: crates/poie-evolution
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - name: Reproduce round 44 byte for byte
+        run: |
+          audit/iccr3/reference/round44.sh /tmp/round44
+          diff -r audit/iccr3/round44/results /tmp/round44
+
   rust:
     name: fmt, clippy, test, Base-01
     runs-on: ubuntu-latest
