@@ -23,8 +23,10 @@ pub fn random_world(seed: u64) -> WorldSpec {
     let names = |p: &str, n: i64| -> Vec<String> { (0..n).map(|i| format!("{p}{i}")).collect() };
     let count = r.range(3, 8);
     let res = names("r", count);
-    let resources: BTreeMap<_, _> =
-        res.iter().map(|n| (n.clone(), ResourceSpec { unit: "u".into(), mass_g: r.range(1, 900) })).collect();
+    let resources: BTreeMap<_, _> = res
+        .iter()
+        .map(|n| (n.clone(), ResourceSpec { unit: "u".into(), mass_g: r.range(1, 900), energy: 0 }))
+        .collect();
     let count = r.range(2, 4);
     let kind_names = names("k", count);
     let caps = names("c", 3);
@@ -109,6 +111,7 @@ pub fn random_world(seed: u64) -> WorldSpec {
             waste_g: available,
             uses,
             energy: r.range(0, 40),
+            releases: 0,
             duration: r.range(1, 12),
             yield_ppm: if r.range(0, 1) == 0 { PPM } else { r.range(300_000, PPM) },
             grade_delta: r.range(-60, 60),
@@ -296,6 +299,7 @@ fn deep_world(seed: u64) -> WorldSpec {
         waste_g: 0,
         uses: vec![],
         energy: 3,
+        releases: 0,
         ..template.clone()
     };
     let mut chain = vec![
@@ -309,6 +313,7 @@ fn deep_world(seed: u64) -> WorldSpec {
     let pair = RecipeSpec {
         uses: vec![hand.clone(), hand],
         energy: 90,
+        releases: 0,
         grade_delta: -1_000,
         inputs: speck.clone(),
         outputs: speck,
@@ -332,7 +337,7 @@ fn deep_world(seed: u64) -> WorldSpec {
     let first = spec.kinds.get_mut(&kind).expect("first kind");
     first.capabilities.insert("pair".into());
     first.slots = first.slots.max(2);
-    spec.resources.insert("speck".into(), ResourceSpec { unit: "u".into(), mass_g: 1 });
+    spec.resources.insert("speck".into(), ResourceSpec { unit: "u".into(), mass_g: 1, energy: 0 });
     for site in spec.sites.values_mut() {
         site.inventory.insert("speck".into(), 2_500);
         site.assets.iter_mut().filter(|a| a.kind == kind).for_each(|a| a.precision = 500);

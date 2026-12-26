@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 47,
+  "round": 48,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -24,10 +24,10 @@
       "topic": "Unified industrial capability state space",
       "progress": [
         "audit/iccr3/MODEL-SPEC.md",
-        "audit/iccr3/round43/REPORT.md"
+        "audit/iccr3/round43/REPORT.md",
+        "audit/iccr3/round48/REPORT.md"
       ],
       "open": [
-        "energy conversion between carriers",
         "infrastructure",
         "resource budgets",
         "queues as kernel state"
@@ -98,8 +98,18 @@
       ]
     },
     "gate7_distributed_specialization": {
-      "status": "NOT_STARTED",
-      "topic": "Industrial ecosystem and distributed specialization"
+      "status": "PARTIAL",
+      "topic": "Industrial ecosystem and distributed specialization",
+      "progress": [
+        "audit/iccr3/round48/REPORT.md",
+        "audit/iccr3/round48/results/score.json"
+      ],
+      "open": [
+        "dependency risk of specialization with redundant suppliers (H4 not supported)",
+        "site-specific designs and knowledge transfer",
+        "members with delayed or wrong information",
+        "more than one family of worlds"
+      ]
     },
     "gate8_sustainability_criticality": {
       "status": "NOT_STARTED",
@@ -202,11 +212,14 @@
     "no_infeasible_goal_or_forged_plan_accepted",
     "designs_revised_after_refuting_experiment",
     "directed_development_outperforms_expansion_when_space_is_scarce",
-    "fully_costed_multi_generation_gain_exists"
+    "fully_costed_multi_generation_gain_exists",
+    "no_proper_subset_of_small_specialist_federations_can_last",
+    "trade_raises_output_when_endowments_differ",
+    "single_builder_loss_cascades_and_a_second_builder_protects"
   ],
   "nonclaims": [
-    "iccr3_gates_5_to_9_and_11_to_13_not_started",
-    "gates_1_2_3_4_10_partial_only",
+    "iccr3_gates_8_9_and_11_to_13_not_started",
+    "gates_1_to_7_and_10_partial_only",
     "successor_kernel_not_certified",
     "remaining_gate0_audit_findings_open"
   ],

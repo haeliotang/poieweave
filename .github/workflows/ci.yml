@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        round: [44, 45, 46, 47]
+        round: [44, 45, 46, 47, 48]
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@1.94.0

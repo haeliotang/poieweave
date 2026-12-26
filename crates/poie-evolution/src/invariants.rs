@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! The ten mandatory Gate 1 invariants, evaluated on a complete state.
 
-use crate::kernel::{AssetStatus, State, World};
+use crate::kernel::{AssetStatus, Lot, State, World};
 use crate::spec::Effect;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -45,7 +45,7 @@ pub fn audit(world: &World) -> Vec<Violation> {
 
     for (name, site) in &s.sites {
         let e = &site.energy_ledger;
-        let expected = e.initial + e.generated - e.used;
+        let expected = e.initial + e.generated + e.released - e.used;
         check(site.energy == expected, EnergyBalance, format!("{name}: {} stored, {expected} accounted", site.energy));
         let negative = site.energy < 0
             || site.waste_g < 0
@@ -80,6 +80,20 @@ pub fn audit(world: &World) -> Vec<Violation> {
         NoUnaccountedExternalInput,
         "boundary ledger disagrees with the declared world".into(),
     );
+
+    // Carriers move energy between places and times but never add any.
+    let lots = |m: &BTreeMap<String, Vec<Lot>>| -> i64 {
+        m.iter().map(|(r, l)| spec.resources[r].energy * l.iter().map(|l| l.qty).sum::<i64>()).sum()
+    };
+    let held = |x: &crate::kernel::Site| x.energy + lots(&x.lots) + spec.stored(&x.reserves);
+    let present = s.sites.values().map(held).sum::<i64>() + s.shipments.values().map(|x| lots(&x.lots)).sum::<i64>();
+    let begun = |x: &crate::spec::SiteSpec| {
+        let reserves: i64 = x.reserves.iter().map(|(r, v)| v.amount * spec.resources[r].energy).sum();
+        x.energy + spec.stored(&x.inventory) + reserves
+    };
+    let received = |x: &crate::kernel::Site| x.energy_ledger.generated + spec.stored(&x.regenerated);
+    let most = spec.sites.values().map(begun).sum::<i64>() + s.sites.values().map(received).sum::<i64>();
+    check(present <= most, NoUnaccountedExternalInput, format!("{present} energy present, {most} ever received"));
 
     let mut ids = BTreeSet::new();
     let all_lots =

@@ -1,4 +1,4 @@
-# ICCR-III Non-Claims (Round 47)
+# ICCR-III Non-Claims (Round 48)
 
 ## Scientific boundaries (remain NOT ESTABLISHED)
 
@@ -10,8 +10,11 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
 
 ## ICCR-III gates
 
-- Gates 7–9 and 11–13 are NOT STARTED: no distributed, criticality, open-ended,
-  scale, integrated-world or final-certificate claim is made.
+- Gates 8, 9 and 11–13 are NOT STARTED: no criticality, open-ended, scale,
+  integrated-world or final-certificate claim is made.
+- The federations of round 48 are simulated in one process with cooperative,
+  well-informed members. They are no evidence about hosts, networks, consensus,
+  markets or incentives, and specialization as such was not shown to pay.
 - Endogenous technology (round 47) raised output in one shop when floor space was
   scarce, not when ore was, and never improved energy or ore per good.
 - Pathway discovery (round 46) is combinatorial search over declared primitives
@@ -19,7 +22,7 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
   law, and its 100% is relative to goals a simpler oracle could solve.
 - The mutants of round 45 live in the reference executor: they measure how
   sensitive the comparison is. An error shared by both stays invisible.
-- Gates 1–6 and 10 are PARTIAL; `STATUS.json` lists what each lacks. The
+- Gates 1–7 and 10 are PARTIAL; `STATUS.json` lists what each lacks. The
   round 44 results concern one hand-built world, are bounded in time, and
   assume rather than discover how precision is inherited.
 - The successor kernel is not covered by certificates v1–v57, and its reference

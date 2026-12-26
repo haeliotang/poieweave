@@ -43,6 +43,9 @@ pub struct Hidden {
 pub struct ResourceSpec {
     pub unit: String,
     pub mass_g: i64,
+    /// Usable energy stored in one piece, for energy carriers.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub energy: i64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -161,6 +164,10 @@ pub struct RecipeSpec {
     pub waste_g: i64,
     pub uses: Vec<Use>,
     pub energy: i64,
+    /// Energy handed to the site when the job completes; it must come out of
+    /// the carriers consumed.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub releases: i64,
     pub duration: i64,
     #[serde(default = "ppm")]
     pub yield_ppm: i64,
@@ -170,6 +177,9 @@ pub struct RecipeSpec {
     pub max_grade: i64,
 }
 
+pub(crate) fn is_zero(n: &i64) -> bool {
+    *n == 0
+}
 fn ppm() -> i64 {
     PPM
 }
@@ -304,6 +314,11 @@ impl WorldSpec {
         amounts.iter().map(|(r, n)| self.resources[r].mass_g * n).sum()
     }
 
+    /// Energy stored in carriers.
+    pub fn stored(&self, amounts: &Amounts) -> i64 {
+        amounts.iter().map(|(r, n)| self.resources[r].energy * n).sum()
+    }
+
     pub fn added_inputs(&self, kind: &str, levels: &Amounts) -> Amounts {
         let mut total = Amounts::new();
         for (axis, level) in levels {
@@ -335,8 +350,8 @@ impl WorldSpec {
             Ok(())
         };
         for (id, r) in &self.resources {
-            if r.mass_g < 0 {
-                return err(format!("resource {id}: negative mass"));
+            if r.mass_g < 0 || r.energy < 0 {
+                return err(format!("resource {id}: negative mass or energy"));
             }
         }
         for (id, k) in &self.kinds {
@@ -378,6 +393,18 @@ impl WorldSpec {
             }
             if into != out {
                 return err(format!("recipe {id}: mass imbalance, {into} g in and {out} g out"));
+            }
+            let spent = self.stored(&r.inputs) + self.stored(&r.extracts);
+            let gained = self.stored(&r.outputs) + r.releases - spent;
+            let misplaced = r.releases != 0 && r.effect != Effect::Transform;
+            if r.releases < 0 || misplaced || gained > r.energy {
+                return err(format!("recipe {id}: yields {gained} more energy than it holds and draws {}", r.energy));
+            }
+            // A thriftier tool must not charge a carrier with less than it stores.
+            let thrifty = |k: &KindSpec| k.axes.values().any(|a| a.effect == AxisEffect::Energy);
+            let able = |u: &Use| self.kinds.values().any(|k| k.capabilities.contains(&u.capability) && thrifty(k));
+            if gained > 0 && r.uses.iter().any(able) {
+                return err(format!("recipe {id}: charges a carrier with a tool whose energy use can be redesigned"));
             }
         }
         for (id, s) in &self.sites {

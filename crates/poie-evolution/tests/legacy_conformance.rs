@@ -37,6 +37,7 @@ fn successor(problem: &CapacityProblem, kinds: &[String], steps: &[String]) -> B
             .map(|k| Use { capability: k.clone(), min_precision: 0, wear: 0, sets_grade: false })
             .collect(),
         energy: r.energy_j.ceil() as i64,
+        releases: 0,
         duration: (r.duration_s.ceil() as i64).max(1),
         yield_ppm: PPM,
         grade_delta: 0,
@@ -71,7 +72,7 @@ fn successor(problem: &CapacityProblem, kinds: &[String], steps: &[String]) -> B
         schema: SCHEMA.into(),
         name: "legacy-fragment".into(),
         epoch: 1 << 40,
-        resources: names.map(|n| (n.clone(), ResourceSpec { unit: "u".into(), mass_g: 0 })).collect(),
+        resources: names.map(|n| (n.clone(), ResourceSpec { unit: "u".into(), mass_g: 0, energy: 0 })).collect(),
         kinds: kinds.iter().map(|k| (k.clone(), kind(k))).collect(),
         recipes,
         sites: [("s".to_string(), site)].into(),

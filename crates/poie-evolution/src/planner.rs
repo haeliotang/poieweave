@@ -8,23 +8,51 @@ use crate::kernel::{Asset, AssetStatus, Command, DesignStatus, Entry, State, Wor
 use crate::spec::{Amounts, Effect, RecipeSpec, WorldSpec};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 /// What a planner may see: no future disturbances, no true design gains, no
 /// end time of an ongoing condition, and health only to a tenth of nominal.
 pub struct View {
-    pub spec: WorldSpec,
+    pub spec: Arc<WorldSpec>,
     pub state: State,
+    /// Members of a federation see their own site and nothing else.
+    only: Option<String>,
 }
 
 impl View {
     pub fn of(world: &World) -> View {
-        let mut view = View { spec: world.spec.public(), state: world.state.clone() };
+        let mut view = View { spec: world.spec.public().into(), state: world.state.clone(), only: None };
         view.blur();
         view
     }
 
-    fn refresh(&mut self, world: &World) {
-        self.state = world.state.clone();
+    /// One site, its roads, and shipments it sends or expects.
+    pub fn local(world: &World, site: &str, spec: Arc<WorldSpec>) -> View {
+        let mut view = View { spec, state: local_state(&world.state, site), only: Some(site.into()) };
+        view.blur();
+        view
+    }
+
+    /// The part of the specification one member knows.
+    pub fn local_spec(full: &WorldSpec, site: &str) -> WorldSpec {
+        WorldSpec {
+            schema: full.schema.clone(),
+            name: full.name.clone(),
+            epoch: full.epoch,
+            resources: full.resources.clone(),
+            kinds: full.kinds.clone(),
+            recipes: full.recipes.clone(),
+            sites: [(site.to_string(), full.sites[site].clone())].into(),
+            links: full.links.iter().filter(|l| l.from == site || l.to == site).cloned().collect(),
+            hidden: Default::default(),
+        }
+    }
+
+    pub fn refresh(&mut self, world: &World) {
+        self.state = match &self.only {
+            None => world.state.clone(),
+            Some(site) => local_state(&world.state, site),
+        };
         self.blur();
     }
 
@@ -39,6 +67,45 @@ impl View {
         }
     }
 }
+
+fn local_state(s: &State, site: &str) -> State {
+    let shipments: BTreeMap<_, _> =
+        s.shipments.iter().filter(|(_, x)| x.from == site || x.to == site).map(|(i, x)| (*i, x.clone())).collect();
+    let carried: BTreeSet<u64> = shipments.values().flat_map(|x| x.assets.iter().copied()).collect();
+    State {
+        tick: s.tick,
+        next_id: 0,
+        next_disturbance: 0,
+        sites: [(site.to_string(), s.sites[site].clone())].into(),
+        assets: s
+            .assets
+            .iter()
+            .filter(|(i, a)| a.site == site || carried.contains(i))
+            .map(|(i, a)| (*i, a.clone()))
+            .collect(),
+        jobs: s.jobs.iter().filter(|(_, j)| j.site == site).map(|(i, j)| (*i, j.clone())).collect(),
+        shipments,
+        designs: s.designs.clone(),
+        mass: Default::default(),
+    }
+}
+
+/// What a member of a federation is told by its neighbours.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Market {
+    /// Cheapest delivered unit cost quoted per resource, in the unit of
+    /// `derivation_costs`; for a machine kind any quote means it is on offer.
+    pub quotes: Amounts,
+    /// Pieces and machines neighbours have asked this site for.
+    pub orders: Amounts,
+    /// The machine kinds among them, longest waiting first.
+    pub queue: Vec<String>,
+}
+
+/// Smallest amount of a by-product worth offering.
+const LOAD: i64 = 20;
+/// Unit costs above this are no offer: nobody up the chain can deliver.
+const PROHIBITIVE: i64 = 1_000_000_000;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Policy {
@@ -73,6 +140,9 @@ pub struct Policy {
     pub project: Option<Project>,
     /// Longest wait before looking at the world again, in ticks.
     pub poll: i64,
+    /// Present for members of a federation.
+    #[serde(skip)]
+    pub market: Option<Market>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -97,10 +167,21 @@ struct Pass<'a> {
     repair_pct: i64,
     standard: BTreeMap<String, String>,
     project: Option<Project>,
+    market: Option<Market>,
+    /// What this site would rather buy, or cannot make.
+    needs: Amounts,
 }
 
 pub fn act(world: &mut World, policy: &Policy, entries: &mut Vec<Entry>) {
-    let mut view = View::of(world);
+    plan(world, View::of(world), policy, entries);
+}
+
+/// Act for one member of a federation; returns its needs and its quotes.
+pub fn act_locally(world: &mut World, view: View, policy: &Policy, entries: &mut Vec<Entry>) -> (Amounts, Amounts) {
+    plan(world, view, policy, entries)
+}
+
+fn plan(world: &mut World, mut view: View, policy: &Policy, entries: &mut Vec<Entry>) -> (Amounts, Amounts) {
     // Every iteration but the last starts a job, and tools are finite.
     loop {
         let mut pass = Pass {
@@ -116,10 +197,12 @@ pub fn act(world: &mut World, policy: &Policy, entries: &mut Vec<Entry>) {
             repair_pct: policy.repair_pct,
             standard: policy.standard.clone(),
             project: policy.project.clone(),
+            market: policy.market.clone(),
+            needs: Amounts::new(),
         };
         pass.run(policy);
         if !pass.started {
-            break;
+            return if pass.market.is_some() { (pass.quote_needs(), pass.quote(policy)) } else { Default::default() };
         }
     }
 }
@@ -140,6 +223,9 @@ impl Pass<'_> {
             }
         }
 
+        if self.market.is_some() {
+            self.discharge();
+        }
         let due = (self.view.state.tick / p.cycle + 1 - p.since) * p.batches_per_cycle;
         let running =
             self.view.state.jobs.values().filter(|j| j.site == p.site && j.recipe == p.service).count() as i64;
@@ -181,8 +267,18 @@ impl Pass<'_> {
         if p.renew_pct > 0 {
             for (kind, n) in &p.fleet {
                 let building = self.building(kind);
-                if sound.get(kind.as_str()).copied().unwrap_or(0) + building < *n {
+                let have = sound.get(kind.as_str()).copied().unwrap_or(0) + building;
+                if have < *n && !self.buy_machine(kind, n - have) {
                     self.build(kind);
+                }
+            }
+            let orders = self.ordered(|spec, k| spec.kinds.contains_key(k));
+            for kind in self.market.iter().flat_map(|m| m.queue.clone()).collect::<Vec<_>>() {
+                let n = orders.get(&kind).copied().unwrap_or(0);
+                let own = p.fleet.get(&kind).copied().unwrap_or(0);
+                // A few at a time: finished machines take floor space too.
+                if sound.get(kind.as_str()).copied().unwrap_or(0) + self.building(&kind) < own + n.min(2) {
+                    self.build(&kind);
                 }
             }
         }
@@ -191,18 +287,172 @@ impl Pass<'_> {
             let spent = !renewable(&a.kind, a, self.view);
             let spare =
                 sound.get(a.kind.as_str()).copied().unwrap_or(0) >= p.fleet.get(&a.kind).copied().unwrap_or(0).max(1);
-            if spent && spare && idle(self.view, *id) && a.status != AssetStatus::Uncommissioned {
+            // A dead machine beyond repair only blocks its replacement.
+            let dead = self.market.is_some() && a.status == AssetStatus::Failed;
+            if spent && (spare || dead) && idle(self.view, *id) && a.status != AssetStatus::Uncommissioned {
                 self.on_asset(|e, k| matches!(e, Effect::Scrap { kind } if kind == k), &a.kind, *id);
             }
         }
         let kit = if p.protect_kit { self.rebuild_kit(p) } else { Amounts::new() };
-        for (r, n) in &p.buffers {
+        let mut targets = p.buffers.clone();
+        for (r, n) in self.ordered(|spec, r| spec.resources.contains_key(r)) {
+            *targets.entry(r).or_default() += n;
+        }
+        for (r, n) in &targets {
             let n = &(n + kit.get(r).copied().unwrap_or(0));
             let have = self.available(r, 0);
             if have < *n && !self.incoming(r, n - have) {
-                self.produce(r);
+                // What is sold must not eat what this site needs to rebuild.
+                let guard = self.market.is_some() && !kit.contains_key(r);
+                for (k, n) in kit.iter().filter(|_| guard) {
+                    *self.reserved.entry(k.clone()).or_default() += n;
+                }
+                self.produce(r, n - have);
+                for (k, n) in kit.iter().filter(|_| guard) {
+                    *self.reserved.get_mut(k).expect("reserved above") -= n;
+                }
             }
         }
+    }
+
+    fn ordered(&self, which: impl Fn(&WorldSpec, &str) -> bool) -> Amounts {
+        let orders = self.market.iter().flat_map(|m| &m.orders);
+        orders.filter(|(r, n)| **n > 0 && which(&self.view.spec, r)).map(|(r, n)| (r.clone(), *n)).collect()
+    }
+
+    fn store_pct(&self) -> i64 {
+        self.view.state.sites[&self.site].energy * 100 / self.view.spec.sites[&self.site].energy_store.max(1)
+    }
+
+    /// Empty bought energy carriers into a store that runs low, and order the
+    /// next two loads while there is still something to run on.
+    fn discharge(&mut self) {
+        let Some(id) = self.recipe_that(|r| r.releases > 0) else { return };
+        if self.store_pct() < 50 {
+            let inputs = self.view.spec.recipes[&id].inputs.clone();
+            for (carrier, n) in &inputs {
+                let lacking = 2 * n - self.available(carrier, 0) - self.travelling(carrier);
+                let offered = self.market.as_ref().is_some_and(|m| m.quotes.contains_key(carrier));
+                if lacking > 0 && offered {
+                    self.needs.insert(carrier.clone(), lacking);
+                }
+            }
+            if inputs.iter().all(|(carrier, n)| self.available(carrier, 0) >= *n) {
+                self.want(&id, None);
+            }
+        }
+    }
+
+    /// Whether a recipe stores energy in a carrier.
+    fn charges(&self, r: &RecipeSpec) -> bool {
+        self.view.spec.stored(&r.outputs) > self.view.spec.stored(&r.inputs) + self.view.spec.stored(&r.extracts)
+    }
+
+    /// Whether the site has a working tool for every use of a recipe.
+    fn equipped(&self, r: &RecipeSpec) -> bool {
+        r.uses.iter().all(|u| self.machines_for(u).next().is_some())
+    }
+
+    fn machines_for<'s>(&'s self, u: &'s crate::spec::Use) -> impl Iterator<Item = u64> + 's {
+        let able = |a: &Asset| {
+            a.site == self.site
+                && a.status == AssetStatus::Available
+                && a.precision >= u.min_precision
+                && self.view.spec.kinds[&a.kind].capabilities.contains(&u.capability)
+        };
+        self.view.state.assets.iter().filter(move |(_, a)| able(a)).map(|(id, _)| *id)
+    }
+
+    /// Record a machine to be bought if it is on offer and cannot be built here.
+    fn buy_machine(&mut self, kind: &str, n: i64) -> bool {
+        let Some(m) = &self.market else { return false };
+        let is_build = |r: &RecipeSpec| matches!(&r.effect, Effect::Build { kind: k } if k == kind);
+        let builder = self.authorized().any(|(_, r)| is_build(r) && self.equipped(r));
+        if builder || !m.quotes.contains_key(kind) {
+            return false;
+        }
+        let wanted = self.needs.entry(kind.into()).or_default();
+        *wanted = (*wanted).max(n);
+        true
+    }
+
+    /// Relative cost of a batch: energy, dearer when the store runs low, plus
+    /// machine time, dearer when the machines are busy.
+    fn effort(&self, r: &RecipeSpec) -> i64 {
+        if self.market.is_none() {
+            return (r.energy + 1) * 1000;
+        }
+        let mut strain = 100;
+        for u in &r.uses {
+            let machines: Vec<u64> = self.machines_for(u).collect();
+            let busy = machines.iter().filter(|id| self.view.state.load(**id) > 0).count() as i64;
+            strain = strain.max(match machines.len() as i64 {
+                0 => 2_000,
+                n => 100 + 200 * busy / n,
+            });
+        }
+        let scarcity = 100 + 3 * (100 - self.store_pct()).max(0);
+        (r.energy * scarcity / 100 + 10 * r.duration * strain / 100 + 1) * 1000
+    }
+
+    fn quote_needs(&self) -> Amounts {
+        self.needs.iter().filter(|(_, n)| **n > 0).map(|(r, n)| (r.clone(), *n)).collect()
+    }
+
+    /// Unit costs at which this site offers what it can make or has to spare.
+    fn quote(&self, p: &Policy) -> Amounts {
+        let recipes = self.producers();
+        let unit = self.derivation_costs(&recipes);
+        let mut quotes = Amounts::new();
+        for (_, r) in recipes.iter().filter(|(_, r)| self.equipped(r)) {
+            for (o, n) in r.outputs.iter().filter(|(o, _)| self.is_purpose(r, o)) {
+                let Some(cost) = self.batch_cost(r, &unit).map(|c| c / n + 1).filter(|c| *c < PROHIBITIVE) else {
+                    continue;
+                };
+                let best = quotes.entry(o.clone()).or_insert(cost);
+                *best = (*best).min(cost);
+            }
+        }
+        // By-products nobody makes on purpose are offered once there is a load.
+        let on_purpose = |o: &String| {
+            let makes = |r: &RecipeSpec| !r.exports && r.releases == 0 && r.outputs.contains_key(o);
+            self.view
+                .spec
+                .recipes
+                .values()
+                .any(|r| matches!(r.effect, Effect::Transform) && makes(r) && self.is_purpose(r, o))
+        };
+        for r in self.view.spec.resources.keys() {
+            if !on_purpose(r) && self.spare(p, r) >= LOAD {
+                quotes.insert(r.clone(), 1000);
+            }
+        }
+        for (_, r) in self.authorized() {
+            if let Effect::Build { kind } = &r.effect {
+                if self.equipped(r) {
+                    quotes.insert(kind.clone(), 1);
+                }
+            }
+        }
+        quotes
+    }
+
+    /// Stock beyond what this site keeps for itself.
+    fn spare(&self, p: &Policy, resource: &str) -> i64 {
+        spare(self.view, p, resource, &self.rebuild_kit(p))
+    }
+
+    /// Recipes this site can use to make material on purpose.
+    fn producers(&self) -> Vec<(&String, &RecipeSpec)> {
+        self.authorized()
+            .filter(|(_, r)| matches!(r.effect, Effect::Transform) && !r.exports)
+            .filter(|(_, r)| {
+                let reserves = &self.view.state.sites[&self.site].reserves;
+                r.extracts.iter().all(|(e, n)| reserves.get(e).copied().unwrap_or(0) >= *n)
+            })
+            // Discharging makes energy, not empty cells; charging needs plenty.
+            .filter(|(_, r)| self.market.is_none() || r.releases == 0 && (!self.charges(r) || self.store_pct() > 60))
+            .collect()
     }
 
     /// Advance the current project by its next unpaid step.
@@ -235,30 +485,13 @@ impl Pass<'_> {
     }
 
     fn on_kind(&mut self, is: impl Fn(&Effect, &str) -> bool, kind: &str, asset: Option<u64>) {
-        if let Some((id, _)) = self.authorized().into_iter().find(|(_, r)| is(&r.effect, kind)) {
+        if let Some(id) = self.recipe_that(|r| is(&r.effect, kind)) {
             self.want(&id, asset);
         }
     }
 
-    /// Largest single build requirement per resource over the target fleet.
     fn rebuild_kit(&self, p: &Policy) -> Amounts {
-        let mut kit = Amounts::new();
-        for (_, r) in self.authorized() {
-            let Effect::Build { kind } = &r.effect else { continue };
-            if p.fleet.contains_key(kind) {
-                let mut inputs = r.inputs.clone();
-                if let Some(d) = self.standard.get(kind) {
-                    for (res, n) in self.view.spec.added_inputs(kind, &self.view.state.designs[d].levels) {
-                        *inputs.entry(res).or_default() += n;
-                    }
-                }
-                for (res, n) in &inputs {
-                    let most = kit.entry(res.clone()).or_default();
-                    *most = (*most).max(*n);
-                }
-            }
-        }
-        kit
+        kit_with(self.view, p, &self.standard)
     }
 
     fn delivered(&self, p: &Policy) -> i64 {
@@ -269,11 +502,14 @@ impl Pass<'_> {
 
     fn building(&self, kind: &str) -> i64 {
         let s = &self.view.state;
-        s.jobs
+        let built = s
+            .jobs
             .values()
             .filter(|j| j.site == self.site)
             .filter(|j| matches!(&self.view.spec.recipes[&j.recipe].effect, Effect::Build { kind: k } if k == kind))
-            .count() as i64
+            .count() as i64;
+        let shipped = s.shipments.values().filter(|x| x.to == self.site).flat_map(|x| &x.assets);
+        built + shipped.filter(|a| s.assets[a].kind == kind).count() as i64
     }
 
     /// Whether running jobs already cover a shortage.
@@ -281,7 +517,8 @@ impl Pass<'_> {
         if self.parallel {
             let jobs = self.view.state.jobs.values().filter(|j| j.site == self.site);
             let recipes = jobs.map(|j| &self.view.spec.recipes[&j.recipe]).filter(|r| !r.exports);
-            return recipes.filter_map(|r| r.outputs.get(resource)).sum::<i64>() >= lacking;
+            let made: i64 = recipes.filter_map(|r| r.outputs.get(resource)).sum();
+            return made + self.travelling(resource) >= lacking;
         }
         self.view.state.jobs.values().any(|j| {
             let r = &self.view.spec.recipes[&j.recipe];
@@ -289,72 +526,95 @@ impl Pass<'_> {
         })
     }
 
+    fn travelling(&self, resource: &str) -> i64 {
+        let inbound = self.view.state.shipments.values().filter(|x| x.to == self.site);
+        inbound.filter_map(|x| x.lots.get(resource)).flatten().map(|l| l.qty).sum()
+    }
+
     fn available(&self, resource: &str, grade: i64) -> i64 {
         self.view.state.stock(&self.site, resource, grade) - self.reserved.get(resource).copied().unwrap_or(0)
     }
 
-    fn authorized(&self) -> Vec<(String, RecipeSpec)> {
+    fn authorized(&self) -> impl Iterator<Item = (&String, &RecipeSpec)> {
         let spec = &self.view.spec;
-        spec.sites[&self.site].authorized.iter().map(|r| (r.clone(), spec.recipes[r].clone())).collect()
+        spec.sites[&self.site].authorized.iter().map(|r| (r, &spec.recipes[r]))
+    }
+
+    fn recipe_that(&self, is: impl Fn(&RecipeSpec) -> bool) -> Option<String> {
+        self.authorized().find(|(_, r)| is(r)).map(|(id, _)| id.clone())
     }
 
     fn on_asset(&mut self, is: impl Fn(&Effect, &str) -> bool, kind: &str, asset: u64) {
-        if let Some((id, _)) = self.authorized().into_iter().find(|(_, r)| is(&r.effect, kind)) {
+        if let Some(id) = self.recipe_that(|r| is(&r.effect, kind)) {
             self.want(&id, Some(asset));
         }
     }
 
     fn build(&mut self, kind: &str) {
-        let recipe =
-            self.authorized().into_iter().find(|(_, r)| matches!(&r.effect, Effect::Build { kind: k } if k == kind));
-        if let Some((id, _)) = recipe {
+        if self.buy_machine(kind, 1) {
+            return;
+        }
+        if let Some(id) = self.recipe_that(|r| matches!(&r.effect, Effect::Build { kind: k } if k == kind)) {
             self.want(&id, None);
         }
     }
 
     /// Choose the producer with the least derivation cost.
-    fn produce(&mut self, resource: &str) {
-        let recipes: Vec<(String, RecipeSpec)> = self
-            .authorized()
-            .into_iter()
-            .filter(|(_, r)| matches!(r.effect, Effect::Transform) && !r.exports)
-            .filter(|(_, r)| {
-                let reserves = &self.view.state.sites[&self.site].reserves;
-                r.extracts.iter().all(|(e, n)| reserves.get(e).copied().unwrap_or(0) >= *n)
-            })
-            .collect();
+    fn produce(&mut self, resource: &str, lacking: i64) {
+        let recipes = self.producers();
         let costs = self.derivation_costs(&recipes);
         let choice = recipes
             .iter()
             .filter(|(_, r)| r.outputs.contains_key(resource) && self.is_purpose(r, resource))
             .filter_map(|(id, r)| Some((self.batch_cost(r, &costs)? / r.outputs[resource], id)))
-            .min();
+            .min()
+            .map(|(cost, id)| (cost, (*id).clone()));
+        let quote = self.market.as_ref().and_then(|m| m.quotes.get(resource)).copied();
+        if quote.is_some_and(|q| choice.as_ref().is_none_or(|(own, _)| q < *own)) {
+            let missing = (lacking - self.travelling(resource)).max(0);
+            *self.needs.entry(resource.into()).or_default() += missing;
+            return;
+        }
         if let Some((_, id)) = choice {
-            self.want(id, None);
+            self.want(&id, None);
         }
     }
 
     /// Energy to run one batch from what is in stock now; `None` if some input
     /// has no derivation at all.
     fn batch_cost(&self, r: &RecipeSpec, unit: &BTreeMap<String, i64>) -> Option<i64> {
-        r.inputs.iter().try_fold((r.energy + 1) * 1000, |sum, (i, n)| {
-            let short = n - self.available(i, r.min_grade).clamp(0, *n);
-            Some(sum + if short == 0 { 0 } else { short * unit.get(i)? })
-        })
+        Self::total(self.effort(r), &self.shortfall(r), unit)
+    }
+
+    /// What one batch lacks now.
+    fn shortfall<'r>(&self, r: &'r RecipeSpec) -> Vec<(&'r String, i64)> {
+        let short = |(i, n): (&'r String, &i64)| (i, n - self.available(i, r.min_grade).clamp(0, *n));
+        r.inputs.iter().map(short).filter(|(_, n)| *n > 0).collect()
+    }
+
+    fn total(effort: i64, short: &[(&String, i64)], unit: &BTreeMap<String, i64>) -> Option<i64> {
+        short.iter().try_fold(effort, |sum, (i, n)| Some(sum + n * unit.get(*i)?))
     }
 
     /// Least fixed point of unit costs over the production hypergraph. Costs
     /// are positive, so a resource can never be justified by itself.
-    fn derivation_costs(&self, recipes: &[(String, RecipeSpec)]) -> BTreeMap<String, i64> {
-        let mut unit: BTreeMap<String, i64> = BTreeMap::new();
+    fn derivation_costs(&self, recipes: &[(&String, &RecipeSpec)]) -> BTreeMap<String, i64> {
+        let mut unit: BTreeMap<String, i64> = self.market.iter().flat_map(|m| m.quotes.clone()).collect();
+        let steps: Vec<_> = recipes
+            .iter()
+            .map(|(_, r)| {
+                let made: Vec<_> = r.outputs.iter().filter(|(o, _)| self.is_purpose(r, o)).collect();
+                (self.effort(r), self.shortfall(r), made)
+            })
+            .collect();
         loop {
             let mut changed = false;
-            for (_, r) in recipes {
-                let Some(batch) = self.batch_cost(r, &unit) else { continue };
-                for (o, n) in r.outputs.iter().filter(|(o, _)| self.is_purpose(r, o)) {
-                    let cost = batch / n + 1;
-                    if unit.get(o).is_none_or(|c| cost < *c) {
-                        unit.insert(o.clone(), cost);
+            for (effort, short, made) in &steps {
+                let Some(batch) = Self::total(*effort, short, &unit) else { continue };
+                for (o, n) in made {
+                    let cost = batch / *n + 1;
+                    if unit.get(*o).is_none_or(|c| cost < *c) {
+                        unit.insert((*o).clone(), cost);
                         changed = true;
                     }
                 }
@@ -392,7 +652,7 @@ impl Pass<'_> {
             return false;
         }
         let repair = |e: &Effect| matches!(e, Effect::Repair { kind, .. } if *kind == a.kind);
-        let Some((_, r)) = self.authorized().into_iter().find(|(_, r)| repair(&r.effect)) else { return false };
+        let Some((_, r)) = self.authorized().find(|(_, r)| repair(&r.effect)) else { return false };
         let other = |u: &crate::spec::Use| {
             self.view.state.assets.iter().any(|(i, b)| {
                 *i != id
@@ -404,6 +664,24 @@ impl Pass<'_> {
         };
         r.inputs.iter().all(|(i, n)| self.view.state.stock(&self.site, i, r.min_grade) >= *n)
             && r.uses.iter().all(other)
+    }
+
+    /// The last two machines able to mend others are spared for that once they
+    /// are worn: without them nothing at this site can be repaired again.
+    fn indispensable(&self, a: &Asset) -> bool {
+        let spec = &self.view.spec;
+        let mends = |r: &RecipeSpec| {
+            matches!(r.effect, Effect::Repair { .. })
+                && r.uses.iter().any(|u| spec.kinds[&a.kind].capabilities.contains(&u.capability))
+        };
+        let peers = || {
+            let all = self.view.state.assets.values();
+            all.filter(|b| b.site == self.site && b.kind == a.kind && b.status == AssetStatus::Available).count()
+        };
+        self.market.is_some()
+            && a.health * 100 < spec.kinds[&a.kind].life * self.repair_pct
+            && peers() <= 2
+            && self.authorized().any(|(_, r)| mends(r))
     }
 
     /// Start a recipe now, or work towards what it is missing.
@@ -440,7 +718,7 @@ impl Pass<'_> {
                 })
                 .map(|(id, a)| {
                     let free = self.view.state.load(*id) < self.view.spec.kinds[&a.kind].slots;
-                    (*id, a.health, free && !(production && self.awaits_repair(*id, a)))
+                    (*id, a.health, free && !(production && (self.awaits_repair(*id, a) || self.indispensable(a))))
                 })
                 .collect();
             if capable.is_empty() {
@@ -464,7 +742,7 @@ impl Pass<'_> {
         ready &= short.is_empty();
         for (res, lacking) in short {
             if !self.incoming(&res, lacking) {
-                self.produce(&res);
+                self.produce(&res, lacking);
             }
         }
         let energy = self.view.state.sites[&self.site].energy - self.reserved_energy;
@@ -518,6 +796,38 @@ impl Pass<'_> {
             }
         }
     }
+}
+
+pub fn kit(view: &View, p: &Policy) -> Amounts {
+    kit_with(view, p, &p.standard)
+}
+
+/// Largest single build requirement per resource over the target fleet.
+fn kit_with(view: &View, p: &Policy, standard: &BTreeMap<String, String>) -> Amounts {
+    let mut kit = Amounts::new();
+    for id in &view.spec.sites[&p.site].authorized {
+        let r = &view.spec.recipes[id];
+        let Effect::Build { kind } = &r.effect else { continue };
+        if p.fleet.contains_key(kind) {
+            let mut inputs = r.inputs.clone();
+            if let Some(d) = standard.get(kind) {
+                for (res, n) in view.spec.added_inputs(kind, &view.state.designs[d].levels) {
+                    *inputs.entry(res).or_default() += n;
+                }
+            }
+            for (res, n) in &inputs {
+                let most = kit.entry(res.clone()).or_default();
+                *most = (*most).max(*n);
+            }
+        }
+    }
+    kit
+}
+
+/// Stock beyond a site's own buffers and rebuild kit.
+pub fn spare(view: &View, p: &Policy, resource: &str, kit: &Amounts) -> i64 {
+    let own = p.buffers.get(resource).copied().unwrap_or(0) + kit.get(resource).copied().unwrap_or(0);
+    (view.state.stock(&p.site, resource, 0) - own).max(0)
 }
 
 /// Sound over-approximation of everything a site could still ever do: it

@@ -1,0 +1,12162 @@
+[
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 1,
+    "struck": null,
+    "goods": 6360,
+    "goods_by_site": [
+      5920,
+      440
+    ],
+    "goods_by_tenth": [
+      1200,
+      500,
+      600,
+      600,
+      520,
+      620,
+      600,
+      580,
+      540,
+      600
+    ],
+    "site_goods_by_tenth": [
+      [
+        760,
+        440
+      ],
+      [
+        500,
+        0
+      ],
+      [
+        600,
+        0
+      ],
+      [
+        600,
+        0
+      ],
+      [
+        520,
+        0
+      ],
+      [
+        620,
+        0
+      ],
+      [
+        600,
+        0
+      ],
+      [
+        580,
+        0
+      ],
+      [
+        540,
+        0
+      ],
+      [
+        600,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2960,
+        1214,
+        98,
+        1477
+      ],
+      [
+        212,
+        84,
+        4,
+        108
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 323600,
+    "ore_drawn": 9800,
+    "machines_built": 102,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "493535146a3cd4b5282944886ece9543bf94c9842696265d41a31d113eb532c7"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 1,
+    "struck": null,
+    "goods": 15421,
+    "goods_by_site": [
+      9580,
+      5841
+    ],
+    "goods_by_tenth": [
+      2020,
+      1700,
+      1700,
+      1860,
+      1388,
+      1213,
+      1200,
+      1600,
+      1460,
+      1280
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        900
+      ],
+      [
+        920,
+        780
+      ],
+      [
+        1200,
+        500
+      ],
+      [
+        1200,
+        660
+      ],
+      [
+        860,
+        528
+      ],
+      [
+        640,
+        573
+      ],
+      [
+        540,
+        660
+      ],
+      [
+        1340,
+        260
+      ],
+      [
+        680,
+        780
+      ],
+      [
+        1080,
+        200
+      ]
+    ],
+    "stages_by_site": [
+      [
+        4697,
+        1124,
+        132,
+        1331
+      ],
+      [
+        3173,
+        2107,
+        128,
+        2550
+      ]
+    ],
+    "shipments": 1460,
+    "swaps": 84,
+    "shipped_kg": 25054,
+    "machines_shipped": 0,
+    "cells_shipped": 1100,
+    "haulage_energy": 50108,
+    "energy_used": 1742748,
+    "ore_drawn": 24464,
+    "machines_built": 258,
+    "min_generation": 8,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "a35ac2a4d4deb421ac2eb862eab2b7cf6d22ace1a47de81706d4c7fe3745f266"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 1,
+    "struck": null,
+    "goods": 11674,
+    "goods_by_site": [
+      5880,
+      5794
+    ],
+    "goods_by_tenth": [
+      1880,
+      1660,
+      1760,
+      1800,
+      1454,
+      680,
+      580,
+      660,
+      620,
+      580
+    ],
+    "site_goods_by_tenth": [
+      [
+        960,
+        920
+      ],
+      [
+        840,
+        820
+      ],
+      [
+        880,
+        880
+      ],
+      [
+        900,
+        900
+      ],
+      [
+        740,
+        714
+      ],
+      [
+        340,
+        340
+      ],
+      [
+        280,
+        300
+      ],
+      [
+        340,
+        320
+      ],
+      [
+        320,
+        300
+      ],
+      [
+        280,
+        300
+      ]
+    ],
+    "stages_by_site": [
+      [
+        6035,
+        0,
+        0,
+        2922
+      ],
+      [
+        0,
+        2515,
+        209,
+        0
+      ]
+    ],
+    "shipments": 1380,
+    "swaps": 137,
+    "shipped_kg": 33893,
+    "machines_shipped": 148,
+    "cells_shipped": 2788,
+    "haulage_energy": 67786,
+    "energy_used": 1352844,
+    "ore_drawn": 20046,
+    "machines_built": 204,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "ec76c810cc2393ee61d14cd9209de59c5f70f9159cef13fb8626e150defd36f9"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 1,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 206,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "3e6bae3b683dc6b780ff5901675d16f6344056de889f2b915e8d9b8bd9168b8f"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 2,
+    "struck": null,
+    "goods": 22900,
+    "goods_by_site": [
+      6000,
+      16900
+    ],
+    "goods_by_tenth": [
+      2560,
+      2300,
+      2320,
+      2280,
+      2180,
+      2260,
+      2260,
+      2300,
+      2160,
+      2280
+    ],
+    "site_goods_by_tenth": [
+      [
+        760,
+        1800
+      ],
+      [
+        580,
+        1720
+      ],
+      [
+        600,
+        1720
+      ],
+      [
+        600,
+        1680
+      ],
+      [
+        560,
+        1620
+      ],
+      [
+        580,
+        1680
+      ],
+      [
+        600,
+        1660
+      ],
+      [
+        600,
+        1700
+      ],
+      [
+        520,
+        1640
+      ],
+      [
+        600,
+        1680
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2959,
+        1204,
+        93,
+        1498
+      ],
+      [
+        7801,
+        3054,
+        192,
+        4221
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1136380,
+    "ore_drawn": 40895,
+    "machines_built": 285,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "56f5dbed4170fec707820528e14724648e6186e90f66939f95d7cbdeef9ab78a"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 2,
+    "struck": null,
+    "goods": 22760,
+    "goods_by_site": [
+      13760,
+      9000
+    ],
+    "goods_by_tenth": [
+      2520,
+      2340,
+      2300,
+      2240,
+      2180,
+      2380,
+      2220,
+      2220,
+      2160,
+      2200
+    ],
+    "site_goods_by_tenth": [
+      [
+        1540,
+        980
+      ],
+      [
+        1360,
+        980
+      ],
+      [
+        1420,
+        880
+      ],
+      [
+        1440,
+        800
+      ],
+      [
+        1160,
+        1020
+      ],
+      [
+        960,
+        1420
+      ],
+      [
+        1420,
+        800
+      ],
+      [
+        1320,
+        900
+      ],
+      [
+        1620,
+        540
+      ],
+      [
+        1520,
+        680
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3001,
+        1310,
+        96,
+        1379
+      ],
+      [
+        7789,
+        2985,
+        200,
+        4309
+      ]
+    ],
+    "shipments": 548,
+    "swaps": 21,
+    "shipped_kg": 10473,
+    "machines_shipped": 0,
+    "cells_shipped": 160,
+    "haulage_energy": 20946,
+    "energy_used": 2099591,
+    "ore_drawn": 41845,
+    "machines_built": 296,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "079bc7cdba2d7ab5f7dfe3e138a8db4515746706f2ecea32aa8afa2f56fd46bd"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 2,
+    "struck": null,
+    "goods": 24800,
+    "goods_by_site": [
+      12360,
+      12440
+    ],
+    "goods_by_tenth": [
+      2680,
+      2520,
+      2440,
+      2460,
+      2420,
+      2460,
+      2480,
+      2420,
+      2400,
+      2520
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1360
+      ],
+      [
+        1240,
+        1280
+      ],
+      [
+        1240,
+        1200
+      ],
+      [
+        1220,
+        1240
+      ],
+      [
+        1220,
+        1200
+      ],
+      [
+        1220,
+        1240
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1220,
+        1200
+      ],
+      [
+        1180,
+        1220
+      ],
+      [
+        1260,
+        1260
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4651,
+        316,
+        0
+      ],
+      [
+        11734,
+        0,
+        0,
+        6199
+      ]
+    ],
+    "shipments": 2176,
+    "swaps": 145,
+    "shipped_kg": 51392,
+    "machines_shipped": 242,
+    "cells_shipped": 0,
+    "haulage_energy": 102784,
+    "energy_used": 1415491,
+    "ore_drawn": 47431,
+    "machines_built": 316,
+    "min_generation": 4,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "229bf07f548271a951abc2fdd86a1e48411744a0de22833dc9c2f21eb5d063c7"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 2,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 591,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "ba93bf6fbe529a0588f438b83320351e8cd61541202fb539221c399039117c7d"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 3,
+    "struck": null,
+    "goods": 16661,
+    "goods_by_site": [
+      440,
+      16221
+    ],
+    "goods_by_tenth": [
+      2260,
+      1720,
+      1740,
+      1700,
+      1640,
+      1720,
+      1660,
+      1390,
+      1151,
+      1680
+    ],
+    "site_goods_by_tenth": [
+      [
+        440,
+        1820
+      ],
+      [
+        0,
+        1720
+      ],
+      [
+        0,
+        1740
+      ],
+      [
+        0,
+        1700
+      ],
+      [
+        0,
+        1640
+      ],
+      [
+        0,
+        1720
+      ],
+      [
+        0,
+        1660
+      ],
+      [
+        0,
+        1390
+      ],
+      [
+        0,
+        1151
+      ],
+      [
+        0,
+        1680
+      ]
+    ],
+    "stages_by_site": [
+      [
+        212,
+        84,
+        4,
+        108
+      ],
+      [
+        7866,
+        3032,
+        197,
+        4065
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 851595,
+    "ore_drawn": 32359,
+    "machines_built": 195,
+    "min_generation": 12,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "f655dc1e8b9c95e324cbbe09fd756939f7bcb083e3fcbff1028ceca42f8f3fa8"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 3,
+    "struck": null,
+    "goods": 19481,
+    "goods_by_site": [
+      9220,
+      10261
+    ],
+    "goods_by_tenth": [
+      2800,
+      2420,
+      2340,
+      2340,
+      2380,
+      2400,
+      2420,
+      2141,
+      240,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        840,
+        1960
+      ],
+      [
+        1000,
+        1420
+      ],
+      [
+        1340,
+        1000
+      ],
+      [
+        1400,
+        940
+      ],
+      [
+        1120,
+        1260
+      ],
+      [
+        1260,
+        1140
+      ],
+      [
+        940,
+        1480
+      ],
+      [
+        1080,
+        1061
+      ],
+      [
+        240,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2459,
+        1485,
+        89,
+        1448
+      ],
+      [
+        7007,
+        2265,
+        165,
+        3440
+      ]
+    ],
+    "shipments": 904,
+    "swaps": 67,
+    "shipped_kg": 17749,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 35498,
+    "energy_used": 1004683,
+    "ore_drawn": 31672,
+    "machines_built": 252,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "e21c10a59280fbe0e1e754d662ea796f9173cdbbb684ae69da7b5d359bef1bcd"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 3,
+    "struck": null,
+    "goods": 23963,
+    "goods_by_site": [
+      11960,
+      12003
+    ],
+    "goods_by_tenth": [
+      2720,
+      2540,
+      2420,
+      2540,
+      2400,
+      2420,
+      2500,
+      2141,
+      1862,
+      2420
+    ],
+    "site_goods_by_tenth": [
+      [
+        1340,
+        1380
+      ],
+      [
+        1260,
+        1280
+      ],
+      [
+        1220,
+        1200
+      ],
+      [
+        1260,
+        1280
+      ],
+      [
+        1200,
+        1200
+      ],
+      [
+        1220,
+        1200
+      ],
+      [
+        1240,
+        1260
+      ],
+      [
+        1080,
+        1061
+      ],
+      [
+        920,
+        942
+      ],
+      [
+        1220,
+        1200
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4585,
+        316,
+        0
+      ],
+      [
+        11880,
+        0,
+        0,
+        6064
+      ]
+    ],
+    "shipments": 2155,
+    "swaps": 134,
+    "shipped_kg": 50448,
+    "machines_shipped": 242,
+    "cells_shipped": 40,
+    "haulage_energy": 100896,
+    "energy_used": 1373653,
+    "ore_drawn": 48016,
+    "machines_built": 316,
+    "min_generation": 4,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "81e5837a18140f6d53010706d87213c644fdfee3a20c4439c688a9bc965e9c9e"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 3,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 280,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "0684773bb94f7f94f684936583f582b8a6b8b3f335bf4c68a3bf19d244632e23"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 4,
+    "struck": null,
+    "goods": 21216,
+    "goods_by_site": [
+      16760,
+      4456
+    ],
+    "goods_by_tenth": [
+      2580,
+      2300,
+      2040,
+      2340,
+      2220,
+      2160,
+      2260,
+      1924,
+      1632,
+      1760
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        760
+      ],
+      [
+        1700,
+        600
+      ],
+      [
+        1480,
+        560
+      ],
+      [
+        1700,
+        640
+      ],
+      [
+        1700,
+        520
+      ],
+      [
+        1680,
+        480
+      ],
+      [
+        1700,
+        560
+      ],
+      [
+        1600,
+        324
+      ],
+      [
+        1620,
+        12
+      ],
+      [
+        1760,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7834,
+        3094,
+        201,
+        4185
+      ],
+      [
+        2525,
+        1018,
+        86,
+        1125
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1090235,
+    "ore_drawn": 39312,
+    "machines_built": 283,
+    "min_generation": 8,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "8c18d52c44604785e3e0bc28feee06b463984d78c4ec185d25ae9b5ca1779ed6"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 4,
+    "struck": null,
+    "goods": 21755,
+    "goods_by_site": [
+      9000,
+      12755
+    ],
+    "goods_by_tenth": [
+      2500,
+      2240,
+      2040,
+      2300,
+      2160,
+      2100,
+      2400,
+      1878,
+      1897,
+      2240
+    ],
+    "site_goods_by_tenth": [
+      [
+        1000,
+        1500
+      ],
+      [
+        980,
+        1260
+      ],
+      [
+        1100,
+        940
+      ],
+      [
+        500,
+        1800
+      ],
+      [
+        760,
+        1400
+      ],
+      [
+        740,
+        1360
+      ],
+      [
+        1520,
+        880
+      ],
+      [
+        1180,
+        698
+      ],
+      [
+        900,
+        997
+      ],
+      [
+        320,
+        1920
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7744,
+        3034,
+        205,
+        4183
+      ],
+      [
+        3130,
+        1306,
+        113,
+        1299
+      ]
+    ],
+    "shipments": 511,
+    "swaps": 18,
+    "shipped_kg": 9755,
+    "machines_shipped": 0,
+    "cells_shipped": 220,
+    "haulage_energy": 19510,
+    "energy_used": 2215950,
+    "ore_drawn": 41504,
+    "machines_built": 310,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "320577374be8161b0601a3f335438e73dd7228e30a2006c1d1d73ed626f121d9"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 4,
+    "struck": null,
+    "goods": 19232,
+    "goods_by_site": [
+      9740,
+      9492
+    ],
+    "goods_by_tenth": [
+      2700,
+      2520,
+      2320,
+      2560,
+      2360,
+      2260,
+      2540,
+      1831,
+      141,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        1380,
+        1320
+      ],
+      [
+        1260,
+        1260
+      ],
+      [
+        1160,
+        1160
+      ],
+      [
+        1280,
+        1280
+      ],
+      [
+        1180,
+        1180
+      ],
+      [
+        1120,
+        1140
+      ],
+      [
+        1280,
+        1260
+      ],
+      [
+        1000,
+        831
+      ],
+      [
+        80,
+        61
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9811,
+        0,
+        0,
+        4863
+      ],
+      [
+        0,
+        4078,
+        295,
+        0
+      ]
+    ],
+    "shipments": 1811,
+    "swaps": 111,
+    "shipped_kg": 42387,
+    "machines_shipped": 204,
+    "cells_shipped": 20,
+    "haulage_energy": 84774,
+    "energy_used": 1221539,
+    "ore_drawn": 39328,
+    "machines_built": 278,
+    "min_generation": 4,
+    "foreign_machines": 8,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "0b72a53568125d19e9de461703ecbb254b1cee8f1624aaa8eda2b47f843c0c53"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 4,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 184,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "1404284e659342498ad70fbe4c411ae7838b258b8cfef60cc3f5133dd83a4ba2"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 5,
+    "struck": null,
+    "goods": 11901,
+    "goods_by_site": [
+      6397,
+      5504
+    ],
+    "goods_by_tenth": [
+      1880,
+      924,
+      1100,
+      1260,
+      1120,
+      1280,
+      1260,
+      797,
+      1080,
+      1200
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        760
+      ],
+      [
+        620,
+        304
+      ],
+      [
+        600,
+        500
+      ],
+      [
+        660,
+        600
+      ],
+      [
+        600,
+        520
+      ],
+      [
+        660,
+        620
+      ],
+      [
+        680,
+        580
+      ],
+      [
+        217,
+        580
+      ],
+      [
+        600,
+        480
+      ],
+      [
+        640,
+        560
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3375,
+        1382,
+        113,
+        1612
+      ],
+      [
+        2995,
+        1232,
+        108,
+        1385
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 643365,
+    "ore_drawn": 19944,
+    "machines_built": 216,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "ee2de209badcac316711e57d8242209ba5b4403517d7622e07d4099d44eb3238"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 5,
+    "struck": null,
+    "goods": 17267,
+    "goods_by_site": [
+      7535,
+      9732
+    ],
+    "goods_by_tenth": [
+      2240,
+      1392,
+      1680,
+      1800,
+      1860,
+      1880,
+      1900,
+      995,
+      1640,
+      1880
+    ],
+    "site_goods_by_tenth": [
+      [
+        920,
+        1320
+      ],
+      [
+        840,
+        552
+      ],
+      [
+        1040,
+        640
+      ],
+      [
+        400,
+        1400
+      ],
+      [
+        700,
+        1160
+      ],
+      [
+        1020,
+        860
+      ],
+      [
+        620,
+        1280
+      ],
+      [
+        455,
+        540
+      ],
+      [
+        840,
+        800
+      ],
+      [
+        700,
+        1180
+      ]
+    ],
+    "stages_by_site": [
+      [
+        5342,
+        2939,
+        187,
+        3769
+      ],
+      [
+        3975,
+        848,
+        129,
+        615
+      ]
+    ],
+    "shipments": 2017,
+    "swaps": 152,
+    "shipped_kg": 26177,
+    "machines_shipped": 0,
+    "cells_shipped": 28,
+    "haulage_energy": 52354,
+    "energy_used": 1979679,
+    "ore_drawn": 32096,
+    "machines_built": 308,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "5d953b446add9890c677548788a58e9c52095982ea55ef9bef88bb2459b5e527"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 5,
+    "struck": null,
+    "goods": 6811,
+    "goods_by_site": [
+      3377,
+      3434
+    ],
+    "goods_by_tenth": [
+      1980,
+      494,
+      620,
+      560,
+      520,
+      620,
+      620,
+      277,
+      500,
+      620
+    ],
+    "site_goods_by_tenth": [
+      [
+        960,
+        1020
+      ],
+      [
+        260,
+        234
+      ],
+      [
+        300,
+        320
+      ],
+      [
+        280,
+        280
+      ],
+      [
+        260,
+        260
+      ],
+      [
+        320,
+        300
+      ],
+      [
+        300,
+        320
+      ],
+      [
+        117,
+        160
+      ],
+      [
+        260,
+        240
+      ],
+      [
+        320,
+        300
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        1745,
+        166,
+        0
+      ],
+      [
+        4124,
+        0,
+        0,
+        1749
+      ]
+    ],
+    "shipments": 876,
+    "swaps": 73,
+    "shipped_kg": 20882,
+    "machines_shipped": 111,
+    "cells_shipped": 740,
+    "haulage_energy": 41764,
+    "energy_used": 631927,
+    "ore_drawn": 12834,
+    "machines_built": 158,
+    "min_generation": 2,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "e4f3db87a649714c87d9909a329f1255547d8eade5449fad1a77b97488eebc4d"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 5,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 218,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "5c8567c3501f9ca6b84ef9f3d5e75bcea18acdab0df51c8ec81d25e1b004dd48"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 6,
+    "struck": null,
+    "goods": 17765,
+    "goods_by_site": [
+      1827,
+      15938
+    ],
+    "goods_by_tenth": [
+      2580,
+      2320,
+      2207,
+      1700,
+      1557,
+      781,
+      1700,
+      1680,
+      1600,
+      1640
+    ],
+    "site_goods_by_tenth": [
+      [
+        760,
+        1820
+      ],
+      [
+        600,
+        1720
+      ],
+      [
+        467,
+        1740
+      ],
+      [
+        0,
+        1700
+      ],
+      [
+        0,
+        1557
+      ],
+      [
+        0,
+        781
+      ],
+      [
+        0,
+        1700
+      ],
+      [
+        0,
+        1680
+      ],
+      [
+        0,
+        1600
+      ],
+      [
+        0,
+        1640
+      ]
+    ],
+    "stages_by_site": [
+      [
+        1058,
+        393,
+        27,
+        460
+      ],
+      [
+        7905,
+        3058,
+        198,
+        4064
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 938690,
+    "ore_drawn": 35645,
+    "machines_built": 215,
+    "min_generation": 13,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "9f3ff175b79c04405dda94d5ac2229dbceb645616285d167fa05e91654e2befc"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 6,
+    "struck": null,
+    "goods": 20642,
+    "goods_by_site": [
+      10993,
+      9649
+    ],
+    "goods_by_tenth": [
+      2580,
+      2260,
+      2201,
+      1604,
+      1936,
+      1361,
+      2180,
+      2160,
+      2220,
+      2140
+    ],
+    "site_goods_by_tenth": [
+      [
+        1580,
+        1000
+      ],
+      [
+        1300,
+        960
+      ],
+      [
+        801,
+        1400
+      ],
+      [
+        404,
+        1200
+      ],
+      [
+        1088,
+        848
+      ],
+      [
+        620,
+        741
+      ],
+      [
+        1020,
+        1160
+      ],
+      [
+        1600,
+        560
+      ],
+      [
+        1220,
+        1000
+      ],
+      [
+        1360,
+        780
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3082,
+        1258,
+        108,
+        1246
+      ],
+      [
+        7905,
+        3042,
+        208,
+        4075
+      ]
+    ],
+    "shipments": 565,
+    "swaps": 15,
+    "shipped_kg": 8776,
+    "machines_shipped": 0,
+    "cells_shipped": 140,
+    "haulage_energy": 17552,
+    "energy_used": 2141612,
+    "ore_drawn": 41413,
+    "machines_built": 297,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "2a69a3c99754d5cab02c2bf7f298758c336dcf2bb31fa9a6e48ee8cbf23dc1af"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 6,
+    "struck": null,
+    "goods": 21481,
+    "goods_by_site": [
+      10531,
+      10950
+    ],
+    "goods_by_tenth": [
+      2680,
+      2520,
+      2163,
+      1287,
+      1778,
+      1413,
+      2480,
+      2580,
+      2100,
+      2480
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1360
+      ],
+      [
+        1240,
+        1280
+      ],
+      [
+        1043,
+        1120
+      ],
+      [
+        527,
+        760
+      ],
+      [
+        881,
+        897
+      ],
+      [
+        700,
+        713
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1300,
+        1280
+      ],
+      [
+        1040,
+        1060
+      ],
+      [
+        1240,
+        1240
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4715,
+        337,
+        0
+      ],
+      [
+        11662,
+        0,
+        0,
+        5572
+      ]
+    ],
+    "shipments": 2053,
+    "swaps": 136,
+    "shipped_kg": 48574,
+    "machines_shipped": 235,
+    "cells_shipped": 0,
+    "haulage_energy": 97148,
+    "energy_used": 1454492,
+    "ore_drawn": 47269,
+    "machines_built": 311,
+    "min_generation": 6,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "e5db36aabca116f414f36a5c2545b15a34e92b61be917a1d9e01040338296fa0"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 6,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 253,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "3dceff61b598e216e5b0467c8a5c056ca12a8b379b258d6e569fdd33d2f3a3e1"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 7,
+    "struck": null,
+    "goods": 18150,
+    "goods_by_site": [
+      4006,
+      14144
+    ],
+    "goods_by_tenth": [
+      2580,
+      2188,
+      2128,
+      2240,
+      2060,
+      2043,
+      1055,
+      1650,
+      1109,
+      1097
+    ],
+    "site_goods_by_tenth": [
+      [
+        760,
+        1820
+      ],
+      [
+        468,
+        1720
+      ],
+      [
+        388,
+        1740
+      ],
+      [
+        560,
+        1680
+      ],
+      [
+        460,
+        1600
+      ],
+      [
+        620,
+        1423
+      ],
+      [
+        640,
+        415
+      ],
+      [
+        110,
+        1540
+      ],
+      [
+        0,
+        1109
+      ],
+      [
+        0,
+        1097
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2406,
+        919,
+        74,
+        1024
+      ],
+      [
+        7644,
+        2898,
+        197,
+        3607
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1015050,
+    "ore_drawn": 37298,
+    "machines_built": 254,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "5aa2ea2b3e2ffe7c3935c9280476269dc8b1cac7f453d05229ab7495eae720d7"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 7,
+    "struck": null,
+    "goods": 18849,
+    "goods_by_site": [
+      10604,
+      8245
+    ],
+    "goods_by_tenth": [
+      2580,
+      2081,
+      2030,
+      2220,
+      2080,
+      2171,
+      919,
+      1253,
+      1830,
+      1685
+    ],
+    "site_goods_by_tenth": [
+      [
+        1580,
+        1000
+      ],
+      [
+        1061,
+        1020
+      ],
+      [
+        950,
+        1080
+      ],
+      [
+        1420,
+        800
+      ],
+      [
+        1380,
+        700
+      ],
+      [
+        840,
+        1331
+      ],
+      [
+        860,
+        59
+      ],
+      [
+        633,
+        620
+      ],
+      [
+        1320,
+        510
+      ],
+      [
+        560,
+        1125
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3276,
+        1307,
+        110,
+        1202
+      ],
+      [
+        7582,
+        2860,
+        204,
+        3727
+      ]
+    ],
+    "shipments": 631,
+    "swaps": 22,
+    "shipped_kg": 9610,
+    "machines_shipped": 0,
+    "cells_shipped": 160,
+    "haulage_energy": 19220,
+    "energy_used": 1881695,
+    "ore_drawn": 39780,
+    "machines_built": 291,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "d5772caf8fff17ddc9f6ca38fc00aef59e77edfa04386266f36a27cc20f48b97"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 7,
+    "struck": null,
+    "goods": 11850,
+    "goods_by_site": [
+      5595,
+      6255
+    ],
+    "goods_by_tenth": [
+      2360,
+      1764,
+      1651,
+      1960,
+      1920,
+      1695,
+      380,
+      120,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        1140,
+        1220
+      ],
+      [
+        764,
+        1000
+      ],
+      [
+        751,
+        900
+      ],
+      [
+        1080,
+        880
+      ],
+      [
+        1000,
+        920
+      ],
+      [
+        800,
+        895
+      ],
+      [
+        60,
+        320
+      ],
+      [
+        0,
+        120
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        2615,
+        193,
+        0
+      ],
+      [
+        6540,
+        0,
+        0,
+        3057
+      ]
+    ],
+    "shipments": 1230,
+    "swaps": 120,
+    "shipped_kg": 29646,
+    "machines_shipped": 128,
+    "cells_shipped": 0,
+    "haulage_energy": 59292,
+    "energy_used": 738517,
+    "ore_drawn": 21624,
+    "machines_built": 179,
+    "min_generation": 4,
+    "foreign_machines": 1,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "42b94769c9b5d8d717b82a3fa969f2f928e82d9a09b7ca47b306b77139297bc0"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 7,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 277,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "d83e1a0ae3ba3d51f3fd379622fabcbcf48a18672617299fce531b19baf67b1f"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 8,
+    "struck": null,
+    "goods": 7380,
+    "goods_by_site": [
+      6940,
+      440
+    ],
+    "goods_by_tenth": [
+      1560,
+      640,
+      660,
+      660,
+      640,
+      640,
+      660,
+      620,
+      640,
+      660
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        440
+      ],
+      [
+        640,
+        0
+      ],
+      [
+        660,
+        0
+      ],
+      [
+        660,
+        0
+      ],
+      [
+        640,
+        0
+      ],
+      [
+        640,
+        0
+      ],
+      [
+        660,
+        0
+      ],
+      [
+        620,
+        0
+      ],
+      [
+        640,
+        0
+      ],
+      [
+        660,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3367,
+        1358,
+        101,
+        1731
+      ],
+      [
+        205,
+        80,
+        4,
+        108
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 364735,
+    "ore_drawn": 11192,
+    "machines_built": 105,
+    "min_generation": 8,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "7004817e3154adde535660734492b522bbfa6a5ec02e8c4abc3b881d94521175"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 8,
+    "struck": null,
+    "goods": 7080,
+    "goods_by_site": [
+      4380,
+      2700
+    ],
+    "goods_by_tenth": [
+      1580,
+      600,
+      620,
+      580,
+      640,
+      620,
+      600,
+      600,
+      600,
+      640
+    ],
+    "site_goods_by_tenth": [
+      [
+        880,
+        700
+      ],
+      [
+        440,
+        160
+      ],
+      [
+        420,
+        200
+      ],
+      [
+        360,
+        220
+      ],
+      [
+        260,
+        380
+      ],
+      [
+        360,
+        260
+      ],
+      [
+        380,
+        220
+      ],
+      [
+        380,
+        220
+      ],
+      [
+        460,
+        140
+      ],
+      [
+        440,
+        200
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3398,
+        1422,
+        106,
+        1669
+      ],
+      [
+        311,
+        148,
+        34,
+        104
+      ]
+    ],
+    "shipments": 165,
+    "swaps": 5,
+    "shipped_kg": 2898,
+    "machines_shipped": 0,
+    "cells_shipped": 60,
+    "haulage_energy": 5796,
+    "energy_used": 452516,
+    "ore_drawn": 11192,
+    "machines_built": 140,
+    "min_generation": 2,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "0f02d98498d86fa5fa67b302e907aba7ce1d779ae81bd5b083fdacf93e18ec72"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 8,
+    "struck": null,
+    "goods": 6640,
+    "goods_by_site": [
+      5420,
+      1220
+    ],
+    "goods_by_tenth": [
+      1100,
+      620,
+      640,
+      580,
+      620,
+      640,
+      620,
+      620,
+      580,
+      620
+    ],
+    "site_goods_by_tenth": [
+      [
+        800,
+        300
+      ],
+      [
+        440,
+        180
+      ],
+      [
+        600,
+        40
+      ],
+      [
+        500,
+        80
+      ],
+      [
+        500,
+        120
+      ],
+      [
+        540,
+        100
+      ],
+      [
+        540,
+        80
+      ],
+      [
+        500,
+        120
+      ],
+      [
+        480,
+        100
+      ],
+      [
+        520,
+        100
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3511,
+        0,
+        0,
+        1655
+      ],
+      [
+        0,
+        1486,
+        133,
+        0
+      ]
+    ],
+    "shipments": 639,
+    "swaps": 63,
+    "shipped_kg": 15254,
+    "machines_shipped": 89,
+    "cells_shipped": 0,
+    "haulage_energy": 30508,
+    "energy_used": 394959,
+    "ore_drawn": 10592,
+    "machines_built": 133,
+    "min_generation": 2,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "db1fd6bec3c30e6067d7ca1695c6addeb64320270134bd929132b8ef5579e822"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 8,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 184,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "331f26d00f7e03b29512f1070e34746d1fd834ca2550bf3beadfb6d44c1e948c"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 9,
+    "struck": null,
+    "goods": 22133,
+    "goods_by_site": [
+      17020,
+      5113
+    ],
+    "goods_by_tenth": [
+      2940,
+      2340,
+      2360,
+      2360,
+      1929,
+      2224,
+      2280,
+      1800,
+      2220,
+      1680
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        1120
+      ],
+      [
+        1720,
+        620
+      ],
+      [
+        1740,
+        620
+      ],
+      [
+        1700,
+        660
+      ],
+      [
+        1620,
+        309
+      ],
+      [
+        1720,
+        504
+      ],
+      [
+        1640,
+        640
+      ],
+      [
+        1740,
+        60
+      ],
+      [
+        1640,
+        580
+      ],
+      [
+        1680,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7855,
+        3078,
+        192,
+        4253
+      ],
+      [
+        2807,
+        1163,
+        103,
+        1294
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1123345,
+    "ore_drawn": 40064,
+    "machines_built": 292,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "2ba1324dd802bc9aec1622c0b9003c2ceec2315d2bb3e23a84e1e8346c3588a3"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 9,
+    "struck": null,
+    "goods": 25602,
+    "goods_by_site": [
+      13380,
+      12222
+    ],
+    "goods_by_tenth": [
+      3080,
+      2660,
+      2600,
+      2680,
+      2134,
+      2468,
+      2700,
+      2360,
+      2620,
+      2300
+    ],
+    "site_goods_by_tenth": [
+      [
+        1640,
+        1440
+      ],
+      [
+        1600,
+        1060
+      ],
+      [
+        1180,
+        1420
+      ],
+      [
+        1340,
+        1340
+      ],
+      [
+        1160,
+        974
+      ],
+      [
+        1160,
+        1308
+      ],
+      [
+        1540,
+        1160
+      ],
+      [
+        1240,
+        1120
+      ],
+      [
+        1500,
+        1120
+      ],
+      [
+        1020,
+        1280
+      ]
+    ],
+    "stages_by_site": [
+      [
+        8617,
+        2911,
+        211,
+        4287
+      ],
+      [
+        3991,
+        2109,
+        145,
+        2178
+      ]
+    ],
+    "shipments": 872,
+    "swaps": 22,
+    "shipped_kg": 17528,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 35056,
+    "energy_used": 1355266,
+    "ore_drawn": 46368,
+    "machines_built": 351,
+    "min_generation": 10,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "595752c59a478694da45d0d6cc90e32ae940e29aa2c8a1239c5ade4f5bc9858b"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 9,
+    "struck": null,
+    "goods": 24001,
+    "goods_by_site": [
+      12120,
+      11881
+    ],
+    "goods_by_tenth": [
+      2720,
+      2460,
+      2420,
+      2620,
+      1840,
+      2181,
+      2480,
+      2480,
+      2380,
+      2420
+    ],
+    "site_goods_by_tenth": [
+      [
+        1380,
+        1340
+      ],
+      [
+        1240,
+        1220
+      ],
+      [
+        1200,
+        1220
+      ],
+      [
+        1320,
+        1300
+      ],
+      [
+        960,
+        880
+      ],
+      [
+        1140,
+        1041
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1200,
+        1180
+      ],
+      [
+        1200,
+        1220
+      ]
+    ],
+    "stages_by_site": [
+      [
+        11883,
+        0,
+        0,
+        6045
+      ],
+      [
+        0,
+        4844,
+        341,
+        0
+      ]
+    ],
+    "shipments": 2171,
+    "swaps": 138,
+    "shipped_kg": 51674,
+    "machines_shipped": 240,
+    "cells_shipped": 74,
+    "haulage_energy": 103348,
+    "energy_used": 1404952,
+    "ore_drawn": 47600,
+    "machines_built": 329,
+    "min_generation": 5,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "bd6239f459345ed272206629d55137e6dec8d1e60bbefb7ba017d1f2ec05e88e"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 9,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 184,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "05b83c3bfe504a5652e1a3ba3a7de5c8481fda55247132f14a6b5b1bd26c265c"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 10,
+    "struck": null,
+    "goods": 20996,
+    "goods_by_site": [
+      15196,
+      5800
+    ],
+    "goods_by_tenth": [
+      2580,
+      2140,
+      2380,
+      1920,
+      2260,
+      2060,
+      2220,
+      1996,
+      1220,
+      2220
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        760
+      ],
+      [
+        1720,
+        420
+      ],
+      [
+        1740,
+        640
+      ],
+      [
+        1420,
+        500
+      ],
+      [
+        1680,
+        580
+      ],
+      [
+        1500,
+        560
+      ],
+      [
+        1600,
+        620
+      ],
+      [
+        1416,
+        580
+      ],
+      [
+        660,
+        560
+      ],
+      [
+        1640,
+        580
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7740,
+        3040,
+        213,
+        3834
+      ],
+      [
+        2896,
+        1188,
+        94,
+        1447
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1106645,
+    "ore_drawn": 39409,
+    "machines_built": 295,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "281fea298dd5db896c3e5f1a4beebd4e23ca56bf8000075774725b96d85d7bd4"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 10,
+    "struck": null,
+    "goods": 21009,
+    "goods_by_site": [
+      8289,
+      12720
+    ],
+    "goods_by_tenth": [
+      2500,
+      2040,
+      2380,
+      1960,
+      2340,
+      2060,
+      2380,
+      2070,
+      1019,
+      2260
+    ],
+    "site_goods_by_tenth": [
+      [
+        1000,
+        1500
+      ],
+      [
+        780,
+        1260
+      ],
+      [
+        1080,
+        1300
+      ],
+      [
+        1220,
+        740
+      ],
+      [
+        380,
+        1960
+      ],
+      [
+        640,
+        1420
+      ],
+      [
+        1600,
+        780
+      ],
+      [
+        610,
+        1460
+      ],
+      [
+        299,
+        720
+      ],
+      [
+        680,
+        1580
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7699,
+        2978,
+        216,
+        4011
+      ],
+      [
+        3080,
+        1304,
+        101,
+        1313
+      ]
+    ],
+    "shipments": 576,
+    "swaps": 23,
+    "shipped_kg": 10816,
+    "machines_shipped": 0,
+    "cells_shipped": 202,
+    "haulage_energy": 21632,
+    "energy_used": 2230387,
+    "ore_drawn": 40961,
+    "machines_built": 307,
+    "min_generation": 8,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "bc86f0a92ede180ef7a94548d137c8560f3ba9fa4639db42074a8cdb167aec9b"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 10,
+    "struck": null,
+    "goods": 18432,
+    "goods_by_site": [
+      9292,
+      9140
+    ],
+    "goods_by_tenth": [
+      2420,
+      1980,
+      1940,
+      1840,
+      1960,
+      1840,
+      1920,
+      1745,
+      827,
+      1960
+    ],
+    "site_goods_by_tenth": [
+      [
+        1240,
+        1180
+      ],
+      [
+        1040,
+        940
+      ],
+      [
+        920,
+        1020
+      ],
+      [
+        920,
+        920
+      ],
+      [
+        980,
+        980
+      ],
+      [
+        960,
+        880
+      ],
+      [
+        920,
+        1000
+      ],
+      [
+        925,
+        820
+      ],
+      [
+        527,
+        300
+      ],
+      [
+        860,
+        1100
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9462,
+        0,
+        0,
+        4696
+      ],
+      [
+        0,
+        3727,
+        279,
+        0
+      ]
+    ],
+    "shipments": 1883,
+    "swaps": 160,
+    "shipped_kg": 44910,
+    "machines_shipped": 210,
+    "cells_shipped": 0,
+    "haulage_energy": 89820,
+    "energy_used": 1068137,
+    "ore_drawn": 30429,
+    "machines_built": 279,
+    "min_generation": 4,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "44c4c996ffcf734d18a8c245fe7b04e45ce3c1fba645d94fd6eb557a174a3eba"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 10,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 245,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "9f3e46ffb251d012b6235f67334d0c30cb9087f33da68ca70da7f10d3ce6a357"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 11,
+    "struck": null,
+    "goods": 21948,
+    "goods_by_site": [
+      5786,
+      16162
+    ],
+    "goods_by_tenth": [
+      2580,
+      2320,
+      2280,
+      2160,
+      2160,
+      2040,
+      2060,
+      2220,
+      2140,
+      1988
+    ],
+    "site_goods_by_tenth": [
+      [
+        760,
+        1820
+      ],
+      [
+        600,
+        1720
+      ],
+      [
+        540,
+        1740
+      ],
+      [
+        520,
+        1640
+      ],
+      [
+        540,
+        1620
+      ],
+      [
+        600,
+        1440
+      ],
+      [
+        600,
+        1460
+      ],
+      [
+        620,
+        1600
+      ],
+      [
+        480,
+        1660
+      ],
+      [
+        526,
+        1462
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2910,
+        1180,
+        93,
+        1452
+      ],
+      [
+        7560,
+        2961,
+        190,
+        4049
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1093695,
+    "ore_drawn": 37800,
+    "machines_built": 279,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "121a7ed6f2f341450962ba26dad66d9c01aa67f5e2ed74234da811e16efe5216"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 11,
+    "struck": null,
+    "goods": 22641,
+    "goods_by_site": [
+      13741,
+      8900
+    ],
+    "goods_by_tenth": [
+      2580,
+      2260,
+      2320,
+      2240,
+      2280,
+      2300,
+      2400,
+      2120,
+      2200,
+      1941
+    ],
+    "site_goods_by_tenth": [
+      [
+        1580,
+        1000
+      ],
+      [
+        1300,
+        960
+      ],
+      [
+        880,
+        1440
+      ],
+      [
+        1780,
+        460
+      ],
+      [
+        1540,
+        740
+      ],
+      [
+        1200,
+        1100
+      ],
+      [
+        1380,
+        1020
+      ],
+      [
+        1560,
+        560
+      ],
+      [
+        1420,
+        780
+      ],
+      [
+        1101,
+        840
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3373,
+        1375,
+        106,
+        1432
+      ],
+      [
+        7512,
+        2956,
+        199,
+        4239
+      ]
+    ],
+    "shipments": 699,
+    "swaps": 39,
+    "shipped_kg": 13244,
+    "machines_shipped": 0,
+    "cells_shipped": 500,
+    "haulage_energy": 26488,
+    "energy_used": 2365618,
+    "ore_drawn": 40768,
+    "machines_built": 298,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "18377d668bcde134ee73fb27e1e49eda2ad2c848fd00430bb4f7084b1adc1ea4"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 11,
+    "struck": null,
+    "goods": 22395,
+    "goods_by_site": [
+      11221,
+      11174
+    ],
+    "goods_by_tenth": [
+      2380,
+      2380,
+      2180,
+      2280,
+      2200,
+      2260,
+      2240,
+      2260,
+      2280,
+      1935
+    ],
+    "site_goods_by_tenth": [
+      [
+        1220,
+        1160
+      ],
+      [
+        1200,
+        1180
+      ],
+      [
+        1080,
+        1100
+      ],
+      [
+        1160,
+        1120
+      ],
+      [
+        1080,
+        1120
+      ],
+      [
+        1140,
+        1120
+      ],
+      [
+        1100,
+        1140
+      ],
+      [
+        1140,
+        1120
+      ],
+      [
+        1140,
+        1140
+      ],
+      [
+        961,
+        974
+      ]
+    ],
+    "stages_by_site": [
+      [
+        10790,
+        0,
+        0,
+        5609
+      ],
+      [
+        0,
+        4283,
+        302,
+        0
+      ]
+    ],
+    "shipments": 2559,
+    "swaps": 443,
+    "shipped_kg": 63338,
+    "machines_shipped": 229,
+    "cells_shipped": 8177,
+    "haulage_energy": 126676,
+    "energy_used": 2719460,
+    "ore_drawn": 42536,
+    "machines_built": 301,
+    "min_generation": 6,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "c55ec6d0fd28bb4082c60aad79b2af4bf10edded455ee6f6674ee9927e4a21e6"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 11,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 184,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "197331702aabdd0760ddae6537a200413611d0e54f6b0a23b72576a3d34affb8"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 12,
+    "struck": null,
+    "goods": 32960,
+    "goods_by_site": [
+      16040,
+      16920
+    ],
+    "goods_by_tenth": [
+      3640,
+      3400,
+      3420,
+      3380,
+      3240,
+      2840,
+      3400,
+      3140,
+      3060,
+      3440
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        1820
+      ],
+      [
+        1680,
+        1720
+      ],
+      [
+        1700,
+        1720
+      ],
+      [
+        1660,
+        1720
+      ],
+      [
+        1600,
+        1640
+      ],
+      [
+        1180,
+        1660
+      ],
+      [
+        1760,
+        1640
+      ],
+      [
+        1440,
+        1700
+      ],
+      [
+        1460,
+        1600
+      ],
+      [
+        1740,
+        1700
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7647,
+        3058,
+        212,
+        4007
+      ],
+      [
+        7814,
+        3060,
+        192,
+        4228
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1653275,
+    "ore_drawn": 61560,
+    "machines_built": 404,
+    "min_generation": 14,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "d29d60acc9456321e31b53bbd75cdd4f14b0e605a3e1a729a2f60807454fadf9"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 12,
+    "struck": null,
+    "goods": 33140,
+    "goods_by_site": [
+      17640,
+      15500
+    ],
+    "goods_by_tenth": [
+      3560,
+      3380,
+      3360,
+      3400,
+      3300,
+      3020,
+      3360,
+      3240,
+      3140,
+      3380
+    ],
+    "site_goods_by_tenth": [
+      [
+        1840,
+        1720
+      ],
+      [
+        2320,
+        1060
+      ],
+      [
+        2220,
+        1140
+      ],
+      [
+        1740,
+        1660
+      ],
+      [
+        1840,
+        1460
+      ],
+      [
+        1380,
+        1640
+      ],
+      [
+        1540,
+        1820
+      ],
+      [
+        1440,
+        1800
+      ],
+      [
+        1740,
+        1400
+      ],
+      [
+        1580,
+        1800
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7676,
+        3090,
+        224,
+        4136
+      ],
+      [
+        7996,
+        3139,
+        200,
+        4144
+      ]
+    ],
+    "shipments": 693,
+    "swaps": 7,
+    "shipped_kg": 12761,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 25522,
+    "energy_used": 1704697,
+    "ore_drawn": 62807,
+    "machines_built": 424,
+    "min_generation": 14,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "82c09e579178f1851d494c79d7ab7826a7f09d854f2171b851b4637dc8e464ab"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 12,
+    "struck": null,
+    "goods": 24600,
+    "goods_by_site": [
+      12260,
+      12340
+    ],
+    "goods_by_tenth": [
+      2720,
+      2540,
+      2480,
+      2440,
+      2400,
+      2320,
+      2480,
+      2480,
+      2240,
+      2500
+    ],
+    "site_goods_by_tenth": [
+      [
+        1340,
+        1380
+      ],
+      [
+        1260,
+        1280
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1220,
+        1220
+      ],
+      [
+        1200,
+        1200
+      ],
+      [
+        1160,
+        1160
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1120,
+        1120
+      ],
+      [
+        1240,
+        1260
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4744,
+        334,
+        0
+      ],
+      [
+        11806,
+        0,
+        0,
+        6148
+      ]
+    ],
+    "shipments": 2206,
+    "swaps": 138,
+    "shipped_kg": 51632,
+    "machines_shipped": 246,
+    "cells_shipped": 40,
+    "haulage_energy": 103264,
+    "energy_used": 1387841,
+    "ore_drawn": 47483,
+    "machines_built": 334,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "b771eacb304ad76a22606c5645771b9d1fa83fb7308809b20dba9e290e139b88"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 12,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 347,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "c1580eecd3435e74052df53f0f1156c78334f15782d25663282b0c3e690a36b0"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 13,
+    "struck": null,
+    "goods": 22171,
+    "goods_by_site": [
+      6576,
+      15595
+    ],
+    "goods_by_tenth": [
+      2940,
+      2320,
+      2420,
+      2280,
+      1422,
+      1993,
+      2036,
+      2260,
+      2280,
+      2220
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        1820
+      ],
+      [
+        640,
+        1680
+      ],
+      [
+        660,
+        1760
+      ],
+      [
+        620,
+        1660
+      ],
+      [
+        580,
+        842
+      ],
+      [
+        660,
+        1333
+      ],
+      [
+        376,
+        1660
+      ],
+      [
+        640,
+        1620
+      ],
+      [
+        640,
+        1640
+      ],
+      [
+        640,
+        1580
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3394,
+        1397,
+        115,
+        1655
+      ],
+      [
+        7762,
+        2998,
+        195,
+        3970
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1159920,
+    "ore_drawn": 41174,
+    "machines_built": 300,
+    "min_generation": 8,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "f50b5cfdc891144b6b87d29f47391203e50a16aaf79cd55116e493501a8296ed"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 13,
+    "struck": null,
+    "goods": 25238,
+    "goods_by_site": [
+      12992,
+      12246
+    ],
+    "goods_by_tenth": [
+      3140,
+      2760,
+      2820,
+      2560,
+      1732,
+      2094,
+      2232,
+      2640,
+      2600,
+      2660
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1820
+      ],
+      [
+        1780,
+        980
+      ],
+      [
+        1320,
+        1500
+      ],
+      [
+        1160,
+        1400
+      ],
+      [
+        980,
+        752
+      ],
+      [
+        1320,
+        774
+      ],
+      [
+        1212,
+        1020
+      ],
+      [
+        1240,
+        1400
+      ],
+      [
+        1160,
+        1440
+      ],
+      [
+        1500,
+        1160
+      ]
+    ],
+    "stages_by_site": [
+      [
+        5015,
+        2168,
+        155,
+        2433
+      ],
+      [
+        7721,
+        2854,
+        203,
+        3989
+      ]
+    ],
+    "shipments": 936,
+    "swaps": 34,
+    "shipped_kg": 15404,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 30808,
+    "energy_used": 1349098,
+    "ore_drawn": 41186,
+    "machines_built": 348,
+    "min_generation": 10,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "cff47c986d9ee22b4bb9a02ab3c680ddc5a27b46293a2a2be6aa494fe1badd5f"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 13,
+    "struck": null,
+    "goods": 18514,
+    "goods_by_site": [
+      9199,
+      9315
+    ],
+    "goods_by_tenth": [
+      2420,
+      1960,
+      1940,
+      1980,
+      1121,
+      1554,
+      1659,
+      1940,
+      2040,
+      1900
+    ],
+    "site_goods_by_tenth": [
+      [
+        1140,
+        1280
+      ],
+      [
+        960,
+        1000
+      ],
+      [
+        1020,
+        920
+      ],
+      [
+        1000,
+        980
+      ],
+      [
+        440,
+        681
+      ],
+      [
+        800,
+        754
+      ],
+      [
+        899,
+        760
+      ],
+      [
+        940,
+        1000
+      ],
+      [
+        920,
+        1120
+      ],
+      [
+        1080,
+        820
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        3762,
+        278,
+        0
+      ],
+      [
+        9497,
+        0,
+        0,
+        4729
+      ]
+    ],
+    "shipments": 1899,
+    "swaps": 171,
+    "shipped_kg": 45393,
+    "machines_shipped": 201,
+    "cells_shipped": 160,
+    "haulage_energy": 90786,
+    "energy_used": 1093917,
+    "ore_drawn": 30682,
+    "machines_built": 272,
+    "min_generation": 3,
+    "foreign_machines": 17,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "0078761818fd0fedb167966ed34fc54a936244d2d8ab8c21c7c0f1b921015cb3"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 13,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 381,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "4e7a96887b1c8692ed51a1de5cda13596d13334de0b22394580ef56b93fa4e0b"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 14,
+    "struck": null,
+    "goods": 6320,
+    "goods_by_site": [
+      5880,
+      440
+    ],
+    "goods_by_tenth": [
+      1200,
+      600,
+      560,
+      660,
+      500,
+      540,
+      600,
+      560,
+      560,
+      540
+    ],
+    "site_goods_by_tenth": [
+      [
+        760,
+        440
+      ],
+      [
+        600,
+        0
+      ],
+      [
+        560,
+        0
+      ],
+      [
+        660,
+        0
+      ],
+      [
+        500,
+        0
+      ],
+      [
+        540,
+        0
+      ],
+      [
+        600,
+        0
+      ],
+      [
+        560,
+        0
+      ],
+      [
+        560,
+        0
+      ],
+      [
+        540,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2961,
+        1223,
+        100,
+        1466
+      ],
+      [
+        192,
+        72,
+        4,
+        108
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 321750,
+    "ore_drawn": 9781,
+    "machines_built": 104,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "9387e5c4949315756f39f5a12dfff989eb3dd24f0a4881ce2f637c192a9bd800"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 14,
+    "struck": null,
+    "goods": 17972,
+    "goods_by_site": [
+      10880,
+      7092
+    ],
+    "goods_by_tenth": [
+      2440,
+      2480,
+      2320,
+      2154,
+      1098,
+      1560,
+      1500,
+      1700,
+      1260,
+      1460
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1120
+      ],
+      [
+        1100,
+        1380
+      ],
+      [
+        1080,
+        1240
+      ],
+      [
+        1080,
+        1074
+      ],
+      [
+        1000,
+        98
+      ],
+      [
+        1340,
+        220
+      ],
+      [
+        1340,
+        160
+      ],
+      [
+        1140,
+        560
+      ],
+      [
+        720,
+        540
+      ],
+      [
+        760,
+        700
+      ]
+    ],
+    "stages_by_site": [
+      [
+        5390,
+        1392,
+        147,
+        1707
+      ],
+      [
+        3713,
+        2312,
+        140,
+        2813
+      ]
+    ],
+    "shipments": 1802,
+    "swaps": 151,
+    "shipped_kg": 31523,
+    "machines_shipped": 0,
+    "cells_shipped": 2125,
+    "haulage_energy": 63046,
+    "energy_used": 1546516,
+    "ore_drawn": 28581,
+    "machines_built": 282,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "b368c070e3f15f8730ad87b7fa01ce2eec9e0b254d4e235453a5c64202d5e89e"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 14,
+    "struck": null,
+    "goods": 12604,
+    "goods_by_site": [
+      6360,
+      6244
+    ],
+    "goods_by_tenth": [
+      2380,
+      2320,
+      2380,
+      2035,
+      449,
+      620,
+      620,
+      680,
+      560,
+      560
+    ],
+    "site_goods_by_tenth": [
+      [
+        1220,
+        1160
+      ],
+      [
+        1160,
+        1160
+      ],
+      [
+        1200,
+        1180
+      ],
+      [
+        1020,
+        1015
+      ],
+      [
+        240,
+        209
+      ],
+      [
+        300,
+        320
+      ],
+      [
+        320,
+        300
+      ],
+      [
+        340,
+        340
+      ],
+      [
+        280,
+        280
+      ],
+      [
+        280,
+        280
+      ]
+    ],
+    "stages_by_site": [
+      [
+        6474,
+        0,
+        0,
+        3166
+      ],
+      [
+        0,
+        2686,
+        217,
+        0
+      ]
+    ],
+    "shipments": 1512,
+    "swaps": 199,
+    "shipped_kg": 36518,
+    "machines_shipped": 151,
+    "cells_shipped": 3279,
+    "haulage_energy": 73036,
+    "energy_used": 1331044,
+    "ore_drawn": 21941,
+    "machines_built": 210,
+    "min_generation": 2,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "7dc5a0b6a69e7e7721d9c9141e2e6575ccaa13fb9f2eae855068f1213e3ecc14"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 14,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 229,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "0719fca3bcc1757c2dd8a6a77ffacd9b083ed2c4aab47300d893571acad04c62"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 15,
+    "struck": null,
+    "goods": 32177,
+    "goods_by_site": [
+      15617,
+      16560
+    ],
+    "goods_by_tenth": [
+      3640,
+      3440,
+      3460,
+      2691,
+      2980,
+      3340,
+      2786,
+      3300,
+      3260,
+      3280
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        1820
+      ],
+      [
+        1720,
+        1720
+      ],
+      [
+        1720,
+        1740
+      ],
+      [
+        1071,
+        1620
+      ],
+      [
+        1640,
+        1340
+      ],
+      [
+        1640,
+        1700
+      ],
+      [
+        1146,
+        1640
+      ],
+      [
+        1600,
+        1700
+      ],
+      [
+        1700,
+        1560
+      ],
+      [
+        1560,
+        1720
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7739,
+        2993,
+        196,
+        3932
+      ],
+      [
+        7776,
+        3076,
+        202,
+        4135
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1644295,
+    "ore_drawn": 61680,
+    "machines_built": 391,
+    "min_generation": 13,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "6e9a3a99186fb4cc1b87f777a8ce8154e7108533b841c821cb09facaed2823bd"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 15,
+    "struck": null,
+    "goods": 31644,
+    "goods_by_site": [
+      17764,
+      13880
+    ],
+    "goods_by_tenth": [
+      3500,
+      3380,
+      3380,
+      2463,
+      3040,
+      3420,
+      2661,
+      3380,
+      3200,
+      3220
+    ],
+    "site_goods_by_tenth": [
+      [
+        1740,
+        1760
+      ],
+      [
+        1860,
+        1520
+      ],
+      [
+        1560,
+        1820
+      ],
+      [
+        1063,
+        1400
+      ],
+      [
+        1680,
+        1360
+      ],
+      [
+        2160,
+        1260
+      ],
+      [
+        1341,
+        1320
+      ],
+      [
+        2260,
+        1120
+      ],
+      [
+        1840,
+        1360
+      ],
+      [
+        2260,
+        960
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7628,
+        3017,
+        200,
+        3913
+      ],
+      [
+        7838,
+        3048,
+        209,
+        4074
+      ]
+    ],
+    "shipments": 634,
+    "swaps": 4,
+    "shipped_kg": 11933,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 23866,
+    "energy_used": 1675081,
+    "ore_drawn": 62192,
+    "machines_built": 401,
+    "min_generation": 14,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "3ffedcd865466315fa15cc28f5d9b6c1a3ffcee50fe6aa5cea35ad3287fe873d"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 15,
+    "struck": null,
+    "goods": 23666,
+    "goods_by_site": [
+      11726,
+      11940
+    ],
+    "goods_by_tenth": [
+      2740,
+      2560,
+      2480,
+      1791,
+      2160,
+      2520,
+      2015,
+      2520,
+      2400,
+      2480
+    ],
+    "site_goods_by_tenth": [
+      [
+        1340,
+        1400
+      ],
+      [
+        1280,
+        1280
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        871,
+        920
+      ],
+      [
+        1080,
+        1080
+      ],
+      [
+        1260,
+        1260
+      ],
+      [
+        935,
+        1080
+      ],
+      [
+        1280,
+        1240
+      ],
+      [
+        1200,
+        1200
+      ],
+      [
+        1240,
+        1240
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4774,
+        333,
+        0
+      ],
+      [
+        11736,
+        0,
+        0,
+        5964
+      ]
+    ],
+    "shipments": 2171,
+    "swaps": 167,
+    "shipped_kg": 51420,
+    "machines_shipped": 248,
+    "cells_shipped": 171,
+    "haulage_energy": 102840,
+    "energy_used": 1407106,
+    "ore_drawn": 47040,
+    "machines_built": 322,
+    "min_generation": 4,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "50f8c6987e55b2823bdcad6426b33ce83274aab25e301f5fea70c7c765ef0b7c"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 15,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 280,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "d925d8ab677d7931d07bb66db2ae4a1e555c83eb495df6beda8e21139f5506c6"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 16,
+    "struck": null,
+    "goods": 15936,
+    "goods_by_site": [
+      15496,
+      440
+    ],
+    "goods_by_tenth": [
+      2260,
+      1720,
+      1740,
+      1700,
+      1540,
+      1740,
+      676,
+      1420,
+      1640,
+      1500
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        440
+      ],
+      [
+        1720,
+        0
+      ],
+      [
+        1740,
+        0
+      ],
+      [
+        1700,
+        0
+      ],
+      [
+        1540,
+        0
+      ],
+      [
+        1740,
+        0
+      ],
+      [
+        676,
+        0
+      ],
+      [
+        1420,
+        0
+      ],
+      [
+        1640,
+        0
+      ],
+      [
+        1500,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7795,
+        3033,
+        205,
+        3935
+      ],
+      [
+        209,
+        83,
+        4,
+        108
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 843565,
+    "ore_drawn": 31990,
+    "machines_built": 202,
+    "min_generation": 13,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "8b1d7df14b4d4cca1412e6e940e65f58248d88d9b2ec5dac38d1169043d7737a"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 16,
+    "struck": null,
+    "goods": 23426,
+    "goods_by_site": [
+      14126,
+      9300
+    ],
+    "goods_by_tenth": [
+      2780,
+      2440,
+      2580,
+      2560,
+      2420,
+      2500,
+      1126,
+      2360,
+      2420,
+      2240
+    ],
+    "site_goods_by_tenth": [
+      [
+        1660,
+        1120
+      ],
+      [
+        1540,
+        900
+      ],
+      [
+        1360,
+        1220
+      ],
+      [
+        1440,
+        1120
+      ],
+      [
+        1380,
+        1040
+      ],
+      [
+        1580,
+        920
+      ],
+      [
+        506,
+        620
+      ],
+      [
+        1540,
+        820
+      ],
+      [
+        1540,
+        880
+      ],
+      [
+        1580,
+        660
+      ]
+    ],
+    "stages_by_site": [
+      [
+        8470,
+        2758,
+        222,
+        3770
+      ],
+      [
+        3350,
+        1920,
+        121,
+        2154
+      ]
+    ],
+    "shipments": 1031,
+    "swaps": 47,
+    "shipped_kg": 21486,
+    "machines_shipped": 0,
+    "cells_shipped": 80,
+    "haulage_energy": 42972,
+    "energy_used": 1335232,
+    "ore_drawn": 38302,
+    "machines_built": 337,
+    "min_generation": 8,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "2464334c90035616e6ec18609a884d573b1e836e16af423bbb093dacd7ce5b47"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 16,
+    "struck": null,
+    "goods": 21496,
+    "goods_by_site": [
+      10776,
+      10720
+    ],
+    "goods_by_tenth": [
+      2740,
+      2460,
+      2440,
+      2540,
+      2320,
+      2420,
+      1356,
+      1480,
+      1880,
+      1860
+    ],
+    "site_goods_by_tenth": [
+      [
+        1400,
+        1340
+      ],
+      [
+        1240,
+        1220
+      ],
+      [
+        1200,
+        1240
+      ],
+      [
+        1280,
+        1260
+      ],
+      [
+        1160,
+        1160
+      ],
+      [
+        1200,
+        1220
+      ],
+      [
+        676,
+        680
+      ],
+      [
+        740,
+        740
+      ],
+      [
+        960,
+        920
+      ],
+      [
+        920,
+        940
+      ]
+    ],
+    "stages_by_site": [
+      [
+        10944,
+        0,
+        0,
+        5482
+      ],
+      [
+        0,
+        4278,
+        311,
+        0
+      ]
+    ],
+    "shipments": 2096,
+    "swaps": 156,
+    "shipped_kg": 50116,
+    "machines_shipped": 234,
+    "cells_shipped": 1940,
+    "haulage_energy": 100232,
+    "energy_used": 1547230,
+    "ore_drawn": 44206,
+    "machines_built": 311,
+    "min_generation": 6,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "5d4418662a4422da4bcbc523b8480906c6d1bf8fb0631039f8e15b049bbe9661"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 16,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 230,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "bf78acac9abbfbcd2efecf20082f51b536c99c5f6f0c102380a88bc48a6f5689"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 17,
+    "struck": null,
+    "goods": 16980,
+    "goods_by_site": [
+      16540,
+      440
+    ],
+    "goods_by_tenth": [
+      2260,
+      1720,
+      1740,
+      1660,
+      1620,
+      1300,
+      1720,
+      1680,
+      1540,
+      1740
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        440
+      ],
+      [
+        1720,
+        0
+      ],
+      [
+        1740,
+        0
+      ],
+      [
+        1660,
+        0
+      ],
+      [
+        1620,
+        0
+      ],
+      [
+        1300,
+        0
+      ],
+      [
+        1720,
+        0
+      ],
+      [
+        1680,
+        0
+      ],
+      [
+        1540,
+        0
+      ],
+      [
+        1740,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7729,
+        3050,
+        197,
+        4132
+      ],
+      [
+        208,
+        82,
+        4,
+        108
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 846755,
+    "ore_drawn": 31192,
+    "machines_built": 201,
+    "min_generation": 14,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "f726a33f0333623aee4557251f23242dc6b74d970b63a66cb36a2a7b5550a7d4"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 17,
+    "struck": null,
+    "goods": 20075,
+    "goods_by_site": [
+      11660,
+      8415
+    ],
+    "goods_by_tenth": [
+      2720,
+      2040,
+      1940,
+      2040,
+      1980,
+      1760,
+      1815,
+      1900,
+      1920,
+      1960
+    ],
+    "site_goods_by_tenth": [
+      [
+        1280,
+        1440
+      ],
+      [
+        1260,
+        780
+      ],
+      [
+        960,
+        980
+      ],
+      [
+        1460,
+        580
+      ],
+      [
+        1180,
+        800
+      ],
+      [
+        940,
+        820
+      ],
+      [
+        900,
+        915
+      ],
+      [
+        1060,
+        840
+      ],
+      [
+        1240,
+        680
+      ],
+      [
+        1380,
+        580
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7597,
+        2750,
+        202,
+        3883
+      ],
+      [
+        2273,
+        1233,
+        92,
+        1166
+      ]
+    ],
+    "shipments": 759,
+    "swaps": 26,
+    "shipped_kg": 14268,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 28536,
+    "energy_used": 1064021,
+    "ore_drawn": 31184,
+    "machines_built": 292,
+    "min_generation": 5,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "f1769bb37218a3bb08774f2230793b7cd3ae3ab9e3b760ddd1b557ec00b3addf"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 17,
+    "struck": null,
+    "goods": 19574,
+    "goods_by_site": [
+      9880,
+      9694
+    ],
+    "goods_by_tenth": [
+      2420,
+      1960,
+      2000,
+      1900,
+      1960,
+      1920,
+      1634,
+      1980,
+      1900,
+      1900
+    ],
+    "site_goods_by_tenth": [
+      [
+        1300,
+        1120
+      ],
+      [
+        960,
+        1000
+      ],
+      [
+        1000,
+        1000
+      ],
+      [
+        940,
+        960
+      ],
+      [
+        960,
+        1000
+      ],
+      [
+        960,
+        960
+      ],
+      [
+        880,
+        754
+      ],
+      [
+        960,
+        1020
+      ],
+      [
+        940,
+        960
+      ],
+      [
+        980,
+        920
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9709,
+        0,
+        0,
+        4909
+      ],
+      [
+        0,
+        3962,
+        296,
+        0
+      ]
+    ],
+    "shipments": 1966,
+    "swaps": 183,
+    "shipped_kg": 47406,
+    "machines_shipped": 215,
+    "cells_shipped": 20,
+    "haulage_energy": 94812,
+    "energy_used": 1094971,
+    "ore_drawn": 30592,
+    "machines_built": 292,
+    "min_generation": 4,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "603477ffbbf4af164faa1ee945fc336cec353559f7c6714f68956de2b91d8f15"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 17,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        1,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2590,
+    "ore_drawn": 247,
+    "machines_built": 1,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "24a8723293b44665eeab18f8f8d658870144311f80e9260f54a234886889de61"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 18,
+    "struck": null,
+    "goods": 21002,
+    "goods_by_site": [
+      15483,
+      5519
+    ],
+    "goods_by_tenth": [
+      2580,
+      2240,
+      2360,
+      2340,
+      2140,
+      2187,
+      2081,
+      1451,
+      1443,
+      2180
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        760
+      ],
+      [
+        1700,
+        540
+      ],
+      [
+        1760,
+        600
+      ],
+      [
+        1720,
+        620
+      ],
+      [
+        1620,
+        520
+      ],
+      [
+        1700,
+        487
+      ],
+      [
+        1600,
+        481
+      ],
+      [
+        911,
+        540
+      ],
+      [
+        1012,
+        431
+      ],
+      [
+        1640,
+        540
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7928,
+        3018,
+        202,
+        3911
+      ],
+      [
+        2987,
+        1196,
+        96,
+        1405
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1125870,
+    "ore_drawn": 41584,
+    "machines_built": 283,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "a626bc52816861c580ce65a03ab3cf972eef3257c292e1119697bbbc85f2aec0"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 18,
+    "struck": null,
+    "goods": 20073,
+    "goods_by_site": [
+      7997,
+      12076
+    ],
+    "goods_by_tenth": [
+      2500,
+      2160,
+      2280,
+      2140,
+      2140,
+      2049,
+      2072,
+      1407,
+      1173,
+      2152
+    ],
+    "site_goods_by_tenth": [
+      [
+        960,
+        1540
+      ],
+      [
+        920,
+        1240
+      ],
+      [
+        840,
+        1440
+      ],
+      [
+        900,
+        1240
+      ],
+      [
+        780,
+        1360
+      ],
+      [
+        820,
+        1229
+      ],
+      [
+        854,
+        1218
+      ],
+      [
+        947,
+        460
+      ],
+      [
+        236,
+        937
+      ],
+      [
+        740,
+        1412
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7855,
+        2949,
+        208,
+        3955
+      ],
+      [
+        2870,
+        1222,
+        98,
+        1211
+      ]
+    ],
+    "shipments": 485,
+    "swaps": 7,
+    "shipped_kg": 9441,
+    "machines_shipped": 0,
+    "cells_shipped": 14,
+    "haulage_energy": 18882,
+    "energy_used": 1402587,
+    "ore_drawn": 41768,
+    "machines_built": 288,
+    "min_generation": 5,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "b96039b055184afee81c0deefb99d254bdadf13ecb946be5838f493695ce826b"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 18,
+    "struck": null,
+    "goods": 17208,
+    "goods_by_site": [
+      8707,
+      8501
+    ],
+    "goods_by_tenth": [
+      2100,
+      1920,
+      1880,
+      1840,
+      1920,
+      1725,
+      1784,
+      1155,
+      1064,
+      1820
+    ],
+    "site_goods_by_tenth": [
+      [
+        1080,
+        1020
+      ],
+      [
+        960,
+        960
+      ],
+      [
+        940,
+        940
+      ],
+      [
+        920,
+        920
+      ],
+      [
+        980,
+        940
+      ],
+      [
+        860,
+        865
+      ],
+      [
+        920,
+        864
+      ],
+      [
+        575,
+        580
+      ],
+      [
+        552,
+        512
+      ],
+      [
+        920,
+        900
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9506,
+        0,
+        0,
+        4456
+      ],
+      [
+        0,
+        3668,
+        267,
+        0
+      ]
+    ],
+    "shipments": 1616,
+    "swaps": 61,
+    "shipped_kg": 38616,
+    "machines_shipped": 193,
+    "cells_shipped": 71,
+    "haulage_energy": 77232,
+    "energy_used": 1995320,
+    "ore_drawn": 38976,
+    "machines_built": 257,
+    "min_generation": 4,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "ace1f7c23276e0ed664bb89dfa9c6163a1c8b9e7f77517bc13fcfbf23da2e045"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 18,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 184,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "1ee67225e5145c29c807b07d5424a3523da1f336fc90c7ed9faed8ce61df98b5"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 19,
+    "struck": null,
+    "goods": 21399,
+    "goods_by_site": [
+      6160,
+      15239
+    ],
+    "goods_by_tenth": [
+      2940,
+      2140,
+      2360,
+      1299,
+      2120,
+      2100,
+      2180,
+      2040,
+      2040,
+      2180
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        1820
+      ],
+      [
+        640,
+        1500
+      ],
+      [
+        660,
+        1700
+      ],
+      [
+        220,
+        1079
+      ],
+      [
+        620,
+        1500
+      ],
+      [
+        620,
+        1480
+      ],
+      [
+        680,
+        1500
+      ],
+      [
+        640,
+        1400
+      ],
+      [
+        440,
+        1600
+      ],
+      [
+        520,
+        1660
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3026,
+        1232,
+        94,
+        1538
+      ],
+      [
+        7503,
+        2951,
+        204,
+        3834
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1093455,
+    "ore_drawn": 37696,
+    "machines_built": 294,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "fcb0daf871c2e139ef9ae34a5a09d8075488133af4c2d0ab3d4a1b02868ac62b"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 19,
+    "struck": null,
+    "goods": 23805,
+    "goods_by_site": [
+      13440,
+      10365
+    ],
+    "goods_by_tenth": [
+      3020,
+      2540,
+      2800,
+      1665,
+      2300,
+      2320,
+      2480,
+      1800,
+      2460,
+      2420
+    ],
+    "site_goods_by_tenth": [
+      [
+        1420,
+        1600
+      ],
+      [
+        1620,
+        920
+      ],
+      [
+        1840,
+        960
+      ],
+      [
+        1180,
+        485
+      ],
+      [
+        640,
+        1660
+      ],
+      [
+        1840,
+        480
+      ],
+      [
+        1180,
+        1300
+      ],
+      [
+        1220,
+        580
+      ],
+      [
+        1180,
+        1280
+      ],
+      [
+        1320,
+        1100
+      ]
+    ],
+    "stages_by_site": [
+      [
+        4520,
+        1980,
+        131,
+        2198
+      ],
+      [
+        7254,
+        2715,
+        210,
+        3800
+      ]
+    ],
+    "shipments": 959,
+    "swaps": 39,
+    "shipped_kg": 14858,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 29716,
+    "energy_used": 1236021,
+    "ore_drawn": 37696,
+    "machines_built": 336,
+    "min_generation": 9,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "2b50deccc693b6324870041c759798f42ab320ea2eb6fe8407fd675c923f3357"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 19,
+    "struck": null,
+    "goods": 17652,
+    "goods_by_site": [
+      8780,
+      8872
+    ],
+    "goods_by_tenth": [
+      2420,
+      1920,
+      1960,
+      1332,
+      1600,
+      1660,
+      1780,
+      1060,
+      2020,
+      1900
+    ],
+    "site_goods_by_tenth": [
+      [
+        1180,
+        1240
+      ],
+      [
+        940,
+        980
+      ],
+      [
+        940,
+        1020
+      ],
+      [
+        560,
+        772
+      ],
+      [
+        800,
+        800
+      ],
+      [
+        1000,
+        660
+      ],
+      [
+        840,
+        940
+      ],
+      [
+        460,
+        600
+      ],
+      [
+        960,
+        1060
+      ],
+      [
+        1100,
+        800
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        3549,
+        268,
+        0
+      ],
+      [
+        8899,
+        0,
+        0,
+        4465
+      ]
+    ],
+    "shipments": 1809,
+    "swaps": 169,
+    "shipped_kg": 42955,
+    "machines_shipped": 203,
+    "cells_shipped": 20,
+    "haulage_energy": 85910,
+    "energy_used": 1011466,
+    "ore_drawn": 28414,
+    "machines_built": 268,
+    "min_generation": 5,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "b9d29bd5b078a0a883a42c885f4bbbaf3554c5b888443fa6c028ad37a3718df2"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 19,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        37,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 3030,
+    "ore_drawn": 366,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "ddfe024da8048874968699d24130b14c0b758be0df2dd5b6f594e37f0b4de8fb"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 20,
+    "struck": null,
+    "goods": 14751,
+    "goods_by_site": [
+      440,
+      14311
+    ],
+    "goods_by_tenth": [
+      2260,
+      1720,
+      1102,
+      1274,
+      620,
+      1658,
+      1097,
+      1680,
+      1640,
+      1700
+    ],
+    "site_goods_by_tenth": [
+      [
+        440,
+        1820
+      ],
+      [
+        0,
+        1720
+      ],
+      [
+        0,
+        1102
+      ],
+      [
+        0,
+        1274
+      ],
+      [
+        0,
+        620
+      ],
+      [
+        0,
+        1658
+      ],
+      [
+        0,
+        1097
+      ],
+      [
+        0,
+        1680
+      ],
+      [
+        0,
+        1640
+      ],
+      [
+        0,
+        1700
+      ]
+    ],
+    "stages_by_site": [
+      [
+        212,
+        84,
+        4,
+        108
+      ],
+      [
+        7726,
+        2925,
+        199,
+        3673
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 817255,
+    "ore_drawn": 31192,
+    "machines_built": 189,
+    "min_generation": 13,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "dafc3756a73e2820cefd35919d0168ebfe5f860e5838eed986023d1444976f1a"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 20,
+    "struck": null,
+    "goods": 5232,
+    "goods_by_site": [
+      2440,
+      2792
+    ],
+    "goods_by_tenth": [
+      2720,
+      2060,
+      452,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        1500,
+        1220
+      ],
+      [
+        780,
+        1280
+      ],
+      [
+        160,
+        292
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        656,
+        333,
+        18,
+        366
+      ],
+      [
+        1869,
+        653,
+        42,
+        941
+      ]
+    ],
+    "shipments": 211,
+    "swaps": 18,
+    "shipped_kg": 3813,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 7626,
+    "energy_used": 272286,
+    "ore_drawn": 8272,
+    "machines_built": 57,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "3f80779ffdef3a27aa20263574e5445eead7cd46d1b0473009ad6eb4d36f1105"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 20,
+    "struck": null,
+    "goods": 17390,
+    "goods_by_site": [
+      8600,
+      8790
+    ],
+    "goods_by_tenth": [
+      2420,
+      1980,
+      1382,
+      1465,
+      887,
+      2000,
+      1336,
+      1880,
+      2020,
+      2020
+    ],
+    "site_goods_by_tenth": [
+      [
+        1180,
+        1240
+      ],
+      [
+        980,
+        1000
+      ],
+      [
+        700,
+        682
+      ],
+      [
+        720,
+        745
+      ],
+      [
+        380,
+        507
+      ],
+      [
+        1040,
+        960
+      ],
+      [
+        660,
+        676
+      ],
+      [
+        980,
+        900
+      ],
+      [
+        840,
+        1180
+      ],
+      [
+        1120,
+        900
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        3489,
+        255,
+        0
+      ],
+      [
+        9230,
+        0,
+        0,
+        4478
+      ]
+    ],
+    "shipments": 1758,
+    "swaps": 165,
+    "shipped_kg": 42167,
+    "machines_shipped": 189,
+    "cells_shipped": 20,
+    "haulage_energy": 84334,
+    "energy_used": 1027023,
+    "ore_drawn": 30702,
+    "machines_built": 255,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "d3c9bff107c136867ef36db53aed58b41db291714cad8f538d8f8e9174996b39"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 20,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 294,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "1dcbd9c9aceef94dc2d7bec75eefef06671aabea68e8b549c3c64fed35378663"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 21,
+    "struck": null,
+    "goods": 9089,
+    "goods_by_site": [
+      8649,
+      440
+    ],
+    "goods_by_tenth": [
+      2260,
+      1720,
+      1560,
+      1660,
+      1620,
+      269,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        440
+      ],
+      [
+        1720,
+        0
+      ],
+      [
+        1560,
+        0
+      ],
+      [
+        1660,
+        0
+      ],
+      [
+        1620,
+        0
+      ],
+      [
+        269,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        4340,
+        1660,
+        109,
+        2178
+      ],
+      [
+        212,
+        83,
+        4,
+        108
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 473265,
+    "ore_drawn": 17536,
+    "machines_built": 107,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "7f51e223dc4cc91886515304196a37308fd6f3ef5c91fa41701eba25a762e5bf"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 21,
+    "struck": null,
+    "goods": 17784,
+    "goods_by_site": [
+      10927,
+      6857
+    ],
+    "goods_by_tenth": [
+      2740,
+      2040,
+      1700,
+      1920,
+      1821,
+      1025,
+      1920,
+      938,
+      1640,
+      2040
+    ],
+    "site_goods_by_tenth": [
+      [
+        1600,
+        1140
+      ],
+      [
+        1100,
+        940
+      ],
+      [
+        840,
+        860
+      ],
+      [
+        1400,
+        520
+      ],
+      [
+        1340,
+        481
+      ],
+      [
+        729,
+        296
+      ],
+      [
+        980,
+        940
+      ],
+      [
+        638,
+        300
+      ],
+      [
+        920,
+        720
+      ],
+      [
+        1380,
+        660
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7410,
+        2593,
+        198,
+        3483
+      ],
+      [
+        2009,
+        1107,
+        78,
+        1036
+      ]
+    ],
+    "shipments": 699,
+    "swaps": 25,
+    "shipped_kg": 12652,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 25304,
+    "energy_used": 970339,
+    "ore_drawn": 30824,
+    "machines_built": 263,
+    "min_generation": 4,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "a1d46005dd671ce5669c05c8a885cd16593214219b64b427cb525036d2960a82"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 21,
+    "struck": null,
+    "goods": 17325,
+    "goods_by_site": [
+      8730,
+      8595
+    ],
+    "goods_by_tenth": [
+      2380,
+      2000,
+      1660,
+      2020,
+      1644,
+      977,
+      2000,
+      944,
+      1820,
+      1880
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1060
+      ],
+      [
+        940,
+        1060
+      ],
+      [
+        800,
+        860
+      ],
+      [
+        1040,
+        980
+      ],
+      [
+        820,
+        824
+      ],
+      [
+        666,
+        311
+      ],
+      [
+        880,
+        1120
+      ],
+      [
+        464,
+        480
+      ],
+      [
+        880,
+        940
+      ],
+      [
+        920,
+        960
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9241,
+        0,
+        0,
+        4454
+      ],
+      [
+        0,
+        3614,
+        271,
+        0
+      ]
+    ],
+    "shipments": 1781,
+    "swaps": 140,
+    "shipped_kg": 42967,
+    "machines_shipped": 196,
+    "cells_shipped": 20,
+    "haulage_energy": 85934,
+    "energy_used": 1031071,
+    "ore_drawn": 30224,
+    "machines_built": 265,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "825b4a57c520feea9288a5e075ef0a89565f9012d049843c3c011f0904ac6251"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 21,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 184,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "5266422ed9f90a96dc3ed9b95959fc00f029fbd4a2a5c5af7db668837919290a"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 22,
+    "struck": null,
+    "goods": 22566,
+    "goods_by_site": [
+      5606,
+      16960
+    ],
+    "goods_by_tenth": [
+      2580,
+      2320,
+      2300,
+      2340,
+      1881,
+      2280,
+      2300,
+      2220,
+      2085,
+      2260
+    ],
+    "site_goods_by_tenth": [
+      [
+        760,
+        1820
+      ],
+      [
+        600,
+        1720
+      ],
+      [
+        560,
+        1740
+      ],
+      [
+        640,
+        1700
+      ],
+      [
+        241,
+        1640
+      ],
+      [
+        560,
+        1720
+      ],
+      [
+        640,
+        1660
+      ],
+      [
+        560,
+        1660
+      ],
+      [
+        465,
+        1620
+      ],
+      [
+        580,
+        1680
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2994,
+        1203,
+        95,
+        1431
+      ],
+      [
+        7824,
+        3064,
+        191,
+        4239
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1138910,
+    "ore_drawn": 41047,
+    "machines_built": 282,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "d3c6b59da9ae6a040954b2573a363b078441e38842b4f83806dc6577449e36ae"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 22,
+    "struck": null,
+    "goods": 21988,
+    "goods_by_site": [
+      12808,
+      9180
+    ],
+    "goods_by_tenth": [
+      2500,
+      2280,
+      2220,
+      2320,
+      1794,
+      2280,
+      2200,
+      2260,
+      2185,
+      1949
+    ],
+    "site_goods_by_tenth": [
+      [
+        1480,
+        1020
+      ],
+      [
+        1460,
+        820
+      ],
+      [
+        1300,
+        920
+      ],
+      [
+        1220,
+        1100
+      ],
+      [
+        694,
+        1100
+      ],
+      [
+        1560,
+        720
+      ],
+      [
+        1740,
+        460
+      ],
+      [
+        1260,
+        1000
+      ],
+      [
+        985,
+        1200
+      ],
+      [
+        1109,
+        840
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2966,
+        1306,
+        102,
+        1324
+      ],
+      [
+        7832,
+        2987,
+        200,
+        4249
+      ]
+    ],
+    "shipments": 531,
+    "swaps": 19,
+    "shipped_kg": 10255,
+    "machines_shipped": 0,
+    "cells_shipped": 200,
+    "haulage_energy": 20510,
+    "energy_used": 1880310,
+    "ore_drawn": 42026,
+    "machines_built": 298,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "6b490e9b1faccc0dea361212813a78c9109f9efb6ce750da5a1bb776de073ee0"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 22,
+    "struck": null,
+    "goods": 24262,
+    "goods_by_site": [
+      11982,
+      12280
+    ],
+    "goods_by_tenth": [
+      2680,
+      2520,
+      2440,
+      2560,
+      1859,
+      2540,
+      2480,
+      2460,
+      2302,
+      2421
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1360
+      ],
+      [
+        1240,
+        1280
+      ],
+      [
+        1240,
+        1200
+      ],
+      [
+        1280,
+        1280
+      ],
+      [
+        859,
+        1000
+      ],
+      [
+        1260,
+        1280
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1220,
+        1240
+      ],
+      [
+        1142,
+        1160
+      ],
+      [
+        1181,
+        1240
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4766,
+        328,
+        0
+      ],
+      [
+        11843,
+        0,
+        0,
+        6122
+      ]
+    ],
+    "shipments": 2197,
+    "swaps": 139,
+    "shipped_kg": 51595,
+    "machines_shipped": 245,
+    "cells_shipped": 0,
+    "haulage_energy": 103190,
+    "energy_used": 1432547,
+    "ore_drawn": 47686,
+    "machines_built": 318,
+    "min_generation": 4,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "5ba417e16cfa5aeea36a162d10342611bd0578da9543717d90add35621ef22af"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 22,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 422,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "a5da3727530d31e80884c81fbf5d77aa47bcaffcfb8f094430814d17b48ba306"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 23,
+    "struck": null,
+    "goods": 22630,
+    "goods_by_site": [
+      6860,
+      15770
+    ],
+    "goods_by_tenth": [
+      2940,
+      2360,
+      2360,
+      2320,
+      2038,
+      1492,
+      2380,
+      2260,
+      2260,
+      2220
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        1820
+      ],
+      [
+        640,
+        1720
+      ],
+      [
+        640,
+        1720
+      ],
+      [
+        640,
+        1680
+      ],
+      [
+        620,
+        1418
+      ],
+      [
+        660,
+        832
+      ],
+      [
+        680,
+        1700
+      ],
+      [
+        640,
+        1620
+      ],
+      [
+        600,
+        1660
+      ],
+      [
+        620,
+        1600
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3424,
+        1407,
+        112,
+        1713
+      ],
+      [
+        7759,
+        3014,
+        197,
+        4002
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1166455,
+    "ore_drawn": 41184,
+    "machines_built": 303,
+    "min_generation": 8,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "88374694c61f54483ee93aeedd8ce6d6cb8e0e4dadae0b17094d86db8f8243ec"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 23,
+    "struck": null,
+    "goods": 25821,
+    "goods_by_site": [
+      14620,
+      11201
+    ],
+    "goods_by_tenth": [
+      3040,
+      2760,
+      2680,
+      2720,
+      2597,
+      1504,
+      2640,
+      2660,
+      2540,
+      2680
+    ],
+    "site_goods_by_tenth": [
+      [
+        1780,
+        1260
+      ],
+      [
+        1700,
+        1060
+      ],
+      [
+        1540,
+        1140
+      ],
+      [
+        1460,
+        1260
+      ],
+      [
+        1180,
+        1417
+      ],
+      [
+        920,
+        584
+      ],
+      [
+        1580,
+        1060
+      ],
+      [
+        1640,
+        1020
+      ],
+      [
+        1460,
+        1080
+      ],
+      [
+        1360,
+        1320
+      ]
+    ],
+    "stages_by_site": [
+      [
+        5015,
+        2137,
+        152,
+        2440
+      ],
+      [
+        7780,
+        2923,
+        208,
+        4089
+      ]
+    ],
+    "shipments": 983,
+    "swaps": 32,
+    "shipped_kg": 15191,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 30382,
+    "energy_used": 1329412,
+    "ore_drawn": 41184,
+    "machines_built": 352,
+    "min_generation": 9,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "3588a629d4556a58d9e74d6b97dd07ea348d09fc2426bf3921af9d6b040080c7"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 23,
+    "struck": null,
+    "goods": 18949,
+    "goods_by_site": [
+      9440,
+      9509
+    ],
+    "goods_by_tenth": [
+      2440,
+      2000,
+      1880,
+      1960,
+      1770,
+      959,
+      2100,
+      2020,
+      1860,
+      1960
+    ],
+    "site_goods_by_tenth": [
+      [
+        1180,
+        1260
+      ],
+      [
+        920,
+        1080
+      ],
+      [
+        1020,
+        860
+      ],
+      [
+        960,
+        1000
+      ],
+      [
+        880,
+        890
+      ],
+      [
+        320,
+        639
+      ],
+      [
+        1120,
+        980
+      ],
+      [
+        1020,
+        1000
+      ],
+      [
+        1000,
+        860
+      ],
+      [
+        1020,
+        940
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        3768,
+        276,
+        0
+      ],
+      [
+        9548,
+        0,
+        0,
+        4825
+      ]
+    ],
+    "shipments": 1906,
+    "swaps": 206,
+    "shipped_kg": 45699,
+    "machines_shipped": 200,
+    "cells_shipped": 40,
+    "haulage_energy": 91398,
+    "energy_used": 1076903,
+    "ore_drawn": 30592,
+    "machines_built": 276,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "90e207ac17f3a72902f3335a6979a59c1c97c64a00be72f5e99352bf68d73ae5"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 23,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 291,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "b5624e98692b4707fd583c7dc8296716b29a15b979367c8ff9bcd31b0185e1b0"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 24,
+    "struck": null,
+    "goods": 16580,
+    "goods_by_site": [
+      16140,
+      440
+    ],
+    "goods_by_tenth": [
+      2100,
+      1620,
+      1680,
+      1700,
+      1340,
+      1480,
+      1720,
+      1680,
+      1600,
+      1660
+    ],
+    "site_goods_by_tenth": [
+      [
+        1660,
+        440
+      ],
+      [
+        1620,
+        0
+      ],
+      [
+        1680,
+        0
+      ],
+      [
+        1700,
+        0
+      ],
+      [
+        1340,
+        0
+      ],
+      [
+        1480,
+        0
+      ],
+      [
+        1720,
+        0
+      ],
+      [
+        1680,
+        0
+      ],
+      [
+        1600,
+        0
+      ],
+      [
+        1660,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7674,
+        3064,
+        211,
+        4033
+      ],
+      [
+        212,
+        84,
+        4,
+        108
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 843650,
+    "ore_drawn": 31192,
+    "machines_built": 215,
+    "min_generation": 16,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "3258bb776f73724e3574f3674f456c4c549c4a82692be5320f5778645da89c46"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 24,
+    "struck": null,
+    "goods": 20340,
+    "goods_by_site": [
+      13860,
+      6480
+    ],
+    "goods_by_tenth": [
+      2560,
+      2000,
+      2040,
+      2040,
+      1880,
+      1940,
+      1940,
+      1980,
+      1940,
+      2020
+    ],
+    "site_goods_by_tenth": [
+      [
+        1720,
+        840
+      ],
+      [
+        1500,
+        500
+      ],
+      [
+        1440,
+        600
+      ],
+      [
+        1360,
+        680
+      ],
+      [
+        1200,
+        680
+      ],
+      [
+        1260,
+        680
+      ],
+      [
+        1220,
+        720
+      ],
+      [
+        1620,
+        360
+      ],
+      [
+        1220,
+        720
+      ],
+      [
+        1320,
+        700
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7513,
+        2647,
+        209,
+        3698
+      ],
+      [
+        2408,
+        1360,
+        89,
+        1381
+      ]
+    ],
+    "shipments": 771,
+    "swaps": 26,
+    "shipped_kg": 14099,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 28198,
+    "energy_used": 1049233,
+    "ore_drawn": 31192,
+    "machines_built": 298,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "36b6ae78b85deafa75304dc21d0fe81555bd4d21a978c4d7b138635bb7b957ab"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 24,
+    "struck": null,
+    "goods": 19900,
+    "goods_by_site": [
+      10080,
+      9820
+    ],
+    "goods_by_tenth": [
+      2380,
+      1980,
+      1960,
+      1960,
+      1780,
+      1920,
+      2040,
+      1960,
+      1980,
+      1940
+    ],
+    "site_goods_by_tenth": [
+      [
+        1220,
+        1160
+      ],
+      [
+        1040,
+        940
+      ],
+      [
+        1000,
+        960
+      ],
+      [
+        980,
+        980
+      ],
+      [
+        820,
+        960
+      ],
+      [
+        960,
+        960
+      ],
+      [
+        1060,
+        980
+      ],
+      [
+        980,
+        980
+      ],
+      [
+        1020,
+        960
+      ],
+      [
+        1000,
+        940
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9739,
+        0,
+        0,
+        4983
+      ],
+      [
+        0,
+        3934,
+        295,
+        0
+      ]
+    ],
+    "shipments": 2002,
+    "swaps": 145,
+    "shipped_kg": 47998,
+    "machines_shipped": 225,
+    "cells_shipped": 160,
+    "haulage_energy": 95996,
+    "energy_used": 1127886,
+    "ore_drawn": 30629,
+    "machines_built": 295,
+    "min_generation": 4,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "1014e70c1056ee9bdcb1ddead510fccbdaa77447e910591dff2629adeeece3bd"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 24,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 264,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "13646dcdc43b06d063ec95c39b01c9f8c03ad981b8e692a75f68fdcc5d88214a"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 25,
+    "struck": null,
+    "goods": 32426,
+    "goods_by_site": [
+      15726,
+      16700
+    ],
+    "goods_by_tenth": [
+      3640,
+      3420,
+      3480,
+      3380,
+      2800,
+      2951,
+      3035,
+      3360,
+      2940,
+      3420
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        1820
+      ],
+      [
+        1700,
+        1720
+      ],
+      [
+        1740,
+        1740
+      ],
+      [
+        1700,
+        1680
+      ],
+      [
+        1520,
+        1280
+      ],
+      [
+        1231,
+        1720
+      ],
+      [
+        1395,
+        1640
+      ],
+      [
+        1640,
+        1720
+      ],
+      [
+        1340,
+        1600
+      ],
+      [
+        1640,
+        1780
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7754,
+        3089,
+        220,
+        3959
+      ],
+      [
+        7821,
+        3096,
+        205,
+        4170
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1660605,
+    "ore_drawn": 62007,
+    "machines_built": 421,
+    "min_generation": 14,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "dc37d26b527bc249f30d7018f8cb361aaa5d1103769fd871817324e0c6e824bb"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 25,
+    "struck": null,
+    "goods": 31834,
+    "goods_by_site": [
+      18274,
+      13560
+    ],
+    "goods_by_tenth": [
+      3560,
+      3360,
+      3420,
+      3320,
+      2840,
+      2879,
+      2895,
+      3500,
+      2640,
+      3420
+    ],
+    "site_goods_by_tenth": [
+      [
+        1920,
+        1640
+      ],
+      [
+        2400,
+        960
+      ],
+      [
+        1940,
+        1480
+      ],
+      [
+        1960,
+        1360
+      ],
+      [
+        1480,
+        1360
+      ],
+      [
+        1519,
+        1360
+      ],
+      [
+        1735,
+        1160
+      ],
+      [
+        1940,
+        1560
+      ],
+      [
+        1740,
+        900
+      ],
+      [
+        1640,
+        1780
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7625,
+        3050,
+        221,
+        3941
+      ],
+      [
+        7793,
+        3099,
+        210,
+        4045
+      ]
+    ],
+    "shipments": 609,
+    "swaps": 5,
+    "shipped_kg": 11326,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 22652,
+    "energy_used": 1671542,
+    "ore_drawn": 62079,
+    "machines_built": 427,
+    "min_generation": 15,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "af39296fc41fb6ea12b22daf26d97215a0f16a8e4565d43632df1a2d6bec0285"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 25,
+    "struck": null,
+    "goods": 24098,
+    "goods_by_site": [
+      11978,
+      12120
+    ],
+    "goods_by_tenth": [
+      2720,
+      2540,
+      2420,
+      2480,
+      2100,
+      2215,
+      2343,
+      2480,
+      2260,
+      2540
+    ],
+    "site_goods_by_tenth": [
+      [
+        1340,
+        1380
+      ],
+      [
+        1260,
+        1280
+      ],
+      [
+        1220,
+        1200
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1040,
+        1060
+      ],
+      [
+        1095,
+        1120
+      ],
+      [
+        1143,
+        1200
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1140,
+        1120
+      ],
+      [
+        1260,
+        1280
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4787,
+        347,
+        0
+      ],
+      [
+        11809,
+        0,
+        0,
+        6044
+      ]
+    ],
+    "shipments": 2196,
+    "swaps": 137,
+    "shipped_kg": 51565,
+    "machines_shipped": 254,
+    "cells_shipped": 40,
+    "haulage_energy": 103130,
+    "energy_used": 1387643,
+    "ore_drawn": 47599,
+    "machines_built": 342,
+    "min_generation": 4,
+    "foreign_machines": 17,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "399dfdc8a8fb56fc5cf949e0372959fc8c3c5dabe097967f7b83a295a7722eca"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 25,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 471,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "8fadaaa2df6faca2cdb2a366ef04c377205de9ae537496aea4640361d952212b"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 26,
+    "struck": null,
+    "goods": 23340,
+    "goods_by_site": [
+      16660,
+      6680
+    ],
+    "goods_by_tenth": [
+      2940,
+      2360,
+      2160,
+      2360,
+      2220,
+      2060,
+      2380,
+      2320,
+      2240,
+      2300
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        1120
+      ],
+      [
+        1720,
+        640
+      ],
+      [
+        1740,
+        420
+      ],
+      [
+        1680,
+        680
+      ],
+      [
+        1600,
+        620
+      ],
+      [
+        1460,
+        600
+      ],
+      [
+        1720,
+        660
+      ],
+      [
+        1660,
+        660
+      ],
+      [
+        1620,
+        620
+      ],
+      [
+        1640,
+        660
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7740,
+        3042,
+        194,
+        4164
+      ],
+      [
+        3299,
+        1348,
+        105,
+        1667
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1162520,
+    "ore_drawn": 40856,
+    "machines_built": 299,
+    "min_generation": 8,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "9eadaaee76e56a28302767bdbb82a09b876f05e03e92482ce90e1262640542d9"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 26,
+    "struck": null,
+    "goods": 26920,
+    "goods_by_site": [
+      13920,
+      13000
+    ],
+    "goods_by_tenth": [
+      3140,
+      2780,
+      2520,
+      2760,
+      2660,
+      2340,
+      2760,
+      2660,
+      2640,
+      2660
+    ],
+    "site_goods_by_tenth": [
+      [
+        1900,
+        1240
+      ],
+      [
+        1740,
+        1040
+      ],
+      [
+        1400,
+        1120
+      ],
+      [
+        1500,
+        1260
+      ],
+      [
+        1560,
+        1100
+      ],
+      [
+        1320,
+        1020
+      ],
+      [
+        1280,
+        1480
+      ],
+      [
+        1020,
+        1640
+      ],
+      [
+        1120,
+        1520
+      ],
+      [
+        1080,
+        1580
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7761,
+        2922,
+        206,
+        4202
+      ],
+      [
+        5073,
+        2190,
+        150,
+        2537
+      ]
+    ],
+    "shipments": 1094,
+    "swaps": 39,
+    "shipped_kg": 16296,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 32592,
+    "energy_used": 1351702,
+    "ore_drawn": 40856,
+    "machines_built": 356,
+    "min_generation": 11,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "f759fcd1c4a70e23968ee2832d7c91f7b6aa41ac5a49dfc8579067fff04556f2"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 26,
+    "struck": null,
+    "goods": 20040,
+    "goods_by_site": [
+      10120,
+      9920
+    ],
+    "goods_by_tenth": [
+      2360,
+      2000,
+      1980,
+      1960,
+      1880,
+      1880,
+      2040,
+      1940,
+      1900,
+      2100
+    ],
+    "site_goods_by_tenth": [
+      [
+        1220,
+        1140
+      ],
+      [
+        1060,
+        940
+      ],
+      [
+        920,
+        1060
+      ],
+      [
+        980,
+        980
+      ],
+      [
+        940,
+        940
+      ],
+      [
+        960,
+        920
+      ],
+      [
+        1020,
+        1020
+      ],
+      [
+        940,
+        1000
+      ],
+      [
+        960,
+        940
+      ],
+      [
+        1120,
+        980
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9692,
+        0,
+        0,
+        5003
+      ],
+      [
+        0,
+        3897,
+        283,
+        0
+      ]
+    ],
+    "shipments": 1992,
+    "swaps": 179,
+    "shipped_kg": 47662,
+    "machines_shipped": 214,
+    "cells_shipped": 160,
+    "haulage_energy": 95324,
+    "energy_used": 1119841,
+    "ore_drawn": 30592,
+    "machines_built": 283,
+    "min_generation": 6,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "fd6d778a04850478a73bd70b8057acb7f0e3bc9d028086b80ccb0dc207cfd989"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 26,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        33,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2660,
+    "ore_drawn": 200,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "2748b55a126ae52b06dd88814d6cde5f9ee0af0cc718d2c6005a00c21e1e754f"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 27,
+    "struck": null,
+    "goods": 22673,
+    "goods_by_site": [
+      6880,
+      15793
+    ],
+    "goods_by_tenth": [
+      2893,
+      1280,
+      2340,
+      2400,
+      2180,
+      2340,
+      2300,
+      2320,
+      2280,
+      2340
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        1773
+      ],
+      [
+        640,
+        640
+      ],
+      [
+        660,
+        1680
+      ],
+      [
+        660,
+        1740
+      ],
+      [
+        620,
+        1560
+      ],
+      [
+        620,
+        1720
+      ],
+      [
+        620,
+        1680
+      ],
+      [
+        660,
+        1660
+      ],
+      [
+        620,
+        1660
+      ],
+      [
+        660,
+        1680
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3405,
+        1392,
+        110,
+        1717
+      ],
+      [
+        7804,
+        3014,
+        194,
+        3989
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1168430,
+    "ore_drawn": 41741,
+    "machines_built": 298,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "5029125a092acad029e674d492096f91899f6d48affa9bb9a637477418f698db"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 27,
+    "struck": null,
+    "goods": 28560,
+    "goods_by_site": [
+      13600,
+      14960
+    ],
+    "goods_by_tenth": [
+      3100,
+      1740,
+      3040,
+      3000,
+      2920,
+      2780,
+      3020,
+      2940,
+      2960,
+      3060
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1780
+      ],
+      [
+        860,
+        880
+      ],
+      [
+        1420,
+        1620
+      ],
+      [
+        1380,
+        1620
+      ],
+      [
+        1400,
+        1520
+      ],
+      [
+        1340,
+        1440
+      ],
+      [
+        1880,
+        1140
+      ],
+      [
+        1240,
+        1700
+      ],
+      [
+        1460,
+        1500
+      ],
+      [
+        1300,
+        1760
+      ]
+    ],
+    "stages_by_site": [
+      [
+        5467,
+        2566,
+        166,
+        3163
+      ],
+      [
+        8595,
+        2952,
+        213,
+        4037
+      ]
+    ],
+    "shipments": 931,
+    "swaps": 50,
+    "shipped_kg": 18848,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 37696,
+    "energy_used": 1507841,
+    "ore_drawn": 48429,
+    "machines_built": 373,
+    "min_generation": 12,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "3f415d4dcd13caf072ce532b3792266d1347112a341112ec59eb72405816fd9d"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 27,
+    "struck": null,
+    "goods": 18760,
+    "goods_by_site": [
+      9360,
+      9400
+    ],
+    "goods_by_tenth": [
+      2686,
+      994,
+      1960,
+      1900,
+      1840,
+      1840,
+      1920,
+      1840,
+      1900,
+      1880
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1366
+      ],
+      [
+        500,
+        494
+      ],
+      [
+        980,
+        980
+      ],
+      [
+        940,
+        960
+      ],
+      [
+        920,
+        920
+      ],
+      [
+        920,
+        920
+      ],
+      [
+        960,
+        960
+      ],
+      [
+        920,
+        920
+      ],
+      [
+        940,
+        960
+      ],
+      [
+        960,
+        920
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        3748,
+        273,
+        0
+      ],
+      [
+        9697,
+        0,
+        0,
+        4795
+      ]
+    ],
+    "shipments": 1742,
+    "swaps": 118,
+    "shipped_kg": 41243,
+    "machines_shipped": 202,
+    "cells_shipped": 400,
+    "haulage_energy": 82486,
+    "energy_used": 1200010,
+    "ore_drawn": 39321,
+    "machines_built": 273,
+    "min_generation": 5,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "a46c58e26bd141d0f1733420deba60f26509e0873942cf14c05274bfe245ad1d"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 27,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 257,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "e94243f39afb0e8acca9bf0ed080b09329e013294632f4a47c56372dc6c4379c"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 28,
+    "struck": null,
+    "goods": 33280,
+    "goods_by_site": [
+      16300,
+      16980
+    ],
+    "goods_by_tenth": [
+      3640,
+      3360,
+      3500,
+      3340,
+      3300,
+      3280,
+      3420,
+      3340,
+      2740,
+      3360
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        1820
+      ],
+      [
+        1640,
+        1720
+      ],
+      [
+        1760,
+        1740
+      ],
+      [
+        1640,
+        1700
+      ],
+      [
+        1660,
+        1640
+      ],
+      [
+        1560,
+        1720
+      ],
+      [
+        1760,
+        1660
+      ],
+      [
+        1680,
+        1660
+      ],
+      [
+        1120,
+        1620
+      ],
+      [
+        1660,
+        1700
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7670,
+        3043,
+        202,
+        4074
+      ],
+      [
+        7842,
+        3072,
+        192,
+        4244
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1657430,
+    "ore_drawn": 61544,
+    "machines_built": 394,
+    "min_generation": 12,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "c128e4509126f2f6b57b82ab747e394200889243190bd02e644e51628960ccab"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 28,
+    "struck": null,
+    "goods": 32880,
+    "goods_by_site": [
+      17400,
+      15480
+    ],
+    "goods_by_tenth": [
+      3520,
+      3320,
+      3300,
+      3380,
+      3320,
+      3160,
+      3320,
+      3340,
+      2880,
+      3340
+    ],
+    "site_goods_by_tenth": [
+      [
+        1560,
+        1960
+      ],
+      [
+        2100,
+        1220
+      ],
+      [
+        1900,
+        1400
+      ],
+      [
+        2140,
+        1240
+      ],
+      [
+        1880,
+        1440
+      ],
+      [
+        1340,
+        1820
+      ],
+      [
+        1540,
+        1780
+      ],
+      [
+        1960,
+        1380
+      ],
+      [
+        1640,
+        1240
+      ],
+      [
+        1340,
+        2000
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7637,
+        3046,
+        207,
+        4089
+      ],
+      [
+        7803,
+        3059,
+        197,
+        4138
+      ]
+    ],
+    "shipments": 651,
+    "swaps": 5,
+    "shipped_kg": 11673,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 23346,
+    "energy_used": 1705326,
+    "ore_drawn": 61752,
+    "machines_built": 404,
+    "min_generation": 13,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "5a1be88e6db97e66e97d3b51fb24f5d6d4d63ec0225901daba005ec98b19dab8"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 28,
+    "struck": null,
+    "goods": 24860,
+    "goods_by_site": [
+      12380,
+      12480
+    ],
+    "goods_by_tenth": [
+      2700,
+      2520,
+      2480,
+      2560,
+      2480,
+      2480,
+      2480,
+      2480,
+      2240,
+      2440
+    ],
+    "site_goods_by_tenth": [
+      [
+        1320,
+        1380
+      ],
+      [
+        1260,
+        1260
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1280,
+        1280
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1120,
+        1120
+      ],
+      [
+        1200,
+        1240
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4744,
+        329,
+        0
+      ],
+      [
+        11870,
+        0,
+        0,
+        6217
+      ]
+    ],
+    "shipments": 2395,
+    "swaps": 207,
+    "shipped_kg": 58023,
+    "machines_shipped": 246,
+    "cells_shipped": 3040,
+    "haulage_energy": 116046,
+    "energy_used": 1910470,
+    "ore_drawn": 47560,
+    "machines_built": 329,
+    "min_generation": 5,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "3b32ce0307081f461e833ab70b344e5816145063d8e11e8d4ecced345f0bf67c"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 28,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        1,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2590,
+    "ore_drawn": 184,
+    "machines_built": 1,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "3f5d076e6fbf566e4d8ac5a4450e8624c97dfff1e5488161cfb503755d2b8cef"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 29,
+    "struck": null,
+    "goods": 21759,
+    "goods_by_site": [
+      14819,
+      6940
+    ],
+    "goods_by_tenth": [
+      2940,
+      2360,
+      2400,
+      2320,
+      2260,
+      2220,
+      1917,
+      1529,
+      2240,
+      1573
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        1120
+      ],
+      [
+        1720,
+        640
+      ],
+      [
+        1740,
+        660
+      ],
+      [
+        1680,
+        640
+      ],
+      [
+        1620,
+        640
+      ],
+      [
+        1560,
+        660
+      ],
+      [
+        1257,
+        660
+      ],
+      [
+        869,
+        660
+      ],
+      [
+        1640,
+        600
+      ],
+      [
+        913,
+        660
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7739,
+        2973,
+        197,
+        3807
+      ],
+      [
+        3367,
+        1358,
+        100,
+        1736
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1148555,
+    "ore_drawn": 41186,
+    "machines_built": 285,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "f2386d7ddc0f47128d31b3bc7f0110d8870a6170e1e8c3b0a05d39f06679915f"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 29,
+    "struck": null,
+    "goods": 24745,
+    "goods_by_site": [
+      11645,
+      13100
+    ],
+    "goods_by_tenth": [
+      2980,
+      2720,
+      2680,
+      2600,
+      2700,
+      2760,
+      2217,
+      1663,
+      2620,
+      1805
+    ],
+    "site_goods_by_tenth": [
+      [
+        1520,
+        1460
+      ],
+      [
+        1280,
+        1440
+      ],
+      [
+        1840,
+        840
+      ],
+      [
+        1400,
+        1200
+      ],
+      [
+        1220,
+        1480
+      ],
+      [
+        980,
+        1780
+      ],
+      [
+        997,
+        1220
+      ],
+      [
+        663,
+        1000
+      ],
+      [
+        1000,
+        1620
+      ],
+      [
+        745,
+        1060
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7727,
+        2808,
+        208,
+        3932
+      ],
+      [
+        4855,
+        2108,
+        135,
+        2369
+      ]
+    ],
+    "shipments": 961,
+    "swaps": 41,
+    "shipped_kg": 14500,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 29000,
+    "energy_used": 1327495,
+    "ore_drawn": 41184,
+    "machines_built": 329,
+    "min_generation": 10,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "937b5cde045eeb2fe6e8a00b525052f6a650c200a203348aac1fb84c044bb0fa"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 29,
+    "struck": null,
+    "goods": 17965,
+    "goods_by_site": [
+      9165,
+      8800
+    ],
+    "goods_by_tenth": [
+      2420,
+      1960,
+      1980,
+      1960,
+      1900,
+      2040,
+      1439,
+      1088,
+      1960,
+      1218
+    ],
+    "site_goods_by_tenth": [
+      [
+        1300,
+        1120
+      ],
+      [
+        960,
+        1000
+      ],
+      [
+        1040,
+        940
+      ],
+      [
+        920,
+        1040
+      ],
+      [
+        920,
+        980
+      ],
+      [
+        1020,
+        1020
+      ],
+      [
+        859,
+        580
+      ],
+      [
+        488,
+        600
+      ],
+      [
+        920,
+        1040
+      ],
+      [
+        738,
+        480
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9370,
+        0,
+        0,
+        4658
+      ],
+      [
+        0,
+        3603,
+        261,
+        0
+      ]
+    ],
+    "shipments": 1812,
+    "swaps": 165,
+    "shipped_kg": 43558,
+    "machines_shipped": 195,
+    "cells_shipped": 60,
+    "haulage_energy": 87116,
+    "energy_used": 1053303,
+    "ore_drawn": 30592,
+    "machines_built": 261,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "5364e4f96eefb67af22a0f9578ffc24a3192399356e75e3b22e8db3c4c30fb8d"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 29,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 224,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "d7fe56280a44b8050efa077f5e208adeaeca19fce670c0001ad0569b36321567"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 30,
+    "struck": null,
+    "goods": 21817,
+    "goods_by_site": [
+      6575,
+      15242
+    ],
+    "goods_by_tenth": [
+      2940,
+      1506,
+      1976,
+      1975,
+      2120,
+      2400,
+      2360,
+      2080,
+      2100,
+      2360
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        1820
+      ],
+      [
+        640,
+        866
+      ],
+      [
+        660,
+        1316
+      ],
+      [
+        335,
+        1640
+      ],
+      [
+        560,
+        1560
+      ],
+      [
+        660,
+        1740
+      ],
+      [
+        660,
+        1700
+      ],
+      [
+        640,
+        1440
+      ],
+      [
+        640,
+        1460
+      ],
+      [
+        660,
+        1700
+      ]
+    ],
+    "stages_by_site": [
+      [
+        3336,
+        1348,
+        104,
+        1652
+      ],
+      [
+        7821,
+        3039,
+        210,
+        3866
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1160410,
+    "ore_drawn": 42273,
+    "machines_built": 304,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "36a62a56915905db168a7113717bba4f546043876314106a4a32df486e236e2f"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 30,
+    "struck": null,
+    "goods": 25155,
+    "goods_by_site": [
+      10895,
+      14260
+    ],
+    "goods_by_tenth": [
+      3020,
+      1812,
+      2288,
+      2204,
+      2711,
+      2640,
+      2820,
+      2360,
+      2560,
+      2740
+    ],
+    "site_goods_by_tenth": [
+      [
+        1420,
+        1600
+      ],
+      [
+        980,
+        832
+      ],
+      [
+        800,
+        1488
+      ],
+      [
+        784,
+        1420
+      ],
+      [
+        1011,
+        1700
+      ],
+      [
+        920,
+        1720
+      ],
+      [
+        1400,
+        1420
+      ],
+      [
+        960,
+        1400
+      ],
+      [
+        1500,
+        1060
+      ],
+      [
+        1120,
+        1620
+      ]
+    ],
+    "stages_by_site": [
+      [
+        4386,
+        2185,
+        137,
+        2426
+      ],
+      [
+        8556,
+        2900,
+        226,
+        3997
+      ]
+    ],
+    "shipments": 810,
+    "swaps": 32,
+    "shipped_kg": 16140,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 32280,
+    "energy_used": 1383190,
+    "ore_drawn": 48041,
+    "machines_built": 350,
+    "min_generation": 11,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "4db8a25bc482a0384fa91eebe3693110d0808b898785eae8793d61f4fd233e50"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 30,
+    "struck": null,
+    "goods": 22864,
+    "goods_by_site": [
+      11321,
+      11543
+    ],
+    "goods_by_tenth": [
+      2740,
+      1552,
+      2051,
+      2015,
+      2306,
+      2480,
+      2560,
+      2320,
+      2360,
+      2480
+    ],
+    "site_goods_by_tenth": [
+      [
+        1340,
+        1400
+      ],
+      [
+        780,
+        772
+      ],
+      [
+        1020,
+        1031
+      ],
+      [
+        935,
+        1080
+      ],
+      [
+        1146,
+        1160
+      ],
+      [
+        1240,
+        1240
+      ],
+      [
+        1280,
+        1280
+      ],
+      [
+        1160,
+        1160
+      ],
+      [
+        1180,
+        1180
+      ],
+      [
+        1240,
+        1240
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4685,
+        337,
+        0
+      ],
+      [
+        12061,
+        0,
+        0,
+        5909
+      ]
+    ],
+    "shipments": 2150,
+    "swaps": 168,
+    "shipped_kg": 50674,
+    "machines_shipped": 252,
+    "cells_shipped": 240,
+    "haulage_energy": 101348,
+    "energy_used": 1431712,
+    "ore_drawn": 49018,
+    "machines_built": 330,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "6053c623263c7a73916331651ab37714451a0d95c3b16311e21a95eaeeb7f4d0"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 30,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 378,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "9ffe3f6311ca6d0106ab25de2470307199fa95e4f7a70d8846e805e2bce8cd5e"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 31,
+    "struck": null,
+    "goods": 16780,
+    "goods_by_site": [
+      440,
+      16340
+    ],
+    "goods_by_tenth": [
+      2260,
+      1520,
+      1680,
+      1740,
+      1340,
+      1660,
+      1660,
+      1680,
+      1600,
+      1640
+    ],
+    "site_goods_by_tenth": [
+      [
+        440,
+        1820
+      ],
+      [
+        0,
+        1520
+      ],
+      [
+        0,
+        1680
+      ],
+      [
+        0,
+        1740
+      ],
+      [
+        0,
+        1340
+      ],
+      [
+        0,
+        1660
+      ],
+      [
+        0,
+        1660
+      ],
+      [
+        0,
+        1680
+      ],
+      [
+        0,
+        1600
+      ],
+      [
+        0,
+        1640
+      ]
+    ],
+    "stages_by_site": [
+      [
+        208,
+        81,
+        4,
+        108
+      ],
+      [
+        7662,
+        3031,
+        199,
+        4084
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 838720,
+    "ore_drawn": 30736,
+    "machines_built": 203,
+    "min_generation": 15,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 1,
+    "state_sha256": "3d98ec0f2d04aec9484eb16b7422683fa0b661844188828b8487c3c47968f5db"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 31,
+    "struck": null,
+    "goods": 19691,
+    "goods_by_site": [
+      7171,
+      12520
+    ],
+    "goods_by_tenth": [
+      2680,
+      2020,
+      1960,
+      1960,
+      1780,
+      2040,
+      1482,
+      1960,
+      1900,
+      1909
+    ],
+    "site_goods_by_tenth": [
+      [
+        780,
+        1900
+      ],
+      [
+        700,
+        1320
+      ],
+      [
+        640,
+        1320
+      ],
+      [
+        580,
+        1380
+      ],
+      [
+        680,
+        1100
+      ],
+      [
+        1100,
+        940
+      ],
+      [
+        582,
+        900
+      ],
+      [
+        640,
+        1320
+      ],
+      [
+        740,
+        1160
+      ],
+      [
+        729,
+        1180
+      ]
+    ],
+    "stages_by_site": [
+      [
+        2290,
+        1293,
+        100,
+        1246
+      ],
+      [
+        7469,
+        2667,
+        199,
+        3706
+      ]
+    ],
+    "shipments": 775,
+    "swaps": 39,
+    "shipped_kg": 14263,
+    "machines_shipped": 0,
+    "cells_shipped": 80,
+    "haulage_energy": 28526,
+    "energy_used": 1125621,
+    "ore_drawn": 30736,
+    "machines_built": 294,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "b6e736d1ad1732b7d44cfec1b7c3643c98f6986f2ff854102f9077aae357d074"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 31,
+    "struck": null,
+    "goods": 18987,
+    "goods_by_site": [
+      9427,
+      9560
+    ],
+    "goods_by_tenth": [
+      2300,
+      2000,
+      2040,
+      1940,
+      1740,
+      1993,
+      1283,
+      1900,
+      1980,
+      1811
+    ],
+    "site_goods_by_tenth": [
+      [
+        1120,
+        1180
+      ],
+      [
+        1000,
+        1000
+      ],
+      [
+        880,
+        1160
+      ],
+      [
+        1080,
+        860
+      ],
+      [
+        900,
+        840
+      ],
+      [
+        893,
+        1100
+      ],
+      [
+        643,
+        640
+      ],
+      [
+        1020,
+        880
+      ],
+      [
+        940,
+        1040
+      ],
+      [
+        951,
+        860
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        3952,
+        295,
+        0
+      ],
+      [
+        9562,
+        0,
+        0,
+        4773
+      ]
+    ],
+    "shipments": 1985,
+    "swaps": 187,
+    "shipped_kg": 47252,
+    "machines_shipped": 211,
+    "cells_shipped": 360,
+    "haulage_energy": 94504,
+    "energy_used": 1136945,
+    "ore_drawn": 30137,
+    "machines_built": 288,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "bf3ac5f31c8490d524a5cd356391220c9ced9c21e1cb1dcc083f15b1e05fcb0b"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 31,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      20,
+      60
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        20,
+        60
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        0,
+        0,
+        10
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 303,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "def57eefb9dc9cb3c4a4f0f673a35476fb87bfcc4b4c537644ecdbccf13c5069"
+  },
+  {
+    "organisation": "autarky",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 32,
+    "struck": null,
+    "goods": 22020,
+    "goods_by_site": [
+      16600,
+      5420
+    ],
+    "goods_by_tenth": [
+      2580,
+      2300,
+      2260,
+      2180,
+      1880,
+      2140,
+      2120,
+      2260,
+      2060,
+      2240
+    ],
+    "site_goods_by_tenth": [
+      [
+        1820,
+        760
+      ],
+      [
+        1720,
+        580
+      ],
+      [
+        1740,
+        520
+      ],
+      [
+        1580,
+        600
+      ],
+      [
+        1480,
+        400
+      ],
+      [
+        1680,
+        460
+      ],
+      [
+        1660,
+        460
+      ],
+      [
+        1660,
+        600
+      ],
+      [
+        1600,
+        460
+      ],
+      [
+        1660,
+        580
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7774,
+        3072,
+        199,
+        4149
+      ],
+      [
+        2731,
+        1130,
+        93,
+        1351
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 1110510,
+    "ore_drawn": 39472,
+    "machines_built": 292,
+    "min_generation": 6,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "a34e1265b6ad85847078b9c72bf735d8684e2d459a75885dba939a28f744f81e"
+  },
+  {
+    "organisation": "open",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 32,
+    "struck": null,
+    "goods": 21480,
+    "goods_by_site": [
+      8520,
+      12960
+    ],
+    "goods_by_tenth": [
+      2500,
+      2180,
+      2200,
+      2060,
+      1880,
+      2040,
+      2180,
+      2120,
+      2100,
+      2220
+    ],
+    "site_goods_by_tenth": [
+      [
+        960,
+        1540
+      ],
+      [
+        840,
+        1340
+      ],
+      [
+        1040,
+        1160
+      ],
+      [
+        680,
+        1380
+      ],
+      [
+        720,
+        1160
+      ],
+      [
+        840,
+        1200
+      ],
+      [
+        880,
+        1300
+      ],
+      [
+        860,
+        1260
+      ],
+      [
+        760,
+        1340
+      ],
+      [
+        940,
+        1280
+      ]
+    ],
+    "stages_by_site": [
+      [
+        7646,
+        2989,
+        204,
+        4163
+      ],
+      [
+        2676,
+        1155,
+        94,
+        1199
+      ]
+    ],
+    "shipments": 537,
+    "swaps": 16,
+    "shipped_kg": 10047,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 20094,
+    "energy_used": 1468874,
+    "ore_drawn": 39520,
+    "machines_built": 298,
+    "min_generation": 7,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "42704548ac68fb8a50c6466ab975f4f82a02b7ed532a9dc9098c6ac7d5aeb367"
+  },
+  {
+    "organisation": "specialist",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 32,
+    "struck": null,
+    "goods": 18660,
+    "goods_by_site": [
+      9360,
+      9300
+    ],
+    "goods_by_tenth": [
+      2100,
+      1900,
+      1700,
+      1760,
+      1860,
+      1900,
+      1940,
+      1860,
+      1800,
+      1840
+    ],
+    "site_goods_by_tenth": [
+      [
+        1080,
+        1020
+      ],
+      [
+        960,
+        940
+      ],
+      [
+        840,
+        860
+      ],
+      [
+        880,
+        880
+      ],
+      [
+        920,
+        940
+      ],
+      [
+        960,
+        940
+      ],
+      [
+        960,
+        980
+      ],
+      [
+        940,
+        920
+      ],
+      [
+        900,
+        900
+      ],
+      [
+        920,
+        920
+      ]
+    ],
+    "stages_by_site": [
+      [
+        9114,
+        0,
+        0,
+        4677
+      ],
+      [
+        0,
+        3681,
+        272,
+        0
+      ]
+    ],
+    "shipments": 1690,
+    "swaps": 76,
+    "shipped_kg": 39880,
+    "machines_shipped": 202,
+    "cells_shipped": 0,
+    "haulage_energy": 79760,
+    "energy_used": 1860066,
+    "ore_drawn": 36352,
+    "machines_built": 272,
+    "min_generation": 3,
+    "foreign_machines": 16,
+    "supplier_switches": 0,
+    "idle_sites": 0,
+    "state_sha256": "148f0f67dc25805166e50b11bb15386acb11f44b379c0e5fb28cc5e7ce19cc5e"
+  },
+  {
+    "organisation": "isolated",
+    "sites": 2,
+    "endowment": "uneven",
+    "shock": "none",
+    "seed": 32,
+    "struck": null,
+    "goods": 80,
+    "goods_by_site": [
+      60,
+      20
+    ],
+    "goods_by_tenth": [
+      80,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site_goods_by_tenth": [
+      [
+        60,
+        20
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "stages_by_site": [
+      [
+        31,
+        0,
+        0,
+        10
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ]
+    ],
+    "shipments": 0,
+    "swaps": 0,
+    "shipped_kg": 0,
+    "machines_shipped": 0,
+    "cells_shipped": 0,
+    "haulage_energy": 0,
+    "energy_used": 2580,
+    "ore_drawn": 184,
+    "machines_built": 0,
+    "min_generation": 0,
+    "foreign_machines": 0,
+    "supplier_switches": 0,
+    "idle_sites": 2,
+    "state_sha256": "ee4cc6d9b53f94b09f1edda5b825a1f5cc3220d63533b953c7014c561e975e4f"
+  }
+]

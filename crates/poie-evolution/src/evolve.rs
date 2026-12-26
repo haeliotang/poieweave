@@ -5,9 +5,9 @@
 //! and the machine time all of that displaces; the kernel charges every bit.
 //! A strategy sees the public world, its own journal and its own measurements.
 
-use crate::experiments::{background, export, parallel, Run};
+use crate::experiments::{background, export, parallel};
 use crate::kernel::{AssetStatus, Command, DesignStatus, Entry, Event, World};
-use crate::planner::{run, CycleReport, Policy, Project};
+use crate::planner::{run, Policy, Project};
 use crate::spec::{Amounts, AxisEffect, Effect};
 use crate::worlds::{evolving_shop, strategy, Rng};
 use serde::Serialize;
@@ -233,13 +233,12 @@ pub fn live(name: &str, seed: u64, crowded: bool, cycles: i64, out: Option<&Path
     let (mut covered, mut goods_by_decade) = (0, vec![]);
     let goods = |w: &World| w.state.sites["shop"].exported.values().sum::<i64>();
     let mut late = 0;
-    let mut report: Option<CycleReport> = None;
     for c in 0..cycles {
         let back = marks.len().saturating_sub(WINDOW as usize);
         let recent = &entries[marks.get(back).copied().unwrap_or(0)..];
         s.think(&world, recent, ((marks.len() - back) as i64).max(1) * cycle);
         marks.push(entries.len());
-        report = Some(run(&mut world, &s.policy, 1, &mut entries, &mut |_| {}));
+        run(&mut world, &s.policy, 1, &mut entries, &mut |_| {});
         let has = |k: &String| world.state.assets.values().any(|a| a.kind == *k && a.status == AssetStatus::Available);
         covered += i64::from(world.spec.kinds.keys().all(has));
         if (c + 1) % 10 == 0 {
@@ -299,8 +298,8 @@ pub fn live(name: &str, seed: u64, crowded: bool, cycles: i64, out: Option<&Path
         collapsed: goods(&world) == late,
         state_sha256: world.state.digest(),
     };
-    if let (Some(dir), Some(report)) = (out, report) {
-        export(&Run { world, entries, report }, &dir.join(format!("{name}-{seed}"))).expect("evidence is writable");
+    if let Some(dir) = out {
+        export(&world, &entries, &dir.join(format!("{name}-{seed}"))).expect("evidence is writable");
     }
     outcome
 }

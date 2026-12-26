@@ -119,19 +119,33 @@ of an axis is hidden from planners until validation measures it.
 **Records.** The journal hash-chains `(previous, seq, command, events)` from the
 specification hash. Checkpoints bind specification, chain and state digests.
 
+**Energy carriers.** A resource may store `energy` per piece and a transform
+recipe may state `releases`. The energy in outputs plus the release may not
+exceed the energy in inputs plus the energy drawn, or the world is refused; a
+recipe that charges a carrier may not use tools whose energy use a design can
+lower. On completion the release, scaled by yield, enters the site's store as
+far as there is room and is booked as `released`. The audit also bounds all
+energy in stores, stocks and shipments by everything ever received. Both fields
+are omitted when zero, so earlier worlds keep their hashes.
+
+**Federations.** Sites are places in one world. A member's planner is given its
+own site, adjacent roads, shipments from and to it, and its neighbours' quotes
+and orders, never another site's state. This is a modelling discipline inside
+one process, not a security boundary or a network protocol.
+
 ## Dimension status
 
 | # | Dimension | v0.2 |
 | --- | --- | --- |
 | 1 | materials, co-products, waste | implemented |
 | 2 | equipment, tools, transport | implemented; lines only as sets of assets |
-| 3 | energy generation, storage, use | implemented; one carrier, no conversion |
+| 3 | energy generation, storage, use | implemented; storage in tradable carriers since round 48 |
 | 4 | wear, repair, replacement, retirement | implemented |
 | 5 | precision, quality, yield | implemented; one scalar grade |
-| 6 | capacity, transport, lead time | implemented; queues live in planners |
-| 7 | knowledge, designs, validation | kernel only; no planner uses it yet |
+| 6 | capacity, transport, lead time | implemented; queues and orders live in planners |
+| 7 | knowledge, designs, validation | implemented; designs are known to all sites |
 | 8 | space, infrastructure | space only |
 | 9 | renewable and finite reserves | implemented |
 | 10 | external input | implemented as declared inflow limits |
-| 11 | partial observation | health to a tenth of life; futures and true gains hidden |
+| 11 | partial observation | health to a tenth of life; futures and true gains hidden; other sites hidden from federation members |
 | 12 | authorization, budgets | recipes and design space; no resource budgets |
