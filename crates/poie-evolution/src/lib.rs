@@ -10,6 +10,7 @@
 pub mod discover;
 pub mod evolve;
 pub mod experiments;
+pub mod federation;
 pub mod fuzz;
 pub mod goals;
 pub mod invariants;

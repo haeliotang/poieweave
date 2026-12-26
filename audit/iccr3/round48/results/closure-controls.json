@@ -1,0 +1,150 @@
+{
+ "build-assembler": {
+  "closed": false,
+  "essential": true
+ },
+ "build-furnace": {
+  "closed": false,
+  "essential": true
+ },
+ "build-gauge": {
+  "closed": false,
+  "essential": true
+ },
+ "build-lathe": {
+  "closed": false,
+  "essential": true
+ },
+ "build-miner": {
+  "closed": false,
+  "essential": true
+ },
+ "build-solar": {
+  "closed": false,
+  "essential": true
+ },
+ "build-truck": {
+  "closed": false,
+  "essential": true
+ },
+ "charge": {
+  "closed": true,
+  "essential": false
+ },
+ "commission-assembler": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-furnace": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-gauge": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-lathe": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-miner": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-solar": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-truck": {
+  "closed": false,
+  "essential": true
+ },
+ "consume": {
+  "closed": false,
+  "essential": true
+ },
+ "discharge": {
+  "closed": true,
+  "essential": false
+ },
+ "make-goods": {
+  "closed": false,
+  "essential": true
+ },
+ "mine": {
+  "closed": false,
+  "essential": true
+ },
+ "recycle": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-assembler": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-furnace": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-gauge": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-lathe": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-miner": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-solar": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-truck": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-assembler": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-furnace": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-gauge": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-lathe": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-miner": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-solar": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-truck": {
+  "closed": true,
+  "essential": false
+ },
+ "smelt": {
+  "closed": false,
+  "essential": true
+ },
+ "turn-module": {
+  "closed": false,
+  "essential": true
+ },
+ "turn-part": {
+  "closed": false,
+  "essential": true
+ }
+}

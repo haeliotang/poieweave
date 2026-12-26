@@ -98,6 +98,9 @@ pub struct EnergyLedger {
     pub initial: i64,
     pub generated: i64,
     pub used: i64,
+    /// Recovered from energy carriers.
+    #[serde(default, skip_serializing_if = "crate::spec::is_zero")]
+    pub released: i64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -898,7 +901,14 @@ impl World {
                 self.state.sites.get_mut(&j.site).expect("job site").lots.entry(res.clone()).or_default().push(lot);
             }
         }
-        self.state.sites.get_mut(&j.site).expect("job site").waste_g += left_g;
+        let live = |a: &&Asset| a.site == j.site && a.status == AssetStatus::Available;
+        let stores: i64 = self.state.assets.values().filter(live).map(|a| spec.kinds[&a.kind].stores).sum();
+        let place = self.state.sites.get_mut(&j.site).expect("job site");
+        place.waste_g += left_g;
+        let room = (spec.sites[&j.site].energy_store + stores - place.energy).max(0);
+        let released = (r.releases * quality / PPM).min(room);
+        place.energy += released;
+        place.energy_ledger.released += released;
 
         for (tool, u) in j.tools.iter().zip(&r.uses) {
             self.wear(*tool, (u.wear * (PPM + surge) + PPM - 1) / PPM, "use", events);
