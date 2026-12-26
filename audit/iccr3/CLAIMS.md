@@ -293,3 +293,12 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   `fully_costed_multi_generation_gain_exists`: one shop, reproduced by
   `reference/round47.sh`. Negative result: with scarce ore development has no
   advantage over adding machines.
+
+## Round 48 verified (see `round48/REPORT.md`)
+
+- `no_proper_subset_of_small_specialist_federations_can_last`,
+  `trade_raises_output_when_endowments_differ`,
+  `single_builder_loss_cascades_and_a_second_builder_protects`: one family of
+  simulated worlds, reproduced by `reference/round48.sh`. Negative results:
+  imposed one-stage specialization produced less than autarky, and with two
+  builders it was not shown to be riskier than trade among generalists.

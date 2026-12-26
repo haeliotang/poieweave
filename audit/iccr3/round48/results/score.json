@@ -1,0 +1,2004 @@
+{
+ "schema": "poie.iccr3-score/1",
+ "verdict": "PASS",
+ "checks": {
+  "F1 every registered run reported": true,
+  "F2 reference re-executes every run": true,
+  "F3 proof: no proper part of 2 or 4 specialists is closed, together they are not excluded": true,
+  "F4 the closure proof reacts to every removed essential recipe and to no inessential one": true,
+  "F5 execution: cut off, every specialist stops; joined, whole federations renew every machine twice": true,
+  "F6 goods, machines and energy change hands, some in atomic swaps": true
+ },
+ "hypotheses": {
+  "H1 trade among generalists raises output when endowments differ (8 sites)": {
+   "supported": true,
+   "wins": 32,
+   "losses": 0,
+   "p": 2.3283064365386963e-10,
+   "difference": [
+    14851.188,
+    12559.281,
+    16909.5
+   ]
+  },
+  "H2 trade gains more under uneven than under even endowments (4 sites)": {
+   "supported": true,
+   "wins": 31,
+   "losses": 1,
+   "p": 7.683411240577698e-09,
+   "difference": [
+    0.282,
+    0.218,
+    0.347
+   ]
+  },
+  "H3 local constraints alone make identical sites divide labour (4 sites, open: uneven > even)": {
+   "supported": true,
+   "wins": 32,
+   "losses": 0,
+   "p": 2.3283064365386963e-10,
+   "difference": [
+    0.048,
+    0.041,
+    0.055
+   ]
+  },
+  "H4 other sites lose more to the loss of a machine builder when specialised than when merely trading": {
+   "supported": false,
+   "wins": 18,
+   "losses": 14,
+   "p": 0.29830744792707264,
+   "difference": [
+    0.035,
+    -0.069,
+    0.155
+   ]
+  },
+  "H5 cascade: losing the only builder hurts the others more than losing another site (concentrated)": {
+   "supported": true,
+   "wins": 25,
+   "losses": 3,
+   "p": 1.372024416923523e-05,
+   "difference": [
+    0.6,
+    0.391,
+    0.78
+   ]
+  },
+  "H6 a second builder protects: concentrated loses more than specialist": {
+   "supported": true,
+   "wins": 28,
+   "losses": 4,
+   "p": 9.650597348809242e-06,
+   "difference": [
+    0.744,
+    0.526,
+    0.924
+   ]
+  },
+  "H7 cut roads cost the specialists more than the traders while they last": {
+   "supported": true,
+   "wins": 26,
+   "losses": 6,
+   "p": 0.0002675263676792383,
+   "difference": [
+    0.135,
+    0.075,
+    0.203
+   ]
+  },
+  "H8 one-stage specialists out-produce autarky (8 sites); predicted to FAIL": {
+   "supported": false,
+   "wins": 4,
+   "losses": 28,
+   "p": 0.999998721992597,
+   "difference": [
+    -9736.875,
+    -12917.125,
+    -6643.812
+   ]
+  }
+ },
+ "losses_after_shock": {
+  "open/hub": {
+   "others": [
+    0.006,
+    0.003,
+    0.01
+   ],
+   "everyone": [
+    0.015,
+    0.007,
+    0.025
+   ],
+   "others_lose_half": [
+    0.0,
+    0,
+    0.107
+   ]
+  },
+  "open/other": {
+   "others": [
+    0.007,
+    0.003,
+    0.012
+   ],
+   "everyone": [
+    0.019,
+    0.01,
+    0.029
+   ],
+   "others_lose_half": [
+    0.0,
+    0,
+    0.107
+   ]
+  },
+  "open/roads": {
+   "others": [
+    0.007,
+    0.002,
+    0.012
+   ],
+   "everyone": [
+    0.015,
+    0.009,
+    0.02
+   ],
+   "others_lose_half": [
+    0.0,
+    0,
+    0.107
+   ]
+  },
+  "specialist/hub": {
+   "others": [
+    0.041,
+    -0.062,
+    0.162
+   ],
+   "everyone": [
+    0.053,
+    -0.054,
+    0.177
+   ],
+   "others_lose_half": [
+    0.094,
+    0.032,
+    0.242
+   ]
+  },
+  "specialist/other": {
+   "others": [
+    0.01,
+    -0.046,
+    0.09
+   ],
+   "everyone": [
+    0.023,
+    -0.029,
+    0.101
+   ],
+   "others_lose_half": [
+    0.031,
+    0.006,
+    0.157
+   ]
+  },
+  "specialist/roads": {
+   "others": [
+    0.036,
+    -0.07,
+    0.152
+   ],
+   "everyone": [
+    0.065,
+    -0.039,
+    0.177
+   ],
+   "others_lose_half": [
+    0.062,
+    0.017,
+    0.201
+   ]
+  },
+  "concentrated/hub": {
+   "others": [
+    0.785,
+    0.628,
+    0.903
+   ],
+   "everyone": [
+    0.855,
+    0.756,
+    0.928
+   ],
+   "others_lose_half": [
+    0.906,
+    0.758,
+    0.968
+   ]
+  },
+  "concentrated/other": {
+   "others": [
+    0.185,
+    0.044,
+    0.344
+   ],
+   "everyone": [
+    0.187,
+    0.047,
+    0.346
+   ],
+   "others_lose_half": [
+    0.188,
+    0.089,
+    0.353
+   ]
+  },
+  "concentrated/roads": {
+   "others": [
+    0.725,
+    0.508,
+    0.876
+   ],
+   "everyone": [
+    0.81,
+    0.68,
+    0.904
+   ],
+   "others_lose_half": [
+    0.875,
+    0.719,
+    0.95
+   ]
+  }
+ },
+ "struck_builder_site_lives_again": {
+  "open": [
+   1.0,
+   0.893,
+   1
+  ],
+  "specialist": [
+   0.844,
+   0.682,
+   0.931
+  ],
+  "concentrated": [
+   0.0,
+   0,
+   0.107
+  ],
+  "autarky": [
+   0.0,
+   0,
+   0.107
+  ]
+ },
+ "federations_renewed_twice": 26,
+ "scale": {
+  "two/autarky": {
+   "goods_per_site": [
+    9938.531,
+    8737.219,
+    11090.812
+   ],
+   "last_tenth_per_site": [
+    952.469,
+    814.484,
+    1086.406
+   ],
+   "energy_per_good": [
+    51.552,
+    51.014,
+    52.133
+   ],
+   "ore_per_good": [
+    1.842,
+    1.794,
+    1.888
+   ],
+   "haulage_share_of_energy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_built_per_1000_goods": [
+    13.271,
+    12.837,
+    13.796
+   ],
+   "division_of_labour": [
+    0.005,
+    0.003,
+    0.006
+   ],
+   "shipments": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "swaps": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.234,
+    0.141,
+    0.328
+   ],
+   "min_generation": [
+    8.938,
+    7.719,
+    10.188
+   ],
+   "all_sites_served_to_the_end": [
+    0.562,
+    0.393,
+    0.718
+   ]
+  },
+  "two/open": {
+   "goods_per_site": [
+    11098.594,
+    10014.031,
+    12096.578
+   ],
+   "last_tenth_per_site": [
+    1060.953,
+    906.531,
+    1190.391
+   ],
+   "energy_per_good": [
+    69.277,
+    62.098,
+    77.371
+   ],
+   "ore_per_good": [
+    1.762,
+    1.704,
+    1.822
+   ],
+   "haulage_share_of_energy": [
+    0.02,
+    0.017,
+    0.023
+   ],
+   "machines_built_per_1000_goods": [
+    14.178,
+    13.638,
+    14.777
+   ],
+   "division_of_labour": [
+    0.029,
+    0.02,
+    0.042
+   ],
+   "shipments": [
+    806.562,
+    680.812,
+    954.375
+   ],
+   "swaps": [
+    35.312,
+    24.406,
+    49.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    158.406,
+    43.875,
+    323.281
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.062,
+    0.0,
+    0.156
+   ],
+   "min_generation": [
+    8.031,
+    6.875,
+    9.156
+   ],
+   "all_sites_served_to_the_end": [
+    0.938,
+    0.799,
+    0.983
+   ]
+  },
+  "two/specialist": {
+   "goods_per_site": [
+    9541.453,
+    8692.859,
+    10345.594
+   ],
+   "last_tenth_per_site": [
+    890.703,
+    754.922,
+    1013.484
+   ],
+   "energy_per_good": [
+    69.436,
+    63.307,
+    77.265
+   ],
+   "ore_per_good": [
+    1.845,
+    1.777,
+    1.919
+   ],
+   "haulage_share_of_energy": [
+    0.072,
+    0.067,
+    0.076
+   ],
+   "machines_built_per_1000_goods": [
+    14.946,
+    14.31,
+    15.678
+   ],
+   "division_of_labour": [
+    0.347,
+    0.344,
+    0.349
+   ],
+   "shipments": [
+    1869.188,
+    1726.406,
+    2003.312
+   ],
+   "swaps": [
+    154.25,
+    133.906,
+    179.469
+   ],
+   "machines_shipped": [
+    206.25,
+    191.562,
+    219.875
+   ],
+   "cells_shipped": [
+    690.0,
+    214.594,
+    1323.844
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    15.344,
+    14.125,
+    16.094
+   ],
+   "idle_site_share": [
+    0.062,
+    0.0,
+    0.156
+   ],
+   "min_generation": [
+    3.875,
+    3.469,
+    4.281
+   ],
+   "all_sites_served_to_the_end": [
+    0.938,
+    0.799,
+    0.983
+   ]
+  },
+  "two/isolated": {
+   "goods_per_site": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "last_tenth_per_site": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "energy_per_good": [
+    32.465,
+    32.254,
+    32.844
+   ],
+   "ore_per_good": [
+    3.409,
+    3.03,
+    3.829
+   ],
+   "haulage_share_of_energy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_built_per_1000_goods": [
+    0.781,
+    0.0,
+    1.953
+   ],
+   "division_of_labour": [
+    0.163,
+    0.161,
+    0.167
+   ],
+   "shipments": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "swaps": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "min_generation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "all_sites_served_to_the_end": [
+    0.0,
+    0,
+    0.107
+   ]
+  },
+  "four/autarky": {
+   "goods_per_site": [
+    8169.203,
+    7698.273,
+    8638.914
+   ],
+   "last_tenth_per_site": [
+    754.367,
+    690.562,
+    817.43
+   ],
+   "energy_per_good": [
+    51.375,
+    51.03,
+    51.731
+   ],
+   "ore_per_good": [
+    1.826,
+    1.802,
+    1.852
+   ],
+   "haulage_share_of_energy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_built_per_1000_goods": [
+    13.242,
+    13.019,
+    13.477
+   ],
+   "division_of_labour": [
+    0.008,
+    0.007,
+    0.008
+   ],
+   "shipments": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "swaps": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.32,
+    0.281,
+    0.367
+   ],
+   "min_generation": [
+    6.875,
+    6.5,
+    7.375
+   ],
+   "all_sites_served_to_the_end": [
+    0.0,
+    0,
+    0.107
+   ]
+  },
+  "four/open": {
+   "goods_per_site": [
+    10501.539,
+    10295.555,
+    10724.555
+   ],
+   "last_tenth_per_site": [
+    1039.898,
+    1003.266,
+    1074.43
+   ],
+   "energy_per_good": [
+    59.941,
+    58.799,
+    61.288
+   ],
+   "ore_per_good": [
+    1.749,
+    1.725,
+    1.773
+   ],
+   "haulage_share_of_energy": [
+    0.021,
+    0.019,
+    0.024
+   ],
+   "machines_built_per_1000_goods": [
+    14.414,
+    14.242,
+    14.574
+   ],
+   "division_of_labour": [
+    0.052,
+    0.045,
+    0.059
+   ],
+   "shipments": [
+    2080.562,
+    1911.062,
+    2260.469
+   ],
+   "swaps": [
+    48.406,
+    40.375,
+    56.906
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    541.812,
+    352.469,
+    745.781
+   ],
+   "supplier_switches": [
+    8764.562,
+    8292.25,
+    9269.344
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "min_generation": [
+    6.0,
+    5.719,
+    6.281
+   ],
+   "all_sites_served_to_the_end": [
+    1.0,
+    0.893,
+    1
+   ]
+  },
+  "four/specialist": {
+   "goods_per_site": [
+    7096.266,
+    6469.445,
+    7739.789
+   ],
+   "last_tenth_per_site": [
+    527.273,
+    406.844,
+    653.641
+   ],
+   "energy_per_good": [
+    87.37,
+    83.284,
+    91.354
+   ],
+   "ore_per_good": [
+    2.069,
+    2.038,
+    2.103
+   ],
+   "haulage_share_of_energy": [
+    0.098,
+    0.096,
+    0.1
+   ],
+   "machines_built_per_1000_goods": [
+    17.595,
+    16.807,
+    18.513
+   ],
+   "division_of_labour": [
+    0.622,
+    0.621,
+    0.623
+   ],
+   "shipments": [
+    6110.375,
+    5690.375,
+    6526.969
+   ],
+   "swaps": [
+    313.469,
+    277.75,
+    346.375
+   ],
+   "machines_shipped": [
+    453.438,
+    420.656,
+    485.375
+   ],
+   "cells_shipped": [
+    4654.188,
+    3744.75,
+    5602.25
+   ],
+   "supplier_switches": [
+    221.125,
+    180.438,
+    264.656
+   ],
+   "foreign_machines": [
+    44.688,
+    39.656,
+    48.812
+   ],
+   "idle_site_share": [
+    0.125,
+    0.031,
+    0.234
+   ],
+   "min_generation": [
+    2.344,
+    2.031,
+    2.625
+   ],
+   "all_sites_served_to_the_end": [
+    0.812,
+    0.647,
+    0.911
+   ]
+  },
+  "four/isolated": {
+   "goods_per_site": [
+    30.0,
+    30.0,
+    30.0
+   ],
+   "last_tenth_per_site": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "energy_per_good": [
+    18.419,
+    18.174,
+    18.745
+   ],
+   "ore_per_good": [
+    2.936,
+    2.65,
+    3.232
+   ],
+   "haulage_share_of_energy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_built_per_1000_goods": [
+    0.26,
+    0.0,
+    0.781
+   ],
+   "division_of_labour": [
+    0.508,
+    0.501,
+    0.514
+   ],
+   "shipments": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "swaps": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "min_generation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "all_sites_served_to_the_end": [
+    0.0,
+    0,
+    0.107
+   ]
+  },
+  "four-even/autarky": {
+   "goods_per_site": [
+    15585.43,
+    15104.031,
+    15967.32
+   ],
+   "last_tenth_per_site": [
+    1495.164,
+    1399.453,
+    1580.445
+   ],
+   "energy_per_good": [
+    51.181,
+    50.895,
+    51.47
+   ],
+   "ore_per_good": [
+    1.933,
+    1.919,
+    1.948
+   ],
+   "haulage_share_of_energy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_built_per_1000_goods": [
+    12.073,
+    11.947,
+    12.188
+   ],
+   "division_of_labour": [
+    0.006,
+    0.005,
+    0.006
+   ],
+   "shipments": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "swaps": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.078,
+    0.031,
+    0.133
+   ],
+   "min_generation": [
+    12.281,
+    11.938,
+    12.562
+   ],
+   "all_sites_served_to_the_end": [
+    0.75,
+    0.579,
+    0.867
+   ]
+  },
+  "four-even/open": {
+   "goods_per_site": [
+    15981.875,
+    15852.984,
+    16108.992
+   ],
+   "last_tenth_per_site": [
+    1609.781,
+    1569.75,
+    1640.742
+   ],
+   "energy_per_good": [
+    51.654,
+    51.339,
+    51.973
+   ],
+   "ore_per_good": [
+    1.953,
+    1.936,
+    1.971
+   ],
+   "haulage_share_of_energy": [
+    0.002,
+    0.002,
+    0.002
+   ],
+   "machines_built_per_1000_goods": [
+    12.499,
+    12.368,
+    12.616
+   ],
+   "division_of_labour": [
+    0.004,
+    0.004,
+    0.005
+   ],
+   "shipments": [
+    392.156,
+    377.875,
+    405.875
+   ],
+   "swaps": [
+    1.125,
+    0.844,
+    1.406
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    6880.156,
+    6732.094,
+    7010.531
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "min_generation": [
+    12.094,
+    11.688,
+    12.469
+   ],
+   "all_sites_served_to_the_end": [
+    1.0,
+    0.893,
+    1
+   ]
+  },
+  "four-even/specialist": {
+   "goods_per_site": [
+    5936.312,
+    5690.352,
+    6111.07
+   ],
+   "last_tenth_per_site": [
+    596.188,
+    547.906,
+    630.539
+   ],
+   "energy_per_good": [
+    65.871,
+    65.068,
+    66.719
+   ],
+   "ore_per_good": [
+    1.68,
+    1.654,
+    1.709
+   ],
+   "haulage_share_of_energy": [
+    0.116,
+    0.115,
+    0.116
+   ],
+   "machines_built_per_1000_goods": [
+    18.586,
+    18.264,
+    18.904
+   ],
+   "division_of_labour": [
+    0.622,
+    0.621,
+    0.623
+   ],
+   "shipments": [
+    5212.562,
+    4993.25,
+    5349.844
+   ],
+   "swaps": [
+    307.281,
+    291.562,
+    318.5
+   ],
+   "machines_shipped": [
+    408.812,
+    391.094,
+    419.531
+   ],
+   "cells_shipped": [
+    352.031,
+    320.844,
+    387.531
+   ],
+   "supplier_switches": [
+    44.625,
+    41.969,
+    47.406
+   ],
+   "foreign_machines": [
+    47.25,
+    44.031,
+    49.125
+   ],
+   "idle_site_share": [
+    0.031,
+    0.0,
+    0.094
+   ],
+   "min_generation": [
+    2.469,
+    2.219,
+    2.688
+   ],
+   "all_sites_served_to_the_end": [
+    0.969,
+    0.843,
+    0.994
+   ]
+  },
+  "eight/open": {
+   "goods_per_site": [
+    10182.961,
+    10035.363,
+    10345.645
+   ],
+   "last_tenth_per_site": [
+    1010.629,
+    987.012,
+    1033.863
+   ],
+   "energy_per_good": [
+    59.714,
+    59.039,
+    60.463
+   ],
+   "ore_per_good": [
+    1.73,
+    1.713,
+    1.747
+   ],
+   "haulage_share_of_energy": [
+    0.026,
+    0.024,
+    0.029
+   ],
+   "machines_built_per_1000_goods": [
+    14.676,
+    14.534,
+    14.814
+   ],
+   "division_of_labour": [
+    0.057,
+    0.052,
+    0.062
+   ],
+   "shipments": [
+    5135.438,
+    4965.656,
+    5310.25
+   ],
+   "swaps": [
+    75.812,
+    69.969,
+    81.875
+   ],
+   "machines_shipped": [
+    0.031,
+    0.0,
+    0.094
+   ],
+   "cells_shipped": [
+    348.781,
+    272.875,
+    428.875
+   ],
+   "supplier_switches": [
+    35703.719,
+    34740.344,
+    36663.375
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "min_generation": [
+    5.125,
+    4.875,
+    5.375
+   ],
+   "all_sites_served_to_the_end": [
+    1.0,
+    0.893,
+    1
+   ]
+  },
+  "eight/specialist": {
+   "goods_per_site": [
+    7109.453,
+    6663.184,
+    7552.77
+   ],
+   "last_tenth_per_site": [
+    621.48,
+    525.504,
+    712.285
+   ],
+   "energy_per_good": [
+    84.208,
+    81.082,
+    87.475
+   ],
+   "ore_per_good": [
+    2.069,
+    2.048,
+    2.09
+   ],
+   "haulage_share_of_energy": [
+    0.11,
+    0.108,
+    0.112
+   ],
+   "machines_built_per_1000_goods": [
+    16.827,
+    16.401,
+    17.252
+   ],
+   "division_of_labour": [
+    0.622,
+    0.621,
+    0.623
+   ],
+   "shipments": [
+    10466.281,
+    9937.094,
+    10945.562
+   ],
+   "swaps": [
+    314.562,
+    294.719,
+    333.438
+   ],
+   "machines_shipped": [
+    886.094,
+    839.906,
+    928.375
+   ],
+   "cells_shipped": [
+    8781.125,
+    7608.312,
+    10071.719
+   ],
+   "supplier_switches": [
+    11167.219,
+    10586.906,
+    11714.156
+   ],
+   "foreign_machines": [
+    94.25,
+    87.438,
+    98.312
+   ],
+   "idle_site_share": [
+    0.105,
+    0.039,
+    0.191
+   ],
+   "min_generation": [
+    2.188,
+    1.969,
+    2.375
+   ],
+   "all_sites_served_to_the_end": [
+    0.688,
+    0.514,
+    0.82
+   ]
+  },
+  "eight/concentrated": {
+   "goods_per_site": [
+    5561.785,
+    4994.91,
+    6127.172
+   ],
+   "last_tenth_per_site": [
+    428.016,
+    316.242,
+    534.793
+   ],
+   "energy_per_good": [
+    81.778,
+    78.946,
+    84.817
+   ],
+   "ore_per_good": [
+    2.047,
+    2.024,
+    2.07
+   ],
+   "haulage_share_of_energy": [
+    0.117,
+    0.115,
+    0.12
+   ],
+   "machines_built_per_1000_goods": [
+    16.802,
+    16.167,
+    17.426
+   ],
+   "division_of_labour": [
+    0.621,
+    0.621,
+    0.622
+   ],
+   "shipments": [
+    8200.438,
+    7425.062,
+    8944.344
+   ],
+   "swaps": [
+    257.906,
+    233.688,
+    280.125
+   ],
+   "machines_shipped": [
+    700.188,
+    624.844,
+    771.344
+   ],
+   "cells_shipped": [
+    5223.281,
+    4538.344,
+    5891.875
+   ],
+   "supplier_switches": [
+    8294.281,
+    7438.656,
+    9132.406
+   ],
+   "foreign_machines": [
+    76.0,
+    61.094,
+    89.031
+   ],
+   "idle_site_share": [
+    0.27,
+    0.133,
+    0.422
+   ],
+   "min_generation": [
+    2.406,
+    1.938,
+    2.844
+   ],
+   "all_sites_served_to_the_end": [
+    0.656,
+    0.483,
+    0.796
+   ]
+  },
+  "eight-autarky/autarky": {
+   "goods_per_site": [
+    8326.562,
+    8006.934,
+    8661.512
+   ],
+   "last_tenth_per_site": [
+    778.594,
+    738.695,
+    818.516
+   ],
+   "energy_per_good": [
+    50.963,
+    50.706,
+    51.228
+   ],
+   "ore_per_good": [
+    1.811,
+    1.796,
+    1.828
+   ],
+   "haulage_share_of_energy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_built_per_1000_goods": [
+    13.049,
+    12.861,
+    13.236
+   ],
+   "division_of_labour": [
+    0.008,
+    0.007,
+    0.008
+   ],
+   "shipments": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "swaps": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.309,
+    0.285,
+    0.332
+   ],
+   "min_generation": [
+    6.312,
+    6.0,
+    6.594
+   ],
+   "all_sites_served_to_the_end": [
+    0.0,
+    0,
+    0.107
+   ]
+  },
+  "sixteen/autarky": {
+   "goods_per_site": [
+    4515.289,
+    4307.438,
+    4705.141
+   ],
+   "last_tenth_per_site": [
+    428.953,
+    391.961,
+    458.148
+   ],
+   "energy_per_good": [
+    49.925,
+    49.503,
+    50.405
+   ],
+   "ore_per_good": [
+    1.781,
+    1.768,
+    1.796
+   ],
+   "haulage_share_of_energy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_built_per_1000_goods": [
+    12.115,
+    11.806,
+    12.467
+   ],
+   "division_of_labour": [
+    0.007,
+    0.006,
+    0.008
+   ],
+   "shipments": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "swaps": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.266,
+    0.25,
+    0.297
+   ],
+   "min_generation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "all_sites_served_to_the_end": [
+    0.0,
+    0,
+    0.324
+   ]
+  },
+  "sixteen/open": {
+   "goods_per_site": [
+    5382.062,
+    5277.047,
+    5493.688
+   ],
+   "last_tenth_per_site": [
+    520.125,
+    502.219,
+    537.023
+   ],
+   "energy_per_good": [
+    79.465,
+    70.502,
+    93.515
+   ],
+   "ore_per_good": [
+    1.68,
+    1.653,
+    1.705
+   ],
+   "haulage_share_of_energy": [
+    0.022,
+    0.018,
+    0.025
+   ],
+   "machines_built_per_1000_goods": [
+    13.681,
+    13.415,
+    13.952
+   ],
+   "division_of_labour": [
+    0.052,
+    0.046,
+    0.058
+   ],
+   "shipments": [
+    5670.125,
+    5543.375,
+    5801.375
+   ],
+   "swaps": [
+    73.375,
+    67.75,
+    78.875
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    1550.0,
+    1060.0,
+    2272.5
+   ],
+   "supplier_switches": [
+    42885.75,
+    40569.375,
+    44971.5
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "min_generation": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "all_sites_served_to_the_end": [
+    1.0,
+    0.676,
+    1
+   ]
+  },
+  "sixteen/specialist": {
+   "goods_per_site": [
+    3929.422,
+    3745.477,
+    4115.188
+   ],
+   "last_tenth_per_site": [
+    359.68,
+    294.68,
+    417.805
+   ],
+   "energy_per_good": [
+    82.576,
+    79.876,
+    86.038
+   ],
+   "ore_per_good": [
+    2.008,
+    1.982,
+    2.036
+   ],
+   "haulage_share_of_energy": [
+    0.116,
+    0.114,
+    0.118
+   ],
+   "machines_built_per_1000_goods": [
+    14.982,
+    14.525,
+    15.46
+   ],
+   "division_of_labour": [
+    0.622,
+    0.621,
+    0.622
+   ],
+   "shipments": [
+    11095.125,
+    10844.5,
+    11365.25
+   ],
+   "swaps": [
+    282.625,
+    266.875,
+    294.5
+   ],
+   "machines_shipped": [
+    882.125,
+    861.375,
+    905.125
+   ],
+   "cells_shipped": [
+    7650.375,
+    6273.75,
+    9282.75
+   ],
+   "supplier_switches": [
+    12772.375,
+    11702.875,
+    13843.625
+   ],
+   "foreign_machines": [
+    199.125,
+    197.25,
+    200.75
+   ],
+   "idle_site_share": [
+    0.102,
+    0.047,
+    0.164
+   ],
+   "min_generation": [
+    0.5,
+    0.125,
+    0.875
+   ],
+   "all_sites_served_to_the_end": [
+    0.25,
+    0.071,
+    0.591
+   ]
+  },
+  "thirty-two/autarky": {
+   "goods_per_site": [
+    4374.621,
+    4212.668,
+    4567.309
+   ],
+   "last_tenth_per_site": [
+    404.871,
+    382.5,
+    426.902
+   ],
+   "energy_per_good": [
+    50.148,
+    49.877,
+    50.462
+   ],
+   "ore_per_good": [
+    1.787,
+    1.772,
+    1.803
+   ],
+   "haulage_share_of_energy": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_built_per_1000_goods": [
+    12.159,
+    11.993,
+    12.347
+   ],
+   "division_of_labour": [
+    0.008,
+    0.007,
+    0.009
+   ],
+   "shipments": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "swaps": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "supplier_switches": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.27,
+    0.258,
+    0.281
+   ],
+   "min_generation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "all_sites_served_to_the_end": [
+    0.0,
+    0,
+    0.324
+   ]
+  },
+  "thirty-two/open": {
+   "goods_per_site": [
+    5349.934,
+    5263.641,
+    5447.359
+   ],
+   "last_tenth_per_site": [
+    508.344,
+    496.996,
+    517.562
+   ],
+   "energy_per_good": [
+    80.972,
+    73.545,
+    89.268
+   ],
+   "ore_per_good": [
+    1.698,
+    1.672,
+    1.723
+   ],
+   "haulage_share_of_energy": [
+    0.023,
+    0.02,
+    0.025
+   ],
+   "machines_built_per_1000_goods": [
+    13.741,
+    13.557,
+    13.931
+   ],
+   "division_of_labour": [
+    0.055,
+    0.049,
+    0.06
+   ],
+   "shipments": [
+    11923.25,
+    11628.25,
+    12224.5
+   ],
+   "swaps": [
+    155.375,
+    143.5,
+    166.625
+   ],
+   "machines_shipped": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cells_shipped": [
+    3989.5,
+    2919.5,
+    5107.5
+   ],
+   "supplier_switches": [
+    91577.0,
+    88187.375,
+    95065.125
+   ],
+   "foreign_machines": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "idle_site_share": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "min_generation": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "all_sites_served_to_the_end": [
+    1.0,
+    0.676,
+    1
+   ]
+  },
+  "thirty-two/specialist": {
+   "goods_per_site": [
+    3830.488,
+    3657.203,
+    3984.969
+   ],
+   "last_tenth_per_site": [
+    328.93,
+    279.5,
+    367.465
+   ],
+   "energy_per_good": [
+    84.151,
+    81.088,
+    87.599
+   ],
+   "ore_per_good": [
+    2.026,
+    1.996,
+    2.059
+   ],
+   "haulage_share_of_energy": [
+    0.117,
+    0.115,
+    0.119
+   ],
+   "machines_built_per_1000_goods": [
+    15.165,
+    14.835,
+    15.489
+   ],
+   "division_of_labour": [
+    0.621,
+    0.62,
+    0.622
+   ],
+   "shipments": [
+    21935.125,
+    21443.875,
+    22415.375
+   ],
+   "swaps": [
+    567.75,
+    534.75,
+    602.25
+   ],
+   "machines_shipped": [
+    1743.75,
+    1695.625,
+    1783.875
+   ],
+   "cells_shipped": [
+    16992.875,
+    14137.75,
+    19944.25
+   ],
+   "supplier_switches": [
+    26207.625,
+    24939.75,
+    27459.625
+   ],
+   "foreign_machines": [
+    395.875,
+    390.5,
+    401.75
+   ],
+   "idle_site_share": [
+    0.066,
+    0.043,
+    0.086
+   ],
+   "min_generation": [
+    0.25,
+    0.0,
+    0.625
+   ],
+   "all_sites_served_to_the_end": [
+    0.125,
+    0.022,
+    0.471
+   ]
+  }
+ }
+}
