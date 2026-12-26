@@ -130,4 +130,25 @@ mod tests {
         db.connection.execute("DELETE FROM audit", []).unwrap();
         assert!(!verify_current(&db, &secrets).unwrap(), "removing the anchored entries is detected");
     }
+
+    #[test]
+    fn unreadable_key_is_reported_and_never_replaced() {
+        struct Unreadable;
+        impl SecretStore for Unreadable {
+            fn set(&self, _: &str, _: &str, _: &str) -> Result<(), String> {
+                panic!("the existing key would be overwritten")
+            }
+            fn get(&self, _: &str, _: &str) -> Result<Option<String>, String> {
+                Err("locked".into())
+            }
+            fn delete(&self, _: &str, _: &str) -> Result<(), String> {
+                Ok(())
+            }
+        }
+        let db = Db::open_in_memory().unwrap();
+        db.append_audit(1, "Ada", "one", "first").unwrap();
+        assert!(anchor_current(&db, &Unreadable).is_err());
+        anchor_current(&db, &MemorySecrets(Mutex::new(BTreeMap::new()))).unwrap();
+        assert!(verify_current(&db, &Unreadable).is_err());
+    }
 }

@@ -169,7 +169,7 @@
     {
       "id": "secret-storage",
       "algorithm": "Delegated to the operating system",
-      "library": "macOS Keychain, Windows Credential Manager, Linux Secret Service",
+      "library": "macOS Keychain (security-framework 3), Windows Credential Manager, Linux Secret Service",
       "purpose": "Stores the inference API key, the anchor key and the replay signing key.",
       "key": "Managed by the OS.",
       "status": "approved",

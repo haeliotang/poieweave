@@ -6,15 +6,19 @@
 //! The API key is never written to SQLite. Production uses the platform
 //! credential store:
 //!
-//! - macOS: Keychain through the system `security` command;
+//! - macOS: the default Keychain through the Security framework;
 //! - Windows: Credential Manager through `advapi32` (`CredWriteW`/`CredReadW`);
 //! - Linux: Secret Service through the `secret-tool` helper (GNOME Keyring /
 //!   KWallet providers).
 //!
-//! `POIEWEAVE_INFERENCE_API_KEY` is a read-only headless override. Tests inject
+//! A failed read is an error, never "no such secret": callers generate and store
+//! a new key when a secret does not exist, which would replace the old one.
+//!
+//! `POIEWEAVE_INFERENCE_API_KEY` is a read-only headless override of the inference
+//! key alone; the audit-anchor and replay keys never come from it. Tests inject
 //! an in-memory store, so no developer keychain is touched by `cargo test`.
 
-use std::process::Command;
+use crate::inference::{SECRET_ACCOUNT, SECRET_SERVICE};
 
 pub trait SecretStore: Send + Sync {
     fn set(&self, service: &str, account: &str, value: &str) -> Result<(), String>;
@@ -24,27 +28,32 @@ pub trait SecretStore: Send + Sync {
 
 pub struct SystemSecretStore;
 
-fn env_override() -> Option<String> {
-    std::env::var("POIEWEAVE_INFERENCE_API_KEY").ok().filter(|value| !value.is_empty())
+/// The environment value, if it is set and `service`/`account` is the inference key.
+fn override_for(service: &str, account: &str, environment: Option<String>) -> Option<String> {
+    environment.filter(|value| !value.is_empty() && service == SECRET_SERVICE && account == SECRET_ACCOUNT)
+}
+
+fn env_override(service: &str, account: &str) -> Option<String> {
+    override_for(service, account, std::env::var("POIEWEAVE_INFERENCE_API_KEY").ok())
 }
 
 impl SecretStore for SystemSecretStore {
     fn set(&self, service: &str, account: &str, value: &str) -> Result<(), String> {
-        if env_override().is_some() {
+        if env_override(service, account).is_some() {
             return Err("inference key is managed by POIEWEAVE_INFERENCE_API_KEY".into());
         }
         platform_set(service, account, value)
     }
 
     fn get(&self, service: &str, account: &str) -> Result<Option<String>, String> {
-        if let Some(value) = env_override() {
+        if let Some(value) = env_override(service, account) {
             return Ok(Some(value));
         }
         platform_get(service, account)
     }
 
     fn delete(&self, service: &str, account: &str) -> Result<(), String> {
-        if env_override().is_some() {
+        if env_override(service, account).is_some() {
             return Err("inference key is managed by POIEWEAVE_INFERENCE_API_KEY".into());
         }
         platform_delete(service, account)
@@ -54,42 +63,61 @@ impl SecretStore for SystemSecretStore {
 // ── macOS ────────────────────────────────────────────────────────────────
 
 #[cfg(target_os = "macos")]
-fn platform_set(service: &str, account: &str, value: &str) -> Result<(), String> {
-    let output = Command::new("security")
-        .args(["add-generic-password", "-U", "-s", service, "-a", account, "-w", value])
-        .output()
-        .map_err(|error| format!("macOS Keychain: {error}"))?;
-    if output.status.success() {
-        Ok(())
-    } else {
-        Err(format!("macOS Keychain refused the API key: {}", String::from_utf8_lossy(&output.stderr).trim()))
+mod macos_store {
+    use security_framework::base::Error;
+    use security_framework::os::macos::keychain::SecKeychain;
+
+    const ERR_SEC_ITEM_NOT_FOUND: i32 = -25300;
+
+    fn describe(error: Error) -> String {
+        format!("macOS Keychain: {error}")
     }
+
+    pub fn default_keychain() -> Result<SecKeychain, String> {
+        SecKeychain::default().map_err(describe)
+    }
+
+    pub fn set(keychain: &SecKeychain, service: &str, account: &str, value: &str) -> Result<(), String> {
+        keychain.set_generic_password(service, account, value.as_bytes()).map_err(describe)
+    }
+
+    pub fn get(keychain: &SecKeychain, service: &str, account: &str) -> Result<Option<String>, String> {
+        match keychain.find_generic_password(service, account) {
+            Ok((value, _)) => String::from_utf8(value.to_vec())
+                .map(Some)
+                .map_err(|_| "macOS Keychain: stored secret is not UTF-8".to_string()),
+            Err(error) if error.code() == ERR_SEC_ITEM_NOT_FOUND => Ok(None),
+            Err(error) => Err(describe(error)),
+        }
+    }
+
+    pub fn delete(keychain: &SecKeychain, service: &str, account: &str) -> Result<(), String> {
+        match keychain.find_generic_password(service, account) {
+            Ok((_, item)) => item.delete(),
+            Err(error) if error.code() == ERR_SEC_ITEM_NOT_FOUND => return Ok(()),
+            Err(error) => return Err(describe(error)),
+        }
+        // `delete` does not report failure, so look again.
+        match get(keychain, service, account)? {
+            None => Ok(()),
+            Some(_) => Err("macOS Keychain: the secret could not be deleted".into()),
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn platform_set(service: &str, account: &str, value: &str) -> Result<(), String> {
+    macos_store::set(&macos_store::default_keychain()?, service, account, value)
 }
 
 #[cfg(target_os = "macos")]
 fn platform_get(service: &str, account: &str) -> Result<Option<String>, String> {
-    let output = Command::new("security")
-        .args(["find-generic-password", "-s", service, "-a", account, "-w"])
-        .output()
-        .map_err(|error| format!("macOS Keychain: {error}"))?;
-    if !output.status.success() {
-        return Ok(None);
-    }
-    let value = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    Ok(if value.is_empty() { None } else { Some(value) })
+    macos_store::get(&macos_store::default_keychain()?, service, account)
 }
 
 #[cfg(target_os = "macos")]
 fn platform_delete(service: &str, account: &str) -> Result<(), String> {
-    let output = Command::new("security")
-        .args(["delete-generic-password", "-s", service, "-a", account])
-        .output()
-        .map_err(|error| format!("macOS Keychain: {error}"))?;
-    if output.status.success() || String::from_utf8_lossy(&output.stderr).contains("could not be found") {
-        Ok(())
-    } else {
-        Err(String::from_utf8_lossy(&output.stderr).trim().to_string())
-    }
+    macos_store::delete(&macos_store::default_keychain()?, service, account)
 }
 
 // ── Windows ──────────────────────────────────────────────────────────────
@@ -227,7 +255,7 @@ fn platform_delete(service: &str, account: &str) -> Result<(), String> {
 #[cfg(target_os = "linux")]
 fn secret_tool(args: &[&str], stdin: Option<&str>) -> Result<std::process::Output, String> {
     use std::io::Write;
-    use std::process::Stdio;
+    use std::process::{Command, Stdio};
     let mut command = Command::new("secret-tool");
     command.args(args);
     if let Some(input) = stdin {
@@ -258,14 +286,26 @@ fn platform_set(service: &str, account: &str, value: &str) -> Result<(), String>
     }
 }
 
+/// `secret-tool lookup` exits with 1 both when there is no such secret and when
+/// the lookup fails. Only a failure writes a message.
+#[cfg(any(target_os = "linux", test))]
+fn lookup_result(success: bool, stdout: &[u8], stderr: &[u8]) -> Result<Option<String>, String> {
+    let message = String::from_utf8_lossy(stderr).trim().to_string();
+    if !success && !message.is_empty() {
+        return Err(format!("Secret Service: {message}"));
+    }
+    let value = String::from_utf8_lossy(stdout).trim().to_string();
+    match (success, value.is_empty()) {
+        (true, false) => Ok(Some(value)),
+        (true, true) => Err("Secret Service: the stored secret is empty".into()),
+        (false, _) => Ok(None),
+    }
+}
+
 #[cfg(target_os = "linux")]
 fn platform_get(service: &str, account: &str) -> Result<Option<String>, String> {
     let output = secret_tool(&["lookup", "service", service, "account", account], None)?;
-    if !output.status.success() {
-        return Ok(None);
-    }
-    let value = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    Ok(if value.is_empty() { None } else { Some(value) })
+    lookup_result(output.status.success(), &output.stdout, &output.stderr)
 }
 
 #[cfg(target_os = "linux")]
@@ -321,5 +361,61 @@ impl SecretStore for MemorySecretStore {
     fn delete(&self, service: &str, account: &str) -> Result<(), String> {
         self.values.lock().unwrap().remove(&(service.to_string(), account.to_string()));
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn environment_override_applies_to_the_inference_key_only() {
+        let value = || Some("abcd".to_string());
+        assert_eq!(override_for(SECRET_SERVICE, SECRET_ACCOUNT, value()), value());
+        assert_eq!(override_for(SECRET_SERVICE, SECRET_ACCOUNT, Some(String::new())), None);
+        assert_eq!(override_for(SECRET_SERVICE, SECRET_ACCOUNT, None), None);
+        assert_eq!(override_for(crate::anchor::ANCHOR_SERVICE, crate::anchor::ANCHOR_ACCOUNT, value()), None);
+        assert_eq!(override_for("com.poieweave.replay-node", "ed25519-key", value()), None);
+        assert_eq!(override_for(SECRET_SERVICE, "other", value()), None);
+    }
+
+    #[test]
+    fn failed_secret_tool_lookup_is_not_a_missing_secret() {
+        assert_eq!(lookup_result(true, b"value\n", b""), Ok(Some("value".into())));
+        assert_eq!(lookup_result(false, b"", b""), Ok(None));
+        assert!(lookup_result(false, b"", b"secret-tool: Cannot autolaunch D-Bus").is_err());
+        assert!(lookup_result(true, b"", b"").is_err());
+    }
+
+    /// Uses a keychain file of its own. Ignored by default because creating a
+    /// keychain can change the user's keychain search list; CI runs it on macOS.
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "creates a temporary keychain"]
+    fn macos_keychain_distinguishes_missing_from_unreadable() {
+        use security_framework::os::macos::keychain::{CreateOptions, SecKeychain};
+
+        let _no_dialogs = SecKeychain::disable_user_interaction().unwrap();
+        let path = std::env::temp_dir().join(format!("poieweave-test-{}.keychain", std::process::id()));
+        let keychain = CreateOptions::new().password("test").create(&path).unwrap();
+        let outcome = std::panic::catch_unwind(|| {
+            assert_eq!(macos_store::get(&keychain, "service", "account"), Ok(None));
+            macos_store::set(&keychain, "service", "account", "first \"quoted\" 值").unwrap();
+            macos_store::set(&keychain, "service", "account", "second").unwrap();
+            assert_eq!(macos_store::get(&keychain, "service", "account"), Ok(Some("second".into())));
+
+            let lock = std::process::Command::new("security").arg("lock-keychain").arg(&path).status().unwrap();
+            assert!(lock.success());
+            assert!(macos_store::get(&keychain, "service", "account").is_err(), "locked is not missing");
+            assert!(macos_store::set(&keychain, "service", "account", "replacement").is_err());
+
+            keychain.clone().unlock(Some("test")).unwrap();
+            assert_eq!(macos_store::get(&keychain, "service", "account"), Ok(Some("second".into())));
+            macos_store::delete(&keychain, "service", "account").unwrap();
+            macos_store::delete(&keychain, "service", "account").unwrap();
+            assert_eq!(macos_store::get(&keychain, "service", "account"), Ok(None));
+        });
+        let _ = std::process::Command::new("security").arg("delete-keychain").arg(&path).status();
+        outcome.unwrap();
     }
 }
