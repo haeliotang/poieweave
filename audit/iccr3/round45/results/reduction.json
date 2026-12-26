@@ -1,0 +1,11 @@
+{
+ "schema": "poie.iccr3-reduction/1",
+ "counterexamples": 418,
+ "commands_before": 62700,
+ "commands_after": 1595,
+ "median_after": 1,
+ "longest_after": 53,
+ "reference_agrees_with_kernel": 418,
+ "still_exposed_on_kernel_replay": 418,
+ "not_reproduced": []
+}

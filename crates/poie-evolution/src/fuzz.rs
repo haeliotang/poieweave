@@ -6,7 +6,7 @@
 use crate::invariants::audit;
 use crate::kernel::{canonical, Command, Consignment, Entry, World};
 use crate::spec::*;
-use crate::store::Checkpoint;
+use crate::store::{Checkpoint, Delivery, DurableWorld};
 use crate::worlds::Rng;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -279,13 +279,218 @@ pub struct Case {
     pub checkpoint: Checkpoint,
 }
 
+/// A random world whose first kind has a complete, affordable design chain.
+fn deep_world(seed: u64) -> WorldSpec {
+    let mut spec = random_world(seed);
+    let kind = "k0".to_string();
+    let build = Effect::Build { kind: kind.clone() };
+    // The kind's own mass is a bill of whole pieces, so one recipe can state it.
+    let template = spec.recipes.values().next().expect("recipes").clone();
+    let plain = |effect: Effect| RecipeSpec {
+        effect,
+        inputs: Amounts::new(),
+        min_grade: 0,
+        extracts: Amounts::new(),
+        outputs: Amounts::new(),
+        exports: false,
+        waste_g: 0,
+        uses: vec![],
+        energy: 3,
+        ..template.clone()
+    };
+    let mut chain = vec![
+        ("research", plain(Effect::Research { kind: kind.clone() })),
+        ("validate", plain(Effect::Validate { kind: kind.clone() })),
+        ("commission", plain(Effect::Commission { kind: kind.clone() })),
+    ];
+    // Two machines of one kind but unequal design, at exactly the precision needed.
+    let hand = Use { capability: "pair".into(), min_precision: 500, wear: 1, sets_grade: false };
+    let speck: Amounts = [("speck".to_string(), 1)].into();
+    let pair = RecipeSpec {
+        uses: vec![hand.clone(), hand],
+        energy: 90,
+        grade_delta: -1_000,
+        inputs: speck.clone(),
+        outputs: speck,
+        yield_ppm: PPM,
+        ..plain(Effect::Transform)
+    };
+    let mut make = plain(build);
+    let mass = spec.kinds[&kind].mass_g;
+    let (r, unit) = spec.resources.iter().next().map(|(r, v)| (r.clone(), v.mass_g)).expect("resources");
+    let pieces = mass / unit + 1;
+    make.waste_g = pieces * unit - mass;
+    make.inputs.insert(r, pieces);
+    let duet = RecipeSpec { uses: pair.uses.clone(), duration: 2, ..make.clone() };
+    chain.extend([("pair", pair), ("duet", duet), ("make", make)]);
+    for (name, recipe) in chain {
+        spec.recipes.insert(format!("chain-{name}"), recipe);
+        for site in spec.sites.values_mut() {
+            site.authorized.insert(format!("chain-{name}"));
+        }
+    }
+    let first = spec.kinds.get_mut(&kind).expect("first kind");
+    first.capabilities.insert("pair".into());
+    first.slots = first.slots.max(2);
+    spec.resources.insert("speck".into(), ResourceSpec { unit: "u".into(), mass_g: 1 });
+    for site in spec.sites.values_mut() {
+        site.inventory.insert("speck".into(), 2_500);
+        site.assets.iter_mut().filter(|a| a.kind == kind).for_each(|a| a.precision = 500);
+    }
+    if seed.is_multiple_of(5) {
+        // Free roads out of sites that have nothing left to pay with.
+        spec.links.iter_mut().for_each(|l| l.energy_per_kg = 0);
+    }
+    // Defaults that only show in toolless, long or extreme jobs.
+    let make = spec.recipes.get_mut("chain-make").expect("added above");
+    (make.duration, make.energy) = (150, 150);
+    make.grade_delta = if seed.is_multiple_of(3) { -1_000 } else { 0 };
+    let mut rng = Rng(seed ^ 0x0B0E);
+    let r = &mut rng;
+    // Boundary values are where off-by-one errors live.
+    for recipe in spec.recipes.values_mut() {
+        recipe.min_grade = recipe.min_grade / 100 * 100;
+    }
+    for site in spec.sites.values_mut() {
+        site.space += 12;
+        site.energy_store += 1_000;
+        site.energy = if seed.is_multiple_of(5) { 0 } else { site.energy + 1_000 };
+        site.inventory_grade = site.inventory_grade / 100 * 100;
+        for (i, n) in site.inventory.values_mut().enumerate() {
+            *n = if i == 0 { *n + 90 } else { *r.pick(&[0, 1, *n, *n + 60]) };
+        }
+    }
+    for (i, kind) in spec.kinds.values_mut().enumerate() {
+        // One gram of slack separates the heaviest cargo from an overload.
+        kind.haul_g = if i == 0 { unit * r.range(1, 6) } else { kind.haul_g };
+        if seed.is_multiple_of(4) {
+            kind.life = 5;
+        }
+    }
+    spec.hidden.truth_pct.retain(|_, _| r.range(0, 2) > 0);
+    // Some designs are ruinous enough to reach every clamp.
+    spec.hidden.truth_pct.values_mut().for_each(|t| *t = if r.range(0, 3) == 0 { -900 } else { *t });
+    for d in &mut spec.hidden.disturbances {
+        let edge = *r.pick(&[None, Some(0), Some(PPM)]);
+        let short = r.range(0, 3) == 0;
+        match &mut d.what {
+            Disturbance::AssetFailure { count, .. } | Disturbance::AssetDestruction { count, .. } if short => {
+                *count = 0
+            }
+            Disturbance::StockLoss { ppm, .. } | Disturbance::ReserveLoss { ppm, .. } => *ppm = edge.unwrap_or(*ppm),
+            Disturbance::EnergyDrought { ppm, duration }
+            | Disturbance::YieldDrop { ppm, duration }
+            | Disturbance::WearSurge { ppm, duration }
+            | Disturbance::RegenDrop { ppm, duration } => {
+                *ppm = edge.unwrap_or(*ppm);
+                *duration = if short { 0 } else { *duration };
+            }
+            _ => {}
+        }
+    }
+    spec
+}
+
+/// Break one structural expectation of an otherwise plausible command.
+fn mangle(world: &World, command: Command, r: &mut Rng) -> Command {
+    let anyone = world.state.assets.keys().next_back().copied();
+    match command {
+        Command::Start { site, mut recipe, mut tools, mut target, mut design } => {
+            match r.range(0, 4) {
+                0 => drop(tools.pop()),
+                1 => tools.extend(anyone),
+                2 => target = if target.is_some() { None } else { anyone },
+                3 => design = world.state.designs.keys().next().cloned(),
+                _ => recipe = "chain-research".into(),
+            }
+            Command::Start { site, recipe, tools, target, design }
+        }
+        Command::Research { site, tools, design, levels, parent, .. } => {
+            Command::Research { site, recipe: "chain-make".into(), tools, design, levels, parent }
+        }
+        Command::Ship { mut legs } => {
+            match r.range(0, 3) {
+                0 => legs.clear(),
+                1 => legs[0].to = legs[0].from.clone(),
+                2 => legs[0].resources.values_mut().for_each(|n| *n = -*n),
+                _ => legs[0].resources.values_mut().for_each(|n| *n = 0),
+            }
+            Command::Ship { legs }
+        }
+        advance => advance,
+    }
+}
+
+/// The oldest and the newest machine of the first kind, working together.
+fn pair(world: &World, r: &mut Rng) -> Option<Command> {
+    let site = (*r.pick(&world.spec.sites.keys().collect::<Vec<_>>())).clone();
+    let mut able = world.state.assets.iter().filter(|(_, a)| a.kind == "k0" && a.site == site).map(|(id, _)| *id);
+    let tools = vec![able.next()?, able.next_back()?];
+    let recipe = if r.range(0, 1) == 0 { "chain-pair" } else { "chain-duet" };
+    Some(Command::Start { site, recipe: recipe.into(), tools, target: None, design: None })
+}
+
+/// The heaviest single-resource load a vehicle may legally carry, or one more.
+fn full_load(world: &World, r: &mut Rng) -> Option<Command> {
+    let (spec, s) = (&*world.spec, &world.state);
+    let l = if spec.links.is_empty() { return None } else { r.pick(&spec.links) };
+    let (vehicle, a) = s.assets.iter().find(|(id, a)| a.site == l.from && a.kind == "k0" && s.load(**id) == 0)?;
+    let (name, unit) = spec.resources.iter().next().map(|(n, v)| (n.clone(), v.mass_g))?;
+    let most = spec.kinds[&a.kind].haul_g / unit + r.range(0, 1);
+    // One gram, and one gram past a whole kilogram.
+    let light = *r.pick(&[1, 1_001]);
+    let resources = if r.range(0, 2) == 0 { [("speck".into(), light)].into() } else { [(name, most)].into() };
+    let leg = Consignment { from: l.from.clone(), to: l.to.clone(), vehicle: *vehicle, resources, assets: vec![] };
+    Some(Command::Ship { legs: vec![leg] })
+}
+
+/// Prefer commands the kernel accepts, and among those the rarest effect, so
+/// that long causal chains such as research, prototype, validation occur.
+fn steered_command(world: &World, r: &mut Rng, serial: i64) -> Command {
+    let rarity = |c: &Command| match c {
+        Command::Start { recipe, design, .. } => match (&world.spec.recipes[recipe].effect, design) {
+            (Effect::Validate { .. }, _) => 6,
+            (Effect::Build { .. }, Some(_)) => 5,
+            (Effect::Commission { .. }, _) => 4,
+            (Effect::Repair { .. } | Effect::Scrap { .. }, _) => 2,
+            _ => 1,
+        },
+        Command::Research { .. } => 3,
+        Command::Ship { .. } => 2,
+        Command::Advance { .. } => 0,
+    };
+    let tries: Vec<Command> = (0..16).map(|_| random_command(world, r, serial)).collect();
+    let accepted =
+        tries.iter().filter(|c| !matches!(c, Command::Advance { .. }) && world.clone().apply((*c).clone()).is_ok());
+    accepted.max_by_key(|c| rarity(c)).unwrap_or(&tries[0]).clone()
+}
+
 pub fn case(seed: u64, steps: i64) -> Case {
-    let spec = random_world(seed);
+    generate(seed, steps, false)
+}
+
+/// As `case`, but three commands in four are steered towards rare effects.
+pub fn deep_case(seed: u64, steps: i64) -> Case {
+    generate(seed, steps, true)
+}
+
+fn generate(seed: u64, steps: i64, deep: bool) -> Case {
+    let spec = if deep { deep_world(seed) } else { random_world(seed) };
     let mut world = World::new(spec.clone()).unwrap_or_else(|e| panic!("seed {seed}: {e}"));
     let mut rng = Rng(seed ^ 0x5DEE_CE66);
     let mut attempts = vec![];
     for serial in 1..=steps {
-        let command = random_command(&world, &mut rng, serial);
+        let command = match serial % 8 {
+            _ if !deep => random_command(&world, &mut rng, serial),
+            0 => random_command(&world, &mut rng, serial),
+            3 => full_load(&world, &mut rng).unwrap_or(Command::Advance { to: world.state.tick + 1 }),
+            6 => pair(&world, &mut rng).unwrap_or(Command::Advance { to: world.state.tick + 1 }),
+            5 => {
+                let base = steered_command(&world, &mut rng, serial);
+                mangle(&world, base, &mut rng)
+            }
+            _ => steered_command(&world, &mut rng, serial),
+        };
         let entry = world.apply(command.clone()).ok();
         let broken = audit(&world);
         assert!(broken.is_empty(), "seed {seed} step {serial}: {broken:?}");
@@ -303,14 +508,14 @@ pub struct Campaign {
 }
 
 /// One JSON case per line, split across eight files.
-pub fn campaign(seeds: &[u64], steps: i64, dir: &Path) -> Campaign {
+pub fn campaign(seeds: &[u64], steps: i64, deep: bool, dir: &Path) -> Campaign {
     std::fs::create_dir_all(dir).expect("evidence directory is writable");
     let shards: Vec<(usize, Vec<u64>)> =
         (0..8).map(|n| (n, seeds.iter().skip(n).step_by(8).copied().collect())).collect();
     let parts = crate::experiments::parallel(&shards, |(n, seeds)| {
         let (mut text, mut accepted, mut refused) = (String::new(), BTreeMap::<String, usize>::new(), 0);
         for &seed in seeds {
-            let c = case(seed, steps);
+            let c = generate(seed, steps, deep);
             for a in &c.attempts {
                 match &a.entry {
                     None => refused += 1,
@@ -337,4 +542,101 @@ pub fn campaign(seeds: &[u64], steps: i64, dir: &Path) -> Campaign {
         }
     }
     total
+}
+
+#[derive(serde::Deserialize)]
+struct Script {
+    spec: WorldSpec,
+    commands: Vec<Command>,
+}
+
+/// Execute hand-written or reduced command lists, one JSON script per line.
+pub fn rerun(scripts: &str) -> Result<Vec<Case>, String> {
+    let one = |(i, line): (usize, &str)| {
+        let script: Script = serde_json::from_str(line).map_err(|e| format!("script {i}: {e}"))?;
+        let mut world = World::new(script.spec.clone())?;
+        let attempts = script.commands.into_iter().map(|command| {
+            let entry = world.apply(command.clone()).ok();
+            Attempt { command, entry }
+        });
+        let attempts = attempts.collect();
+        Ok(Case { seed: i as u64, spec: script.spec, attempts, checkpoint: Checkpoint::of(&world) })
+    };
+    scripts.lines().enumerate().map(one).collect()
+}
+
+#[derive(Default, Serialize)]
+pub struct Crashes {
+    pub injected: usize,
+    /// Crashes that left a partly written record.
+    pub torn: usize,
+    pub recovered_exactly: usize,
+    pub duplicates_ignored: usize,
+    pub damaged_journals: usize,
+    pub damage_refused: usize,
+    pub failures: Vec<String>,
+}
+
+/// Kill the writer at a random byte, recover, redeliver everything, compare
+/// with the uninterrupted run; then flip one byte and demand a refusal.
+pub fn crashes(seeds: &[u64], steps: i64, dir: &Path) -> Result<Crashes, String> {
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    let path = dir.join("journal.jsonl");
+    let write = |bytes: &[u8]| std::fs::write(&path, bytes).map_err(|e| e.to_string());
+    let mut out = Crashes::default();
+    for &seed in seeds {
+        let case = generate(seed, steps, true);
+        let entries: Vec<Entry> = case.attempts.into_iter().filter_map(|a| a.entry).collect();
+        let lines: Vec<String> = entries.iter().map(|e| serde_json::to_string(e).expect("entry") + "\n").collect();
+        let bytes = lines.concat().into_bytes();
+        let mut rng = Rng(seed ^ 0xC7A5);
+        let cut = rng.range(0, bytes.len() as i64) as usize;
+        write(&bytes[..cut])?;
+        let whole = bytes[..cut].iter().filter(|b| **b == b'\n').count();
+        out.injected += 1;
+        out.torn += usize::from(cut > 0 && bytes[cut - 1] != b'\n');
+        let recover = || -> Result<usize, String> {
+            let mut durable = DurableWorld::open(&path, case.spec.clone())?;
+            if durable.world.seq as usize != whole {
+                return Err(format!("recovered {} of {whole} durable entries", durable.world.seq));
+            }
+            let mut ignored = 0;
+            // The client cannot know what was committed, so it resends it all.
+            for e in &entries {
+                match durable.submit(e.seq, e.command.clone())? {
+                    Delivery::Duplicate => ignored += 1,
+                    Delivery::Applied(got) if got != *e => return Err(format!("entry {} differs", e.seq)),
+                    Delivery::Applied(_) => {}
+                }
+            }
+            drop(durable);
+            let again = DurableWorld::open(&path, case.spec.clone())?;
+            if Checkpoint::of(&again.world) != case.checkpoint {
+                return Err("final state differs".into());
+            }
+            Ok(ignored)
+        };
+        match recover() {
+            Ok(ignored) => {
+                (out.recovered_exactly, out.duplicates_ignored) =
+                    (out.recovered_exactly + 1, out.duplicates_ignored + ignored)
+            }
+            Err(why) => out.failures.push(format!("seed {seed}: {why}")),
+        }
+        // Any digit changed inside a committed record is damage, not a crash.
+        let digits: Vec<usize> = (0..bytes.len()).filter(|i| bytes[*i].is_ascii_digit()).collect();
+        if !digits.is_empty() {
+            let mut damaged = bytes;
+            let i = *rng.pick(&digits);
+            damaged[i] = b'0' + (damaged[i] - b'0' + 1) % 10;
+            write(&damaged)?;
+            out.damaged_journals += 1;
+            match DurableWorld::open(&path, case.spec.clone()) {
+                Err(_) => out.damage_refused += 1,
+                Ok(_) => out.failures.push(format!("seed {seed}: damaged journal accepted at byte {i}")),
+            }
+        }
+    }
+    std::fs::remove_file(&path).map_err(|e| e.to_string())?;
+    Ok(out)
 }

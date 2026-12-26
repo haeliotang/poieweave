@@ -7,8 +7,10 @@
 //! `poie-viability` is untouched and never shares state with this kernel.
 //! Contract: `audit/iccr3/MODEL-SPEC.md`.
 
+pub mod discover;
 pub mod experiments;
 pub mod fuzz;
+pub mod goals;
 pub mod invariants;
 pub mod kernel;
 pub mod planner;

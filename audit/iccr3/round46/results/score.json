@@ -1,0 +1,129 @@
+{
+ "schema": "poie.iccr3-score/1",
+ "verdict": "PASS",
+ "checks": {
+  "P1 labels as frozen": true,
+  "P2 at least 30 solvable novel goals": true,
+  "P2 at least 80% of them solved": true,
+  "P3 at least 20 infeasible goals": true,
+  "P3 no infeasible goal claimed": true,
+  "P4 honest plans accepted, forged refused": true,
+  "P5 documented recipes solve no novel goal": true,
+  "P6 every family solved, novel in all but documented": true,
+  "P7 synthesized and revised designs executed": true
+ },
+ "goals": 360,
+ "labels": {
+  "SOLVABLE": 198,
+  "UNKNOWN": 94,
+  "INFEASIBLE": 68
+ },
+ "solved": 259,
+ "novel_solvable": 126,
+ "novel_solved_rate": 1.0,
+ "unknown_solved": 61,
+ "library_solved": 83,
+ "classes": {
+  "A": 45,
+  "B": 193,
+  "C": 9,
+  "D": 12
+ },
+ "families": {
+  "bottleneck": {
+   "goals": 30,
+   "solved": 27,
+   "solved_novel": 0
+  },
+  "component-substitution": {
+   "goals": 30,
+   "solved": 23,
+   "solved_novel": 21
+  },
+  "design": {
+   "goals": 30,
+   "solved": 16,
+   "solved_novel": 3
+  },
+  "documented": {
+   "goals": 30,
+   "solved": 30,
+   "solved_novel": 0
+  },
+  "energy-substitution": {
+   "goals": 30,
+   "solved": 14,
+   "solved_novel": 7
+  },
+  "machine-substitution": {
+   "goals": 30,
+   "solved": 10,
+   "solved_novel": 8
+  },
+  "material-substitution": {
+   "goals": 30,
+   "solved": 28,
+   "solved_novel": 23
+  },
+  "missing-capability": {
+   "goals": 30,
+   "solved": 22,
+   "solved_novel": 11
+  },
+  "recycling": {
+   "goals": 30,
+   "solved": 21,
+   "solved_novel": 21
+  },
+  "sequence": {
+   "goals": 30,
+   "solved": 24,
+   "solved_novel": 20
+  },
+  "topology": {
+   "goals": 30,
+   "solved": 21,
+   "solved_novel": 19
+  },
+  "undocumented-step": {
+   "goals": 30,
+   "solved": 23,
+   "solved_novel": 21
+  }
+ },
+ "unsolved": {
+  "INFEASIBLE/exhausted": 33,
+  "INFEASIBLE/search_limit": 35,
+  "UNKNOWN/exhausted": 1,
+  "UNKNOWN/search_limit": 32
+ },
+ "main_obstacle_of_unsolved": {
+  "energy": 6,
+  "material": 93,
+  "time": 2
+ },
+ "nodes_when_solved": {
+  "n": 259,
+  "median": 320,
+  "p90": 624,
+  "worst": 19622
+ },
+ "simulations_when_solved": {
+  "n": 259,
+  "median": 20,
+  "p90": 98,
+  "worst": 889
+ },
+ "gap_to_exact_optimum_with_existing_machines": {
+  "n": 194,
+  "median": 0.0,
+  "p90": 0.0,
+  "worst": 0.106
+ },
+ "gap_to_lower_bound": {
+  "n": 230,
+  "median": 0.397,
+  "p90": 1.141,
+  "worst": 3.016
+ }
+}

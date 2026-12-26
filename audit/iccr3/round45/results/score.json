@@ -1,0 +1,35 @@
+{
+ "schema": "poie.iccr3-score/1",
+ "verdict": "PASS",
+ "checks": {
+  "A1 1000 networks agree": true,
+  "A1 mutants as registered": true,
+  "A1 no false alarm": true,
+  "A1 only equivalent mutants survive": true,
+  "A2 all forgeries refused": true,
+  "A3 every crash recovered": true,
+  "A3 every damage refused": true,
+  "A4 controls reach generation 4": true,
+  "A4 no toolless successor": true,
+  "A4 no immaterial successor": true,
+  "A4 service lost for good": true,
+  "A4 100 removals, all re-executed": true,
+  "A5 every counterexample replays": true
+ },
+ "mutants": 425,
+ "caught": 418,
+ "survivors": [
+  "__init__:54:35:const",
+  "begin:210:16:drop",
+  "research:164:8:drop",
+  "strike:464:39:const",
+  "trunc:497:13:arith",
+  "trunc:497:25:compare0",
+  "trunc:497:29:const"
+ ],
+ "forged": 3853,
+ "consistent_if_premises_were_not_pinned": 158,
+ "crashes": 200,
+ "removals": 144,
+ "median_counterexample": 1
+}
