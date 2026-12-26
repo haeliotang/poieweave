@@ -302,3 +302,11 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   simulated worlds, reproduced by `reference/round48.sh`. Negative results:
   imposed one-stage specialization produced less than autarky, and with two
   builders it was not shown to be riskier than trade among generalists.
+
+## Round 49 verified (see `round49/REPORT.md`)
+
+- `kernel_infrastructure_budgets_and_orders_match_reference_on_1000_networks`,
+  `limits_mutants_76_of_80_caught_rest_equivalent`: reproduced by
+  `reference/round49.sh`.
+- `gate1_unified_state_space_on_the_successor_kernel`: the first gate claimed,
+  for the successor kernel only.

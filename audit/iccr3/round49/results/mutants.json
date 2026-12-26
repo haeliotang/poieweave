@@ -1,0 +1,407 @@
+{
+ "schema": "poie.iccr3-mutants/1",
+ "cases": 1000,
+ "false_alarms": [],
+ "mutants": 80,
+ "caught": 76,
+ "survivors": [
+  "meters:73:59:const",
+  "begin:90:8:drop",
+  "depart:110:72:const",
+  "execute:122:12:drop"
+ ],
+ "results": {
+  "__init__:21:8:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "AttributeError"
+  },
+  "spare:35:15:bool": {
+   "caught": true,
+   "seed": 5,
+   "how": "step 70: accepts a refused command"
+  },
+  "spare:39:15:compare0": {
+   "caught": true,
+   "seed": 5,
+   "how": "AssertionError"
+  },
+  "spare:35:15:compare0": {
+   "caught": true,
+   "seed": 2,
+   "how": "step 1: events"
+  },
+  "spare:35:41:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 17: events"
+  },
+  "spare:37:36:arith": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 2: events"
+  },
+  "spare:41:36:arith": {
+   "caught": true,
+   "seed": 6,
+   "how": "step 118: events"
+  },
+  "spare:37:54:const": {
+   "caught": true,
+   "seed": 5,
+   "how": "step 70: accepts a refused command"
+  },
+  "spare:41:54:const": {
+   "caught": true,
+   "seed": 9,
+   "how": "step 142: accepts a refused command"
+  },
+  "shed:49:12:drop": {
+   "caught": true,
+   "seed": 6,
+   "how": "Hang"
+  },
+  "shed:49:23:swap": {
+   "caught": true,
+   "seed": 6,
+   "how": "step 118: events"
+  },
+  "shed:47:58:bool": {
+   "caught": true,
+   "seed": 6,
+   "how": "step 118: events"
+  },
+  "shed:46:72:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 88: events"
+  },
+  "shed:47:58:compare0": {
+   "caught": true,
+   "seed": 6,
+   "how": "ValueError"
+  },
+  "shed:46:76:const": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 88: events"
+  },
+  "shed:48:95:const": {
+   "caught": true,
+   "seed": 8,
+   "how": "step 107: events"
+  },
+  "shed:48:91:const": {
+   "caught": true,
+   "seed": 6,
+   "how": "IndexError"
+  },
+  "breakdown:52:8:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 88: events"
+  },
+  "breakdown:54:12:drop": {
+   "caught": true,
+   "seed": 8,
+   "how": "step 83: events"
+  },
+  "remove:60:8:drop": {
+   "caught": true,
+   "seed": 6,
+   "how": "step 118: events"
+  },
+  "remove:61:11:compare0": {
+   "caught": true,
+   "seed": 6,
+   "how": "AssertionError"
+  },
+  "remove:63:12:arith": {
+   "caught": true,
+   "seed": 428,
+   "how": "AssertionError"
+  },
+  "remove:63:20:arith": {
+   "caught": true,
+   "seed": 29,
+   "how": "AssertionError"
+  },
+  "meters:73:59:const": {
+   "caught": false
+  },
+  "book:79:11:compare0": {
+   "caught": true,
+   "seed": 6,
+   "how": "final state"
+  },
+  "book:78:19:arith": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 44: refuses an accepted command"
+  },
+  "book:80:38:const": {
+   "caught": true,
+   "seed": 4,
+   "how": "step 37: refuses an accepted command"
+  },
+  "book:85:16:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 62: accepts a refused command"
+  },
+  "book:83:31:const": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 7: refuses an accepted command"
+  },
+  "book:84:31:arith": {
+   "caught": true,
+   "seed": 1,
+   "how": "AssertionError"
+  },
+  "book:85:21:compare0": {
+   "caught": true,
+   "seed": 4,
+   "how": "step 37: refuses an accepted command"
+  },
+  "book:84:48:const": {
+   "caught": true,
+   "seed": 1,
+   "how": "final state"
+  },
+  "begin:90:8:drop": {
+   "caught": false
+  },
+  "begin:93:8:drop": {
+   "caught": true,
+   "seed": 4,
+   "how": "step 6: accepts a refused command"
+  },
+  "begin:99:12:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 62: accepts a refused command"
+  },
+  "begin:90:13:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 2: events"
+  },
+  "begin:93:13:swap": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 4: refuses an accepted command"
+  },
+  "begin:93:17:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 17: events"
+  },
+  "begin:93:40:const": {
+   "caught": true,
+   "seed": 8,
+   "how": "step 138: accepts a refused command"
+  },
+  "depart:115:8:drop": {
+   "caught": true,
+   "seed": 336,
+   "how": "step 64: accepts a refused command"
+  },
+  "depart:114:12:drop": {
+   "caught": true,
+   "seed": 4,
+   "how": "step 33: accepts a refused command"
+  },
+  "depart:110:72:const": {
+   "caught": false
+  },
+  "depart:115:13:swap": {
+   "caught": true,
+   "seed": 7,
+   "how": "step 3: refuses an accepted command"
+  },
+  "depart:115:17:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 51: refuses an accepted command"
+  },
+  "depart:115:22:const": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 51: refuses an accepted command"
+  },
+  "execute:128:8:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 50: accepts a refused command"
+  },
+  "execute:130:8:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 15: accepts a refused command"
+  },
+  "execute:131:8:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 55: accepts a refused command"
+  },
+  "execute:136:8:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 2: events"
+  },
+  "execute:121:11:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "execute:122:12:drop": {
+   "caught": false
+  },
+  "execute:125:11:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "execute:128:13:bool": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 50: accepts a refused command"
+  },
+  "execute:130:13:bool": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 15: accepts a refused command"
+  },
+  "execute:131:13:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "execute:122:17:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 12: refuses an accepted command"
+  },
+  "execute:128:13:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "execute:128:36:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "execute:130:13:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "execute:130:38:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "execute:131:14:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "execute:131:34:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 1: refuses an accepted command"
+  },
+  "serve:144:44:arith": {
+   "caught": true,
+   "seed": 1,
+   "how": "TypeError"
+  },
+  "serve:152:20:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 2: events"
+  },
+  "serve:153:20:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 2: events"
+  },
+  "serve:152:80:const": {
+   "caught": true,
+   "seed": 1,
+   "how": "IndexError"
+  },
+  "elapse:161:19:swap": {
+   "caught": true,
+   "seed": 4,
+   "how": "step 114: refuses an accepted command"
+  },
+  "elapse:162:11:bool": {
+   "caught": true,
+   "seed": 3,
+   "how": "step 30: events"
+  },
+  "elapse:165:14:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 17: events"
+  },
+  "elapse:166:12:arith": {
+   "caught": true,
+   "seed": 1,
+   "how": "TypeError"
+  },
+  "elapse:167:12:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 85: events"
+  },
+  "elapse:166:34:arith": {
+   "caught": true,
+   "seed": 1,
+   "how": "Hang"
+  },
+  "elapse:166:45:const": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 35: events"
+  },
+  "accumulate:171:8:drop": {
+   "caught": true,
+   "seed": 1,
+   "how": "final state"
+  },
+  "accumulate:179:16:drop": {
+   "caught": true,
+   "seed": 4,
+   "how": "final state"
+  },
+  "accumulate:176:19:bool": {
+   "caught": true,
+   "seed": 1,
+   "how": "ZeroDivisionError"
+  },
+  "accumulate:177:20:drop": {
+   "caught": true,
+   "seed": 4,
+   "how": "step 63: refuses an accepted command"
+  },
+  "accumulate:176:40:compare0": {
+   "caught": true,
+   "seed": 1,
+   "how": "step 150: accepts a refused command"
+  },
+  "accumulate:176:80:const": {
+   "caught": true,
+   "seed": 4,
+   "how": "step 63: refuses an accepted command"
+  },
+  "accumulate:176:41:arith": {
+   "caught": true,
+   "seed": 4,
+   "how": "step 63: refuses an accepted command"
+  }
+ }
+}

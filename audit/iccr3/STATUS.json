@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 48,
+  "round": 49,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -20,17 +20,16 @@
       ]
     },
     "gate1_unified_state_space": {
-      "status": "PARTIAL",
+      "status": "PASS",
       "topic": "Unified industrial capability state space",
-      "progress": [
+      "scope": "successor kernel poie-evolution only",
+      "evidence": [
         "audit/iccr3/MODEL-SPEC.md",
         "audit/iccr3/round43/REPORT.md",
-        "audit/iccr3/round48/REPORT.md"
-      ],
-      "open": [
-        "infrastructure",
-        "resource budgets",
-        "queues as kernel state"
+        "audit/iccr3/round48/REPORT.md",
+        "audit/iccr3/round45/results/score.json",
+        "audit/iccr3/round49/REPORT.md",
+        "audit/iccr3/round49/results/score.json"
       ]
     },
     "gate2_minimum_seed_search": {
@@ -215,11 +214,14 @@
     "fully_costed_multi_generation_gain_exists",
     "no_proper_subset_of_small_specialist_federations_can_last",
     "trade_raises_output_when_endowments_differ",
-    "single_builder_loss_cascades_and_a_second_builder_protects"
+    "single_builder_loss_cascades_and_a_second_builder_protects",
+    "kernel_infrastructure_budgets_and_orders_match_reference_on_1000_networks",
+    "limits_mutants_76_of_80_caught_rest_equivalent",
+    "gate1_unified_state_space_on_the_successor_kernel"
   ],
   "nonclaims": [
     "iccr3_gates_8_9_and_11_to_13_not_started",
-    "gates_1_to_7_and_10_partial_only",
+    "gates_2_to_7_and_10_partial_only",
     "successor_kernel_not_certified",
     "remaining_gate0_audit_findings_open"
   ],

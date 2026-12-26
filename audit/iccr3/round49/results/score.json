@@ -1,0 +1,26 @@
+{
+ "schema": "poie.iccr3-score/1",
+ "verdict": "PASS",
+ "checks": {
+  "L1 1000 networks agree": true,
+  "L1 orders were served and withdrawn": true,
+  "L2 mutants as registered": true,
+  "L2 no false alarm": true,
+  "L2 only equivalent mutants survive": true,
+  "L3 every crash recovered": true,
+  "L3 every damage refused": true
+ },
+ "orders": {
+  "order_placed": 27756,
+  "order_started": 6079,
+  "order_cancelled": 4463
+ },
+ "mutants": 80,
+ "caught": 76,
+ "survivors": [
+  "begin:90:8:drop",
+  "depart:110:72:const",
+  "execute:122:12:drop",
+  "meters:73:59:const"
+ ]
+}
