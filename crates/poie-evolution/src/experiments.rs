@@ -40,16 +40,16 @@ fn execute_watched(spec: WorldSpec, policy: &Policy, cycles: i64, watch: &mut dy
 }
 
 /// Persist everything the independent verifier needs.
-pub fn export(run: &Run, dir: &Path) -> std::io::Result<()> {
+pub fn export(world: &World, entries: &[Entry], dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     let mut lines = String::new();
-    for e in &run.entries {
+    for e in entries {
         lines.push_str(&serde_json::to_string(e)?);
         lines.push('\n');
     }
     std::fs::write(dir.join("journal.jsonl"), lines)?;
-    std::fs::write(dir.join("spec.json"), canonical(&*run.world.spec))?;
-    std::fs::write(dir.join("checkpoint.json"), canonical(&Checkpoint::of(&run.world)))
+    std::fs::write(dir.join("spec.json"), canonical(&*world.spec))?;
+    std::fs::write(dir.join("checkpoint.json"), canonical(&Checkpoint::of(world)))
 }
 
 /// Run independent tasks on a bounded number of threads, keeping their order.
@@ -221,7 +221,7 @@ pub fn shock(class: &str, severe: bool, seed: u64) -> WorldSpec {
 
 fn keep(run: &Run, id: &str, out: Option<&Path>) {
     if let Some(dir) = out {
-        export(run, &dir.join(id)).expect("evidence directory is writable");
+        export(&run.world, &run.entries, &dir.join(id)).expect("evidence directory is writable");
     }
 }
 

@@ -3,7 +3,7 @@
 //! ICCR-III command line.
 
 use poie_evolution::{
-    discover, evolve, experiments, fuzz, goals,
+    discover, evolve, experiments, federation, fuzz, goals,
     kernel::{Command, Entry},
     spec::WorldSpec,
     store,
@@ -22,6 +22,7 @@ const USAGE: &str = "usage:
   poie-evolution discover PROBLEMS.jsonl
   poie-evolution check-plans PROPOSALS.jsonl
   poie-evolution evolve crowded|roomy FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
+  poie-evolution federate ORGANISATIONS SITES even|uneven SHOCKS FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
   poie-evolution metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution generations DEPTH CYCLES [EVIDENCE_DIR]
   poie-evolution fuzz|deep-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
@@ -132,6 +133,26 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
         ["evolve", room @ ("crowded" | "roomy"), first, count, cycles, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);
             json(&evolve::tournament(&seeds(first, count)?, *room == "crowded", number(cycles)?, out.as_deref()))
+        }
+        ["federate", organisations, sites, endowment @ ("even" | "uneven"), shocks, first, count, cycles, rest @ ..] => {
+            let out = rest.first().map(PathBuf::from);
+            let organisations: Vec<&str> = organisations.split(',').collect();
+            let shocks: Vec<&str> = shocks.split(',').collect();
+            if let Some(o) = organisations.iter().find(|o| !federation::ORGANISATIONS.contains(o)) {
+                return Err(format!("unknown organisation {o}"));
+            }
+            if let Some(x) = shocks.iter().find(|x| !federation::SHOCKS.contains(x)) {
+                return Err(format!("unknown shock {x}"));
+            }
+            json(&federation::campaign(
+                &organisations,
+                number(sites)? as usize,
+                endowment,
+                &shocks,
+                &seeds(first, count)?,
+                number(cycles)?,
+                out.as_deref(),
+            ))
         }
         ["metabolism", strategy, first, count, horizon, shock, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);

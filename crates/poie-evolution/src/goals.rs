@@ -64,6 +64,7 @@ fn job(r: &mut Rng, effect: Effect, inputs: Amounts, outputs: Amounts, capabilit
         outputs,
         uses: vec![Use { capability: capability.into(), min_precision: 0, wear: 1, sets_grade: false }],
         energy,
+        releases: 0,
         duration: r.range(2, 7),
         yield_ppm: PPM,
         grade_delta: 0,
@@ -104,7 +105,7 @@ pub fn problem(seed: u64) -> Problem {
         "frame",
         "product",
     ];
-    let resources = names.map(|n| (n.to_string(), ResourceSpec { unit: "kg".into(), mass_g: 1000 })).into();
+    let resources = names.map(|n| (n.to_string(), ResourceSpec { unit: "kg".into(), mass_g: 1000, energy: 0 })).into();
     for (ore, metal) in [("ore-a", "metal-a"), ("ore-b", "metal-b")] {
         let (n, out) = (r.range(3, 5), r.range(2, 3));
         let energy = r.range(60, 120);

@@ -11,7 +11,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from kernel_ref import Plant, Rejected, digest, verify
+from carrier_ref import Plant, Rejected, digest, verify
 
 
 def check_run(path):

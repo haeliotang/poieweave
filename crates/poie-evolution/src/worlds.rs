@@ -33,6 +33,7 @@ fn recipe(
         waste_g: 0,
         uses,
         energy,
+        releases: 0,
         duration,
         yield_ppm: PPM,
         grade_delta: 0,
@@ -66,7 +67,7 @@ const MACHINES: [(&str, &str, i64, i64, i64, i64, i64); 6] = [
 ];
 
 pub fn machine_shop(shop: Shop) -> WorldSpec {
-    let gram = |m| ResourceSpec { unit: "piece".into(), mass_g: m };
+    let gram = |m| ResourceSpec { unit: "piece".into(), mass_g: m, energy: 0 };
     let resources: BTreeMap<String, ResourceSpec> = [
         ("ore", 1000),
         ("steel", 1000),
@@ -207,6 +208,7 @@ pub fn shop_policy() -> Policy {
         standard: BTreeMap::new(),
         project: None,
         poll: 10,
+        market: None,
     }
 }
 
@@ -293,4 +295,214 @@ impl Rng {
 /// Machine kinds of the reference shop.
 pub fn machine_kinds() -> Vec<&'static str> {
     MACHINES.iter().map(|m| m.0).collect()
+}
+
+/// Production stages a site may know, with their recipes; an empty list stands
+/// for building and commissioning machines.
+pub const STAGES: [(&str, &[&str]); 4] = [
+    ("metal", &["mine", "smelt", "recycle"]),
+    ("parts", &["turn-part", "turn-module"]),
+    ("machines", &[]),
+    ("goods", &["make-goods"]),
+];
+
+const GENERALIST: [(&str, i64); 7] =
+    [("miner", 2), ("furnace", 2), ("lathe", 2), ("assembler", 3), ("gauge", 2), ("solar", 3), ("truck", 2)];
+
+/// Machines per stage; each row has as many as a generalist.
+const SPECIALIST: [&[(&str, i64)]; 4] = [
+    &[("miner", 4), ("furnace", 5), ("assembler", 2), ("solar", 3), ("truck", 2)],
+    &[("lathe", 6), ("gauge", 2), ("assembler", 2), ("solar", 3), ("truck", 3)],
+    &[("lathe", 4), ("gauge", 2), ("assembler", 4), ("solar", 3), ("truck", 3)],
+    &[("assembler", 10), ("solar", 3), ("truck", 3)],
+];
+
+pub fn federation_kinds() -> Vec<String> {
+    machine_kinds().into_iter().chain(["truck"]).map(String::from).collect()
+}
+
+/// `n` sites on a ring with roads up to four places away. Every organisation
+/// gets the same endowments, initial machines per site, stocks and roads:
+///
+/// - `autarky`: every site knows everything, and there are no roads;
+/// - `open`: the same generalists with roads;
+/// - `specialist`: every site knows one stage (two when `n` is 2), so that
+///   from eight sites on each stage exists at several places;
+/// - `isolated`: the specialists without roads;
+/// - `concentrated`: as `specialist`, but only one site knows how to build
+///   machines, with twice the machines and floor space, while the others that
+///   would are mere consumers.
+pub fn federation(n: usize, organisation: &str, endowment: &str, seed: u64) -> (WorldSpec, Vec<Policy>) {
+    let mut spec = machine_shop(Shop { ore: 600, ore_regen: 4, copy_delta: 0 });
+    let mut r = Rng(seed ^ 0xFEDE);
+    spec.name = format!("{organisation}-{n}-{endowment}");
+    let resource = |mass_g, energy| ResourceSpec { unit: "piece".into(), mass_g, energy };
+    spec.resources.insert("cell-empty".into(), resource(1000, 0));
+    spec.resources.insert("cell-full".into(), resource(1000, 100));
+
+    let mass = 10_000;
+    let mut truck = KindSpec { mass_g: mass, life: 60, fatigue: 10, haul_g: 40_000, ..spec.kinds["solar"].clone() };
+    (truck.capabilities, truck.generates) = (BTreeSet::from(["haul".to_string()]), 0);
+    spec.kinds.insert("truck".into(), truck);
+    let solar = spec.kinds.get_mut("solar").expect("solar");
+    (solar.generates, solar.life, solar.fatigue) = (40, 60, 10);
+    // Idle machines age out as well within the horizon of an experiment.
+    spec.epoch = 50;
+    for verb in ["build", "commission", "repair", "scrap"] {
+        let mut copy = spec.recipes[&format!("{verb}-solar")].clone();
+        let kind = "truck".to_string();
+        copy.effect = match copy.effect {
+            Effect::Build { .. } => Effect::Build { kind },
+            Effect::Commission { .. } => Effect::Commission { kind },
+            Effect::Repair { .. } => Effect::Repair { kind, restore: 60 },
+            _ => Effect::Scrap { kind },
+        };
+        match verb {
+            "build" => copy.inputs = amounts(&[("part", 4), ("module", 1), ("steel", 4)]),
+            "scrap" => (copy.outputs, copy.waste_g) = (amounts(&[("scrap", 8)]), 2_000),
+            _ => {}
+        }
+        spec.recipes.insert(format!("{verb}-truck"), copy);
+    }
+    let mut make = spec.recipes.remove("serve").expect("serve");
+    make.exports = false;
+    spec.recipes.insert("make-goods".into(), make);
+    spec.recipes.remove("serve-fine");
+    let mut consume = recipe(Effect::Transform, &[("goods", 20)], &[("goods", 20)], vec![], 0, 1);
+    consume.exports = true;
+    spec.recipes.insert("consume".into(), consume);
+    spec.recipes.insert(
+        "charge".into(),
+        recipe(Effect::Transform, &[("cell-empty", 20)], &[("cell-full", 20)], vec![], 2_200, 5),
+    );
+    let mut discharge = recipe(Effect::Transform, &[("cell-full", 20)], &[("cell-empty", 20)], vec![], 0, 2);
+    discharge.releases = 1_900;
+    spec.recipes.insert("discharge".into(), discharge);
+
+    // Ore and sunlight, dealt out within every group of four sites.
+    let mut ore = vec![];
+    let mut sun = vec![];
+    while ore.len() < n {
+        let (mut a, mut b) = if endowment == "even" { ([4; 4], [100; 4]) } else { ([12, 3, 1, 0], [160, 120, 90, 30]) };
+        for deck in [&mut a, &mut b] {
+            for i in (1..4).rev() {
+                deck.swap(i, r.range(0, i as i64) as usize);
+            }
+        }
+        ore.extend(a);
+        sun.extend(b);
+    }
+    let plain = spec.sites.remove("shop").expect("shop");
+    let planned = !matches!(organisation, "autarky" | "open");
+    let mut policies = vec![];
+    // Within a group the richest deposit gets the metal stage.
+    let stage_of = |i: usize| -> usize {
+        let base = i / 4 * 4;
+        let group = &ore[base..base + 4];
+        let rich = (0..4).max_by_key(|k| (group[*k], 4 - k)).expect("four sites");
+        (i % 4 + 4 - rich) % 4
+    };
+    let first_builder = (0..n).find(|i| n > 2 && stage_of(*i) == 2);
+    for i in 0..n {
+        let mut knows: Vec<usize> = match (planned, n) {
+            (false, _) => (0..4).collect(),
+            (true, 2) => {
+                let metal = ore[0] < ore[1];
+                if (i == 1) == metal {
+                    vec![0, 3]
+                } else {
+                    vec![1, 2]
+                }
+            }
+            _ => vec![stage_of(i)],
+        };
+        let mut fleet = Amounts::new();
+        match (planned, n) {
+            (false, _) => fleet = amounts(&GENERALIST),
+            (true, 2) => {
+                let joint: &[(&str, i64)] = if knows[0] == 0 {
+                    &[("miner", 3), ("furnace", 3), ("assembler", 5), ("solar", 3), ("truck", 2)]
+                } else {
+                    &[("lathe", 5), ("gauge", 2), ("assembler", 4), ("solar", 3), ("truck", 2)]
+                };
+                fleet = amounts(joint);
+            }
+            _ => fleet.extend(amounts(SPECIALIST[knows[0]])),
+        }
+        let mut space = 24;
+        if organisation == "concentrated" && knows == [2] {
+            if Some(i) == first_builder {
+                fleet.values_mut().for_each(|n| *n *= 2);
+                space *= 2;
+            } else {
+                (fleet, knows) = (Amounts::new(), vec![]);
+            }
+        }
+        let mut site = plain.clone();
+        let known = |id: &String| {
+            let stage = |k: &usize| match STAGES[*k].1 {
+                [] => id.starts_with("build-") || id.starts_with("commission-"),
+                recipes => recipes.contains(&id.as_str()),
+            };
+            let common = ["consume", "charge", "discharge"].contains(&id.as_str());
+            common || id.starts_with("repair-") || id.starts_with("scrap-") || knows.iter().any(stage)
+        };
+        site.authorized = spec.recipes.keys().filter(|id| known(id)).cloned().collect();
+        site.space = space;
+        site.energy_inflow = sun[i];
+        site.reserves.get_mut("ore").expect("ore").regen = ore[i];
+        site.reserves.get_mut("ore").expect("ore").capacity = 1_200;
+        site.inventory = amounts(&[("steel", 24), ("part", 20), ("module", 3), ("goods", 20), ("cell-empty", 40)]);
+        let precision = 850;
+        site.assets =
+            fleet.iter().flat_map(|(kind, n)| (0..*n).map(|_| SeedAsset { kind: kind.clone(), precision })).collect();
+        let id = format!("s{i:02}");
+        // Inputs for a few batches per machine; more when they come by road.
+        let depth = if planned { 5 } else { 2 };
+        let mut buffers = amounts(&[("part", 8), ("goods", 40)]);
+        for id in &site.authorized {
+            let r = &spec.recipes[id];
+            let machines = |u: &Use| {
+                let able = |(k, n): (&String, &i64)| spec.kinds[k].capabilities.contains(&u.capability).then_some(*n);
+                fleet.iter().filter_map(able).sum::<i64>()
+            };
+            let lines = r.uses.iter().map(machines).min().unwrap_or(0);
+            for (res, n) in &r.inputs {
+                let stage = matches!(r.effect, Effect::Transform) && !r.exports;
+                if stage && !["cell-empty", "cell-full"].contains(&res.as_str()) {
+                    *buffers.entry(res.clone()).or_default() += depth * n * lines;
+                }
+            }
+        }
+        policies.push(Policy {
+            site: id.clone(),
+            fleet,
+            service: "consume".into(),
+            batches_per_cycle: 60,
+            cycle: 50,
+            since: 0,
+            buffers,
+            repair_pct: 40,
+            renew_pct: 60,
+            protect_kit: true,
+            parallel: true,
+            standard: BTreeMap::new(),
+            project: None,
+            poll: 10,
+            market: None,
+        });
+        spec.sites.insert(id, site);
+    }
+    if !matches!(organisation, "autarky" | "isolated") {
+        for i in 0..n {
+            for j in 0..n {
+                let apart = (i as i64 - j as i64).rem_euclid(n as i64).min((j as i64 - i as i64).rem_euclid(n as i64));
+                if (1..=4).contains(&apart) {
+                    let (from, to) = (format!("s{i:02}"), format!("s{j:02}"));
+                    spec.links.push(LinkSpec { from, to, delay: 4 + 2 * apart, energy_per_kg: 1 + apart });
+                }
+            }
+        }
+    }
+    (spec, policies)
 }
