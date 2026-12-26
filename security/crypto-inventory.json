@@ -1,0 +1,342 @@
+{
+  "schema": "poie.crypto-inventory/1",
+  "description": "Every use of cryptography in this repository. Enforced by scripts/check-crypto-policy.py; findings are in CRYPTO-AUDIT.md.",
+  "assets": [
+    {
+      "id": "integrity-hash",
+      "algorithm": "SHA-256",
+      "library": "sha2 0.10 (Rust), hashlib (Python)",
+      "purpose": "Content digests for evidence, certificates, checkpoints, plans, manifests and the audit chain. No key: detects accidental or partial change, not an attacker who can recompute.",
+      "key": "none",
+      "status": "approved",
+      "post_quantum": "Adequate. Grover leaves about 128-bit preimage strength.",
+      "detected_as": [
+        "sha256"
+      ],
+      "files": [
+        "*.py",
+        "apps/desktop/src-tauri/src/agent.rs",
+        "apps/desktop/src-tauri/src/db.rs",
+        "apps/desktop/src-tauri/src/whatif.rs",
+        "crates/poie-delivery/src/lib.rs",
+        "crates/poie-digest/src/lib.rs",
+        "crates/poie-evolution/src/kernel.rs",
+        "crates/poie-governance/src/lib.rs",
+        "crates/poie-iccr/src/seed_search.rs",
+        "crates/poie-iccr/tests/canonical_bridge.rs",
+        "crates/poie-objects/src/lib.rs",
+        "crates/poie-viability/examples/n24_trajectory_export.rs",
+        "crates/poie-viability/src/checkpoint_store.rs",
+        "crates/poie-viability/src/dynamic_engine.rs",
+        "crates/poie-viability/src/survival.rs",
+        "crates/poie-viability/tests/n21r_checkpoint.rs",
+        "crates/poie-viability/tests/process_kill.rs",
+        "crates/poie-whatif/src/*.rs"
+      ]
+    },
+    {
+      "id": "identity-token-mac",
+      "algorithm": "HMAC-SHA-256",
+      "library": "sha2 0.10; the HMAC construction is local (EX-1)",
+      "purpose": "Research identity tokens that bind an issuer to an asset, a capability and a validity window.",
+      "key": "Supplied by the caller at registration; in this repository only by tests.",
+      "status": "approved-with-exception",
+      "post_quantum": "Adequate.",
+      "detected_as": [
+        "hmac",
+        "sha256"
+      ],
+      "files": [
+        "crates/poie-ontology/src/identity.rs",
+        "crates/poie-viability/src/mac.rs",
+        "crates/poie-iccr/tests/identity_enforcement.rs"
+      ]
+    },
+    {
+      "id": "quorum-vote-mac",
+      "algorithm": "HMAC-SHA-256",
+      "library": "poie_viability::mac",
+      "purpose": "Authenticates votes in the quorum safety model. A shared-key MAC gives no non-repudiation: whoever verifies a vote can also forge it.",
+      "key": "Supplied by the caller; in this repository only by tests.",
+      "status": "research-only",
+      "post_quantum": "Adequate.",
+      "detected_as": [
+        "hmac"
+      ],
+      "files": [
+        "crates/poie-iccr/src/quorum_certificate.rs"
+      ]
+    },
+    {
+      "id": "research-authorization-tag",
+      "algorithm": "SHA-256 over a constant prefix",
+      "library": "sha2 0.10",
+      "purpose": "One-shot replan, dynamic-graph and dynamic-resume authorizations in research scenarios. Not a signature: the prefix is public source (EX-2).",
+      "key": "Constant in public source",
+      "status": "exception",
+      "post_quantum": "Not relevant; it authenticates nobody today.",
+      "detected_as": [
+        "sha256"
+      ],
+      "files": [
+        "crates/poie-viability/src/engine.rs",
+        "crates/poie-viability/src/dynamic_graph.rs",
+        "crates/poie-viability/src/dynamic_resume.rs"
+      ]
+    },
+    {
+      "id": "audit-anchor-mac",
+      "algorithm": "HMAC-SHA-256",
+      "library": "ring 0.17",
+      "purpose": "Anchors the local audit chain head so that later rewriting of anchored entries is detected.",
+      "key": "32 random bytes, generated on first use, kept in the OS secret store.",
+      "status": "approved",
+      "post_quantum": "Adequate.",
+      "detected_as": [
+        "hmac",
+        "os-random",
+        "secret-store"
+      ],
+      "files": [
+        "apps/desktop/src-tauri/src/anchor.rs"
+      ]
+    },
+    {
+      "id": "operator-passphrase",
+      "algorithm": "PBKDF2-HMAC-SHA-256, 210,000 iterations, 16-byte random salt; 16-byte random session ids",
+      "library": "pbkdf2 0.12, sha2 0.10, subtle 2.6, getrandom 0.2",
+      "purpose": "Local operator sign-in.",
+      "key": "Derived from the passphrase; only the verifier is stored.",
+      "status": "approved",
+      "post_quantum": "Adequate; bounded by passphrase entropy.",
+      "detected_as": [
+        "pbkdf2",
+        "sha256",
+        "os-random"
+      ],
+      "files": [
+        "apps/desktop/src-tauri/src/auth.rs"
+      ]
+    },
+    {
+      "id": "replay-packet-signature",
+      "algorithm": "Ed25519",
+      "library": "ring 0.17",
+      "purpose": "Signs replay packets exchanged between nodes. The verifier requires a pinned public key.",
+      "key": "PKCS#8 generated on first use, kept in the OS secret store.",
+      "status": "approved",
+      "post_quantum": "Not quantum-resistant. Migration deferred; see CRYPTO-AUDIT.md.",
+      "detected_as": [
+        "ed25519",
+        "os-random",
+        "secret-store"
+      ],
+      "files": [
+        "apps/desktop/src-tauri/src/whatif.rs"
+      ]
+    },
+    {
+      "id": "certificate-attestation-experiment",
+      "algorithm": "RSA-2048 with SHA-256",
+      "library": "openssl command line",
+      "purpose": "Shows that attestation plumbing works, with a throwaway key.",
+      "key": "Generated per run in a temporary directory.",
+      "status": "research-only",
+      "post_quantum": "Not quantum-resistant; nothing relies on these signatures.",
+      "detected_as": [
+        "rsa"
+      ],
+      "files": [
+        "experiments/certificate-attestation/attest.py",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "inference-tls",
+      "algorithm": "TLS 1.2 and 1.3 as negotiated by rustls",
+      "library": "rustls 0.23 with ring, ureq 3, platform certificate verifier",
+      "purpose": "HTTPS to the inference endpoint the operator configures.",
+      "key": "Ephemeral; API key sent as a bearer header inside TLS.",
+      "status": "approved",
+      "post_quantum": "Key exchange is classical, so recorded traffic is exposed to later decryption. Migration evaluated separately.",
+      "detected_as": [
+        "tls"
+      ],
+      "files": [
+        "apps/desktop/src-tauri/src/http.rs"
+      ]
+    },
+    {
+      "id": "secret-storage",
+      "algorithm": "Delegated to the operating system",
+      "library": "macOS Keychain (security-framework 3), Windows Credential Manager, Linux Secret Service",
+      "purpose": "Stores the inference API key, the anchor key and the replay signing key.",
+      "key": "Managed by the OS.",
+      "status": "approved",
+      "post_quantum": "Outside this repository.",
+      "detected_as": [
+        "secret-store"
+      ],
+      "files": [
+        "apps/desktop/src-tauri/src/secrets.rs",
+        "apps/desktop/src-tauri/src/inference.rs"
+      ]
+    },
+    {
+      "id": "agent-request-ids",
+      "algorithm": "OS random number generator",
+      "library": "getrandom 0.2",
+      "purpose": "Unpredictable identifiers for agent requests.",
+      "key": "none",
+      "status": "approved",
+      "post_quantum": "Adequate.",
+      "detected_as": [
+        "os-random"
+      ],
+      "files": [
+        "apps/desktop/src-tauri/src/agent.rs"
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "EX-1",
+      "title": "HMAC construction written locally over sha2",
+      "reason": "Adding the hmac crate changes the root Cargo.lock, which the v57 certificates pin by SHA-256. The hash itself is a maintained library; the construction is checked against RFC 4231 and an independent implementation.",
+      "exit_condition": "Use the hmac crate in the next change that issues successor certificates for the root workspace.",
+      "allows": [
+        {
+          "rule": "homemade-primitive",
+          "file": "crates/poie-viability/src/mac.rs",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "EX-2",
+      "title": "Research authorizations tagged with a constant from public source",
+      "reason": "Anyone can produce a valid tag. engine.rs is pinned by the v57 certificates, and changing the other two alone would leave the weakness in place. These paths drive simulations only and control no equipment.",
+      "exit_condition": "Replace all three with caller-supplied keys together, in a change that issues successor certificates; required before any use beyond simulation.",
+      "allows": [
+        {
+          "rule": "key-in-source",
+          "file": "crates/poie-viability/src/dynamic_graph.rs",
+          "count": 1
+        },
+        {
+          "rule": "key-in-source",
+          "file": "crates/poie-viability/src/dynamic_resume.rs",
+          "count": 1
+        },
+        {
+          "rule": "key-in-source",
+          "file": "crates/poie-viability/src/engine.rs",
+          "count": 1
+        },
+        {
+          "rule": "early-exit-comparison",
+          "file": "crates/poie-viability/src/dynamic_graph.rs",
+          "count": 1
+        },
+        {
+          "rule": "early-exit-comparison",
+          "file": "crates/poie-viability/src/dynamic_resume.rs",
+          "count": 1
+        },
+        {
+          "rule": "early-exit-comparison",
+          "file": "crates/poie-viability/src/engine.rs",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "locked_crates": {
+    "Cargo.lock": {
+      "crypto-common": [
+        "0.1.7"
+      ],
+      "digest": [
+        "0.10.7"
+      ],
+      "sha2": [
+        "0.10.9"
+      ]
+    },
+    "crates/poie-evolution/Cargo.lock": {
+      "crypto-common": [
+        "0.1.7"
+      ],
+      "digest": [
+        "0.10.7"
+      ],
+      "sha2": [
+        "0.10.9"
+      ]
+    },
+    "apps/desktop/src-tauri/Cargo.lock": {
+      "crypto-common": [
+        "0.1.7"
+      ],
+      "digest": [
+        "0.10.7"
+      ],
+      "getrandom": [
+        "0.2.17",
+        "0.3.4",
+        "0.4.3"
+      ],
+      "hmac": [
+        "0.12.1"
+      ],
+      "openssl-probe": [
+        "0.2.1"
+      ],
+      "pbkdf2": [
+        "0.12.2"
+      ],
+      "ring": [
+        "0.17.14"
+      ],
+      "rustls": [
+        "0.23.46"
+      ],
+      "rustls-native-certs": [
+        "0.8.4"
+      ],
+      "rustls-pki-types": [
+        "1.15.1"
+      ],
+      "rustls-platform-verifier": [
+        "0.6.2"
+      ],
+      "rustls-platform-verifier-android": [
+        "0.1.1"
+      ],
+      "rustls-webpki": [
+        "0.103.17"
+      ],
+      "schannel": [
+        "0.1.29"
+      ],
+      "security-framework": [
+        "3.7.0"
+      ],
+      "security-framework-sys": [
+        "2.17.0"
+      ],
+      "sha2": [
+        "0.10.9"
+      ],
+      "subtle": [
+        "2.6.1"
+      ],
+      "webpki-root-certs": [
+        "1.0.12"
+      ],
+      "zeroize": [
+        "1.9.0"
+      ]
+    }
+  }
+}

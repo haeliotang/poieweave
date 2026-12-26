@@ -5,7 +5,7 @@
 //! `height:value`; a certificate requires `required` distinct valid validators.
 //! This is a cryptographic safety model, not a networked consensus protocol.
 
-use poie_ontology::identity::hmac_sha256;
+use poie_viability::mac::{hmac_sha256, verify_hmac_sha256};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -24,16 +24,21 @@ pub struct QuorumCertificate {
     pub votes: Vec<SignedVote>,
 }
 
-fn vote_mac(key: &[u8], height: u64, value: &str) -> [u8; 32] {
-    hmac_sha256(key, format!("{height}:{value}").as_bytes())
+fn vote_message(height: u64, value: &str) -> String {
+    format!("{height}:{value}")
 }
 
 pub fn sign_vote(validator: &str, key: &[u8], height: u64, value: &str) -> SignedVote {
-    SignedVote { validator: validator.to_string(), height, value: value.to_string(), mac: vote_mac(key, height, value) }
+    SignedVote {
+        validator: validator.to_string(),
+        height,
+        value: value.to_string(),
+        mac: hmac_sha256(key, vote_message(height, value).as_bytes()),
+    }
 }
 
 pub fn verify_vote(vote: &SignedVote, key: &[u8]) -> bool {
-    vote_mac(key, vote.height, &vote.value) == vote.mac
+    verify_hmac_sha256(key, vote_message(vote.height, &vote.value).as_bytes(), &vote.mac)
 }
 
 /// Verifies a certificate against a validator key map. Rejects duplicate

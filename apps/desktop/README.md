@@ -153,10 +153,14 @@ Remote inference is opt-in and unavailable until a signed-in operator configures
   host returns an explicit error rather than silently storing a key elsewhere.
 
 Host tests cover PBKDF2 registration/sign-in, the credential-store abstraction, the
-inference configuration, and a real HTTP POST against a loopback server. Platform
-keychain/credential-store paths are not exercised by automated tests because they
-require an interactive desktop session; verification is by build + explicit UI
-error handling.
+inference configuration, and a real HTTP POST against a loopback server. The macOS
+Keychain path is tested against a temporary keychain (`cargo test -- --ignored
+macos_keychain`). The Windows and Linux credential-store calls are not exercised by
+automated tests because they require an interactive desktop session.
+
+On macOS, a secret saved by a version that used the `security` command prompts for
+access the first time it is read. A secret that cannot be read is an error; the app
+never replaces it with a new one.
 
 ## Run and verify
 

@@ -49,3 +49,7 @@ These targets are best effort. If we cannot meet them, we will tell you and say 
 - Do not test against real equipment, customer sites, or any system you are not authorized to touch. This repository contains no actuators, and no report needs a physical test.
 - Prefer the simulation and structural layers; never attempt to actuate anything on the basis of this project's code.
 - Follow responsible-disclosure norms: no privacy violations, no service disruption, no data exfiltration. We will not pursue legal action for good-faith research that follows this policy.
+
+## Cryptography
+
+What the code uses, what it is meant to protect against, and the known weaknesses are recorded in [security/](security/CRYPTO-AUDIT.md). CI rejects unregistered or forbidden cryptography with `scripts/check-crypto-policy.py`.

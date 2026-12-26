@@ -4,7 +4,7 @@ SPDX-PackageSupplier = "Inceptless <support@inceptless.com>"
 SPDX-PackageDownloadLocation = "https://github.com/haeliotang/poieweave"
 
 [[annotations]]
-path = ["docs/**", "specifications/**"]
+path = ["docs/**", "specifications/**", "security/**"]
 SPDX-FileCopyrightText = "2026 Inceptless <support@inceptless.com>"
 SPDX-License-Identifier = "CC-BY-4.0"
 

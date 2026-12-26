@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Vulnerability and source policy for the desktop app, which is its own
+# workspace. Its licences are not checked here; see security/CRYPTO-AUDIT.md.
+
+[advisories]
+ignore = [
+    # Unmaintained, not vulnerable. A build-time macro of the GTK 3 bindings that
+    # Tauri uses on Linux; upstream offers no upgrade.
+    "RUSTSEC-2024-0370",
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

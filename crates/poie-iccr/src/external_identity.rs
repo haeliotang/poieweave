@@ -3,4 +3,5 @@
 //! Re-export of the ontology identity contract so ICCR and canonical execution
 //! share one token definition.
 
-pub use poie_ontology::identity::{hmac_sha256, sha256, IdentityToken, IdentityVerifier};
+pub use poie_ontology::identity::{IdentityToken, IdentityVerifier};
+pub use poie_viability::mac::{hmac_sha256, install_identity_mac};

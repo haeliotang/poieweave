@@ -41,6 +41,7 @@ pub mod gate_recovery;
 pub mod joint_optimize;
 pub mod lease_bundle;
 pub mod lease_gate;
+pub mod mac;
 pub mod material_plan;
 pub mod method;
 pub mod metrics;

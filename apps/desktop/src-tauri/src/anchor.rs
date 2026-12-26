@@ -5,7 +5,7 @@
 //! in the platform secret store. This is device-local anchoring, not a
 //! third-party timestamp; it detects modification of the chain after anchoring.
 
-use sha2::{Digest, Sha256};
+use ring::hmac;
 
 use crate::db::Db;
 use crate::secrets::SecretStore;
@@ -14,23 +14,13 @@ pub const ANCHOR_SERVICE: &str = "com.poieweave.audit-anchor";
 pub const ANCHOR_ACCOUNT: &str = "hmac-key";
 
 fn hmac_sha256(key: &[u8], message: &[u8]) -> String {
-    let mut key_block = [0u8; 64];
-    if key.len() > 64 {
-        let digest = Sha256::digest(key);
-        key_block[..32].copy_from_slice(&digest);
-    } else {
-        key_block[..key.len()].copy_from_slice(key);
-    }
-    let mut inner = Vec::with_capacity(64 + message.len());
-    let mut outer = Vec::with_capacity(64 + 32);
-    for byte in key_block {
-        inner.push(byte ^ 0x36);
-        outer.push(byte ^ 0x5c);
-    }
-    inner.extend_from_slice(message);
-    let inner_hash = Sha256::digest(&inner);
-    outer.extend_from_slice(&inner_hash);
-    format!("{:x}", Sha256::digest(&outer))
+    hex::encode(hmac::sign(&hmac::Key::new(hmac::HMAC_SHA256, key), message))
+}
+
+/// `ring` compares in constant time and rejects truncated authenticators.
+fn hmac_matches(key: &[u8], message: &[u8], stored_hex: &str) -> bool {
+    hex::decode(stored_hex)
+        .is_ok_and(|stored| hmac::verify(&hmac::Key::new(hmac::HMAC_SHA256, key), message, &stored).is_ok())
 }
 
 fn anchor_key(secrets: &dyn SecretStore) -> Result<Vec<u8>, String> {
@@ -56,11 +46,12 @@ pub fn anchor_current(db: &Db, secrets: &dyn SecretStore) -> Result<(u64, String
 pub fn verify_current(db: &Db, secrets: &dyn SecretStore) -> Result<bool, String> {
     let Some((count, head, expected)) = db.latest_audit_anchor()? else { return Ok(false) };
     let key = anchor_key(secrets)?;
-    let actual = hmac_sha256(&key, format!("{count}|{head}").as_bytes());
-    if actual != expected {
+    if !hmac_matches(&key, format!("{count}|{head}").as_bytes(), &expected) {
         return Ok(false);
     }
-    Ok(db.verify_audit_chain()?.is_none())
+    // The chain hash has no key, so a consistent chain proves nothing by itself:
+    // it must also still contain the anchored head at the anchored position.
+    Ok(db.verify_audit_chain()?.is_none() && db.audit_hash_at(count)?.as_deref() == Some(head.as_str()))
 }
 
 #[cfg(test)]
@@ -94,6 +85,17 @@ mod tests {
     }
 
     #[test]
+    fn stored_anchor_must_match_exactly() {
+        let good = hmac_sha256(b"key", b"3|head");
+        assert!(hmac_matches(b"key", b"3|head", &good));
+        assert!(!hmac_matches(b"other", b"3|head", &good));
+        assert!(!hmac_matches(b"key", b"4|head", &good));
+        for stored in ["", "not hex", &good[..62], &good[..63], &format!("{good}00")] {
+            assert!(!hmac_matches(b"key", b"3|head", stored), "{stored}");
+        }
+    }
+
+    #[test]
     fn anchor_roundtrip_and_tamper_detection() {
         let db = Db::open_in_memory().unwrap();
         db.append_audit(1, "Ada", "one", "first").unwrap();
@@ -104,5 +106,49 @@ mod tests {
         assert!(verify_current(&db, &secrets).unwrap());
         db.connection.execute("UPDATE audit SET detail='tampered' WHERE id=1", []).unwrap();
         assert!(!verify_current(&db, &secrets).unwrap());
+    }
+
+    /// Someone who can write the database can rewrite history and recompute a
+    /// consistent chain. Only the anchored head reveals that.
+    #[test]
+    fn rewriting_the_whole_chain_after_anchoring_is_detected() {
+        let db = Db::open_in_memory().unwrap();
+        db.append_audit(1, "Ada", "one", "first").unwrap();
+        db.append_audit(2, "Ada", "two", "second").unwrap();
+        let secrets = MemorySecrets(Mutex::new(BTreeMap::new()));
+        anchor_current(&db, &secrets).unwrap();
+        db.append_audit(3, "Ada", "three", "after the anchor").unwrap();
+        assert!(verify_current(&db, &secrets).unwrap(), "entries added later do not invalidate the anchor");
+
+        db.connection.execute("DELETE FROM audit", []).unwrap();
+        db.append_audit(1, "Ada", "one", "forged").unwrap();
+        db.append_audit(2, "Ada", "two", "second").unwrap();
+        db.append_audit(3, "Ada", "three", "after the anchor").unwrap();
+        assert_eq!(db.verify_audit_chain().unwrap(), None, "the forged chain is self-consistent");
+        assert!(!verify_current(&db, &secrets).unwrap());
+
+        db.connection.execute("DELETE FROM audit", []).unwrap();
+        assert!(!verify_current(&db, &secrets).unwrap(), "removing the anchored entries is detected");
+    }
+
+    #[test]
+    fn unreadable_key_is_reported_and_never_replaced() {
+        struct Unreadable;
+        impl SecretStore for Unreadable {
+            fn set(&self, _: &str, _: &str, _: &str) -> Result<(), String> {
+                panic!("the existing key would be overwritten")
+            }
+            fn get(&self, _: &str, _: &str) -> Result<Option<String>, String> {
+                Err("locked".into())
+            }
+            fn delete(&self, _: &str, _: &str) -> Result<(), String> {
+                Ok(())
+            }
+        }
+        let db = Db::open_in_memory().unwrap();
+        db.append_audit(1, "Ada", "one", "first").unwrap();
+        assert!(anchor_current(&db, &Unreadable).is_err());
+        anchor_current(&db, &MemorySecrets(Mutex::new(BTreeMap::new()))).unwrap();
+        assert!(verify_current(&db, &Unreadable).is_err());
     }
 }

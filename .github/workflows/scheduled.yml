@@ -61,14 +61,24 @@ jobs:
         run: scripts/check-fresh-clone.sh
 
   deny:
-    name: cargo-deny (${{ matrix.checks }})
+    name: cargo-deny (${{ matrix.checks }}${{ matrix.manifest != 'Cargo.toml' && format(', {0}', matrix.manifest) || '' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        checks:
-          - licenses bans sources
-          - advisories
+        include:
+          - checks: licenses bans sources
+            manifest: Cargo.toml
+          - checks: advisories
+            manifest: Cargo.toml
+          - checks: sources
+            manifest: crates/poie-evolution/Cargo.toml
+          - checks: advisories
+            manifest: crates/poie-evolution/Cargo.toml
+          - checks: sources
+            manifest: apps/desktop/src-tauri/Cargo.toml
+          - checks: advisories
+            manifest: apps/desktop/src-tauri/Cargo.toml
     # A new advisory is reported but does not by itself turn the weekly run red;
     # license/source policy violations do fail.
     continue-on-error: ${{ matrix.checks == 'advisories' }}
@@ -77,3 +87,18 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           command: check ${{ matrix.checks }}
+          manifest-path: ${{ matrix.manifest }}
+
+  pnpm-audit:
+    name: pnpm audit (desktop)
+    runs-on: ubuntu-latest
+    # Same policy as cargo-deny advisories: visible, not blocking.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Audit runtime dependencies
+        working-directory: apps/desktop
+        run: pnpm audit --prod
