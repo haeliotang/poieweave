@@ -1,0 +1,675 @@
+{
+ "schema": "poie.iccr3-score/1",
+ "verdict": "PASS",
+ "checks": {
+  "E1 32 paired seeds, five strategies, two environments": true,
+  "E2 reference re-executes every run": true,
+  "E3 every tested design was paid for": true,
+  "E4 a fully costed multi-generation gain exists": true
+ },
+ "hypotheses": {
+  "H1 crowded: evolution > expansion": true,
+  "H2 both: evolution > fixed": true,
+  "H3 roomy: no advantage over expansion": true
+ },
+ "environments": {
+  "crowded": {
+   "strategies": {
+    "fixed": {
+     "goods": [
+      20635.75,
+      19355.688,
+      21603.75
+     ],
+     "capacity_change": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "final_goods_per_cycle": [
+      32.522,
+      28.56,
+      35.709
+     ],
+     "energy_per_good": [
+      49.705,
+      49.185,
+      50.286
+     ],
+     "ore_per_good": [
+      1.678,
+      1.638,
+      1.729
+     ],
+     "build_ticks": [
+      8.0,
+      8.0,
+      8.0
+     ],
+     "coverage": [
+      0.956,
+      0.899,
+      1.0
+     ],
+     "development_energy": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "designs_tested": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "failure_rate": [
+      0.094,
+      0.032,
+      0.242
+     ]
+    },
+    "expansion": {
+     "goods": [
+      35570.688,
+      30679.75,
+      39495.375
+     ],
+     "capacity_change": [
+      14934.938,
+      10312.312,
+      18735.469
+     ],
+     "final_goods_per_cycle": [
+      57.433,
+      46.913,
+      67.095
+     ],
+     "energy_per_good": [
+      49.644,
+      48.619,
+      50.917
+     ],
+     "ore_per_good": [
+      1.702,
+      1.618,
+      1.817
+     ],
+     "build_ticks": [
+      8.0,
+      8.0,
+      8.0
+     ],
+     "coverage": [
+      0.877,
+      0.769,
+      0.968
+     ],
+     "development_energy": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "designs_tested": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "failure_rate": [
+      0.188,
+      0.089,
+      0.353
+     ]
+    },
+    "maintenance": {
+     "goods": [
+      5623.812,
+      4259.125,
+      7453.781
+     ],
+     "capacity_change": [
+      -15011.938,
+      -16846.875,
+      -12876.062
+     ],
+     "final_goods_per_cycle": [
+      2.242,
+      0.0,
+      5.614
+     ],
+     "energy_per_good": [
+      66.203,
+      63.715,
+      70.244
+     ],
+     "ore_per_good": [
+      2.294,
+      2.087,
+      2.624
+     ],
+     "build_ticks": [
+      8.0,
+      8.0,
+      8.0
+     ],
+     "coverage": [
+      0.252,
+      0.191,
+      0.333
+     ],
+     "development_energy": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "designs_tested": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "failure_rate": [
+      0.938,
+      0.799,
+      0.983
+     ]
+    },
+    "random-design": {
+     "goods": [
+      18261.875,
+      15075.344,
+      21264.375
+     ],
+     "capacity_change": [
+      -2373.875,
+      -5802.531,
+      853.312
+     ],
+     "final_goods_per_cycle": [
+      26.26,
+      19.485,
+      32.877
+     ],
+     "energy_per_good": [
+      49.774,
+      48.65,
+      50.952
+     ],
+     "ore_per_good": [
+      1.735,
+      1.681,
+      1.801
+     ],
+     "build_ticks": [
+      8.084,
+      7.994,
+      8.192
+     ],
+     "coverage": [
+      0.711,
+      0.595,
+      0.822
+     ],
+     "development_energy": [
+      13769.688,
+      12515.344,
+      14880.938
+     ],
+     "designs_tested": [
+      44.188,
+      40.156,
+      47.781
+     ],
+     "failure_rate": [
+      0.344,
+      0.204,
+      0.517
+     ]
+    },
+    "evolution": {
+     "goods": [
+      40399.25,
+      35258.344,
+      44833.344
+     ],
+     "capacity_change": [
+      19763.5,
+      14886.156,
+      24158.5
+     ],
+     "final_goods_per_cycle": [
+      65.944,
+      54.186,
+      76.263
+     ],
+     "energy_per_good": [
+      50.46,
+      49.06,
+      51.875
+     ],
+     "ore_per_good": [
+      1.74,
+      1.647,
+      1.856
+     ],
+     "build_ticks": [
+      7.33,
+      7.002,
+      7.624
+     ],
+     "coverage": [
+      0.882,
+      0.782,
+      0.965
+     ],
+     "development_energy": [
+      1830.938,
+      1684.688,
+      1956.562
+     ],
+     "designs_tested": [
+      5.5,
+      5.031,
+      5.906
+     ],
+     "failure_rate": [
+      0.188,
+      0.089,
+      0.353
+     ]
+    }
+   },
+   "evolution_versus": {
+    "fixed": {
+     "wins": 28,
+     "losses": 4,
+     "p": 9.650597348809242e-06,
+     "lifetime_gain": [
+      19763.5,
+      14886.156,
+      24158.5
+     ],
+     "paid_back": 28,
+     "median_payback_cycle": 30
+    },
+    "expansion": {
+     "wins": 24,
+     "losses": 8,
+     "p": 0.0035001833457499743,
+     "lifetime_gain": [
+      4828.562,
+      473.75,
+      9109.125
+     ],
+     "paid_back": 24,
+     "median_payback_cycle": 60
+    },
+    "maintenance": {
+     "wins": 32,
+     "losses": 0,
+     "p": 2.3283064365386963e-10,
+     "lifetime_gain": [
+      34775.438,
+      29548.75,
+      39322.844
+     ],
+     "paid_back": 32,
+     "median_payback_cycle": 10
+    },
+    "random-design": {
+     "wins": 27,
+     "losses": 5,
+     "p": 5.653710104525089e-05,
+     "lifetime_gain": [
+      22137.375,
+      15080.75,
+      28286.25
+     ],
+     "paid_back": 27,
+     "median_payback_cycle": 30
+    }
+   },
+   "sustained_gain_cases": [
+    4,
+    6,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    18,
+    19,
+    21,
+    22,
+    23,
+    25,
+    26,
+    27,
+    29,
+    31,
+    32
+   ]
+  },
+  "roomy": {
+   "strategies": {
+    "fixed": {
+     "goods": [
+      20635.75,
+      19355.688,
+      21603.75
+     ],
+     "capacity_change": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "final_goods_per_cycle": [
+      32.522,
+      28.56,
+      35.709
+     ],
+     "energy_per_good": [
+      49.705,
+      49.185,
+      50.286
+     ],
+     "ore_per_good": [
+      1.677,
+      1.638,
+      1.729
+     ],
+     "build_ticks": [
+      8.0,
+      8.0,
+      8.0
+     ],
+     "coverage": [
+      0.956,
+      0.899,
+      1.0
+     ],
+     "development_energy": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "designs_tested": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "failure_rate": [
+      0.094,
+      0.032,
+      0.242
+     ]
+    },
+    "expansion": {
+     "goods": [
+      36595.031,
+      31317.375,
+      41425.938
+     ],
+     "capacity_change": [
+      15959.281,
+      11074.656,
+      20433.188
+     ],
+     "final_goods_per_cycle": [
+      47.14,
+      37.052,
+      56.329
+     ],
+     "energy_per_good": [
+      49.856,
+      48.96,
+      51.034
+     ],
+     "ore_per_good": [
+      1.68,
+      1.598,
+      1.794
+     ],
+     "build_ticks": [
+      8.0,
+      8.0,
+      8.0
+     ],
+     "coverage": [
+      0.836,
+      0.724,
+      0.938
+     ],
+     "development_energy": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "designs_tested": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "failure_rate": [
+      0.25,
+      0.133,
+      0.421
+     ]
+    },
+    "maintenance": {
+     "goods": [
+      15698.875,
+      12812.0,
+      18307.656
+     ],
+     "capacity_change": [
+      -4936.875,
+      -7769.125,
+      -2492.688
+     ],
+     "final_goods_per_cycle": [
+      19.233,
+      12.605,
+      25.383
+     ],
+     "energy_per_good": [
+      67.239,
+      64.735,
+      71.25
+     ],
+     "ore_per_good": [
+      2.178,
+      1.962,
+      2.504
+     ],
+     "build_ticks": [
+      8.0,
+      8.0,
+      8.0
+     ],
+     "coverage": [
+      0.713,
+      0.585,
+      0.827
+     ],
+     "development_energy": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "designs_tested": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "failure_rate": [
+      0.469,
+      0.309,
+      0.636
+     ]
+    },
+    "random-design": {
+     "goods": [
+      28252.75,
+      25708.844,
+      30116.719
+     ],
+     "capacity_change": [
+      7617.0,
+      5440.688,
+      9247.219
+     ],
+     "final_goods_per_cycle": [
+      37.35,
+      32.828,
+      41.086
+     ],
+     "energy_per_good": [
+      49.022,
+      47.659,
+      50.534
+     ],
+     "ore_per_good": [
+      1.697,
+      1.646,
+      1.76
+     ],
+     "build_ticks": [
+      8.151,
+      8.019,
+      8.317
+     ],
+     "coverage": [
+      0.95,
+      0.872,
+      1.0
+     ],
+     "development_energy": [
+      15517.281,
+      14870.25,
+      15880.656
+     ],
+     "designs_tested": [
+      49.906,
+      47.812,
+      51.0
+     ],
+     "failure_rate": [
+      0.062,
+      0.017,
+      0.201
+     ]
+    },
+    "evolution": {
+     "goods": [
+      37262.688,
+      32463.406,
+      41563.312
+     ],
+     "capacity_change": [
+      16626.938,
+      12063.062,
+      20649.062
+     ],
+     "final_goods_per_cycle": [
+      49.602,
+      40.922,
+      57.704
+     ],
+     "energy_per_good": [
+      51.093,
+      49.608,
+      52.513
+     ],
+     "ore_per_good": [
+      1.734,
+      1.642,
+      1.85
+     ],
+     "build_ticks": [
+      7.328,
+      7.0,
+      7.621
+     ],
+     "coverage": [
+      0.874,
+      0.768,
+      0.971
+     ],
+     "development_energy": [
+      1851.562,
+      1691.25,
+      1993.125
+     ],
+     "designs_tested": [
+      5.562,
+      5.062,
+      6.0
+     ],
+     "failure_rate": [
+      0.188,
+      0.089,
+      0.353
+     ]
+    }
+   },
+   "evolution_versus": {
+    "fixed": {
+     "wins": 28,
+     "losses": 4,
+     "p": 9.650597348809242e-06,
+     "lifetime_gain": [
+      16626.938,
+      12063.062,
+      20649.062
+     ],
+     "paid_back": 28,
+     "median_payback_cycle": 30
+    },
+    "expansion": {
+     "wins": 9,
+     "losses": 23,
+     "p": 0.99649981665425,
+     "lifetime_gain": [
+      667.656,
+      -3140.344,
+      4518.719
+     ],
+     "paid_back": 9,
+     "median_payback_cycle": 60
+    },
+    "maintenance": {
+     "wins": 31,
+     "losses": 1,
+     "p": 7.683411240577698e-09,
+     "lifetime_gain": [
+      21563.812,
+      17410.219,
+      25306.375
+     ],
+     "paid_back": 31,
+     "median_payback_cycle": 10
+    },
+    "random-design": {
+     "wins": 28,
+     "losses": 4,
+     "p": 9.650597348809242e-06,
+     "lifetime_gain": [
+      9009.938,
+      4449.719,
+      13224.938
+     ],
+     "paid_back": 28,
+     "median_payback_cycle": 30
+    }
+   },
+   "sustained_gain_cases": [
+    2,
+    9,
+    13,
+    18,
+    27
+   ]
+  }
+ }
+}

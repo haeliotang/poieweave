@@ -203,8 +203,57 @@ pub fn shop_policy() -> Policy {
         repair_pct: 40,
         renew_pct: 60,
         protect_kit: false,
+        parallel: false,
+        standard: BTreeMap::new(),
+        project: None,
         poll: 10,
     }
+}
+
+/// The reference shop with a declared design space, dearer machine time than
+/// demand allows, and design gains that only an experiment can reveal.
+/// `crowded` shops have ore to spare but little floor space; the others can add
+/// machines freely until the ore runs short.
+pub fn evolving_shop(seed: u64, crowded: bool) -> WorldSpec {
+    let mut spec = machine_shop(Shop { ore: 12_000, ore_regen: if crowded { 8 } else { 2 }, copy_delta: 0 });
+    let mut r = Rng(seed ^ 0xE701);
+    spec.name = "evolving-shop".into();
+    let site = spec.sites.get_mut("shop").expect("shop");
+    site.space = if crowded { 22 } else { 40 };
+    site.energy_inflow = 160;
+    for (kind, k) in &mut spec.kinds {
+        let axis = |effect, gain_pct| AxisSpec {
+            effect,
+            max_level: 3,
+            gain_pct,
+            added_inputs: amounts(&[("part", 1)]),
+            added_energy: 20,
+        };
+        k.axes.insert("life".into(), axis(AxisEffect::Life, 25));
+        if kind == "solar" {
+            k.axes.insert("output".into(), axis(AxisEffect::Generation, 20));
+        } else {
+            k.axes.insert("speed".into(), axis(AxisEffect::Speed, 20));
+            k.axes.insert("thrift".into(), axis(AxisEffect::Energy, 12));
+        }
+        for axis in k.axes.keys() {
+            // A third of the promises are empty or harmful.
+            let truth = *r.pick(&[-40, 0, 40, 70, 100, 120]);
+            spec.hidden.truth_pct.insert(format!("{kind}/{axis}"), truth);
+        }
+        let uses = vec![tool("turn", 0, 2, false), tool("measure", 0, 1, false)];
+        let effect = Effect::Research { kind: kind.clone() };
+        let mut research = recipe(effect, &[("steel", 4), ("module", 1)], &[("scrap", 4)], uses, 150, 20);
+        research.waste_g = 2_000;
+        let uses = vec![tool("measure", 0, 2, false)];
+        let validate = recipe(Effect::Validate { kind: kind.clone() }, &[], &[], uses, 60, 10);
+        for (verb, recipe) in [("research", research), ("validate", validate)] {
+            let id = format!("{verb}-{kind}");
+            site.authorized.insert(id.clone());
+            spec.recipes.insert(id, recipe);
+        }
+    }
+    spec
 }
 
 pub const STRATEGIES: [&str; 3] = ["lean", "kit", "kit-and-spares"];

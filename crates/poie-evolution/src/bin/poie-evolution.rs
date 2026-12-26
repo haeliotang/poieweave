@@ -3,7 +3,7 @@
 //! ICCR-III command line.
 
 use poie_evolution::{
-    discover, experiments, fuzz, goals,
+    discover, evolve, experiments, fuzz, goals,
     kernel::{Command, Entry},
     spec::WorldSpec,
     store,
@@ -21,6 +21,7 @@ const USAGE: &str = "usage:
   poie-evolution goals FIRST_SEED COUNT
   poie-evolution discover PROBLEMS.jsonl
   poie-evolution check-plans PROPOSALS.jsonl
+  poie-evolution evolve crowded|roomy FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
   poie-evolution metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution generations DEPTH CYCLES [EVIDENCE_DIR]
   poie-evolution fuzz|deep-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
@@ -127,6 +128,10 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
                 Err(why) => format!("rejected {}", why.replace('\n', " ")),
             });
             Ok(verdicts.collect::<Vec<_>>().join("\n"))
+        }
+        ["evolve", room @ ("crowded" | "roomy"), first, count, cycles, rest @ ..] => {
+            let out = rest.first().map(PathBuf::from);
+            json(&evolve::tournament(&seeds(first, count)?, *room == "crowded", number(cycles)?, out.as_deref()))
         }
         ["metabolism", strategy, first, count, horizon, shock, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);
