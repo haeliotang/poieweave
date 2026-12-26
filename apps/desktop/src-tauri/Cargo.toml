@@ -40,6 +40,7 @@ poie-federation = { path = "../../../crates/poie-federation" }
 toml = "0.8"
 pbkdf2 = "0.12"
 sha2 = "0.10"
+subtle = "2.6"
 ring = "0.17"
 getrandom = "0.2"
 hex = "0.4"

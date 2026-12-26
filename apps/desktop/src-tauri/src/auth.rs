@@ -16,6 +16,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use pbkdf2::pbkdf2_hmac;
 use serde::Serialize;
 use sha2::Sha256;
+use subtle::ConstantTimeEq;
 
 use crate::db::{Db, OperatorRecord};
 
@@ -59,17 +60,6 @@ fn hash(passphrase: &str, salt: &[u8], iterations: u32) -> [u8; 32] {
 
 fn decode_hex(value: &str) -> Result<Vec<u8>, String> {
     hex::decode(value).map_err(|_| "stored credential is corrupt".to_string())
-}
-
-fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
-    if left.len() != right.len() {
-        return false;
-    }
-    let mut difference = 0u8;
-    for (a, b) in left.iter().zip(right.iter()) {
-        difference |= a ^ b;
-    }
-    difference == 0
 }
 
 pub fn status(db: &Db, session: &SessionState) -> Result<AuthStatus, String> {
@@ -170,7 +160,7 @@ pub fn sign_in(
         let salt = decode_hex(&operator.salt_hex)?;
         let expected = decode_hex(&operator.verifier_hex)?;
         let candidate = hash(passphrase, &salt, operator.iterations);
-        if constant_time_eq(&candidate, &expected) {
+        if bool::from(candidate.ct_eq(expected.as_slice())) {
             if matched.is_some() && wanted.is_none() {
                 return Err("multiple operators match this passphrase; select an operator".into());
             }

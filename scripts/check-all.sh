@@ -76,6 +76,8 @@ python3 scripts/verify-canonical-claim-certificates-v55.py
 python3 scripts/verify-canonical-claim-certificates-v56.py
 python3 scripts/verify-canonical-claim-certificates-v57.py
 python3 scripts/check-certificate-chain.py
+python3 scripts/check-crypto-policy.py
+(cd scripts && python3 -m unittest -q test_check_crypto_policy.py)
 python3 scripts/check-canonical-claim-certificate-tamper-v11.py
 python3 scripts/check-canonical-claim-certificate-tamper-v12.py
 python3 scripts/check-canonical-claim-certificate-tamper-v13.py

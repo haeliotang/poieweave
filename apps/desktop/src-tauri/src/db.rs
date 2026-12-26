@@ -582,6 +582,17 @@ impl Db {
         Ok((count, head))
     }
 
+    /// Stored hash of the `position`-th audit entry, counting from one.
+    pub fn audit_hash_at(&self, position: u64) -> Result<Option<String>, String> {
+        let Some(offset) = position.checked_sub(1) else { return Ok(None) };
+        let offset = i64::try_from(offset).map_err(|_| "audit position out of range".to_string())?;
+        self.connection
+            .query_row("SELECT hash FROM audit ORDER BY id ASC LIMIT 1 OFFSET ?1", params![offset], |row| row.get(0))
+            .optional()
+            .map(Option::flatten)
+            .map_err(|error| error.to_string())
+    }
+
     pub fn verify_audit_head(&self, count: u64, head: &str) -> Result<bool, String> {
         let (actual_count, actual_head) = self.audit_chain()?;
         Ok(actual_count == count && actual_head.as_deref() == Some(head))

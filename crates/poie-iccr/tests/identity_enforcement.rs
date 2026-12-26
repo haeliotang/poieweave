@@ -10,6 +10,7 @@ use poie_viability::engine::{
     run_engine_with_repair_group_native, EngineOptions, EngineTermination, ExplicitRepairGroup, ExplicitRepairTask,
     RepairLifecycleMode,
 };
+use poie_viability::mac::install_identity_mac;
 use std::collections::BTreeMap;
 
 fn model() -> Model {
@@ -121,11 +122,14 @@ fn run(model: &Model) -> (EngineTermination, f64) {
 fn identity_tokens_gate_canonical_capability_enforcement() {
     let model = model();
     let secret = b"issuer-secret";
+    install_identity_mac().expect("install");
     clear_identity_registry_for_research();
 
     // Valid token: both steps execute.
     register_identity_issuer("issuer-a", secret);
-    register_identity_token(IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 100.0, "nonce-valid"));
+    register_identity_token(
+        IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 100.0, "nonce-valid").expect("sign"),
+    );
     let (termination, produced) = run(&model);
     assert!(matches!(termination, EngineTermination::CompletedHorizon), "{termination:?}");
     assert!((produced - 2.0).abs() < 1e-9, "{produced}");
@@ -133,7 +137,9 @@ fn identity_tokens_gate_canonical_capability_enforcement() {
     // Expired token: blocked before any step.
     clear_identity_registry_for_research();
     register_identity_issuer("issuer-a", secret);
-    register_identity_token(IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 5.0, "nonce-expired"));
+    register_identity_token(
+        IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 5.0, "nonce-expired").expect("sign"),
+    );
     let (termination, produced) = run(&model);
     assert!(matches!(termination, EngineTermination::Blocked(_)), "{termination:?}");
     assert_eq!(produced, 0.0);
@@ -141,7 +147,8 @@ fn identity_tokens_gate_canonical_capability_enforcement() {
     // Tampered token (capability changed after signature) is rejected.
     clear_identity_registry_for_research();
     register_identity_issuer("issuer-a", secret);
-    let mut tampered = IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 100.0, "nonce-tampered");
+    let mut tampered =
+        IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 100.0, "nonce-tampered").expect("sign");
     tampered.capability = "stamp".into();
     register_identity_token(tampered);
     let (termination, produced) = run(&model);
@@ -151,7 +158,9 @@ fn identity_tokens_gate_canonical_capability_enforcement() {
     // Revoked nonce blocks execution.
     clear_identity_registry_for_research();
     register_identity_issuer("issuer-a", secret);
-    register_identity_token(IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 100.0, "nonce-revoked"));
+    register_identity_token(
+        IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 100.0, "nonce-revoked").expect("sign"),
+    );
     revoke_identity_nonce("nonce-revoked");
     let (termination, produced) = run(&model);
     assert!(matches!(termination, EngineTermination::Blocked(_)), "{termination:?}");
@@ -159,7 +168,9 @@ fn identity_tokens_gate_canonical_capability_enforcement() {
 
     // Token without a registered issuer cannot authorize.
     clear_identity_registry_for_research();
-    register_identity_token(IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 100.0, "nonce-unknown"));
+    register_identity_token(
+        IdentityToken::sign("issuer-a", secret, "machine-1", "make", 0.0, 100.0, "nonce-unknown").expect("sign"),
+    );
     let (termination, _) = run(&model);
     assert!(matches!(termination, EngineTermination::Blocked(_)), "{termination:?}");
 
