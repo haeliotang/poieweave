@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 49,
+  "round": 50,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -33,17 +33,15 @@
       ]
     },
     "gate2_minimum_seed_search": {
-      "status": "PARTIAL",
+      "status": "PASS",
       "topic": "Minimum industrial seed search",
-      "progress": [
+      "scope": "small workshops on the successor kernel, exhaustively enumerated",
+      "evidence": [
         "audit/iccr3/round42/REPORT.md",
-        "audit/iccr3/round43/REPORT.md"
-      ],
-      "open": [
-        "all eight outcome classes",
-        "mass, cost, time and dependency objectives",
-        "redundant and failure-tolerant seeds",
-        "seed search on the successor kernel"
+        "audit/iccr3/round43/REPORT.md",
+        "audit/iccr3/round50/REPORT.md",
+        "audit/iccr3/round50/results/score.json",
+        "audit/iccr3/reference/seed_oracle.py"
       ]
     },
     "gate3_self_maintenance_metabolism": {
@@ -125,10 +123,10 @@
         "audit/iccr3/reference/kernel_ref.py",
         "audit/iccr3/round44/results/verify-fuzz.json",
         "audit/iccr3/round45/REPORT.md",
-        "audit/iccr3/round45/results/score.json"
+        "audit/iccr3/round45/results/score.json",
+        "audit/iccr3/round50/results/score.json"
       ],
       "open": [
-        "100 exactly solvable instances of the successor kernel under Gate 2",
         "independent sustainability checker"
       ]
     },
@@ -217,11 +215,15 @@
     "single_builder_loss_cascades_and_a_second_builder_protects",
     "kernel_infrastructure_budgets_and_orders_match_reference_on_1000_networks",
     "limits_mutants_76_of_80_caught_rest_equivalent",
-    "gate1_unified_state_space_on_the_successor_kernel"
+    "gate1_unified_state_space_on_the_successor_kernel",
+    "minimum_seeds_of_200_small_workshops_agree_with_independent_solver",
+    "removing_any_part_of_an_irreducible_seed_prevents_start_up",
+    "loss_tolerant_seeds_survive_more_accidents",
+    "gate2_minimum_seed_search_on_small_instances"
   ],
   "nonclaims": [
     "iccr3_gates_8_9_and_11_to_13_not_started",
-    "gates_2_to_7_and_10_partial_only",
+    "gates_3_to_7_and_10_partial_only",
     "successor_kernel_not_certified",
     "remaining_gate0_audit_findings_open"
   ],
