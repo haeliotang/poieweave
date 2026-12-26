@@ -38,6 +38,7 @@ fn recipe(
         yield_ppm: PPM,
         grade_delta: 0,
         max_grade: 1000,
+        occupies: Amounts::new(),
     }
 }
 
@@ -136,6 +137,7 @@ pub fn machine_shop(shop: Shop) -> WorldSpec {
             stores: 0,
             haul_g: 0,
             axes: BTreeMap::new(),
+            provides: Amounts::new(),
         };
         kinds.insert(kind.to_string(), spec);
         let k = || kind.to_string();
@@ -178,6 +180,8 @@ pub fn machine_shop(shop: Shop) -> WorldSpec {
         inventory_grade: 850,
         assets,
         authorized: recipes.keys().cloned().collect(),
+        infrastructure: Amounts::new(),
+        budgets: BTreeMap::new(),
     };
     WorldSpec {
         schema: SCHEMA.into(),

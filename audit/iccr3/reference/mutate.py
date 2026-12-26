@@ -12,13 +12,15 @@ executor and the mutant is compared with the kernel on recorded cases.
 import ast
 import copy
 import json
+import os
 import signal
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SOURCE = (HERE / "kernel_ref.py").read_text()
+# Round 45 mutates the executor itself, later rounds one of its extensions.
+SOURCE = (HERE / os.environ.get("POIE_REFERENCE", "kernel_ref.py")).read_text()
 # Only code that defines behaviour; the auditor's own assertions are excluded.
 SKIP = {"check_books", "check_lineage", "verify", "main", "canon", "digest"}
 COMPARE = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq,

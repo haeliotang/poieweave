@@ -60,7 +60,8 @@ ICCR-III remains `PARTIALLY ESTABLISHED` / `NOT_STARTED`.
 # v0.2 — Successor kernel `poie.iccr3-world/1`
 
 Implementation: `crates/poie-evolution`. Independent reference:
-`audit/iccr3/reference/kernel_ref.py`.
+`audit/iccr3/reference/kernel_ref.py`, extended by `carrier_ref.py` and
+`limits_ref.py`.
 
 ## Decision: a versioned successor instead of patching the legacy engine
 
@@ -128,6 +129,24 @@ far as there is room and is booked as `released`. The audit also bounds all
 energy in stores, stocks and shipments by everything ever received. Both fields
 are omitted when zero, so earlier worlds keep their hashes.
 
+**Site limits.** A site may declare units of named *infrastructure* and every
+available machine may `provide` more. A recipe `occupies` units from start to
+end; a start that does not fit is refused. When a provider fails or is retired
+the newest jobs holding a service that no longer suffices are aborted, one at a
+time, services in name order, until the rest fits. A provider cannot be shipped
+while running jobs need it. Safety limits are written the same way, as places
+in a hazard zone. *Budgets* cap the energy used, a resource consumed or
+extracted, or the starts of a recipe, per period or for ever. They are charged
+when a job starts or a shipment leaves, never refunded, and nothing in a world
+can raise them. New periods begin before disturbances of the same tick.
+
+**Orders.** `order` puts a job with named machines in line; `cancel` withdraws
+it. After everything else at each tick, waiting orders are tried oldest first;
+one that cannot start keeps its machines from later orders, not from a direct
+`start`. While any order waits, time passes tick by tick, so the outcome does
+not depend on how `advance` is divided. All these fields are omitted when empty:
+earlier worlds keep their hashes and traces.
+
 **Federations.** Sites are places in one world. A member's planner is given its
 own site, adjacent roads, shipments from and to it, and its neighbours' quotes
 and orders, never another site's state. This is a modelling discipline inside
@@ -142,10 +161,10 @@ one process, not a security boundary or a network protocol.
 | 3 | energy generation, storage, use | implemented; storage in tradable carriers since round 48 |
 | 4 | wear, repair, replacement, retirement | implemented |
 | 5 | precision, quality, yield | implemented; one scalar grade |
-| 6 | capacity, transport, lead time | implemented; queues and orders live in planners |
+| 6 | capacity, queues, transport, lead time | implemented; queues in the kernel since round 49 |
 | 7 | knowledge, designs, validation | implemented; designs are known to all sites |
-| 8 | space, infrastructure | space only |
+| 8 | space, infrastructure | implemented; infrastructure since round 49 |
 | 9 | renewable and finite reserves | implemented |
 | 10 | external input | implemented as declared inflow limits |
 | 11 | partial observation | health to a tenth of life; futures and true gains hidden; other sites hidden from federation members |
-| 12 | authorization, budgets | recipes and design space; no resource budgets |
+| 12 | authorization, safety, budgets | recipes, design space, occupancy limits and resource budgets |

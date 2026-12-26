@@ -87,6 +87,7 @@ fn local_state(s: &State, site: &str) -> State {
         shipments,
         designs: s.designs.clone(),
         mass: Default::default(),
+        orders: s.orders.iter().filter(|(_, o)| o.site == site).map(|(i, o)| (*i, o.clone())).collect(),
     }
 }
 

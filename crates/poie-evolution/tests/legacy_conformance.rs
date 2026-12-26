@@ -42,6 +42,7 @@ fn successor(problem: &CapacityProblem, kinds: &[String], steps: &[String]) -> B
         yield_ppm: PPM,
         grade_delta: 0,
         max_grade: 1000,
+        occupies: Amounts::new(),
     };
     let kind = |k: &String| KindSpec {
         mass_g: 0,
@@ -55,6 +56,7 @@ fn successor(problem: &CapacityProblem, kinds: &[String], steps: &[String]) -> B
         stores: 0,
         haul_g: 0,
         axes: BTreeMap::new(),
+        provides: Amounts::new(),
     };
     let recipes: BTreeMap<String, RecipeSpec> = problem.recipes.iter().map(|r| (r.id.clone(), recipe(r))).collect();
     let site = SiteSpec {
@@ -67,6 +69,8 @@ fn successor(problem: &CapacityProblem, kinds: &[String], steps: &[String]) -> B
         inventory_grade: 1000,
         assets: kinds.iter().map(|k| SeedAsset { kind: k.clone(), precision: 1000 }).collect(),
         authorized: recipes.keys().cloned().collect(),
+        infrastructure: Amounts::new(),
+        budgets: BTreeMap::new(),
     };
     let spec = WorldSpec {
         schema: SCHEMA.into(),

@@ -750,9 +750,9 @@ fn classify(p: &Problem, commands: &[Command], refuted: bool) -> char {
     for c in commands {
         match c {
             Command::Research { .. } => return if refuted { 'D' } else { 'C' },
-            Command::Start { recipe, .. } => new |= !p.library.contains(recipe),
+            Command::Start { recipe, .. } | Command::Order { recipe, .. } => new |= !p.library.contains(recipe),
             Command::Ship { .. } => new = true,
-            Command::Advance { .. } => {}
+            Command::Advance { .. } | Command::Cancel { .. } => {}
         }
     }
     if new {
