@@ -1,0 +1,475 @@
+{
+ "schema": "poie.iccr3-round51-score/1",
+ "verdict": "PASS",
+ "checks": [
+  {
+   "check": "M1 32 fixed seeds, none dropped",
+   "ok": true,
+   "detail": {
+    "lean": [
+     32,
+     608
+    ],
+    "kit": [
+     32,
+     608
+    ],
+    "kit-and-spares": [
+     32,
+     608
+    ],
+    "fuel-reserve": [
+     32,
+     608
+    ]
+   }
+  },
+  {
+   "check": "M2 bounded survival observed at 10/100/1000 cycles",
+   "ok": true,
+   "detail": {
+    "lean": {
+     "10": 32,
+     "100": 27,
+     "1000": 5
+    },
+    "kit": {
+     "10": 32,
+     "100": 27,
+     "1000": 7
+    },
+    "kit-and-spares": {
+     "10": 32,
+     "100": 27,
+     "1000": 6
+    },
+    "fuel-reserve": {
+     "10": 32,
+     "100": 27,
+     "1000": 9
+    }
+   }
+  },
+  {
+   "check": "M3 every class has recoverable and unrecovered cases",
+   "ok": true,
+   "detail": {
+    "asset_failure": {
+     "partial_serving_at_end": 128,
+     "partial": 128,
+     "total_not_serving": 128,
+     "total_proven": 128,
+     "total": 128
+    },
+    "asset_destruction": {
+     "partial_serving_at_end": 114,
+     "partial": 128,
+     "total_not_serving": 128,
+     "total_proven": 128,
+     "total": 128
+    },
+    "stock_loss": {
+     "partial_serving_at_end": 128,
+     "partial": 128,
+     "total_not_serving": 128,
+     "total_proven": 125,
+     "total": 128
+    },
+    "reserve_loss": {
+     "partial_serving_at_end": 128,
+     "partial": 128,
+     "total_not_serving": 128,
+     "total_proven": 120,
+     "total": 128
+    },
+    "fuel_cut": {
+     "partial_serving_at_end": 128,
+     "partial": 128,
+     "total_not_serving": 128,
+     "total_proven": 128,
+     "total": 128
+    },
+    "yield_drop": {
+     "partial_serving_at_end": 98,
+     "partial": 128,
+     "total_not_serving": 128,
+     "total_proven": 106,
+     "total": 128
+    },
+    "wear_surge": {
+     "partial_serving_at_end": 128,
+     "partial": 128,
+     "total_not_serving": 128,
+     "total_proven": 128,
+     "total": 128
+    },
+    "regen_drop": {
+     "partial_serving_at_end": 128,
+     "partial": 128,
+     "total_not_serving": 128,
+     "total_proven": 0,
+     "total": 128
+    }
+   }
+  },
+  {
+   "check": "M4 every first failure has a time and a diagnosis",
+   "ok": true,
+   "detail": 1377
+  },
+  {
+   "check": "C1 a drought of outside energy never interrupts a plant that receives none",
+   "ok": true,
+   "detail": {
+    "runs": 256,
+    "interrupted": 0
+   }
+  },
+  {
+   "check": "G1 every commissioned machine is at least generation 10",
+   "ok": true,
+   "detail": {
+    "boiler": 15,
+    "furnace": 15,
+    "mill": 17,
+    "rig": 17,
+    "still": 16,
+    "welder": 15
+   }
+  },
+  {
+   "check": "G2 at least 3 complete replacements, no seed asset left",
+   "ok": true,
+   "detail": [
+    15,
+    0
+   ]
+  },
+  {
+   "check": "G3 full reproduction never misses a cycle",
+   "ok": true,
+   "detail": 4200
+  },
+  {
+   "check": "G4 functional equivalence",
+   "ok": true,
+   "detail": {
+    "boiler": 1,
+    "furnace": 1,
+    "mill": 1,
+    "rig": 3,
+    "still": 2,
+    "welder": 1
+   }
+  },
+  {
+   "check": "G5 degrading reproduction ends in proven collapse",
+   "ok": true,
+   "detail": {
+    "first_failure": 2362,
+    "irrecoverable_at": 2362,
+    "root_cause": {
+     "tick": 118100,
+     "lost_capabilities": [],
+     "imprecise_capabilities": [
+      "roll"
+     ],
+     "exhausted_reserves": [],
+     "energy": 2045,
+     "active_conditions": []
+    }
+   }
+  },
+  {
+   "check": "G5 partial reproduction ends in proven collapse",
+   "ok": true,
+   "detail": {
+    "first_failure": 342,
+    "irrecoverable_at": 342,
+    "root_cause": {
+     "tick": 17100,
+     "lost_capabilities": [
+      "roll"
+     ],
+     "imprecise_capabilities": [],
+     "exhausted_reserves": [],
+     "energy": 2060,
+     "active_conditions": []
+    }
+   }
+  },
+  {
+   "check": "G5 failing reproduction ends in proven collapse",
+   "ok": true,
+   "detail": {
+    "first_failure": 22,
+    "irrecoverable_at": 22,
+    "root_cause": {
+     "tick": 1100,
+     "lost_capabilities": [],
+     "imprecise_capabilities": [],
+     "exhausted_reserves": [
+      "crude"
+     ],
+     "energy": 1880,
+     "active_conditions": []
+    }
+   }
+  },
+  {
+   "check": "G6 enhanced capability is executed, control proves it impossible",
+   "ok": true,
+   "detail": [
+    {
+     "foil": 400,
+     "heat": 1200
+    },
+    {
+     "heat": 1200
+    }
+   ]
+  },
+  {
+   "check": "G7 removing generation n prevents n+1",
+   "ok": true,
+   "detail": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "check": "G8 generation n+1 lives and reproduces without its parents",
+   "ok": true,
+   "detail": [
+    3,
+    4,
+    5,
+    6,
+    8,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  {
+   "check": "G7 enhancing_removing generation n prevents n+1",
+   "ok": true,
+   "detail": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "check": "G8 enhancing_generation n+1 lives and reproduces without its parents",
+   "ok": true,
+   "detail": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "check": "V2 reference agrees on lean",
+   "ok": true,
+   "detail": {
+    "verdict": "AGREE",
+    "checked": 608,
+    "divergent": 0,
+    "examples": [],
+    "entries": 1601694
+   }
+  },
+  {
+   "check": "V2 reference agrees on kit",
+   "ok": true,
+   "detail": {
+    "verdict": "AGREE",
+    "checked": 608,
+    "divergent": 0,
+    "examples": [],
+    "entries": 1620405
+   }
+  },
+  {
+   "check": "V2 reference agrees on kit-and-spares",
+   "ok": true,
+   "detail": {
+    "verdict": "AGREE",
+    "checked": 608,
+    "divergent": 0,
+    "examples": [],
+    "entries": 1676706
+   }
+  },
+  {
+   "check": "V2 reference agrees on fuel-reserve",
+   "ok": true,
+   "detail": {
+    "verdict": "AGREE",
+    "checked": 608,
+    "divergent": 0,
+    "examples": [],
+    "entries": 1667620
+   }
+  },
+  {
+   "check": "V2 reference agrees on generations",
+   "ok": true,
+   "detail": {
+    "verdict": "AGREE",
+    "checked": 33,
+    "divergent": 0,
+    "examples": [],
+    "entries": 699211
+   }
+  }
+ ],
+ "hypotheses": [
+  {
+   "hypothesis": "H1 kit-and-spares beats lean on paired seeds (replication of Round 44)",
+   "supported": false,
+   "better": 5,
+   "worse": 6,
+   "one_sided_p": 0.7255859375
+  },
+  {
+   "hypothesis": "H2 fuel-reserve beats lean on paired seeds",
+   "supported": false,
+   "better": 7,
+   "worse": 2,
+   "one_sided_p": 0.08984375
+  }
+ ],
+ "facts": {
+  "bounded_survival_without_any_missed_cycle": {
+   "lean": {
+    "10": 32,
+    "100": 27,
+    "1000": 5
+   },
+   "kit": {
+    "10": 32,
+    "100": 27,
+    "1000": 7
+   },
+   "kit-and-spares": {
+    "10": 32,
+    "100": 27,
+    "1000": 6
+   },
+   "fuel-reserve": {
+    "10": 32,
+    "100": 27,
+    "1000": 9
+   }
+  },
+  "classes": {
+   "asset_failure": {
+    "partial_serving_at_end": 128,
+    "partial": 128,
+    "total_not_serving": 128,
+    "total_proven": 128,
+    "total": 128
+   },
+   "asset_destruction": {
+    "partial_serving_at_end": 114,
+    "partial": 128,
+    "total_not_serving": 128,
+    "total_proven": 128,
+    "total": 128
+   },
+   "stock_loss": {
+    "partial_serving_at_end": 128,
+    "partial": 128,
+    "total_not_serving": 128,
+    "total_proven": 125,
+    "total": 128
+   },
+   "reserve_loss": {
+    "partial_serving_at_end": 128,
+    "partial": 128,
+    "total_not_serving": 128,
+    "total_proven": 120,
+    "total": 128
+   },
+   "fuel_cut": {
+    "partial_serving_at_end": 128,
+    "partial": 128,
+    "total_not_serving": 128,
+    "total_proven": 128,
+    "total": 128
+   },
+   "yield_drop": {
+    "partial_serving_at_end": 98,
+    "partial": 128,
+    "total_not_serving": 128,
+    "total_proven": 106,
+    "total": 128
+   },
+   "wear_surge": {
+    "partial_serving_at_end": 128,
+    "partial": 128,
+    "total_not_serving": 128,
+    "total_proven": 128,
+    "total": 128
+   },
+   "regen_drop": {
+    "partial_serving_at_end": 128,
+    "partial": 128,
+    "total_not_serving": 128,
+    "total_proven": 0,
+    "total": 128
+   }
+  },
+  "serving_at_end": {
+   "lean": 20,
+   "kit": 20,
+   "kit-and-spares": 19,
+   "fuel-reserve": 25
+  },
+  "milestones": {
+   "conceived": {
+    "0": 4256,
+    "1": 17903,
+    "2": 19906,
+    "3": 36703,
+    "4": 53955,
+    "5": 70403,
+    "6": 71361,
+    "7": 88069,
+    "8": 105403,
+    "9": 122614,
+    "10": 138514,
+    "11": 140403,
+    "12": 156912,
+    "13": 173603,
+    "14": 173956,
+    "15": 193411,
+    "16": 208957
+   },
+   "succeeded": {
+    "0": 17816,
+    "1": 26567,
+    "2": 35913,
+    "3": 53213,
+    "4": 78613,
+    "5": 78613,
+    "6": 87913,
+    "7": 105613,
+    "8": 130913,
+    "9": 142416
+   }
+  }
+ }
+}

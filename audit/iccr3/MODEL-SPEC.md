@@ -166,6 +166,15 @@ the whole offer, `SEARCH_LIMIT` (nothing found before the limit, which says
 nothing about feasibility), and `UNRESOLVED` (a plan existed but an unannounced
 event ruined it, and no further plan meets the deadline).
 
+**A second world (round 51).** `plant::process_plant` receives no energy: a
+recipe with `releases` turns fuel into stored energy, never more than the fuel
+holds. Its planner burns fuel when the store is under half and, under a
+quarter, makes nothing but fuel. `Policy::exact_commissioning` makes the proof
+of irrecoverability count a built machine only if it can be commissioned; it is
+on for the plant and off for every earlier world, whose results it would move
+(both proofs are sound, the exact one comes sooner). The proof still ignores
+quantities, so it does not see a store too empty to make the first fuel.
+
 ## Dimension status
 
 | # | Dimension | v0.2 |

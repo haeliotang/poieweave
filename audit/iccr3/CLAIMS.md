@@ -271,6 +271,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   `ten_generation_causal_reproduction_with_removals`,
   `independent_reference_agrees_on_1665_runs_and_1000_networks`: one world,
   bounded horizon, reproduced by `reference/round44.sh`.
+  `rebuild_kit_and_spares_outperform_lean` holds **in the machine shop only**:
+  it did not replicate in the process plant (Round 51).
 
 ## Round 45 verified (see `round45/REPORT.md`)
 
@@ -319,3 +321,13 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   `reference/round50.sh`.
 - `gate2_minimum_seed_search_on_small_instances`: Gate 2, for exhaustively
   enumerated small workshops on the successor kernel only.
+
+## Round 51 verified (see `round51/REPORT.md`)
+
+- `bounded_metabolism_holds_in_a_second_world_32_seeds_8_classes`,
+  `ten_generation_causal_reproduction_holds_in_a_second_world`,
+  `independent_reference_agrees_on_2465_plant_runs`: the process plant, same
+  author and planner as the shop, reproduced by `reference/round51.sh`.
+- Not claimed: `kit-and-spares` did not outperform `lean` in the plant (5:6,
+  p = 0.73), and `fuel-reserve` did not reach the registered threshold (7:2,
+  p = 0.09).

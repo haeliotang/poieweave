@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 50,
+  "round": 51,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -48,24 +48,27 @@
       "status": "PARTIAL",
       "topic": "Self-maintenance and industrial metabolism",
       "progress": [
-        "audit/iccr3/round44/results/score.json"
+        "audit/iccr3/round44/results/score.json",
+        "audit/iccr3/round51/results/score.json"
       ],
       "open": [
         "predictive maintenance",
         "energy shortage management",
         "infrastructure degradation",
-        "more than one world"
+        "maintenance strategy ranking differs between worlds (round 51: H1 not replicated)",
+        "worlds by another author"
       ]
     },
     "gate4_multi_generation_reproduction": {
       "status": "PARTIAL",
       "topic": "True multi-generation recursive reproduction",
       "progress": [
-        "audit/iccr3/round44/results/score.json"
+        "audit/iccr3/round44/results/score.json",
+        "audit/iccr3/round51/results/score.json"
       ],
       "open": [
         "independent review",
-        "more than one world"
+        "worlds by another author"
       ]
     },
     "gate5_pathway_discovery": {
@@ -219,7 +222,10 @@
     "minimum_seeds_of_200_small_workshops_agree_with_independent_solver",
     "removing_any_part_of_an_irreducible_seed_prevents_start_up",
     "loss_tolerant_seeds_survive_more_accidents",
-    "gate2_minimum_seed_search_on_small_instances"
+    "gate2_minimum_seed_search_on_small_instances",
+    "bounded_metabolism_holds_in_a_second_world_32_seeds_8_classes",
+    "ten_generation_causal_reproduction_holds_in_a_second_world",
+    "independent_reference_agrees_on_2465_plant_runs"
   ],
   "nonclaims": [
     "iccr3_gates_8_9_and_11_to_13_not_started",
@@ -230,5 +236,6 @@
   "evidence_directory": "audit/iccr3",
   "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted",
   "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted",
-  "round17_negative_result": "generalized generator discovery changes conformance golden energy outputs; reverted"
+  "round17_negative_result": "generalized generator discovery changes conformance golden energy outputs; reverted",
+  "round51_negative_result": "kit-and-spares did not outperform lean in the process plant (5:6, p=0.73); fuel-reserve vs lean 7:2, p=0.09, below the registered threshold"
 }
