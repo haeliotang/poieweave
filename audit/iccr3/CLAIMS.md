@@ -310,3 +310,12 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   `reference/round49.sh`.
 - `gate1_unified_state_space_on_the_successor_kernel`: the first gate claimed,
   for the successor kernel only.
+
+## Round 50 verified (see `round50/REPORT.md`)
+
+- `minimum_seeds_of_200_small_workshops_agree_with_independent_solver`,
+  `removing_any_part_of_an_irreducible_seed_prevents_start_up`,
+  `loss_tolerant_seeds_survive_more_accidents`: reproduced by
+  `reference/round50.sh`.
+- `gate2_minimum_seed_search_on_small_instances`: Gate 2, for exhaustively
+  enumerated small workshops on the successor kernel only.

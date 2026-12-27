@@ -152,6 +152,20 @@ own site, adjacent roads, shipments from and to it, and its neighbours' quotes
 and orders, never another site's state. This is a modelling discipline inside
 one process, not a security boundary or a network protocol.
 
+**Seeds.** A seed problem is a bare site, components on offer (machines, stock,
+energy, know-how) with prices, and a goal: stock to have and machines to have
+*built there* by a deadline. Findings about one seed: `EXECUTABLY_REACHABLE` (a
+schedule ran on the kernel), `STRUCTURALLY_REACHABLE` (not refuted by a
+relaxation that ignores quantities and time; search undecided),
+`INFEASIBLE_WITHIN_BOUND` (every schedule up to the deadline was tried),
+`PROVEN_INFEASIBLE` (the relaxation fails, or the seed does not fit the site, so
+no deadline helps). Verdicts about the best seed by one measure:
+`PROVEN_MINIMAL` (it works and everything better was refuted), `FEASIBLE` (it
+works, something better is undecided), the same two kinds of infeasibility for
+the whole offer, `SEARCH_LIMIT` (nothing found before the limit, which says
+nothing about feasibility), and `UNRESOLVED` (a plan existed but an unannounced
+event ruined it, and no further plan meets the deadline).
+
 ## Dimension status
 
 | # | Dimension | v0.2 |

@@ -1,0 +1,55 @@
+{
+ "schema": "poie.iccr3-score/1",
+ "verdict": "PASS",
+ "checks": {
+  "S1 at least 100 problems, every seed decided": true,
+  "S1-S5 nothing contradicts the independent table or the reference": true,
+  "S2 at least 100 witnesses": true,
+  "S3 at least 30 problems with a proven minimal seed": true,
+  "S4 at least 100 removals": true,
+  "S5 interruptions include feasible seeds": true,
+  "S6 all eight outcomes occur": true,
+  "S7 no trial was cut short": true
+ },
+ "wrong": [],
+ "problems": 200,
+ "seeds": 19808,
+ "interrupted": 1989,
+ "interrupted_but_feasible": 461,
+ "witnesses": 1454,
+ "removals": 400,
+ "removals_of_knowledge": 21,
+ "by_cheapest_seed": {
+  "INFEASIBLE_WITHIN_BOUND": 99,
+  "PROVEN_MINIMAL": 87,
+  "PROVEN_INFEASIBLE": 14
+ },
+ "verdicts": {
+  "FEASIBLE": 54,
+  "INFEASIBLE_WITHIN_BOUND": 975,
+  "PROVEN_INFEASIBLE": 298,
+  "PROVEN_MINIMAL": 921,
+  "SEARCH_LIMIT": 552,
+  "UNRESOLVED": 21
+ },
+ "findings": {
+  "EXECUTABLY_REACHABLE": 2447,
+  "INFEASIBLE_WITHIN_BOUND": 14620,
+  "PROVEN_INFEASIBLE": 20560,
+  "STRUCTURALLY_REACHABLE": 1989
+ },
+ "pareto_larger_than_one": 23,
+ "alternative_seeds": 27,
+ "H1": {
+  "problems": 23,
+  "wins": 8,
+  "losses": 0,
+  "p": 0.003906,
+  "survival_cheapest": 0.478,
+  "survival_tolerant": 0.768,
+  "trials": {
+   "UNRESOLVED": 21,
+   "FEASIBLE": 40
+  }
+ }
+}

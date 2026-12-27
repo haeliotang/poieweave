@@ -5,6 +5,7 @@
 use poie_evolution::{
     discover, evolve, experiments, federation, fuzz, goals,
     kernel::{Command, Entry},
+    seeds,
     spec::WorldSpec,
     store,
 };
@@ -23,6 +24,9 @@ const USAGE: &str = "usage:
   poie-evolution check-plans PROPOSALS.jsonl
   poie-evolution evolve crowded|roomy FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
   poie-evolution federate ORGANISATIONS SITES even|uneven SHOCKS FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
+  poie-evolution seed-problems FIRST_SEED COUNT
+  poie-evolution seed-search PROBLEMS.jsonl STATE_LIMIT
+  poie-evolution seed-trials PROBLEMS.jsonl ANSWERS.jsonl STATE_LIMIT
   poie-evolution metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution generations DEPTH CYCLES [EVIDENCE_DIR]
   poie-evolution fuzz|deep-fuzz|limited-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
@@ -45,6 +49,12 @@ struct Proposal {
 fn read<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
     serde_json::from_str(&text).map_err(|e| format!("{path}: {e}"))
+}
+
+/// One JSON value per line.
+fn lines<T: serde::de::DeserializeOwned>(path: &str) -> Result<Vec<T>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    text.lines().map(|l| serde_json::from_str(l).map_err(|e| format!("{path}: {e}"))).collect()
 }
 
 fn number(arg: &str) -> Result<i64, String> {
@@ -118,6 +128,32 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
             let found = experiments::parallel(&problems.map_err(|e| e.to_string())?, discover::solve);
             let line = |d: Result<discover::Discovery, String>| serde_json::to_string(&d?).map_err(|e| e.to_string());
             Ok(found.into_iter().map(line).collect::<Result<Vec<_>, _>>()?.join("\n"))
+        }
+        ["seed-problems", first, count] => {
+            let line = |seed: &u64| serde_json::to_string(&seeds::problem(*seed)).map_err(|e| e.to_string());
+            Ok(seeds(first, count)?.iter().map(line).collect::<Result<Vec<_>, _>>()?.join("\n"))
+        }
+        ["seed-search", problems, limit] => {
+            let limit = number(limit)? as usize;
+            let found = experiments::parallel(&lines::<seeds::SeedProblem>(problems)?, |p| p.answer(limit));
+            let line = |a: Result<seeds::Answer, String>| serde_json::to_string(&a?).map_err(|e| e.to_string());
+            Ok(found.into_iter().map(line).collect::<Result<Vec<_>, _>>()?.join("\n"))
+        }
+        ["seed-trials", problems, answers, limit] => {
+            let limit = number(limit)? as usize;
+            let tasks: Vec<_> =
+                lines::<seeds::SeedProblem>(problems)?.into_iter().zip(lines::<seeds::Answer>(answers)?).collect();
+            let found = experiments::parallel(&tasks, |(p, a)| {
+                let seed = p.id.parse().map_err(|_| "ids are numbers")?;
+                if p.id == a.id {
+                    seeds::trials(p, a, seed, limit)
+                } else {
+                    Err("answers belong to other problems".to_string())
+                }
+            });
+            let trials = found.into_iter().collect::<Result<Vec<_>, _>>()?.concat();
+            let line = |t: &seeds::Trial| serde_json::to_string(t).map_err(|e| e.to_string());
+            Ok(trials.iter().map(line).collect::<Result<Vec<_>, _>>()?.join("\n"))
         }
         ["check-plans", path] => {
             let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
