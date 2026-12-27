@@ -133,6 +133,12 @@ pub struct Policy {
     /// full load they would otherwise never be free to be repaired.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub parallel: bool,
+    /// Count a built machine as usable only if it can also be commissioned
+    /// when proving that service is lost for good. Both proofs are sound;
+    /// this one comes sooner. Off for the worlds scored before Round 51,
+    /// whose published results it would move.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exact_commissioning: bool,
     /// Validated design to use when building a kind.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub standard: BTreeMap<String, String>,
@@ -226,6 +232,8 @@ impl Pass<'_> {
 
         if self.market.is_some() {
             self.discharge();
+        } else {
+            self.refuel();
         }
         let due = (self.view.state.tick / p.cycle + 1 - p.since) * p.batches_per_cycle;
         let running =
@@ -299,7 +307,14 @@ impl Pass<'_> {
         for (r, n) in self.ordered(|spec, r| spec.resources.contains_key(r)) {
             *targets.entry(r).or_default() += n;
         }
+        // A site that lives on fuel and is nearly out of energy makes fuel only.
+        let fuel = self.recipe_that(|r| r.releases > 0 && matches!(r.effect, Effect::Transform));
+        let fuel = fuel.filter(|_| self.market.is_none() && self.store_pct() < 25);
+        let fuel = fuel.map(|id| self.view.spec.recipes[&id].inputs.clone());
         for (r, n) in &targets {
+            if fuel.as_ref().is_some_and(|f| !f.contains_key(r)) {
+                continue;
+            }
             let n = &(n + kit.get(r).copied().unwrap_or(0));
             let have = self.available(r, 0);
             if have < *n && !self.incoming(r, n - have) {
@@ -341,6 +356,17 @@ impl Pass<'_> {
             if inputs.iter().all(|(carrier, n)| self.available(carrier, 0) >= *n) {
                 self.want(&id, None);
             }
+        }
+    }
+
+    /// A site that lives on fuel burns some whenever what it holds, and what
+    /// is already burning, would leave the store under half.
+    fn refuel(&mut self) {
+        let Some(id) = self.recipe_that(|r| r.releases > 0 && matches!(r.effect, Effect::Transform)) else { return };
+        let burning = self.view.state.jobs.values().filter(|j| j.site == self.site && j.recipe == id).count() as i64;
+        let coming = self.view.state.sites[&self.site].energy + burning * self.view.spec.recipes[&id].releases;
+        if coming * 2 < self.view.spec.sites[&self.site].energy_store {
+            self.want(&id, None);
         }
     }
 
@@ -835,11 +861,19 @@ pub fn spare(view: &View, p: &Policy, resource: &str, kit: &Amounts) -> i64 {
 /// ignores quantities, time and capacity but never forgets an option. If the
 /// recipe is absent from the result, no plan whatsoever can run it again.
 pub fn still_possible(world: &World, site: &str) -> BTreeSet<String> {
+    possible_with(world, site, false)
+}
+
+/// As [`still_possible`]; with `exact`, a machine that is built but not
+/// commissioned works only once its commissioning is itself possible.
+pub fn possible_with(world: &World, site: &str, exact: bool) -> BTreeSet<String> {
     let (spec, s) = (&*world.spec, &world.state);
     let limits = &spec.sites[site];
     // Best grade obtainable per resource, best precision per kind.
     let mut stock: BTreeMap<&str, i64> = BTreeMap::new();
     let mut fleet: BTreeMap<&str, i64> = BTreeMap::new();
+    // Machines built but not commissioned: they cannot work yet.
+    let mut raw: BTreeMap<&str, i64> = BTreeMap::new();
     for (r, lots) in &s.sites[site].lots {
         stock.insert(r, lots.iter().map(|l| l.grade).max().unwrap_or(0));
     }
@@ -848,14 +882,20 @@ pub fn still_possible(world: &World, site: &str) -> BTreeSet<String> {
         for o in r.outputs.keys() {
             stock.insert(o, 1000);
         }
-        if let Effect::Build { kind } = &r.effect {
-            fleet.insert(kind, 1000);
+        match &r.effect {
+            Effect::Build { kind } if exact => drop(raw.insert(kind, 1000)),
+            Effect::Commission { kind } if exact => drop(fleet.insert(kind, 1000)),
+            Effect::Build { kind } => drop(fleet.insert(kind, 1000)),
+            _ => {}
         }
     }
     let mut broken: BTreeSet<&str> = BTreeSet::new();
     for a in s.assets.values().filter(|a| a.site == site) {
         if a.status == AssetStatus::Failed {
             broken.insert(&a.kind);
+        } else if exact && a.status == AssetStatus::Uncommissioned {
+            let best = raw.entry(&a.kind).or_insert(0);
+            *best = (*best).max(a.precision);
         } else {
             let best = fleet.entry(&a.kind).or_insert(0);
             *best = (*best).max(a.precision);
@@ -863,9 +903,11 @@ pub fn still_possible(world: &World, site: &str) -> BTreeSet<String> {
     }
     let mut possible: BTreeSet<String> = BTreeSet::new();
     loop {
-        let before = (possible.len(), stock.clone(), fleet.clone());
-        let powered =
-            s.sites[site].energy > 0 || fleet.keys().any(|k| spec.kinds[*k].generates > 0) && limits.energy_inflow > 0;
+        let before = (possible.len(), stock.clone(), fleet.clone(), raw.clone());
+        let burns = possible.iter().any(|id| spec.recipes[id].releases > 0);
+        let powered = s.sites[site].energy > 0
+            || burns
+            || fleet.keys().any(|k| spec.kinds[*k].generates > 0) && limits.energy_inflow > 0;
         for id in &limits.authorized {
             let r = &spec.recipes[id];
             let made = |res: &str| {
@@ -886,7 +928,10 @@ pub fn still_possible(world: &World, site: &str) -> BTreeSet<String> {
                 able.map(|(_, p)| *p).max().filter(|p| *p >= u.min_precision)
             };
             let tools: Option<Vec<i64>> = r.uses.iter().map(tool).collect();
-            let target = r.effect.target_kind().is_none_or(|k| fleet.contains_key(k) || broken.contains(k));
+            let target = match &r.effect {
+                Effect::Commission { kind } if exact => raw.contains_key(kind.as_str()),
+                e => e.target_kind().is_none_or(|k| fleet.contains_key(k) || broken.contains(k) || raw.contains_key(k)),
+            };
             let Some(tools) = tools.filter(|_| inputs && extracts && target && (powered || r.energy == 0)) else {
                 continue;
             };
@@ -900,8 +945,13 @@ pub fn still_possible(world: &World, site: &str) -> BTreeSet<String> {
             }
             match &r.effect {
                 Effect::Build { kind } => {
-                    let best = fleet.entry(kind).or_insert(0);
+                    let best = if exact { &mut raw } else { &mut fleet }.entry(kind).or_insert(0);
                     *best = (*best).max(grade);
+                }
+                Effect::Commission { kind } if exact => {
+                    let precision = raw[kind.as_str()];
+                    let best = fleet.entry(kind).or_insert(0);
+                    *best = (*best).max(precision);
                 }
                 Effect::Repair { kind, .. } if broken.contains(kind.as_str()) => {
                     let revived = s.assets.values().filter(|a| a.site == site && a.kind == *kind);
@@ -912,7 +962,7 @@ pub fn still_possible(world: &World, site: &str) -> BTreeSet<String> {
                 _ => {}
             }
         }
-        if before == (possible.len(), stock.clone(), fleet.clone()) {
+        if before == (possible.len(), stock.clone(), fleet.clone(), raw.clone()) {
             return possible;
         }
     }
@@ -1028,7 +1078,9 @@ pub fn run(
             report.first_failure = Some(cycle);
             report.root_cause = Some(diagnose(world, &p.site, &p.service));
         }
-        if report.irrecoverable_at.is_none() && !still_possible(world, &p.site).contains(&p.service) {
+        if report.irrecoverable_at.is_none()
+            && !possible_with(world, &p.site, p.exact_commissioning).contains(&p.service)
+        {
             report.irrecoverable_at = Some(cycle);
         }
     }

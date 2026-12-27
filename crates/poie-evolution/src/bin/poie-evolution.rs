@@ -5,7 +5,7 @@
 use poie_evolution::{
     discover, evolve, experiments, federation, fuzz, goals,
     kernel::{Command, Entry},
-    seeds,
+    plant, seeds,
     spec::WorldSpec,
     store,
 };
@@ -29,6 +29,8 @@ const USAGE: &str = "usage:
   poie-evolution seed-trials PROBLEMS.jsonl ANSWERS.jsonl STATE_LIMIT
   poie-evolution metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution generations DEPTH CYCLES [EVIDENCE_DIR]
+  poie-evolution plant-metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
+  poie-evolution plant-generations DEPTH CYCLES [EVIDENCE_DIR]
   poie-evolution fuzz|deep-fuzz|limited-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
 
 #[derive(serde::Deserialize)]
@@ -200,6 +202,14 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
                 number(shock)?,
                 out.as_deref(),
             ))
+        }
+        ["plant-metabolism", strategy, first, count, horizon, shock, rest @ ..] => {
+            let out = rest.first().map(PathBuf::from);
+            json(&plant::metabolism(strategy, &seeds(first, count)?, number(horizon)?, number(shock)?, out.as_deref()))
+        }
+        ["plant-generations", depth, cycles, rest @ ..] => {
+            let out = rest.first().map(PathBuf::from);
+            json(&plant::generations(number(depth)?, number(cycles)?, out.as_deref()))
         }
         ["generations", depth, cycles, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);

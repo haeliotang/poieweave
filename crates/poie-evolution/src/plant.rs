@@ -1,0 +1,363 @@
+// SPDX-FileCopyrightText: 2026 Inceptless <support@inceptless.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! A second world: a process plant. It differs from the machine shop in how
+//! it is built, not only in its numbers:
+//!
+//! * no energy arrives from outside. The plant pumps crude, distils it and
+//!   burns part of the fuel; an empty store cannot be refilled;
+//! * distilling yields fuel and pitch together, in fixed proportion, at a loss;
+//! * few, large units, some of which run two batches at once;
+//! * a new machine is as precise as the plate it is made of, so quality is
+//!   inherited through the rolling mill, not through the machine that builds;
+//! * commissioning is a pressure test by a boiler, which also serves customers.
+
+use crate::experiments::{generations_in, metabolism_in, Generations, Lineage, Row, CLASSES};
+use crate::planner::Policy;
+use crate::spec::*;
+use crate::worlds::Rng;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+const SITE: &str = "plant";
+const FOREVER: i64 = 1 << 40;
+const ALL: i64 = 1_000;
+
+/// kind, capability, plate, brick, life, slots, space
+const UNITS: [(&str, &str, i64, i64, i64, i64, i64); 6] = [
+    ("rig", "extract", 5, 0, 120, 2, 2),
+    ("still", "distil", 6, 2, 160, 2, 3),
+    ("boiler", "fire", 4, 3, 120, 1, 2),
+    ("furnace", "smelt", 3, 6, 120, 2, 3),
+    ("mill", "roll", 6, 1, 180, 1, 2),
+    ("welder", "weld", 3, 0, 180, 1, 1),
+];
+const FLEET: [(&str, i64); 6] = [("rig", 1), ("still", 1), ("boiler", 3), ("furnace", 1), ("mill", 1), ("welder", 2)];
+
+pub fn unit_kinds() -> Vec<&'static str> {
+    UNITS.iter().map(|u| u.0).collect()
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Plant {
+    pub crude: i64,
+    pub ore: i64,
+    pub regen: i64,
+    /// Precision gained or lost each time a machine is built.
+    pub copy_delta: i64,
+    /// The crude field does not seep back.
+    pub dry: bool,
+}
+
+impl Default for Plant {
+    fn default() -> Self {
+        Plant { crude: 4_000, ore: 4_000, regen: 1, copy_delta: 0, dry: false }
+    }
+}
+
+fn amounts(items: &[(&str, i64)]) -> Amounts {
+    items.iter().map(|(r, n)| (r.to_string(), *n)).collect()
+}
+
+fn step(
+    effect: Effect,
+    inputs: &[(&str, i64)],
+    outputs: &[(&str, i64)],
+    tool: &str,
+    energy: i64,
+    duration: i64,
+) -> RecipeSpec {
+    let (inputs, outputs) = (amounts(inputs), amounts(outputs));
+    let pieces = |a: &Amounts| a.values().sum::<i64>();
+    RecipeSpec {
+        effect,
+        min_grade: 0,
+        extracts: Amounts::new(),
+        exports: false,
+        // Every piece weighs a kilogram; what is not accounted for is loss.
+        waste_g: (pieces(&inputs) - pieces(&outputs)).max(0) * 1000,
+        inputs,
+        outputs,
+        uses: vec![Use { capability: tool.into(), min_precision: 0, wear: 1, sets_grade: false }],
+        energy,
+        releases: 0,
+        duration,
+        yield_ppm: PPM,
+        grade_delta: 0,
+        max_grade: 1000,
+        occupies: Amounts::new(),
+    }
+}
+
+pub fn process_plant(plant: Plant) -> WorldSpec {
+    let piece = |energy| ResourceSpec { unit: "kg".into(), mass_g: 1000, energy };
+    let names = ["crude", "fuel", "pitch", "ore", "metal", "slag", "plate", "offcut", "brick", "heat", "foil"];
+    let mut resources: BTreeMap<String, ResourceSpec> = names.map(|n| (n.to_string(), piece(0))).into();
+    resources.insert("crude".into(), piece(30));
+    resources.insert("fuel".into(), piece(50));
+
+    let mut recipes = BTreeMap::new();
+    for (name, what, n) in [("pump", "crude", 6), ("dig", "ore", 8)] {
+        let mut r = step(Effect::Transform, &[], &[(what, n)], "extract", 10, 3);
+        (r.extracts, r.waste_g) = (amounts(&[(what, n)]), 0);
+        recipes.insert(name.to_string(), r);
+    }
+    let mut distil = step(Effect::Transform, &[("crude", 6)], &[("fuel", 4), ("pitch", 1)], "distil", 30, 5);
+    distil.yield_ppm = 950_000;
+    recipes.insert("distil".into(), distil);
+    let mut burn = step(Effect::Transform, &[("fuel", 2)], &[], "fire", 0, 2);
+    burn.releases = 90;
+    recipes.insert("burn".into(), burn);
+    let fresh = |mut r: RecipeSpec| {
+        r.grade_delta = 1000;
+        r
+    };
+    recipes.insert(
+        "reduce".into(),
+        fresh(step(Effect::Transform, &[("ore", 4), ("pitch", 1)], &[("metal", 3), ("slag", 2)], "smelt", 90, 5)),
+    );
+    recipes.insert("remelt".into(), fresh(step(Effect::Transform, &[("offcut", 4)], &[("metal", 3)], "smelt", 40, 4)));
+    recipes.insert(
+        "fire-brick".into(),
+        fresh(step(Effect::Transform, &[("slag", 3), ("pitch", 1)], &[("brick", 3)], "smelt", 40, 4)),
+    );
+    let mut roll = step(Effect::Transform, &[("metal", 5)], &[("plate", 4), ("offcut", 1)], "roll", 30, 4);
+    (roll.uses[0].min_precision, roll.uses[0].sets_grade) = (500, true);
+    recipes.insert("roll".into(), roll);
+    let mut serve = step(Effect::Transform, &[("fuel", 2), ("plate", 1)], &[("heat", 3)], "fire", 10, 4);
+    serve.exports = true;
+    recipes.insert("serve".into(), serve);
+    // Thin plate that no seed mill is precise enough to roll.
+    let mut fine = step(Effect::Transform, &[("plate", 2)], &[("foil", 2)], "roll", 30, 4);
+    (fine.uses[0].min_precision, fine.uses[0].sets_grade, fine.exports) = (900, true, true);
+    recipes.insert("serve-fine".into(), fine);
+
+    let mut kinds = BTreeMap::new();
+    for (kind, capability, plate, brick, life, slots, space) in UNITS {
+        let spec = KindSpec {
+            mass_g: (plate + brick) * 1000,
+            space,
+            slots,
+            life,
+            fatigue: life / 6,
+            ageing: 1,
+            capabilities: BTreeSet::from([capability.to_string()]),
+            generates: 0,
+            stores: 0,
+            haul_g: 0,
+            axes: BTreeMap::new(),
+            provides: Amounts::new(),
+        };
+        kinds.insert(kind.to_string(), spec);
+        let k = || kind.to_string();
+        let mut build = step(Effect::Build { kind: k() }, &[("plate", plate), ("brick", brick)], &[], "weld", 60, 8);
+        (build.waste_g, build.uses[0].wear, build.grade_delta) = (0, 2, plant.copy_delta);
+        build.inputs.retain(|_, n| *n > 0);
+        recipes.insert(format!("build-{kind}"), build);
+        recipes.insert(format!("commission-{kind}"), step(Effect::Commission { kind: k() }, &[], &[], "fire", 10, 2));
+        let mend = Effect::Repair { kind: k(), restore: life };
+        recipes.insert(format!("repair-{kind}"), step(mend, &[("plate", 2)], &[("offcut", 2)], "weld", 20, 3));
+        let kept = (plate + brick) * 4 / 5;
+        let mut scrap = step(Effect::Scrap { kind: k() }, &[], &[("offcut", kept)], "weld", 15, 3);
+        scrap.waste_g = (plate + brick - kept) * 1000;
+        recipes.insert(format!("scrap-{kind}"), scrap);
+    }
+    let assets =
+        FLEET.iter().flat_map(|(k, n)| (0..*n).map(|_| SeedAsset { kind: k.to_string(), precision: 850 })).collect();
+    let reserve = |amount: i64| ReserveSpec { amount, capacity: amount.max(1), regen: plant.regen };
+    let field = ReserveSpec { regen: if plant.dry { 0 } else { plant.regen }, ..reserve(plant.crude) };
+    let site = SiteSpec {
+        space: 40,
+        energy: 2_000,
+        energy_store: 4_000,
+        energy_inflow: 0,
+        reserves: [("crude".to_string(), field), ("ore".to_string(), reserve(plant.ore))].into(),
+        inventory: amounts(&[("fuel", 20), ("pitch", 4), ("metal", 10), ("plate", 14), ("brick", 8)]),
+        inventory_grade: 850,
+        assets,
+        authorized: recipes.keys().cloned().collect(),
+        infrastructure: Amounts::new(),
+        budgets: BTreeMap::new(),
+    };
+    WorldSpec {
+        schema: SCHEMA.into(),
+        name: "process-plant".into(),
+        epoch: 100,
+        resources,
+        kinds,
+        recipes,
+        sites: [(SITE.to_string(), site)].into(),
+        links: vec![],
+        hidden: Hidden::default(),
+    }
+}
+
+pub fn plant_policy() -> Policy {
+    Policy {
+        site: SITE.into(),
+        fleet: amounts(&FLEET),
+        service: "serve".into(),
+        batches_per_cycle: 1,
+        cycle: 50,
+        since: 0,
+        buffers: amounts(&[("fuel", 16), ("metal", 10), ("plate", 14), ("brick", 6)]),
+        repair_pct: 40,
+        renew_pct: 60,
+        protect_kit: false,
+        parallel: false,
+        exact_commissioning: true,
+        standard: BTreeMap::new(),
+        project: None,
+        poll: 10,
+        market: None,
+    }
+}
+
+/// The three maintenance strategies of the machine shop, carried over, and
+/// one of this world's own: `fuel-reserve` is `lean` with a deep fuel stock.
+pub fn plant_strategy(name: &str) -> Policy {
+    let mut p = plant_policy();
+    p.protect_kit = name.starts_with("kit");
+    if name == "fuel-reserve" {
+        p.buffers.insert("fuel".into(), 60);
+    }
+    if name == "kit-and-spares" {
+        for kind in ["rig", "still", "furnace", "mill"] {
+            p.fleet.insert(kind.into(), 2);
+        }
+    }
+    p
+}
+
+fn at(tick: i64, what: Disturbance) -> Scheduled {
+    Scheduled { tick, site: SITE.into(), what }
+}
+
+const STOCKS: [&str; 7] = ["fuel", "pitch", "metal", "slag", "plate", "offcut", "brick"];
+
+/// Mild mixed background: one disturbance roughly every 40 cycles. A drought
+/// cannot touch a plant that receives no energy, so there is none.
+pub fn background(seed: u64, ticks: i64) -> Vec<Scheduled> {
+    let mut rng = Rng(seed.wrapping_mul(0xA24B_AED4_963E_E407) ^ 0x9_1A47);
+    let kinds = unit_kinds();
+    let (mut tick, mut plan) = (0, vec![]);
+    loop {
+        tick += rng.range(500, 3_500);
+        if tick >= ticks {
+            return plan;
+        }
+        let kind = rng.pick(&kinds).to_string();
+        let resource = rng.pick(&STOCKS).to_string();
+        let ground = rng.pick(&["crude", "ore"]).to_string();
+        let (ppm, duration) = (rng.range(100_000, 500_000), rng.range(200, 1_000));
+        let what = match rng.range(0, 6) {
+            0 => Disturbance::AssetFailure { kind, count: 1 },
+            1 => Disturbance::AssetDestruction { kind, count: 1, max_generation: None },
+            2 => Disturbance::StockLoss { resource, ppm },
+            3 => Disturbance::ReserveLoss { resource: ground, ppm: ppm / 5 },
+            4 => Disturbance::YieldDrop { ppm, duration },
+            5 => Disturbance::WearSurge { ppm: ppm * 2, duration },
+            _ => Disturbance::RegenDrop { ppm, duration },
+        };
+        plan.push(at(tick, what));
+    }
+}
+
+/// One shock of a class with seeded time and size: `severe` is total and
+/// permanent; otherwise it is heavy but partial or temporary.
+pub fn shock(class: &str, severe: bool, seed: u64) -> WorldSpec {
+    let mut rng = Rng(seed.wrapping_mul(0x9FB2_1C65_1E98_DF25) ^ 0x9_1A47);
+    let mut plant = Plant::default();
+    let tick = rng.range(1_500, 3_500);
+    let (ppm, duration) = (rng.range(700_000, PPM), rng.range(1_500, 3_500));
+    let hit = |rng: &mut Rng, total: &str| -> Vec<(String, i64)> {
+        if severe {
+            vec![(total.to_string(), ALL)]
+        } else {
+            // Everything of one kind, and one of several.
+            vec![(rng.pick(&["rig", "still", "furnace", "mill"]).to_string(), ALL), (total.to_string(), 1)]
+        }
+    };
+    let ground = |ppm: i64| ["crude", "ore"].map(|r| Disturbance::ReserveLoss { resource: r.into(), ppm });
+    let what: Vec<Disturbance> = match class {
+        // Without a welder nothing can be repaired or built again.
+        "asset_failure" => {
+            hit(&mut rng, "welder").into_iter().map(|(kind, count)| Disturbance::AssetFailure { kind, count }).collect()
+        }
+        // Without a boiler nothing can be commissioned, served or burnt.
+        "asset_destruction" => hit(&mut rng, "boiler")
+            .into_iter()
+            .map(|(kind, count)| Disturbance::AssetDestruction { kind, count, max_generation: None })
+            .collect(),
+        "stock_loss" => {
+            if severe {
+                (plant.crude, plant.ore, plant.regen) = (300, 300, 0);
+            }
+            let loss = if severe { PPM } else { ppm };
+            let mut v: Vec<Disturbance> =
+                STOCKS.iter().map(|r| Disturbance::StockLoss { resource: r.to_string(), ppm: loss }).collect();
+            if severe {
+                v.extend(ground(PPM));
+            }
+            v
+        }
+        "reserve_loss" => {
+            if severe {
+                plant.regen = 0;
+            }
+            ground(if severe { PPM } else { ppm }).into()
+        }
+        // No energy arrives from outside: a control that must change nothing.
+        "energy_drought" if severe => vec![Disturbance::EnergyDrought { ppm: PPM, duration: FOREVER }],
+        "energy_drought" => vec![Disturbance::EnergyDrought { ppm, duration }],
+        "yield_drop" if severe => vec![Disturbance::YieldDrop { ppm: PPM, duration: FOREVER }],
+        "yield_drop" => vec![Disturbance::YieldDrop { ppm: ppm / 2, duration: duration / 3 }],
+        "wear_surge" if severe => vec![Disturbance::WearSurge { ppm: 200 * PPM, duration: FOREVER }],
+        "wear_surge" => vec![Disturbance::WearSurge { ppm: ppm * 2, duration: duration / 2 }],
+        "regen_drop" => {
+            (plant.crude, plant.ore) = (200, 200);
+            let (ppm, duration) = if severe { (PPM, FOREVER) } else { (ppm, duration) };
+            vec![Disturbance::RegenDrop { ppm, duration }]
+        }
+        // The plant's own energy supply: the fuel it holds and the field it
+        // pumps. Total: the field is gone and does not seep back.
+        "fuel_cut" => {
+            plant.dry = severe;
+            let loss = if severe { PPM } else { ppm };
+            ["fuel", "crude"]
+                .map(|r| Disturbance::StockLoss { resource: r.into(), ppm: loss })
+                .into_iter()
+                .chain([Disturbance::ReserveLoss { resource: "crude".into(), ppm: loss }])
+                .collect()
+        }
+        other => panic!("unknown disturbance class {other}"),
+    };
+    let mut spec = process_plant(plant);
+    spec.hidden.disturbances = what.into_iter().map(|w| at(tick, w)).collect();
+    spec
+}
+
+pub fn metabolism(strategy: &str, seeds: &[u64], horizon: i64, shock_cycles: i64, out: Option<&Path>) -> Vec<Row> {
+    let calm = |seed: u64| {
+        let mut spec = process_plant(Plant::default());
+        spec.hidden.disturbances = background(seed, horizon * plant_policy().cycle);
+        spec
+    };
+    let classes: Vec<&str> = CLASSES.into_iter().chain(["fuel_cut"]).collect();
+    metabolism_in(&plant_strategy(strategy), &classes, &calm, &shock, seeds, horizon, shock_cycles, out)
+}
+
+pub fn generations(depth: i64, cycles: i64, out: Option<&Path>) -> Generations {
+    let base = Plant::default();
+    let plant = Lineage {
+        make: &|copy_delta, finite| {
+            let (crude, ore, regen) = if finite { (100, 100, 0) } else { (base.crude, base.ore, base.regen) };
+            process_plant(Plant { crude, ore, regen, copy_delta, dry: false })
+        },
+        policy: plant_policy(),
+        unbuildable: "build-mill",
+        makers: vec!["welder"],
+        kinds: unit_kinds(),
+        improving_cycles: 1_400,
+    };
+    generations_in(&plant, depth, cycles, out)
+}

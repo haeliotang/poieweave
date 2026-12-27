@@ -1,0 +1,966 @@
+{
+  "milestones": {
+    "conceived": {
+      "0": 4256,
+      "1": 17903,
+      "2": 19906,
+      "3": 36703,
+      "4": 53955,
+      "5": 70403,
+      "6": 71361,
+      "7": 88069,
+      "8": 105403,
+      "9": 122614,
+      "10": 138514,
+      "11": 140403,
+      "12": 156912,
+      "13": 173603,
+      "14": 173956,
+      "15": 193411,
+      "16": 208957
+    },
+    "succeeded": {
+      "0": 17816,
+      "1": 26567,
+      "2": 35913,
+      "3": 53213,
+      "4": 78613,
+      "5": 78613,
+      "6": 87913,
+      "7": 105613,
+      "8": 130913,
+      "9": 142416
+    }
+  },
+  "initial_assets_alive": 0,
+  "complete_replacements": 15,
+  "classes": [
+    {
+      "id": "full",
+      "suite": "full",
+      "seed": 0,
+      "state_sha256": "45d3612721ae208c787725a417a748116559e7c8bb85bb696bcc48006690871e",
+      "entries": 71490,
+      "delivered": {
+        "heat": 12600
+      },
+      "regenerated": {
+        "crude": 33438,
+        "ore": 6968
+      },
+      "waste_g": 21550000,
+      "verdict": "BOUNDED_SURVIVAL",
+      "cycles": 4200,
+      "served": 4200,
+      "first_failure": null,
+      "root_cause": null,
+      "served_at_end": true,
+      "irrecoverable_at": null,
+      "min_generation": {
+        "boiler": 15,
+        "furnace": 15,
+        "mill": 17,
+        "rig": 17,
+        "still": 16,
+        "welder": 15
+      }
+    },
+    {
+      "id": "functionally-equivalent",
+      "suite": "functionally-equivalent",
+      "seed": 0,
+      "state_sha256": "18979d26a0b1208940fab5fd35bb767736e2e9c3faa3580a09a9293121df98f9",
+      "entries": 6676,
+      "delivered": {
+        "heat": 1200
+      },
+      "regenerated": {
+        "crude": 3126,
+        "ore": 664
+      },
+      "waste_g": 1986000,
+      "verdict": "BOUNDED_SURVIVAL",
+      "cycles": 400,
+      "served": 400,
+      "first_failure": null,
+      "root_cause": null,
+      "served_at_end": true,
+      "irrecoverable_at": null,
+      "min_generation": {
+        "boiler": 1,
+        "furnace": 1,
+        "mill": 1,
+        "rig": 3,
+        "still": 2,
+        "welder": 1
+      }
+    },
+    {
+      "id": "degrading",
+      "suite": "degrading",
+      "seed": 0,
+      "state_sha256": "6e72d3229f3c5af4131c32682a4d596eebdf3447e4e55d3ca5f67a35e7a14195",
+      "entries": 41897,
+      "delivered": {
+        "heat": 7080
+      },
+      "regenerated": {
+        "crude": 18750,
+        "ore": 3912
+      },
+      "waste_g": 12064000,
+      "verdict": "PROVEN_IRRECOVERABLE",
+      "cycles": 4200,
+      "served": 2361,
+      "first_failure": 2362,
+      "root_cause": {
+        "tick": 118100,
+        "lost_capabilities": [],
+        "imprecise_capabilities": [
+          "roll"
+        ],
+        "exhausted_reserves": [],
+        "energy": 2045,
+        "active_conditions": []
+      },
+      "served_at_end": false,
+      "irrecoverable_at": 2362,
+      "min_generation": {}
+    },
+    {
+      "id": "partial",
+      "suite": "partial",
+      "seed": 0,
+      "state_sha256": "e6c23a35ee2fbc56710e1d0b4f4f0a09749f0e696b445935068c5eb40f881959",
+      "entries": 9390,
+      "delivered": {
+        "heat": 1020
+      },
+      "regenerated": {
+        "crude": 2574,
+        "ore": 536
+      },
+      "waste_g": 1601000,
+      "verdict": "PROVEN_IRRECOVERABLE",
+      "cycles": 4200,
+      "served": 341,
+      "first_failure": 342,
+      "root_cause": {
+        "tick": 17100,
+        "lost_capabilities": [
+          "roll"
+        ],
+        "imprecise_capabilities": [],
+        "exhausted_reserves": [],
+        "energy": 2060,
+        "active_conditions": []
+      },
+      "served_at_end": false,
+      "irrecoverable_at": 342,
+      "min_generation": {}
+    },
+    {
+      "id": "failing",
+      "suite": "failing",
+      "seed": 0,
+      "state_sha256": "9f337ffad0a060a293bbd4dde91b103372623eea02f62cfd964b733ecb98e946",
+      "entries": 655,
+      "delivered": {
+        "heat": 60
+      },
+      "regenerated": {},
+      "waste_g": 62000,
+      "verdict": "PROVEN_IRRECOVERABLE",
+      "cycles": 400,
+      "served": 21,
+      "first_failure": 22,
+      "root_cause": {
+        "tick": 1100,
+        "lost_capabilities": [],
+        "imprecise_capabilities": [],
+        "exhausted_reserves": [
+          "crude"
+        ],
+        "energy": 1880,
+        "active_conditions": []
+      },
+      "served_at_end": false,
+      "irrecoverable_at": 22,
+      "min_generation": {}
+    },
+    {
+      "id": "enhancing",
+      "suite": "enhancing",
+      "seed": 0,
+      "state_sha256": "2dcf389c3db506d91ec4937b28f79908227997cd5927d6e5499221d808f56d1c",
+      "entries": 10526,
+      "delivered": {
+        "foil": 400,
+        "heat": 1200
+      },
+      "regenerated": {
+        "crude": 4554,
+        "ore": 1304
+      },
+      "waste_g": 3296000,
+      "verdict": "BOUNDED_SURVIVAL",
+      "cycles": 200,
+      "served": 200,
+      "first_failure": null,
+      "root_cause": null,
+      "served_at_end": true,
+      "irrecoverable_at": null,
+      "min_generation": {
+        "boiler": 2,
+        "furnace": 3,
+        "mill": 1,
+        "rig": 3,
+        "still": 3,
+        "welder": 1
+      }
+    },
+    {
+      "id": "enhancing-control",
+      "suite": "enhancing-control",
+      "seed": 0,
+      "state_sha256": "ec5018f4d2e8ba12f89c2b995b9b379924f91439ed1c4328bff41ccbdf7d34ab",
+      "entries": 7143,
+      "delivered": {
+        "heat": 1200
+      },
+      "regenerated": {
+        "crude": 3240,
+        "ore": 736
+      },
+      "waste_g": 2110000,
+      "verdict": "PROVEN_IRRECOVERABLE",
+      "cycles": 200,
+      "served": 1,
+      "first_failure": 402,
+      "root_cause": {
+        "tick": 20100,
+        "lost_capabilities": [],
+        "imprecise_capabilities": [
+          "roll"
+        ],
+        "exhausted_reserves": [],
+        "energy": 1635,
+        "active_conditions": []
+      },
+      "served_at_end": false,
+      "irrecoverable_at": 403,
+      "min_generation": {
+        "boiler": 2,
+        "mill": 1,
+        "welder": 1
+      }
+    }
+  ],
+  "parent_removal": [
+    {
+      "id": "parent-removal-0",
+      "parent_generation": 0,
+      "tick": 4256,
+      "max_generation": 0,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "c0356bbdfd27f3761d8c467067991ce202c7ab1092104e1b9463298b87c5424a",
+      "report": {
+        "cycles": 285,
+        "served": 120,
+        "first_failure": 121,
+        "root_cause": {
+          "tick": 6050,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 1970,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 121,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-1",
+      "parent_generation": 1,
+      "tick": 17903,
+      "max_generation": 1,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "37c9680aabe1d6347ce0e3dd9d4e8779c8c2c30a36d44f6a9f1a28efa5d71cbe",
+      "report": {
+        "cycles": 558,
+        "served": 410,
+        "first_failure": 411,
+        "root_cause": {
+          "tick": 20550,
+          "lost_capabilities": [
+            "distil",
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 1885,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 411,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-2",
+      "parent_generation": 2,
+      "tick": 19906,
+      "max_generation": 2,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "d9f4a49c1c77275db7faa8761ce3fcabfddad01bce48ba0b67f2b9d445f3d329",
+      "report": {
+        "cycles": 598,
+        "served": 433,
+        "first_failure": 434,
+        "root_cause": {
+          "tick": 21700,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 2055,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 434,
+        "min_generation": {
+          "mill": 1
+        }
+      }
+    },
+    {
+      "id": "parent-removal-3",
+      "parent_generation": 3,
+      "tick": 36703,
+      "max_generation": 3,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "941d9f5d452735ac91a22432544f15661fb36dae34fdb53b7475d95b246b8e95",
+      "report": {
+        "cycles": 934,
+        "served": 779,
+        "first_failure": 780,
+        "root_cause": {
+          "tick": 39000,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 2075,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 780,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-4",
+      "parent_generation": 4,
+      "tick": 53955,
+      "max_generation": 4,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "669c030a2c9177eb65ea19639d8500e3804c7543251fcb6c2b5a01ca84b9051b",
+      "report": {
+        "cycles": 1279,
+        "served": 1123,
+        "first_failure": 1124,
+        "root_cause": {
+          "tick": 56200,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 2085,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 1124,
+        "min_generation": {
+          "mill": 4
+        }
+      }
+    },
+    {
+      "id": "parent-removal-5",
+      "parent_generation": 5,
+      "tick": 70403,
+      "max_generation": 5,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "392c4b87306bfbede518546df5df4187dc3cf0d02f7a758b50e77c7fe74813be",
+      "report": {
+        "cycles": 1608,
+        "served": 1442,
+        "first_failure": 1443,
+        "root_cause": {
+          "tick": 72150,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 2070,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 1443,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-6",
+      "parent_generation": 6,
+      "tick": 71361,
+      "max_generation": 6,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "17fcb6d4abf4ab1d77513ff0ae685064d692d066a5e355c48e2d6e09f67c13d6",
+      "report": {
+        "cycles": 1627,
+        "served": 1462,
+        "first_failure": 1463,
+        "root_cause": {
+          "tick": 73150,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 2050,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 1463,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-7",
+      "parent_generation": 7,
+      "tick": 88069,
+      "max_generation": 7,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "a3bea44103666b55d89e11aafce7676271a2038058be71be5491691d97920f34",
+      "report": {
+        "cycles": 1961,
+        "served": 1806,
+        "first_failure": 1807,
+        "root_cause": {
+          "tick": 90350,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 2000,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 1807,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "parent-removal-8",
+      "parent_generation": 8,
+      "tick": 105403,
+      "max_generation": 8,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "62dc6e1d0e11acf9c4996df5fbc40a16b5087e51b27b178baf4809705e7e1e5d",
+      "report": {
+        "cycles": 2308,
+        "served": 2151,
+        "first_failure": 2152,
+        "root_cause": {
+          "tick": 107600,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 2005,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 2152,
+        "min_generation": {
+          "mill": 8
+        }
+      }
+    },
+    {
+      "id": "parent-removal-9",
+      "parent_generation": 9,
+      "tick": 122614,
+      "max_generation": 9,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "84cb084dc58f353d3e1bc8c45add3d67226b8a77f811cb235a00e257ac3a60b9",
+      "report": {
+        "cycles": 2652,
+        "served": 2488,
+        "first_failure": 2489,
+        "root_cause": {
+          "tick": 124450,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 1995,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 2489,
+        "min_generation": {}
+      }
+    }
+  ],
+  "successor_independence": [
+    {
+      "id": "successor-independence-0",
+      "parent_generation": 0,
+      "tick": 17816,
+      "max_generation": 3,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "e9e8f3a7b57b3eaae51453fafd790584c713566b96f5f9df43035abd9bbd25b4",
+      "report": {
+        "cycles": 556,
+        "served": 556,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 2,
+          "furnace": 3,
+          "mill": 2,
+          "rig": 3,
+          "still": 2,
+          "welder": 1
+        }
+      }
+    },
+    {
+      "id": "successor-independence-1",
+      "parent_generation": 1,
+      "tick": 26567,
+      "max_generation": 4,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "190f2319c68e228799dfa2b9c371ca0c1230ac927cc71335ee310789c6c3c81a",
+      "report": {
+        "cycles": 731,
+        "served": 731,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 4,
+          "furnace": 3,
+          "mill": 3,
+          "rig": 4,
+          "still": 4,
+          "welder": 2
+        }
+      }
+    },
+    {
+      "id": "successor-independence-2",
+      "parent_generation": 2,
+      "tick": 35913,
+      "max_generation": 5,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "b3c726ce6c21a103e53acc86bf6e9469ff1524f114ee6bc2dfb32bc5d952f49e",
+      "report": {
+        "cycles": 918,
+        "served": 918,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 4,
+          "furnace": 5,
+          "mill": 4,
+          "rig": 4,
+          "still": 4,
+          "welder": 3
+        }
+      }
+    },
+    {
+      "id": "successor-independence-3",
+      "parent_generation": 3,
+      "tick": 53213,
+      "max_generation": 6,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "665c400bc3e1b54f1a0f46a251126a3d7ae175ad60dfed0f8cd05190b13cbf84",
+      "report": {
+        "cycles": 1264,
+        "served": 1264,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 5,
+          "furnace": 5,
+          "mill": 4,
+          "rig": 5,
+          "still": 6,
+          "welder": 4
+        }
+      }
+    },
+    {
+      "id": "successor-independence-4",
+      "parent_generation": 4,
+      "tick": 78613,
+      "max_generation": 8,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "d59baf8d7dc37f9d8bcaaaae91e007b55addb304c5ddef73e45f84510564af17",
+      "report": {
+        "cycles": 1772,
+        "served": 1772,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 6,
+          "furnace": 7,
+          "mill": 7,
+          "rig": 7,
+          "still": 8,
+          "welder": 6
+        }
+      }
+    },
+    {
+      "id": "successor-independence-5",
+      "parent_generation": 5,
+      "tick": 78613,
+      "max_generation": 8,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "4d2ede6c8c007a1802b1c33edfca7f4e2b577b88632f0041e2708b7b4b23ba77",
+      "report": {
+        "cycles": 1772,
+        "served": 1772,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 7,
+          "furnace": 8,
+          "mill": 7,
+          "rig": 8,
+          "still": 8,
+          "welder": 6
+        }
+      }
+    },
+    {
+      "id": "successor-independence-6",
+      "parent_generation": 6,
+      "tick": 87913,
+      "max_generation": 9,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "757bed14805920538925342b8c64c7ef68238c3e739bfc27b14f0f754767135f",
+      "report": {
+        "cycles": 1958,
+        "served": 1958,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 8,
+          "furnace": 8,
+          "mill": 9,
+          "rig": 8,
+          "still": 8,
+          "welder": 7
+        }
+      }
+    },
+    {
+      "id": "successor-independence-7",
+      "parent_generation": 7,
+      "tick": 105613,
+      "max_generation": 10,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "fee4ffe41ec2063b3a57d1fd3ea441256bcad3d0f21306a24e2d54f11f394b0e",
+      "report": {
+        "cycles": 2312,
+        "served": 2312,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 9,
+          "furnace": 9,
+          "mill": 8,
+          "rig": 10,
+          "still": 10,
+          "welder": 8
+        }
+      }
+    },
+    {
+      "id": "successor-independence-8",
+      "parent_generation": 8,
+      "tick": 130913,
+      "max_generation": 11,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "98d5928e099bdaebbab3155292dd7e0a720a51a9ecf17a684d322288a0e3e274",
+      "report": {
+        "cycles": 2818,
+        "served": 2818,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 10,
+          "furnace": 11,
+          "mill": 10,
+          "rig": 11,
+          "still": 11,
+          "welder": 10
+        }
+      }
+    },
+    {
+      "id": "successor-independence-9",
+      "parent_generation": 9,
+      "tick": 142416,
+      "max_generation": 12,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "13c47931193c24639b56785da61a021f6cca1cbfd4c076bfdbea1823ca9a7d85",
+      "report": {
+        "cycles": 3048,
+        "served": 3048,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 11,
+          "furnace": 11,
+          "mill": 12,
+          "rig": 11,
+          "still": 11,
+          "welder": 10
+        }
+      }
+    }
+  ],
+  "enhancing_parent_removal": [
+    {
+      "id": "enhancing-parent-removal-0",
+      "parent_generation": 0,
+      "tick": 4256,
+      "max_generation": 0,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "c0356bbdfd27f3761d8c467067991ce202c7ab1092104e1b9463298b87c5424a",
+      "report": {
+        "cycles": 285,
+        "served": 120,
+        "first_failure": 121,
+        "root_cause": {
+          "tick": 6050,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 1970,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 121,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "enhancing-parent-removal-1",
+      "parent_generation": 1,
+      "tick": 17903,
+      "max_generation": 1,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "bdf2c12a51eb51042c5f7d13dfaaa4f04d381e3c0a93f1d13dbfc772a3974d7b",
+      "report": {
+        "cycles": 558,
+        "served": 410,
+        "first_failure": 411,
+        "root_cause": {
+          "tick": 20550,
+          "lost_capabilities": [
+            "distil",
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 1885,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 411,
+        "min_generation": {}
+      }
+    },
+    {
+      "id": "enhancing-parent-removal-2",
+      "parent_generation": 2,
+      "tick": 19906,
+      "max_generation": 2,
+      "service_possible_at_end": false,
+      "fine_service_possible_at_end": false,
+      "state_sha256": "73e51377a3db119146fdc1b2ce1b85d97e05a99cee66741b379c3682d2c40b83",
+      "report": {
+        "cycles": 598,
+        "served": 433,
+        "first_failure": 434,
+        "root_cause": {
+          "tick": 21700,
+          "lost_capabilities": [
+            "extract",
+            "weld"
+          ],
+          "imprecise_capabilities": [],
+          "exhausted_reserves": [],
+          "energy": 2055,
+          "active_conditions": []
+        },
+        "served_at_end": false,
+        "irrecoverable_at": 434,
+        "min_generation": {
+          "mill": 1
+        }
+      }
+    }
+  ],
+  "enhancing_successor_independence": [
+    {
+      "id": "enhancing-successor-independence-0",
+      "parent_generation": 0,
+      "tick": 17816,
+      "max_generation": 3,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": true,
+      "state_sha256": "5fb11f580b56d31fd5e01670bed6e8150002d93177fc4af7e79eaa83d0cc566a",
+      "report": {
+        "cycles": 556,
+        "served": 556,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 2,
+          "furnace": 3,
+          "mill": 2,
+          "rig": 3,
+          "still": 2,
+          "welder": 1
+        }
+      }
+    },
+    {
+      "id": "enhancing-successor-independence-1",
+      "parent_generation": 1,
+      "tick": 26567,
+      "max_generation": 4,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": true,
+      "state_sha256": "0a91151d4379e8f0ade55bdd9ede14471cee0969fb55b71e4785244d4fa03cc5",
+      "report": {
+        "cycles": 731,
+        "served": 731,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 4,
+          "furnace": 3,
+          "mill": 3,
+          "rig": 4,
+          "still": 4,
+          "welder": 2
+        }
+      }
+    },
+    {
+      "id": "enhancing-successor-independence-2",
+      "parent_generation": 2,
+      "tick": 35913,
+      "max_generation": 5,
+      "service_possible_at_end": true,
+      "fine_service_possible_at_end": true,
+      "state_sha256": "8ef38093cece5a78a8b28b94cddcedea0e46ccf0ee65fe1d9a3df3ad6a318833",
+      "report": {
+        "cycles": 918,
+        "served": 918,
+        "first_failure": null,
+        "root_cause": null,
+        "served_at_end": true,
+        "irrecoverable_at": null,
+        "min_generation": {
+          "boiler": 4,
+          "furnace": 5,
+          "mill": 4,
+          "rig": 4,
+          "still": 4,
+          "welder": 3
+        }
+      }
+    }
+  ]
+}

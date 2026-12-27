@@ -16,6 +16,7 @@ pub mod goals;
 pub mod invariants;
 pub mod kernel;
 pub mod planner;
+pub mod plant;
 pub mod seeds;
 pub mod spec;
 pub mod store;
