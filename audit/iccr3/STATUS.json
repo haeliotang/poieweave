@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 51,
+  "round": 52,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -89,12 +89,16 @@
       "topic": "Endogenous industrial technology evolution",
       "progress": [
         "audit/iccr3/round47/REPORT.md",
-        "audit/iccr3/round47/results/score.json"
+        "audit/iccr3/round47/results/score.json",
+        "audit/iccr3/round52/REPORT.md",
+        "audit/iccr3/round52/results/score.json"
       ],
       "open": [
         "material-saving, recycling, precision and process designs",
-        "more than one world",
-        "causes of the remaining collapses"
+        "causes of the remaining collapses",
+        "advantage of development over expansion did not replicate in the process plant (round 52: 21:11, p=0.055)",
+        "a strategist written for the second world",
+        "worlds by another author"
       ]
     },
     "gate7_distributed_specialization": {
@@ -225,7 +229,9 @@
     "gate2_minimum_seed_search_on_small_instances",
     "bounded_metabolism_holds_in_a_second_world_32_seeds_8_classes",
     "ten_generation_causal_reproduction_holds_in_a_second_world",
-    "independent_reference_agrees_on_2465_plant_runs"
+    "independent_reference_agrees_on_2465_plant_runs",
+    "fully_costed_multi_generation_gain_exists_in_a_second_world",
+    "independent_reference_agrees_on_320_plant_tournament_runs"
   ],
   "nonclaims": [
     "iccr3_gates_8_9_and_11_to_13_not_started",
@@ -237,5 +243,6 @@
   "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted",
   "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted",
   "round17_negative_result": "generalized generator discovery changes conformance golden energy outputs; reverted",
-  "round51_negative_result": "kit-and-spares did not outperform lean in the process plant (5:6, p=0.73); fuel-reserve vs lean 7:2, p=0.09, below the registered threshold"
+  "round51_negative_result": "kit-and-spares did not outperform lean in the process plant (5:6, p=0.73); fuel-reserve vs lean 7:2, p=0.09, below the registered threshold",
+  "round52_negative_result": "in the process plant directed development did not significantly outperform expansion when crowded (21:11, p=0.055) nor fixed in both environments; it did not collapse significantly more often either (4:2)"
 }

@@ -295,6 +295,9 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   `fully_costed_multi_generation_gain_exists`: one shop, reproduced by
   `reference/round47.sh`. Negative result: with scarce ore development has no
   advantage over adding machines.
+  `directed_development_outperforms_expansion_when_space_is_scarce` holds **in
+  the machine shop only**: in the process plant it missed the registered
+  threshold (Round 52).
 
 ## Round 48 verified (see `round48/REPORT.md`)
 
@@ -331,3 +334,12 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - Not claimed: `kit-and-spares` did not outperform `lean` in the plant (5:6,
   p = 0.73), and `fuel-reserve` did not reach the registered threshold (7:2,
   p = 0.09).
+
+## Round 52 verified (see `round52/REPORT.md`)
+
+- `fully_costed_multi_generation_gain_exists_in_a_second_world`,
+  `independent_reference_agrees_on_320_plant_tournament_runs`: the evolving
+  process plant, reproduced by `reference/round52.sh`.
+- Not claimed: in the plant directed development did not significantly
+  outperform expansion when crowded (21:11, p = 0.055), nor `fixed` in both
+  environments, and was not shown to cost survival (4:2).
