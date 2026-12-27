@@ -111,6 +111,54 @@ jobs:
           audit/iccr3/reference/round48.sh /tmp/results merge /tmp/parts
           diff -r audit/iccr3/round48/results /tmp/results
 
+  iccr3-round53-parts:
+    name: ICCR-III round 53 part ${{ matrix.part }} of 4
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@1.94.0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/poie-evolution
+      - name: Compute
+        run: |
+          cargo fetch --locked --manifest-path crates/poie-evolution/Cargo.toml
+          audit/iccr3/reference/round53.sh /tmp/part ${{ matrix.part }}/4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iccr3-round53-part-${{ matrix.part }}
+          path: /tmp/part
+          if-no-files-found: error
+          retention-days: 1
+
+  iccr3-round53:
+    name: ICCR-III round 53 byte for byte
+    needs: iccr3-round53-parts
+    # Report a failed part as a failure, not as a skipped check.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iccr3-round53-part-*
+          path: /tmp/parts
+          merge-multiple: true
+      - name: Combine and compare
+        run: |
+          audit/iccr3/reference/round53.sh /tmp/results merge /tmp/parts
+          diff -r audit/iccr3/round53/results /tmp/results
+
   rust:
     name: fmt, clippy, test, Base-01
     runs-on: ubuntu-latest

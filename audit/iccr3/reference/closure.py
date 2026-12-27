@@ -17,7 +17,9 @@ however, can run only finitely often in any execution whatsoever:
 Two boundary arguments exclude loops that would feed on themselves. Matter
 that leaves with a service entered with the initial stock, which is finite, or
 by extraction from a renewing reserve, so it must be traceable from there along
-recipes. Energy enters with the initial stores or through generators only.
+recipes. Energy enters with the initial stores, through generators, or held in
+matter extracted from a renewing reserve (the kernel refuses any recipe that
+yields more energy than it holds and draws).
 
 So "not closed" is a proof about all plans, and "closed" is not a proof of
 sustained operation: that needs an execution.
@@ -85,6 +87,12 @@ def lasting(spec, coalition):
         power = {s: s in lit or bool(lit) and any((s, r) in alive and recipes[r].get("releases", 0) for r in recipes)
                  for s in coalition}
         fresh = traceable(spec, alive)
+        # Fuel: energy held in matter that is traceable to a renewing reserve
+        # lasts as long as the recipe that releases it does.
+        held = {m for m, x in spec["resources"].items() if x.get("energy", 0) > 0} & fresh
+        for s, r in alive:
+            if recipes[r].get("releases", 0) and held & set(recipes[r]["inputs"]):
+                power[s] = True
 
         def supported(s, r):
             rec = recipes[r]
@@ -128,7 +136,7 @@ def analyse(spec):
 
 def controls(spec):
     """Take one recipe away from everybody; does the verdict follow?"""
-    inessential = ("recycle", "charge", "discharge", "repair-", "scrap-")
+    inessential = ("recycle", "remelt", "charge", "discharge", "repair-", "scrap-")
     out = {}
     for recipe in spec["recipes"]:
         less = json.loads(json.dumps(spec))

@@ -32,6 +32,7 @@ const USAGE: &str = "usage:
   poie-evolution plant-metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution plant-generations DEPTH CYCLES [EVIDENCE_DIR]
   poie-evolution plant-evolve crowded|roomy FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
+  poie-evolution plant-federate ORGANISATIONS SITES even|uneven SHOCKS FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
   poie-evolution fuzz|deep-fuzz|limited-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
 
 #[derive(serde::Deserialize)]
@@ -185,7 +186,9 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
                 out.as_deref(),
             ))
         }
-        ["federate", organisations, sites, endowment @ ("even" | "uneven"), shocks, first, count, cycles, rest @ ..] => {
+        [verb @ ("federate" | "plant-federate"), organisations, sites, endowment @ ("even" | "uneven"), shocks, first, count, cycles, rest @ ..] =>
+        {
+            let realm = if *verb == "federate" { &federation::SHOPS } else { &plant::PLANTS };
             let out = rest.first().map(PathBuf::from);
             let organisations: Vec<&str> = organisations.split(',').collect();
             let shocks: Vec<&str> = shocks.split(',').collect();
@@ -195,7 +198,8 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
             if let Some(x) = shocks.iter().find(|x| !federation::SHOCKS.contains(x)) {
                 return Err(format!("unknown shock {x}"));
             }
-            json(&federation::campaign(
+            json(&federation::campaign_in(
+                realm,
                 &organisations,
                 number(sites)? as usize,
                 endowment,

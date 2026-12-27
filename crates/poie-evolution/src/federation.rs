@@ -10,7 +10,7 @@ use crate::experiments::{background, export, parallel};
 use crate::kernel::{AssetStatus, Command, Consignment, Entry, Event, World};
 use crate::planner::{act_locally, spare, Market, Policy, View};
 use crate::spec::{Amounts, Disturbance, Effect, Scheduled, WorldSpec};
-use crate::worlds::{federation, Rng, STAGES};
+use crate::worlds::{federation, federation_kinds, Rng, STAGES};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -25,6 +25,33 @@ const HEAD_START: i64 = 40;
 /// Ticks without any delivery after which a supplier is no longer trusted.
 const PATIENCE: i64 = 150;
 const GRUDGE: i64 = 500;
+
+pub type Founder = fn(usize, &str, &str, u64) -> (WorldSpec, Vec<Policy>);
+
+/// The family of worlds a campaign is held in.
+pub struct Realm {
+    /// `(sites, organisation, endowment, seed)`.
+    pub world: Founder,
+    pub background: fn(u64, i64) -> Vec<Scheduled>,
+    /// Production stages with their recipes; an empty list is machine building.
+    pub stages: &'static [(&'static str, &'static [&'static str])],
+    pub kinds: fn() -> Vec<String>,
+    /// What members consume, and what a regional shock wipes out with it.
+    pub product: &'static str,
+    pub stocks: &'static [&'static str],
+    /// The tradable form of energy.
+    pub carrier: &'static str,
+}
+
+pub const SHOPS: Realm = Realm {
+    world: federation,
+    background,
+    stages: &STAGES,
+    kinds: federation_kinds,
+    product: "goods",
+    stocks: &["steel", "part", "module", "goods"],
+    carrier: "cell-full",
+};
 
 /// What one member remembers. Everything here is local knowledge.
 #[derive(Default)]
@@ -77,6 +104,7 @@ pub struct Outcome {
 }
 
 struct Trial<'a> {
+    realm: &'a Realm,
     organisation: &'a str,
     sites: usize,
     endowment: &'a str,
@@ -96,10 +124,11 @@ struct Federation {
     switches: i64,
     /// What each member knows of the world's rules.
     specs: BTreeMap<String, Arc<WorldSpec>>,
+    product: &'static str,
 }
 
 impl Federation {
-    fn new(spec: WorldSpec, policies: Vec<Policy>) -> Federation {
+    fn new(spec: WorldSpec, policies: Vec<Policy>, product: &'static str) -> Federation {
         let mut roads: BTreeMap<String, BTreeMap<String, i64>> = BTreeMap::new();
         for l in &spec.links {
             // Haulage as part of the delivered price: energy plus delay per kg.
@@ -109,6 +138,7 @@ impl Federation {
         let members = policies.into_iter().map(member).collect();
         let specs = spec.sites.keys().map(|s| (s.clone(), View::local_spec(&spec, s).into())).collect();
         Federation {
+            product,
             specs,
             world: World::new(spec).expect("valid federation"),
             entries: vec![],
@@ -170,8 +200,8 @@ impl Federation {
         queue.sort_by_key(|k| (since(k), k.clone()));
         policy.market = Some(Market { quotes, orders, queue });
         // A supplier of goods serves its customers as well as itself.
-        let eaten = self.world.state.sites[site].exported.get("goods").copied().unwrap_or(0);
-        let waiting = me.book.iter().filter(|(_, o)| o.get("goods").is_some_and(|n| *n > 0));
+        let eaten = self.world.state.sites[site].exported.get(self.product).copied().unwrap_or(0);
+        let waiting = me.book.iter().filter(|(_, o)| o.get(self.product).is_some_and(|n| *n > 0));
         let least = waiting.map(|(c, _)| me.goods_sent.get(c).copied().unwrap_or(0)).min();
         if least.is_some_and(|sent| eaten > sent + HEAD_START) {
             policy.batches_per_cycle = 0;
@@ -302,7 +332,7 @@ impl Federation {
     fn settle(&mut self, leg: &Consignment) {
         let me = self.members.get_mut(&leg.from).expect("member");
         me.last_served.insert(leg.to.clone(), self.world.state.tick);
-        *me.goods_sent.entry(leg.to.clone()).or_default() += leg.resources.get("goods").copied().unwrap_or(0);
+        *me.goods_sent.entry(leg.to.clone()).or_default() += leg.resources.get(self.product).copied().unwrap_or(0);
         let order = me.book.get_mut(&leg.to).expect("an order was loaded");
         for (r, n) in &leg.resources {
             *order.get_mut(r).expect("ordered") -= n;
@@ -346,7 +376,7 @@ impl Federation {
     }
 
     fn goods(&self) -> Vec<i64> {
-        self.world.state.sites.values().map(|s| s.exported.get("goods").copied().unwrap_or(0)).collect()
+        self.world.state.sites.values().map(|s| s.exported.get(self.product).copied().unwrap_or(0)).collect()
     }
 }
 
@@ -354,15 +384,16 @@ impl Federation {
 fn weather(t: &Trial, ticks: i64) -> (Vec<Scheduled>, Option<String>) {
     let mut plan: Vec<Scheduled> = vec![];
     for i in 0..t.sites {
-        let own = background(t.seed * 1_000 + i as u64, ticks);
+        let own = (t.realm.background)(t.seed * 1_000 + i as u64, ticks);
         plan.extend(own.into_iter().map(|d| Scheduled { site: name(i), ..d }));
     }
     let half = ticks / 2;
     // The same place is struck in every organisation of one seed: `hub` is
     // where the concentrated layout keeps its only machine builder, `other` a
     // site of another stage.
-    let (layout, _) = federation(t.sites, "specialist", t.endowment, t.seed);
-    let builds = |i: &usize| layout.sites[&name(*i)].authorized.contains("build-lathe");
+    let (layout, _) = (t.realm.world)(t.sites, "specialist", t.endowment, t.seed);
+    let builder = |id: &String| matches!(layout.recipes[id].effect, Effect::Build { .. });
+    let builds = |i: &usize| layout.sites[&name(*i)].authorized.iter().any(builder);
     let hub = (0..t.sites).find(builds).expect("somebody builds machines");
     let others: Vec<usize> = (0..t.sites).filter(|i| !builds(i)).collect();
     let struck = match t.shock {
@@ -383,11 +414,11 @@ fn weather(t: &Trial, ticks: i64) -> (Vec<Scheduled>, Option<String>) {
                 }
             }
         } else {
-            for kind in crate::worlds::federation_kinds() {
+            for kind in (t.realm.kinds)() {
                 plan.push(at(Disturbance::AssetDestruction { kind, count: 1_000, max_generation: None }));
             }
-            for resource in ["steel", "part", "module", "goods"] {
-                plan.push(at(Disturbance::StockLoss { resource: resource.into(), ppm: 1_000_000 }));
+            for resource in t.realm.stocks {
+                plan.push(at(Disturbance::StockLoss { resource: resource.to_string(), ppm: 1_000_000 }));
             }
         }
     }
@@ -396,11 +427,12 @@ fn weather(t: &Trial, ticks: i64) -> (Vec<Scheduled>, Option<String>) {
 }
 
 fn live(t: &Trial, cycles: i64, out: Option<&Path>) -> Outcome {
-    let (mut spec, policies) = federation(t.sites, t.organisation, t.endowment, t.seed);
+    let (mut spec, policies) = (t.realm.world)(t.sites, t.organisation, t.endowment, t.seed);
+    let stages = t.realm.stages;
     let ticks = cycles * CYCLE;
     let (plan, struck) = weather(t, ticks);
     spec.hidden.disturbances = plan;
-    let mut f = Federation::new(spec, policies);
+    let mut f = Federation::new(spec, policies, t.realm.product);
     let mut tenths = vec![vec![0; t.sites]];
     for i in 1..=10 {
         f.run(ticks * i / 10);
@@ -423,7 +455,7 @@ fn live(t: &Trial, cycles: i64, out: Option<&Path>) -> Outcome {
         goods_by_tenth: by_tenth.iter().map(|x| x.iter().sum()).collect(),
         idle_sites: by_tenth[9].iter().filter(|n| **n == 0).count(),
         site_goods_by_tenth: by_tenth,
-        stages_by_site: vec![vec![0; STAGES.len()]; t.sites],
+        stages_by_site: vec![vec![0; stages.len()]; t.sites],
         supplier_switches: f.switches,
         state_sha256: s.digest(),
         ..Default::default()
@@ -444,7 +476,7 @@ fn live(t: &Trial, cycles: i64, out: Option<&Path>) -> Outcome {
                         recipes.contains(&recipe.as_str())
                             || recipes.is_empty() && matches!(spec.recipes[recipe].effect, Effect::Build { .. })
                     };
-                    if let Some(k) = STAGES.iter().map(|(n, r)| (*n, r.to_vec())).position(|x| stage(&x)) {
+                    if let Some(k) = stages.iter().map(|(n, r)| (*n, r.to_vec())).position(|x| stage(&x)) {
                         o.stages_by_site[i][k] += 1;
                     }
                 }
@@ -460,7 +492,7 @@ fn live(t: &Trial, cycles: i64, out: Option<&Path>) -> Outcome {
             o.swaps += i64::from(legs.len() == 2);
             for leg in legs {
                 o.machines_shipped += leg.assets.len() as i64;
-                o.cells_shipped += leg.resources.get("cell-full").copied().unwrap_or(0);
+                o.cells_shipped += leg.resources.get(t.realm.carrier).copied().unwrap_or(0);
                 let machines: i64 = leg.assets.iter().map(|a| s.assets.get(a).map_or(10_000, |a| a.mass_g)).sum();
                 let kg = (spec.mass(&leg.resources) + machines + 999) / 1000;
                 o.shipped_kg += kg;
@@ -474,8 +506,9 @@ fn live(t: &Trial, cycles: i64, out: Option<&Path>) -> Outcome {
     o.foreign_machines = working().filter(|(id, a)| birthplace.get(id).is_some_and(|b| *b != a.site)).count() as i64;
     for (site, x) in &s.sites {
         o.energy_used += x.energy_ledger.used;
-        o.ore_drawn +=
-            spec.sites[site].reserves["ore"].amount + x.regenerated.get("ore").unwrap_or(&0) - x.reserves["ore"];
+        for (r, v) in &spec.sites[site].reserves {
+            o.ore_drawn += v.amount + x.regenerated.get(r).unwrap_or(&0) - x.reserves[r];
+        }
     }
     if let Some(dir) = out {
         let id = format!("{}-{}-{}-{}-{}", t.organisation, t.sites, t.endowment, t.shock, t.seed);
@@ -493,10 +526,25 @@ pub fn campaign(
     cycles: i64,
     out: Option<&Path>,
 ) -> Vec<Outcome> {
+    campaign_in(&SHOPS, organisations, sites, endowment, shocks, seeds, cycles, out)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn campaign_in(
+    realm: &Realm,
+    organisations: &[&str],
+    sites: usize,
+    endowment: &str,
+    shocks: &[&str],
+    seeds: &[u64],
+    cycles: i64,
+    out: Option<&Path>,
+) -> Vec<Outcome> {
     let mut trials = vec![];
     for seed in seeds {
         for shock in shocks {
             trials.extend(organisations.iter().map(|o| Trial {
+                realm,
                 organisation: o,
                 sites,
                 endowment,

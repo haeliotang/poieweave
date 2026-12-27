@@ -13,6 +13,7 @@
 
 use crate::evolve::Setting;
 use crate::experiments::{generations_in, metabolism_in, Generations, Lineage, Row, CLASSES};
+use crate::federation::Realm;
 use crate::planner::Policy;
 use crate::spec::*;
 use crate::worlds::Rng;
@@ -422,3 +423,223 @@ pub fn generations(depth: i64, cycles: i64, out: Option<&Path>) -> Generations {
     };
     generations_in(&plant, depth, cycles, out)
 }
+
+/// Production stages of the plant; the empty list is machine building.
+pub const PLANT_STAGES: [(&str, &[&str]); 4] = [
+    ("fuel", &["pump", "distil"]),
+    ("metal", &["dig", "reduce", "remelt", "fire-brick", "roll"]),
+    ("machines", &[]),
+    ("heat", &["make-heat"]),
+];
+
+const GENERALIST: [(&str, i64); 7] =
+    [("rig", 2), ("still", 2), ("boiler", 4), ("furnace", 2), ("mill", 2), ("welder", 2), ("truck", 2)];
+
+/// Machines per stage; each row has as many as a generalist. Every site needs
+/// a boiler to burn fuel and a welder to mend what it has.
+const SPECIALIST: [&[(&str, i64)]; 4] = [
+    &[("rig", 4), ("still", 4), ("boiler", 3), ("welder", 2), ("truck", 3)],
+    &[("rig", 3), ("furnace", 4), ("mill", 3), ("boiler", 2), ("welder", 2), ("truck", 2)],
+    &[("welder", 7), ("boiler", 6), ("truck", 3)],
+    &[("boiler", 10), ("welder", 2), ("truck", 4)],
+];
+
+pub fn federation_kinds() -> Vec<String> {
+    unit_kinds().into_iter().chain(["truck"]).map(String::from).collect()
+}
+
+/// The federations of Round 48, of plants: `n` sites on a ring with roads up
+/// to four places away, and the same five organisations. What differs is what
+/// the plant differs in. No site has sunlight: energy is fuel, so a site
+/// without crude lives on what others send, and the tradable form of energy
+/// is the fuel itself rather than a cell charged at a loss.
+pub fn plant_federation(n: usize, organisation: &str, endowment: &str, seed: u64) -> (WorldSpec, Vec<Policy>) {
+    let mut spec = process_plant(Plant { crude: 600, ore: 600, regen: 4, ..Plant::default() });
+    let mut r = Rng(seed ^ 0xFEDE);
+    spec.name = format!("plants-{organisation}-{n}-{endowment}");
+    // Idle machines age out as well within the horizon of an experiment.
+    spec.epoch = 50;
+    let truck = KindSpec {
+        mass_g: 4_000,
+        space: 1,
+        slots: 1,
+        life: 60,
+        fatigue: 10,
+        haul_g: 40_000,
+        capabilities: BTreeSet::from(["haul".to_string()]),
+        ..spec.kinds["welder"].clone()
+    };
+    spec.kinds.insert("truck".into(), truck);
+    for verb in ["build", "commission", "repair", "scrap"] {
+        let mut copy = spec.recipes[&format!("{verb}-welder")].clone();
+        let kind = "truck".to_string();
+        copy.effect = match copy.effect {
+            Effect::Build { .. } => Effect::Build { kind },
+            Effect::Commission { .. } => Effect::Commission { kind },
+            Effect::Repair { .. } => Effect::Repair { kind, restore: 60 },
+            _ => Effect::Scrap { kind },
+        };
+        match verb {
+            "build" => copy.inputs = amounts(&[("plate", 4)]),
+            "scrap" => (copy.outputs, copy.waste_g) = (amounts(&[("offcut", 3)]), 1_000),
+            _ => {}
+        }
+        spec.recipes.insert(format!("{verb}-truck"), copy);
+    }
+    let mut make = spec.recipes.remove("serve").expect("serve");
+    make.exports = false;
+    spec.recipes.insert("make-heat".into(), make);
+    spec.recipes.remove("serve-fine");
+    let mut consume = step(Effect::Transform, &[("heat", 6)], &[("heat", 6)], "fire", 0, 1);
+    (consume.exports, consume.uses) = (true, vec![]);
+    spec.recipes.insert("consume".into(), consume);
+
+    // Crude and ore, dealt out within every group of four sites.
+    let (mut crude, mut ore) = (vec![], vec![]);
+    while crude.len() < n {
+        let (mut a, mut b) = if endowment == "even" { ([4; 4], [4; 4]) } else { ([12, 3, 1, 0], [12, 3, 1, 0]) };
+        for deck in [&mut a, &mut b] {
+            for i in (1..4).rev() {
+                deck.swap(i, r.range(0, i as i64) as usize);
+            }
+        }
+        crude.extend(a);
+        ore.extend(b);
+    }
+    let plain = spec.sites.remove(SITE).expect("the plant");
+    let planned = !matches!(organisation, "autarky" | "open");
+    let mut policies = vec![];
+    // Two sites get the two richer shares of each, and complement each other:
+    // with no sun to fall back on, the poorer half of a deal could not live.
+    if n == 2 {
+        for deck in [&mut crude, &mut ore] {
+            deck.retain(|v| *v > 1);
+        }
+        if (crude[0] < crude[1]) == (ore[0] < ore[1]) {
+            ore.swap(0, 1);
+        }
+    }
+    // Within a group the richest field gets the fuel stage and, of the
+    // others, the richest deposit the metal stage.
+    let stage_of = |i: usize| -> usize {
+        let base = i / 4 * 4;
+        let best = |of: &[i64], skip: Option<usize>| {
+            (0..4).filter(|k| Some(*k) != skip).max_by_key(|k| (of[base + k], 4 - k)).expect("four sites")
+        };
+        let fuel = best(&crude, None);
+        let metal = best(&ore, Some(fuel));
+        let rest: Vec<usize> = (0..4).filter(|k| *k != fuel && *k != metal).collect();
+        match i - base {
+            k if k == fuel => 0,
+            k if k == metal => 1,
+            k if k == rest[0] => 2,
+            _ => 3,
+        }
+    };
+    let first_builder = (0..n).find(|i| n > 2 && stage_of(*i) == 2);
+    for i in 0..n {
+        let mut knows: Vec<usize> = match (planned, n) {
+            (false, _) => (0..4).collect(),
+            (true, 2) => {
+                if (i == 1) == (crude[0] < crude[1]) {
+                    vec![0, 3]
+                } else {
+                    vec![1, 2]
+                }
+            }
+            _ => vec![stage_of(i)],
+        };
+        let mut fleet = Amounts::new();
+        match (planned, n) {
+            (false, _) => fleet = amounts(&GENERALIST),
+            (true, 2) => {
+                let joint: &[(&str, i64)] = if knows[0] == 0 {
+                    &[("rig", 3), ("still", 3), ("boiler", 6), ("welder", 2), ("truck", 2)]
+                } else {
+                    &[("rig", 2), ("furnace", 3), ("mill", 2), ("boiler", 3), ("welder", 4), ("truck", 2)]
+                };
+                fleet = amounts(joint);
+            }
+            _ => fleet.extend(amounts(SPECIALIST[knows[0]])),
+        }
+        let mut space = 44;
+        if organisation == "concentrated" && knows == [2] {
+            if Some(i) == first_builder {
+                fleet.values_mut().for_each(|n| *n *= 2);
+                space *= 2;
+            } else {
+                (fleet, knows) = (Amounts::new(), vec![]);
+            }
+        }
+        let mut site = plain.clone();
+        let known = |id: &String| {
+            let stage = |k: &usize| match PLANT_STAGES[*k].1 {
+                [] => id.starts_with("build-") || id.starts_with("commission-"),
+                recipes => recipes.contains(&id.as_str()),
+            };
+            let common = ["consume", "burn"].contains(&id.as_str());
+            common || id.starts_with("repair-") || id.starts_with("scrap-") || knows.iter().any(stage)
+        };
+        site.authorized = spec.recipes.keys().filter(|id| known(id)).cloned().collect();
+        site.space = space;
+        for (name, regen) in [("crude", crude[i]), ("ore", ore[i])] {
+            let reserve = site.reserves.get_mut(name).expect("a reserve");
+            (reserve.regen, reserve.capacity) = (regen, 1_200);
+        }
+        site.inventory =
+            amounts(&[("fuel", 30), ("pitch", 4), ("metal", 10), ("plate", 24), ("brick", 10), ("heat", 30)]);
+        let precision = 850;
+        site.assets =
+            fleet.iter().flat_map(|(kind, n)| (0..*n).map(|_| SeedAsset { kind: kind.clone(), precision })).collect();
+        let id = format!("s{i:02}");
+        // Inputs for a few batches per machine; more when they come by road.
+        let depth = if planned { 5 } else { 2 };
+        let mut buffers = amounts(&[("plate", 8), ("heat", 12)]);
+        for id in &site.authorized {
+            let r = &spec.recipes[id];
+            let machines = |u: &Use| {
+                let able = |(k, n): (&String, &i64)| spec.kinds[k].capabilities.contains(&u.capability).then_some(*n);
+                fleet.iter().filter_map(able).sum::<i64>()
+            };
+            let lines = r.uses.iter().map(machines).min().unwrap_or(0);
+            for (res, n) in &r.inputs {
+                if matches!(r.effect, Effect::Transform) && !r.exports {
+                    *buffers.entry(res.clone()).or_default() += depth * n * lines;
+                }
+            }
+        }
+        policies.push(Policy {
+            site: id.clone(),
+            fleet,
+            service: "consume".into(),
+            batches_per_cycle: 60,
+            protect_kit: true,
+            parallel: true,
+            buffers,
+            ..plant_policy()
+        });
+        spec.sites.insert(id, site);
+    }
+    if !matches!(organisation, "autarky" | "isolated") {
+        for i in 0..n {
+            for j in 0..n {
+                let apart = (i as i64 - j as i64).rem_euclid(n as i64).min((j as i64 - i as i64).rem_euclid(n as i64));
+                if (1..=4).contains(&apart) {
+                    let (from, to) = (format!("s{i:02}"), format!("s{j:02}"));
+                    spec.links.push(LinkSpec { from, to, delay: 4 + 2 * apart, energy_per_kg: 1 + apart });
+                }
+            }
+        }
+    }
+    (spec, policies)
+}
+
+pub const PLANTS: Realm = Realm {
+    world: plant_federation,
+    background,
+    stages: &PLANT_STAGES,
+    kinds: federation_kinds,
+    product: "heat",
+    stocks: &["fuel", "metal", "plate", "brick", "heat"],
+    carrier: "fuel",
+};

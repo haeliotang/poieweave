@@ -65,8 +65,8 @@ def summary(rows):
         all_sites_served_to_the_end=rate(sum(r["idle_sites"] == 0 for r in rows), len(rows)))
 
 
-def main():
-    out = Path(sys.argv[1])
+def score(out, PLAN, generation=2):
+    """Everything Round 48 computes, for any plan with the same campaigns."""
     read = lambda name: json.loads((out / f"{name}.json").read_text())
     data = {name: read(name) for name in PLAN}
     checked, closure, controls = read("verify"), read("closure"), read("closure-controls")
@@ -88,7 +88,7 @@ def main():
     gain = lambda name: [o / a for o, a in zip(goods(series(name, "open")), goods(series(name, "autarky")))]
 
     joint, alone = series("four", "specialist"), series("four", "isolated")
-    renewed = [r["seed"] for r in joint if r["idle_sites"] == 0 and r["min_generation"] >= 2]
+    renewed = [r["seed"] for r in joint if r["idle_sites"] == 0 and r["min_generation"] >= generation]
     small = [v for k, v in closure.items() if k.startswith(("specialist-2-", "specialist-4-"))]
     lonely = [v for k, v in closure.items() if k.startswith("isolated-")]
     checks = {
@@ -123,18 +123,18 @@ def main():
             paired(goods(series("eight", "specialist")), goods(series("eight-autarky", "autarky"))),
     }
     struck = lambda rows: [r["site_goods_by_tenth"][9][int(r["struck"][1:])] for r in rows]
-    recovery = {o: rate(sum(n > 0 for n in struck(series(name, o, "hub"))), 32)
+    recovery = {o: rate(sum(n > 0 for n in struck(series(name, o, "hub"))), PLAN["eight"][4])
                 for name, o in [("eight", "open"), ("eight", "specialist"), ("eight", "concentrated"), ("eight-autarky", "autarky")]}
     result = dict(
         schema="poie.iccr3-score/1", verdict="PASS" if all(checks.values()) else "FAIL", checks=checks,
         hypotheses={k: dict(supported=v["p"] < 0.05, **v) for k, v in tests.items()},
         losses_after_shock={f"{o}/{x}": dict(others=interval(eight(o, x)), everyone=interval(eight(o, x, 10, True)),
-                                             others_lose_half=rate(sum(v > 0.5 for v in eight(o, x)), 32))
+                                             others_lose_half=rate(sum(v > 0.5 for v in eight(o, x)), PLAN["eight"][4]))
                             for o in PLAN["eight"][0] for x in ("hub", "other", "roads")},
         struck_builder_site_lives_again=recovery, federations_renewed_twice=len(renewed),
         scale={f"{name}/{o}": summary(series(name, o)) for name, plan in PLAN.items() for o in plan[0]})
-    print(json.dumps(result, indent=1))
+    return result
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(score(Path(sys.argv[1]), PLAN), indent=1))

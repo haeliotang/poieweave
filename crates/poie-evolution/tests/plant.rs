@@ -81,3 +81,45 @@ fn a_plant_that_holds_back_keeps_fuel_the_service_would_have_sold() {
     let o = live_in(&EVOLVING, "fixed", 970_001, true, 60, None);
     assert!(o.goods > 0 && !o.collapsed && o.designs_tested == 0);
 }
+
+#[test]
+fn a_federation_of_plants_has_no_sun_and_one_stage_per_specialist() {
+    use poie_evolution::plant::{plant_federation, PLANT_STAGES};
+    for organisation in ["autarky", "open", "specialist", "isolated", "concentrated"] {
+        let (spec, policies) = plant_federation(4, organisation, "uneven", 7);
+        assert!(spec.sites.values().all(|s| s.energy_inflow == 0) && spec.kinds.values().all(|k| k.generates == 0));
+        assert_eq!(spec.links.is_empty(), matches!(organisation, "autarky" | "isolated"));
+        assert_eq!(policies.len(), 4);
+        World::new(spec).expect("a valid federation");
+    }
+    // The same ground under every organisation of a seed.
+    let ground = |o: &str| -> Vec<Vec<i64>> {
+        let (spec, _) = plant_federation(4, o, "uneven", 7);
+        spec.sites.values().map(|s| s.reserves.values().map(|r| r.regen).collect()).collect()
+    };
+    assert_eq!(ground("open"), ground("specialist"));
+    // Specialists: the fuel stage sits on the richest field, metal on the
+    // richest deposit of the rest, and each stage is known at one site only.
+    let (spec, _) = plant_federation(4, "specialist", "uneven", 7);
+    for (stage, recipes) in PLANT_STAGES {
+        let mark = recipes.first().copied().unwrap_or("build-rig");
+        let knowers: Vec<_> = spec.sites.values().filter(|s| s.authorized.contains(mark)).collect();
+        assert_eq!(knowers.len(), 1, "{stage}");
+        match stage {
+            "fuel" => assert_eq!(knowers[0].reserves["crude"].regen, 12),
+            "metal" => assert!(knowers[0].reserves["ore"].regen >= 3),
+            _ => {}
+        }
+    }
+}
+
+#[test]
+fn two_specialist_plants_trade_fuel_and_plate_and_neither_lives_alone() {
+    use poie_evolution::federation::campaign_in;
+    use poie_evolution::plant::PLANTS;
+    let rows = campaign_in(&PLANTS, &["specialist", "isolated"], 2, "uneven", &["none"], &[970_001], 60, None);
+    let (joint, alone) = (&rows[0], &rows[1]);
+    assert!(joint.idle_sites == 0 && joint.cells_shipped > 0 && joint.shipments > 0, "{joint:?}");
+    assert!(alone.idle_sites == 2 && alone.shipments == 0);
+    assert!(joint.goods > 5 * alone.goods);
+}

@@ -385,8 +385,10 @@ impl Pass<'_> {
     }
 
     /// Whether a recipe stores energy in a carrier.
+    /// Refining a carrier out of another, as distilling does, is not charging.
     fn charges(&self, r: &RecipeSpec) -> bool {
-        self.view.spec.stored(&r.outputs) > self.view.spec.stored(&r.inputs) + self.view.spec.stored(&r.extracts)
+        let spent = self.view.spec.stored(&r.inputs) + self.view.spec.stored(&r.extracts);
+        spent == 0 && self.view.spec.stored(&r.outputs) > 0
     }
 
     /// Whether the site has a working tool for every use of a recipe.
@@ -740,7 +742,12 @@ impl Pass<'_> {
                 }
             }
         }
-        let production = matches!(r.effect, Effect::Transform);
+        // Burning fuel in a machine is never put off, neither for a repair nor
+        // for energy set aside for another job: both need what it releases.
+        // This holds for members of a federation only: cells discharge without
+        // a machine, and the single plants of rounds 51 and 52 keep their rule.
+        let burns = self.market.is_some() && r.releases > 0 && !r.uses.is_empty();
+        let production = matches!(r.effect, Effect::Transform) && !burns;
         let mut ready = true;
         let mut tools: Vec<u64> = vec![];
         for u in &r.uses {
@@ -787,7 +794,7 @@ impl Pass<'_> {
             }
         }
         let energy = self.view.state.sites[&self.site].energy - self.reserved_energy;
-        ready &= energy >= r.energy;
+        ready &= energy >= r.energy || burns && r.energy == 0;
         if !ready {
             self.reserved_energy += r.energy;
             return;
