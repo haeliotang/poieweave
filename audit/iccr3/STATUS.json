@@ -7,7 +7,7 @@
     "nonclaims": 173,
     "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
   },
-  "round": 52,
+  "round": 53,
   "final_target": "NOT YET ACHIEVED",
   "gates": {
     "gate0_independent_baseline_audit": {
@@ -106,13 +106,17 @@
       "topic": "Industrial ecosystem and distributed specialization",
       "progress": [
         "audit/iccr3/round48/REPORT.md",
-        "audit/iccr3/round48/results/score.json"
+        "audit/iccr3/round48/results/score.json",
+        "audit/iccr3/round53/REPORT.md",
+        "audit/iccr3/round53/results/score.json"
       ],
       "open": [
         "dependency risk of specialization with redundant suppliers (H4 not supported)",
         "site-specific designs and knowledge transfer",
         "members with delayed or wrong information",
-        "more than one family of worlds"
+        "trade did not raise output among eight plants and open federations collapsed as a whole (round 53: H1 7:9); causes not analysed",
+        "federations of 16 and 32 plants",
+        "worlds by another author"
       ]
     },
     "gate8_sustainability_criticality": {
@@ -231,7 +235,11 @@
     "ten_generation_causal_reproduction_holds_in_a_second_world",
     "independent_reference_agrees_on_2465_plant_runs",
     "fully_costed_multi_generation_gain_exists_in_a_second_world",
-    "independent_reference_agrees_on_320_plant_tournament_runs"
+    "independent_reference_agrees_on_320_plant_tournament_runs",
+    "no_proper_subset_of_small_specialist_plant_federations_can_last",
+    "single_builder_loss_cascades_and_a_second_builder_protects_in_plant_federations",
+    "uneven_endowments_raise_trade_gains_and_division_of_labour_in_plant_federations",
+    "independent_reference_agrees_on_576_plant_federation_runs"
   ],
   "nonclaims": [
     "iccr3_gates_8_9_and_11_to_13_not_started",
@@ -244,5 +252,6 @@
   "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted",
   "round17_negative_result": "generalized generator discovery changes conformance golden energy outputs; reverted",
   "round51_negative_result": "kit-and-spares did not outperform lean in the process plant (5:6, p=0.73); fuel-reserve vs lean 7:2, p=0.09, below the registered threshold",
-  "round52_negative_result": "in the process plant directed development did not significantly outperform expansion when crowded (21:11, p=0.055) nor fixed in both environments; it did not collapse significantly more often either (4:2)"
+  "round52_negative_result": "in the process plant directed development did not significantly outperform expansion when crowded (21:11, p=0.055) nor fixed in both environments; it did not collapse significantly more often either (4:2)",
+  "round53_negative_result": "among eight process plants trade did not raise output over autarky (7:9) and cut roads cost traders more than specialists (5:11); both round 48 findings are restricted to the machine shops"
 }

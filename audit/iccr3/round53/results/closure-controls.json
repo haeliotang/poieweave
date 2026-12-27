@@ -1,0 +1,154 @@
+{
+ "build-boiler": {
+  "closed": false,
+  "essential": true
+ },
+ "build-furnace": {
+  "closed": false,
+  "essential": true
+ },
+ "build-mill": {
+  "closed": false,
+  "essential": true
+ },
+ "build-rig": {
+  "closed": false,
+  "essential": true
+ },
+ "build-still": {
+  "closed": false,
+  "essential": true
+ },
+ "build-truck": {
+  "closed": false,
+  "essential": true
+ },
+ "build-welder": {
+  "closed": false,
+  "essential": true
+ },
+ "burn": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-boiler": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-furnace": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-mill": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-rig": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-still": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-truck": {
+  "closed": false,
+  "essential": true
+ },
+ "commission-welder": {
+  "closed": false,
+  "essential": true
+ },
+ "consume": {
+  "closed": false,
+  "essential": true
+ },
+ "dig": {
+  "closed": false,
+  "essential": true
+ },
+ "distil": {
+  "closed": false,
+  "essential": true
+ },
+ "fire-brick": {
+  "closed": false,
+  "essential": true
+ },
+ "make-heat": {
+  "closed": false,
+  "essential": true
+ },
+ "pump": {
+  "closed": false,
+  "essential": true
+ },
+ "reduce": {
+  "closed": false,
+  "essential": true
+ },
+ "remelt": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-boiler": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-furnace": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-mill": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-rig": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-still": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-truck": {
+  "closed": true,
+  "essential": false
+ },
+ "repair-welder": {
+  "closed": true,
+  "essential": false
+ },
+ "roll": {
+  "closed": false,
+  "essential": true
+ },
+ "scrap-boiler": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-furnace": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-mill": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-rig": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-still": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-truck": {
+  "closed": true,
+  "essential": false
+ },
+ "scrap-welder": {
+  "closed": true,
+  "essential": false
+ }
+}
