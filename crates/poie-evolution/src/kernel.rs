@@ -3,7 +3,7 @@
 //! Deterministic event-sourced kernel. A command either applies completely and
 //! is journalled, or is rejected and leaves the state byte-identical.
 
-use crate::spec::{Amounts, Disturbance, Effect, Performance, WorldSpec, PPM};
+use crate::spec::{Amounts, BudgetSpec, Disturbance, Effect, Performance, WorldSpec, PPM};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -117,6 +117,20 @@ pub struct Site {
     /// Fractional good units (ppm) owed per `recipe/product`, so that long-run
     /// output equals the yield exactly instead of rounding single pieces away.
     pub yield_carry: Amounts,
+    /// Budgeted amounts spent in the current period, by meter.
+    #[serde(default, skip_serializing_if = "Amounts::is_empty")]
+    pub spent: Amounts,
+}
+
+/// A job waiting until everything it needs is there.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Order {
+    pub site: String,
+    pub recipe: String,
+    pub tools: Vec<u64>,
+    pub target: Option<u64>,
+    pub design: Option<String>,
+    pub placed: i64,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -139,6 +153,8 @@ pub struct State {
     pub shipments: BTreeMap<u64, Shipment>,
     pub designs: BTreeMap<String, Design>,
     pub mass: MassLedger,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub orders: BTreeMap<u64, Order>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -183,6 +199,19 @@ pub enum Command {
     Advance {
         to: i64,
     },
+    /// As `Start`, but wait in line until it can start.
+    Order {
+        site: String,
+        recipe: String,
+        tools: Vec<u64>,
+        #[serde(default)]
+        target: Option<u64>,
+        #[serde(default)]
+        design: Option<String>,
+    },
+    Cancel {
+        order: u64,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -201,6 +230,9 @@ pub enum Event {
     Shipped { shipment: u64, arrives: i64 },
     Arrived { shipment: u64, tick: i64 },
     Disturbed { tick: i64, index: usize },
+    OrderPlaced { order: u64 },
+    OrderStarted { order: u64, job: u64 },
+    OrderCancelled { order: u64 },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -283,6 +315,42 @@ impl State {
             .sum();
         built + building + arriving
     }
+
+    /// Units of a service that exist at a site now.
+    pub fn capacity(&self, spec: &WorldSpec, site: &str, service: &str) -> i64 {
+        let own = spec.sites[site].infrastructure.get(service).copied().unwrap_or(0);
+        let live = self.assets.values().filter(|a| a.site == site && a.status == AssetStatus::Available);
+        own + live.filter_map(|a| spec.kinds[&a.kind].provides.get(service)).sum::<i64>()
+    }
+
+    /// Units of a service held by running jobs.
+    pub fn occupied(&self, spec: &WorldSpec, site: &str, service: &str) -> i64 {
+        let here = self.jobs.values().filter(|j| j.site == site);
+        here.filter_map(|j| spec.recipes.get(&j.recipe)?.occupies.get(service)).sum()
+    }
+
+    /// First service, by name, of which more is held than exists.
+    pub fn overloaded(&self, spec: &WorldSpec, site: &str) -> Option<String> {
+        let held = self.jobs.values().filter(|j| j.site == site).filter_map(|j| spec.recipes.get(&j.recipe));
+        let services: BTreeSet<&String> = held.flat_map(|r| r.occupies.keys()).collect();
+        services.into_iter().find(|x| self.occupied(spec, site, x) > self.capacity(spec, site, x)).cloned()
+    }
+}
+
+/// Book amounts against the budgets that meter them, or nothing at all.
+fn spend(site: &mut Site, budgets: &BTreeMap<String, BudgetSpec>, amounts: &[(String, i64)]) -> Res<()> {
+    let mut spent = site.spent.clone();
+    for (meter, n) in amounts.iter().filter(|(_, n)| *n > 0) {
+        if let Some(b) = budgets.get(meter) {
+            let total = spent.entry(meter.clone()).or_default();
+            *total += n;
+            if *total > b.limit {
+                return deny(format!("the budget for {meter} is spent"));
+            }
+        }
+    }
+    site.spent = spent;
+    Ok(())
 }
 
 impl World {
@@ -298,6 +366,7 @@ impl World {
             shipments: BTreeMap::new(),
             designs: BTreeMap::new(),
             mass: MassLedger::default(),
+            orders: BTreeMap::new(),
         };
         for (name, s) in &spec.sites {
             let mut lots = BTreeMap::new();
@@ -333,6 +402,7 @@ impl World {
                 regenerated: Amounts::new(),
                 conditions: vec![],
                 yield_carry: Amounts::new(),
+                spent: Amounts::new(),
             };
             state.sites.insert(name.clone(), site);
         }
@@ -380,10 +450,70 @@ impl World {
                 }
                 self.advance(*to)
             }
+            Command::Order { site, recipe, tools, target, design } => {
+                self.order(site, recipe, tools, *target, design)?
+            }
+            Command::Cancel { order } => {
+                self.state.orders.remove(order).ok_or("no such order")?;
+                vec![Event::OrderCancelled { order: *order }]
+            }
         };
         self.seq += 1;
         self.chain = link(&self.chain, self.seq, &command, &events);
         Ok(Entry { seq: self.seq, command, events, chain: self.chain.clone() })
+    }
+
+    /// What can never change is checked now, everything else when its turn comes.
+    fn order(
+        &mut self,
+        site: &str,
+        recipe: &str,
+        tools: &[u64],
+        target: Option<u64>,
+        design: &Option<String>,
+    ) -> Res<Vec<Event>> {
+        let r = self.spec.recipes.get(recipe).ok_or("unknown recipe")?;
+        if !self.spec.sites.get(site).ok_or("unknown site")?.authorized.contains(recipe) {
+            return deny(format!("{recipe} is not authorized at {site}"));
+        }
+        if matches!(r.effect, Effect::Research { .. })
+            || tools.len() != r.uses.len()
+            || target.is_some() != r.effect.target_kind().is_some()
+        {
+            return deny("such an order could never start");
+        }
+        let id = self.state.id();
+        let placed = self.state.tick;
+        let order = Order {
+            site: site.into(),
+            recipe: recipe.into(),
+            tools: tools.to_vec(),
+            target,
+            design: design.clone(),
+            placed,
+        };
+        self.state.orders.insert(id, order);
+        let mut events = vec![Event::OrderPlaced { order: id }];
+        self.serve_orders(&mut events);
+        Ok(events)
+    }
+
+    /// First come, first served per machine: an order may overtake an earlier
+    /// one only if they share no asset.
+    fn serve_orders(&mut self, events: &mut Vec<Event>) {
+        let mut awaited = BTreeSet::new();
+        for (id, o) in self.state.orders.clone() {
+            let assets: Vec<u64> = o.tools.iter().chain(&o.target).copied().collect();
+            if !assets.iter().any(|a| awaited.contains(a)) {
+                if let Ok(started) = self.start(&o.site, &o.recipe, &o.tools, o.target, o.design.as_deref()) {
+                    self.state.orders.remove(&id);
+                    events.push(Event::OrderStarted { order: id, job: self.state.next_id });
+                    events.extend(started);
+                    continue;
+                }
+            }
+            awaited.extend(assets);
+        }
     }
 
     fn research(
@@ -553,9 +683,18 @@ impl World {
                 return deny(format!("reserve of {res} is exhausted"));
             }
         }
+        for (service, n) in &r.occupies {
+            if self.state.occupied(&spec, site, service) + n > self.state.capacity(&spec, site, service) {
+                return deny(format!("no free {service}"));
+            }
+        }
+        let mut meters = vec![("energy".to_string(), energy), (format!("start/{recipe}"), 1)];
+        meters.extend(inputs.iter().map(|(x, n)| (format!("consume/{x}"), *n)));
+        meters.extend(r.extracts.iter().map(|(x, n)| (format!("extract/{x}"), *n)));
+        let place = self.state.sites.get_mut(site).expect("validated site");
+        spend(place, &s.budgets, &meters)?;
 
         // Every precondition holds: commit.
-        let place = self.state.sites.get_mut(site).expect("validated site");
         place.energy -= energy;
         place.energy_ledger.used += energy;
         let (mut input_grade, mut input_lots) = (i64::MAX, vec![]);
@@ -639,6 +778,7 @@ impl World {
             if origin.energy < energy {
                 return deny("insufficient energy to ship");
             }
+            spend(origin, &spec.sites[&leg.from].budgets, &[("energy".into(), energy)])?;
             origin.energy -= energy;
             origin.energy_ledger.used += energy;
             let mut lots = BTreeMap::new();
@@ -650,6 +790,9 @@ impl World {
                 let a = staged.assets.get_mut(id).expect("validated asset");
                 a.status = AssetStatus::InTransit;
                 a.site = String::new();
+            }
+            if let Some(service) = staged.overloaded(spec, &leg.from) {
+                return deny(format!("running jobs still need the {service} to be shipped"));
             }
             let id = staged.id();
             for part in lots.values_mut().flatten() {
@@ -676,18 +819,25 @@ impl World {
         let s = &self.state;
         let epoch = (s.tick / self.spec.epoch + 1) * self.spec.epoch;
         let scheduled = self.spec.hidden.disturbances.get(s.next_disturbance).map(|d| d.tick);
+        let renewals = self.spec.sites.values().flat_map(|x| x.budgets.values()).filter(|b| b.period > 0);
+        let renewals = renewals.map(|b| (s.tick / b.period + 1) * b.period);
+        // Waiting orders are looked at every tick, however time is advanced.
+        let waiting = (!s.orders.is_empty()).then_some(s.tick + 1);
         s.jobs
             .values()
             .map(|j| j.end)
             .chain(s.shipments.values().map(|x| x.arrives))
             .chain(s.sites.values().flat_map(|x| x.conditions.iter().map(|c| c.until)))
             .chain(scheduled)
+            .chain(renewals)
+            .chain(waiting)
             .chain([epoch, to])
             .min()
             .expect("non-empty")
     }
 
-    /// Order at each instant: accrual, expiry, disturbance, arrival, job, ageing.
+    /// Order at each instant: accrual, expiry, new budget periods, disturbance,
+    /// arrival, job, ageing, waiting orders.
     fn advance(&mut self, to: i64) -> Vec<Event> {
         let mut events = vec![];
         while self.state.tick < to {
@@ -696,6 +846,13 @@ impl World {
             self.state.tick = t;
             for site in self.state.sites.values_mut() {
                 site.conditions.retain(|c| c.until > t);
+            }
+            for (name, limits) in &self.spec.sites {
+                let renewed = |meter: &String| {
+                    let period = limits.budgets[meter].period;
+                    period > 0 && t % period == 0
+                };
+                self.state.sites.get_mut(name).expect("declared site").spent.retain(|meter, _| !renewed(meter));
             }
             while self.spec.hidden.disturbances.get(self.state.next_disturbance).is_some_and(|d| d.tick == t) {
                 self.disturb(&mut events);
@@ -718,6 +875,7 @@ impl World {
                     self.wear(id, ageing, "ageing", &mut events);
                 }
             }
+            self.serve_orders(&mut events);
         }
         events
     }
@@ -785,10 +943,22 @@ impl World {
         let a = self.state.assets.get_mut(&id).expect("failing asset");
         a.status = AssetStatus::Failed;
         a.health = 0;
+        let site = a.site.clone();
         events.push(Event::AssetFailed { asset: id, tick, cause: cause.into() });
         let hit: Vec<u64> = self.state.jobs.iter().filter(|(_, j)| j.tools.contains(&id)).map(|(i, _)| *i).collect();
         for job in hit {
             self.abort(job, id, events);
+        }
+        self.shed(&site, id, events);
+    }
+
+    /// When infrastructure is lost, the newest jobs relying on it are aborted
+    /// until the rest fits.
+    fn shed(&mut self, site: &str, lost: u64, events: &mut Vec<Event>) {
+        while let Some(service) = self.state.overloaded(&self.spec, site) {
+            let holds = |j: &Job| j.site == site && self.spec.recipes[&j.recipe].occupies.get(&service) > Some(&0);
+            let newest = self.state.jobs.iter().rfind(|(_, j)| holds(j)).map(|(i, _)| *i);
+            self.abort(newest.expect("an overload has a holder"), lost, events);
         }
     }
 
@@ -804,6 +974,7 @@ impl World {
     fn retire(&mut self, id: u64, cause: &str, events: &mut Vec<Event>) -> i64 {
         let a = self.state.assets.remove(&id).expect("retiring asset");
         events.push(Event::AssetRetired { asset: id, tick: self.state.tick, cause: cause.into() });
+        self.shed(&a.site, id, events);
         a.mass_g
     }
 

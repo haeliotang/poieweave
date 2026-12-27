@@ -69,6 +69,7 @@ fn job(r: &mut Rng, effect: Effect, inputs: Amounts, outputs: Amounts, capabilit
         yield_ppm: PPM,
         grade_delta: 0,
         max_grade: 1000,
+        occupies: Amounts::new(),
     }
 }
 
@@ -182,6 +183,7 @@ pub fn problem(seed: u64) -> Problem {
             stores: 0,
             haul_g: if *c == "carry" { 2_000 } else { 0 },
             axes,
+            provides: Amounts::new(),
         };
         kinds.insert(c.to_string(), kind);
         let k = || c.to_string();
@@ -215,6 +217,8 @@ pub fn problem(seed: u64) -> Problem {
         inventory_grade: 800,
         assets: CRAFTS.iter().chain(&["mine", "power"]).map(|k| has(k)).collect(),
         authorized: everything.clone(),
+        infrastructure: Amounts::new(),
+        budgets: BTreeMap::new(),
     };
     let mut deadline = r.range(90, 160);
     let mut sites = BTreeMap::new();

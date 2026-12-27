@@ -55,6 +55,16 @@ pub fn audit(world: &World) -> Vec<Violation> {
         let limits = &spec.sites[name];
         let used = s.space_used(spec, name);
         check(used <= limits.space, CapacityAdmissibility, format!("{name}: {used} of {} space", limits.space));
+        let over = s.overloaded(spec, name);
+        check(over.is_none(), CapacityAdmissibility, format!("{name}: more {over:?} held than exists"));
+        for (meter, n) in &site.spent {
+            let within = limits.budgets.get(meter).is_some_and(|b| (1..=b.limit).contains(n));
+            check(within, AuthorizationPreservation, format!("{name}: {n} spent on {meter}"));
+        }
+        if limits.budgets.get("energy").is_some_and(|b| b.period == 0) {
+            let metered = site.spent.get("energy").copied().unwrap_or(0);
+            check(metered == e.used, AuthorizationPreservation, format!("{name}: {metered} of {} metered", e.used));
+        }
         let most = limits.energy_inflow * s.tick;
         check(
             e.generated <= most && e.initial == limits.energy,
@@ -146,6 +156,12 @@ pub fn audit(world: &World) -> Vec<Violation> {
             });
             check(able, CapabilityCausality, format!("job {id} depends on incapable asset {tool}"));
         }
+    }
+    for (id, o) in &s.orders {
+        check(ids.insert(*id) && *id <= s.next_id, NoDoubleCounting, format!("order {id} reuses an identity"));
+        check(o.placed <= s.tick, TemporalCausality, format!("order {id} was placed in the future"));
+        let authorized = spec.sites[&o.site].authorized.contains(&o.recipe);
+        check(authorized, AuthorizationPreservation, format!("order {id} asks for unauthorized {}", o.recipe));
     }
     for (id, d) in &s.designs {
         let researched = spec.sites.values().any(|x| {

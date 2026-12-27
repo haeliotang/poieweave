@@ -68,6 +68,9 @@ pub struct KindSpec {
     pub haul_g: i64,
     #[serde(default)]
     pub axes: BTreeMap<String, AxisSpec>,
+    /// Infrastructure an available machine of this kind adds to its site.
+    #[serde(default, skip_serializing_if = "Amounts::is_empty")]
+    pub provides: Amounts,
 }
 
 /// One declared dimension of a design space.
@@ -175,6 +178,10 @@ pub struct RecipeSpec {
     pub grade_delta: i64,
     #[serde(default = "full_grade")]
     pub max_grade: i64,
+    /// Infrastructure held from start to end, such as power lines, crane
+    /// hours or places in a hazard zone.
+    #[serde(default, skip_serializing_if = "Amounts::is_empty")]
+    pub occupies: Amounts,
 }
 
 pub(crate) fn is_zero(n: &i64) -> bool {
@@ -216,6 +223,21 @@ pub struct SiteSpec {
     pub inventory_grade: i64,
     pub assets: Vec<SeedAsset>,
     pub authorized: BTreeSet<String>,
+    /// Infrastructure that is simply there: units per service.
+    #[serde(default, skip_serializing_if = "Amounts::is_empty")]
+    pub infrastructure: Amounts,
+    /// Limits on what may be spent, by meter: `energy`, `consume/<resource>`,
+    /// `extract/<resource>` or `start/<recipe>`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub budgets: BTreeMap<String, BudgetSpec>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BudgetSpec {
+    pub limit: i64,
+    /// The meter returns to zero at every multiple of this; 0 means never.
+    pub period: i64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -358,6 +380,9 @@ impl WorldSpec {
             if k.mass_g < 0 || k.space < 0 || k.slots < 1 || k.life < 1 || k.fatigue < 0 || k.ageing < 0 {
                 return err(format!("kind {id}: invalid physical parameters"));
             }
+            if k.provides.values().any(|n| *n < 0) {
+                return err(format!("kind {id}: provides a negative amount"));
+            }
             for (axis, a) in &k.axes {
                 known(&a.added_inputs, &format!("kind {id} axis {axis}"))?;
                 if a.max_level < 1 || a.added_energy < 0 {
@@ -372,8 +397,8 @@ impl WorldSpec {
             if r.duration < 1 || r.energy < 0 || r.waste_g < 0 || !(0..=PPM).contains(&r.yield_ppm) {
                 return err(format!("recipe {id}: invalid parameters"));
             }
-            if r.uses.iter().any(|u| u.wear < 0) {
-                return err(format!("recipe {id}: negative wear"));
+            if r.uses.iter().any(|u| u.wear < 0) || r.occupies.values().any(|n| *n < 0) {
+                return err(format!("recipe {id}: negative wear or occupation"));
             }
             let kind = match &r.effect {
                 Effect::Transform => None,
@@ -422,6 +447,20 @@ impl WorldSpec {
             }
             if s.assets.iter().map(|a| self.kinds[&a.kind].space).sum::<i64>() > s.space {
                 return err(format!("site {id}: initial assets exceed space"));
+            }
+            if s.infrastructure.values().any(|n| *n < 0) {
+                return err(format!("site {id}: negative infrastructure"));
+            }
+            for (meter, b) in &s.budgets {
+                let measurable = match meter.split_once('/') {
+                    None => meter == "energy",
+                    Some(("consume" | "extract", r)) => self.resources.contains_key(r),
+                    Some(("start", r)) => self.recipes.contains_key(r),
+                    Some(_) => false,
+                };
+                if !measurable || b.limit < 0 || b.period < 0 {
+                    return err(format!("site {id}: invalid budget {meter}"));
+                }
             }
             if let Some(r) = s.authorized.iter().find(|r| !self.recipes.contains_key(*r)) {
                 return err(format!("site {id}: authorizes unknown recipe {r}"));

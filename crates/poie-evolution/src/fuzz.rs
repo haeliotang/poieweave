@@ -60,6 +60,7 @@ pub fn random_world(seed: u64) -> WorldSpec {
             stores: r.range(0, 200),
             haul_g: r.range(0, 9_000),
             axes,
+            provides: Amounts::new(),
         };
         kinds.insert(k.clone(), kind);
         bills.insert(k.clone(), bill);
@@ -116,6 +117,7 @@ pub fn random_world(seed: u64) -> WorldSpec {
             yield_ppm: if r.range(0, 1) == 0 { PPM } else { r.range(300_000, PPM) },
             grade_delta: r.range(-60, 60),
             max_grade: r.range(500, 1_000),
+            occupies: Amounts::new(),
         };
         recipes.insert(format!("p{i}"), recipe);
     }
@@ -144,6 +146,8 @@ pub fn random_world(seed: u64) -> WorldSpec {
             inventory_grade: r.range(300, 1_000),
             assets,
             authorized: recipes.keys().filter(|_| r.range(0, 9) > 0).cloned().collect(),
+            infrastructure: Amounts::new(),
+            budgets: BTreeMap::new(),
         };
         sites.insert(s.clone(), site);
     }
@@ -396,10 +400,68 @@ fn deep_world(seed: u64) -> WorldSpec {
     spec
 }
 
+/// A deep world whose sites have limited infrastructure and budgets.
+fn limited_world(seed: u64) -> WorldSpec {
+    let mut spec = deep_world(seed);
+    let mut rng = Rng(seed ^ 0x51_7E57);
+    let r = &mut rng;
+    const SERVICES: [&str; 2] = ["crane", "grid"];
+    let draw = |r: &mut Rng, least: i64, most: i64| -> Amounts {
+        let picked: Vec<&str> = SERVICES.into_iter().filter(|_| r.draw().is_multiple_of(2)).collect();
+        picked.into_iter().map(|x| (x.to_string(), r.range(least, most))).collect()
+    };
+    for recipe in spec.recipes.values_mut() {
+        recipe.occupies = draw(r, 0, 2);
+    }
+    for kind in spec.kinds.values_mut() {
+        kind.provides = draw(r, 1, 2);
+    }
+    let recipes = spec.recipes.clone();
+    let names: Vec<String> = recipes.keys().cloned().collect();
+    for site in spec.sites.values_mut() {
+        site.infrastructure = draw(r, 0, 4);
+        for _ in 0..r.range(0, 4) {
+            let name = r.pick(&names);
+            let recipe = &recipes[name];
+            // A whole number of batches, so that spending can end exactly there.
+            let batches = r.range(1, 12);
+            let own = |a: &Amounts, verb: &str| a.iter().next().map(|(x, n)| (format!("{verb}/{x}"), *n));
+            let meter = match r.range(0, 3) {
+                0 => Some(("energy".to_string(), 3 * recipe.energy)),
+                1 => own(&recipe.inputs, "consume"),
+                2 => own(&recipe.extracts, "extract"),
+                _ => Some((format!("start/{name}"), 1)),
+            };
+            let period = *r.pick(&[0, 7, 30, 100]);
+            if let Some((meter, unit)) = meter {
+                site.budgets.insert(meter, BudgetSpec { limit: unit * batches, period });
+            }
+        }
+    }
+    spec
+}
+
+/// Put a plausible job in line, whether or not it could start now.
+fn queue(world: &World, r: &mut Rng, serial: i64) -> Command {
+    let likely = r.range(0, 1) == 0;
+    for _ in 0..12 {
+        let wish = if likely { steered_command(world, r, serial) } else { random_command(world, r, serial) };
+        if let Command::Start { site, recipe, tools, target, design } = wish {
+            return Command::Order { site, recipe, tools, target, design };
+        }
+    }
+    Command::Advance { to: world.state.tick + 1 }
+}
+
 /// Break one structural expectation of an otherwise plausible command.
 fn mangle(world: &World, command: Command, r: &mut Rng) -> Command {
     let anyone = world.state.assets.keys().next_back().copied();
     match command {
+        Command::Order { site, recipe, tools, target, design } => {
+            let start = mangle(world, Command::Start { site, recipe, tools, target, design }, r);
+            let Command::Start { site, recipe, tools, target, design } = start else { unreachable!() };
+            Command::Order { site, recipe, tools, target, design }
+        }
         Command::Start { site, mut recipe, mut tools, mut target, mut design } => {
             match r.range(0, 4) {
                 0 => drop(tools.pop()),
@@ -422,7 +484,7 @@ fn mangle(world: &World, command: Command, r: &mut Rng) -> Command {
             }
             Command::Ship { legs }
         }
-        advance => advance,
+        other => other,
     }
 }
 
@@ -462,7 +524,7 @@ fn steered_command(world: &World, r: &mut Rng, serial: i64) -> Command {
         },
         Command::Research { .. } => 3,
         Command::Ship { .. } => 2,
-        Command::Advance { .. } => 0,
+        Command::Advance { .. } | Command::Order { .. } | Command::Cancel { .. } => 0,
     };
     let tries: Vec<Command> = (0..16).map(|_| random_command(world, r, serial)).collect();
     let accepted =
@@ -470,23 +532,51 @@ fn steered_command(world: &World, r: &mut Rng, serial: i64) -> Command {
     accepted.max_by_key(|c| rarity(c)).unwrap_or(&tries[0]).clone()
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    /// Random worlds, random commands.
+    Plain,
+    /// Three commands in four are steered towards rare effects.
+    Deep,
+    /// `Deep` with infrastructure, budgets and waiting orders.
+    Limited,
+}
+
+impl Mode {
+    pub fn of(name: &str) -> Option<Mode> {
+        [("fuzz", Mode::Plain), ("deep-fuzz", Mode::Deep), ("limited-fuzz", Mode::Limited)]
+            .into_iter()
+            .find_map(|(n, m)| (n == name).then_some(m))
+    }
+}
+
 pub fn case(seed: u64, steps: i64) -> Case {
-    generate(seed, steps, false)
+    generate(seed, steps, Mode::Plain)
 }
 
-/// As `case`, but three commands in four are steered towards rare effects.
-pub fn deep_case(seed: u64, steps: i64) -> Case {
-    generate(seed, steps, true)
-}
-
-fn generate(seed: u64, steps: i64, deep: bool) -> Case {
-    let spec = if deep { deep_world(seed) } else { random_world(seed) };
+pub fn generate(seed: u64, steps: i64, mode: Mode) -> Case {
+    let spec = match mode {
+        Mode::Plain => random_world(seed),
+        Mode::Deep => deep_world(seed),
+        Mode::Limited => limited_world(seed),
+    };
     let mut world = World::new(spec.clone()).unwrap_or_else(|e| panic!("seed {seed}: {e}"));
     let mut rng = Rng(seed ^ 0x5DEE_CE66);
     let mut attempts = vec![];
     for serial in 1..=steps {
         let command = match serial % 8 {
-            _ if !deep => random_command(&world, &mut rng, serial),
+            _ if mode == Mode::Plain => random_command(&world, &mut rng, serial),
+            // Without orders time jumps from event to event.
+            1 | 2 if mode == Mode::Limited && !seed.is_multiple_of(4) => queue(&world, &mut rng, serial),
+            4 if mode == Mode::Limited && serial % 3 == 0 => {
+                let waiting: Vec<u64> = world.state.orders.keys().copied().collect();
+                let order = if waiting.is_empty() { 0 } else { *rng.pick(&waiting) };
+                Command::Cancel { order }
+            }
+            7 if mode == Mode::Limited && serial % 5 == 0 && !seed.is_multiple_of(4) => {
+                let order = queue(&world, &mut rng, serial);
+                mangle(&world, order, &mut rng)
+            }
             0 => random_command(&world, &mut rng, serial),
             3 => full_load(&world, &mut rng).unwrap_or(Command::Advance { to: world.state.tick + 1 }),
             6 => pair(&world, &mut rng).unwrap_or(Command::Advance { to: world.state.tick + 1 }),
@@ -513,14 +603,14 @@ pub struct Campaign {
 }
 
 /// One JSON case per line, split across eight files.
-pub fn campaign(seeds: &[u64], steps: i64, deep: bool, dir: &Path) -> Campaign {
+pub fn campaign(seeds: &[u64], steps: i64, mode: Mode, dir: &Path) -> Campaign {
     std::fs::create_dir_all(dir).expect("evidence directory is writable");
     let shards: Vec<(usize, Vec<u64>)> =
         (0..8).map(|n| (n, seeds.iter().skip(n).step_by(8).copied().collect())).collect();
     let parts = crate::experiments::parallel(&shards, |(n, seeds)| {
         let (mut text, mut accepted, mut refused) = (String::new(), BTreeMap::<String, usize>::new(), 0);
         for &seed in seeds {
-            let c = generate(seed, steps, deep);
+            let c = generate(seed, steps, mode);
             for a in &c.attempts {
                 match &a.entry {
                     None => refused += 1,
@@ -584,13 +674,13 @@ pub struct Crashes {
 
 /// Kill the writer at a random byte, recover, redeliver everything, compare
 /// with the uninterrupted run; then flip one byte and demand a refusal.
-pub fn crashes(seeds: &[u64], steps: i64, dir: &Path) -> Result<Crashes, String> {
+pub fn crashes(seeds: &[u64], steps: i64, mode: Mode, dir: &Path) -> Result<Crashes, String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let path = dir.join("journal.jsonl");
     let write = |bytes: &[u8]| std::fs::write(&path, bytes).map_err(|e| e.to_string());
     let mut out = Crashes::default();
     for &seed in seeds {
-        let case = generate(seed, steps, true);
+        let case = generate(seed, steps, mode);
         let entries: Vec<Entry> = case.attempts.into_iter().filter_map(|a| a.entry).collect();
         let lines: Vec<String> = entries.iter().map(|e| serde_json::to_string(e).expect("entry") + "\n").collect();
         let bytes = lines.concat().into_bytes();

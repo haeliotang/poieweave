@@ -17,7 +17,7 @@ const USAGE: &str = "usage:
   poie-evolution verify CERTIFICATES.jsonl
   poie-evolution rerun SCRIPTS.jsonl
   poie-evolution causality FIRST_SEED COUNT DEPTH [EVIDENCE_DIR]
-  poie-evolution crashes FIRST_SEED COUNT STEPS SCRATCH_DIR
+  poie-evolution crashes FIRST_SEED COUNT STEPS SCRATCH_DIR [limited-fuzz]
   poie-evolution goals FIRST_SEED COUNT
   poie-evolution discover PROBLEMS.jsonl
   poie-evolution check-plans PROPOSALS.jsonl
@@ -25,7 +25,7 @@ const USAGE: &str = "usage:
   poie-evolution federate ORGANISATIONS SITES even|uneven SHOCKS FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
   poie-evolution metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution generations DEPTH CYCLES [EVIDENCE_DIR]
-  poie-evolution fuzz|deep-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
+  poie-evolution fuzz|deep-fuzz|limited-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
 
 #[derive(serde::Deserialize)]
 struct Certificate {
@@ -104,8 +104,9 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
             let out = rest.first().map(PathBuf::from);
             json(&experiments::causality(&seeds(first, count)?, number(depth)?, out.as_deref()))
         }
-        ["crashes", first, count, steps, dir] => {
-            json(&fuzz::crashes(&seeds(first, count)?, number(steps)?, Path::new(dir))?)
+        ["crashes", first, count, steps, dir, rest @ ..] => {
+            let mode = fuzz::Mode::of(rest.first().unwrap_or(&"deep-fuzz")).ok_or(USAGE)?;
+            json(&fuzz::crashes(&seeds(first, count)?, number(steps)?, mode, Path::new(dir))?)
         }
         ["goals", first, count] => {
             let line = |seed: &u64| serde_json::to_string(&goals::problem(*seed)).map_err(|e| e.to_string());
@@ -168,8 +169,9 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
             let out = rest.first().map(PathBuf::from);
             json(&experiments::generations(number(depth)?, number(cycles)?, out.as_deref()))
         }
-        [mode @ ("fuzz" | "deep-fuzz"), first, count, steps, dir] => {
-            json(&fuzz::campaign(&seeds(first, count)?, number(steps)?, *mode == "deep-fuzz", Path::new(dir)))
+        [mode, first, count, steps, dir] if fuzz::Mode::of(mode).is_some() => {
+            let mode = fuzz::Mode::of(mode).ok_or(USAGE)?;
+            json(&fuzz::campaign(&seeds(first, count)?, number(steps)?, mode, Path::new(dir)))
         }
         _ => Err(USAGE.into()),
     }

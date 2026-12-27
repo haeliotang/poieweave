@@ -1,0 +1,9 @@
+{
+  "injected": 200,
+  "torn": 199,
+  "recovered_exactly": 200,
+  "duplicates_ignored": 7799,
+  "damaged_journals": 200,
+  "damage_refused": 200,
+  "failures": []
+}
