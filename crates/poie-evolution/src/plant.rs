@@ -11,6 +11,7 @@
 //!   inherited through the rolling mill, not through the machine that builds;
 //! * commissioning is a pressure test by a boiler, which also serves customers.
 
+use crate::evolve::Setting;
 use crate::experiments::{generations_in, metabolism_in, Generations, Lineage, Row, CLASSES};
 use crate::planner::Policy;
 use crate::spec::*;
@@ -205,6 +206,7 @@ pub fn plant_policy() -> Policy {
         protect_kit: false,
         parallel: false,
         exact_commissioning: true,
+        hold_back: false,
         standard: BTreeMap::new(),
         project: None,
         poll: 10,
@@ -335,6 +337,65 @@ pub fn shock(class: &str, severe: bool, seed: u64) -> WorldSpec {
     spec.hidden.disturbances = what.into_iter().map(|w| at(tick, w)).collect();
     spec
 }
+
+/// The plant with a design space, for the technology tournament: every unit
+/// can be made to last longer, work faster or use less energy. What a design
+/// really gains is hidden and drawn per seed. `crowded` plants have rich
+/// ground and little floor; the others the reverse.
+pub fn evolving_plant(seed: u64, crowded: bool) -> WorldSpec {
+    let regen = if crowded { 8 } else { 2 };
+    let mut spec = process_plant(Plant { crude: 12_000, ore: 12_000, regen, ..Plant::default() });
+    let mut r = Rng(seed ^ 0xE701);
+    spec.name = "evolving-plant".into();
+    let site = spec.sites.get_mut(SITE).expect("the plant");
+    site.space = if crowded { 40 } else { 60 };
+    for (kind, k) in &mut spec.kinds {
+        let axis = |effect, gain_pct| AxisSpec {
+            effect,
+            max_level: 3,
+            gain_pct,
+            added_inputs: amounts(&[("plate", 1)]),
+            added_energy: 20,
+        };
+        k.axes.insert("life".into(), axis(AxisEffect::Life, 25));
+        k.axes.insert("speed".into(), axis(AxisEffect::Speed, 20));
+        // The energy a still draws ends up in the fuel: it cannot be saved.
+        if kind != "still" {
+            k.axes.insert("thrift".into(), axis(AxisEffect::Energy, 12));
+        }
+        for axis in k.axes.keys() {
+            // A third of the promises are empty or harmful.
+            let truth = *r.pick(&[-40, 0, 40, 70, 100, 120]);
+            spec.hidden.truth_pct.insert(format!("{kind}/{axis}"), truth);
+        }
+        // A design is drawn up in plate and brick and proven under pressure.
+        let study = Effect::Research { kind: kind.clone() };
+        let mut research = step(study, &[("plate", 4), ("brick", 1)], &[("offcut", 4)], "weld", RESEARCH_ENERGY, 20);
+        research.uses[0].wear = 2;
+        let mut validate = step(Effect::Validate { kind: kind.clone() }, &[], &[], "fire", 60, 10);
+        validate.uses[0].wear = 2;
+        for (verb, recipe) in [("research", research), ("validate", validate)] {
+            let id = format!("{verb}-{kind}");
+            site.authorized.insert(id.clone());
+            spec.recipes.insert(id, recipe);
+        }
+    }
+    spec
+}
+
+pub const RESEARCH_ENERGY: i64 = 150;
+
+fn plant_demand() -> Policy {
+    let mut policy = plant_strategy("kit-and-spares");
+    // More demand than any strategy can meet, and stocks to work ahead.
+    (policy.batches_per_cycle, policy.parallel, policy.hold_back) = (30, true, true);
+    policy.buffers = amounts(&[("crude", 24), ("fuel", 40), ("ore", 16), ("metal", 20), ("plate", 24), ("brick", 8)]);
+    policy
+}
+
+/// The technology tournament of the machine shop, held in the plant. With no
+/// sun to add, a plant short of energy adds a still.
+pub const EVOLVING: Setting = Setting { world: evolving_plant, policy: plant_demand, background, power: "still" };
 
 pub fn metabolism(strategy: &str, seeds: &[u64], horizon: i64, shock_cycles: i64, out: Option<&Path>) -> Vec<Row> {
     let calm = |seed: u64| {

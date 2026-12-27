@@ -139,6 +139,11 @@ pub struct Policy {
     /// whose published results it would move.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub exact_commissioning: bool,
+    /// A site that lives on fuel keeps its fuel buffer, and the last quarter
+    /// of its energy store, out of the reach of its own service: sold to the
+    /// last drop it could never start again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hold_back: bool,
     /// Validated design to use when building a kind.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub standard: BTreeMap<String, String>,
@@ -238,8 +243,14 @@ impl Pass<'_> {
         let due = (self.view.state.tick / p.cycle + 1 - p.since) * p.batches_per_cycle;
         let running =
             self.view.state.jobs.values().filter(|j| j.site == p.site && j.recipe == p.service).count() as i64;
-        if self.delivered(p) + running < due && !self.endangered(p, &mine) {
-            let kit = if p.protect_kit { self.rebuild_kit(p) } else { Amounts::new() };
+        let burn = self.recipe_that(|r| r.releases > 0 && matches!(r.effect, Effect::Transform));
+        let burn = burn.filter(|_| p.hold_back && self.market.is_none());
+        let starved = burn.is_some() && self.store_pct() < 25;
+        if self.delivered(p) + running < due && !self.endangered(p, &mine) && !starved {
+            let mut kit = if p.protect_kit { self.rebuild_kit(p) } else { Amounts::new() };
+            for fuel in burn.iter().flat_map(|id| self.view.spec.recipes[id].inputs.keys()) {
+                *kit.entry(fuel.clone()).or_default() += p.buffers.get(fuel).copied().unwrap_or(0);
+            }
             for (r, n) in &kit {
                 *self.reserved.entry(r.clone()).or_default() += n;
             }
@@ -277,7 +288,8 @@ impl Pass<'_> {
             for (kind, n) in &p.fleet {
                 let building = self.building(kind);
                 let have = sound.get(kind.as_str()).copied().unwrap_or(0) + building;
-                if have < *n && !self.buy_machine(kind, n - have) {
+                // Short of energy, a spare can wait; the only machine cannot.
+                if have < *n && !(starved && have > 0) && !self.buy_machine(kind, n - have) {
                     self.build(kind);
                 }
             }
@@ -291,7 +303,9 @@ impl Pass<'_> {
                 }
             }
         }
-        self.develop();
+        if !starved {
+            self.develop();
+        }
         for (id, a) in &mine {
             let spent = !renewable(&a.kind, a, self.view);
             let spare =

@@ -31,6 +31,7 @@ const USAGE: &str = "usage:
   poie-evolution generations DEPTH CYCLES [EVIDENCE_DIR]
   poie-evolution plant-metabolism STRATEGY FIRST_SEED COUNT HORIZON SHOCK_CYCLES [EVIDENCE_DIR]
   poie-evolution plant-generations DEPTH CYCLES [EVIDENCE_DIR]
+  poie-evolution plant-evolve crowded|roomy FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
   poie-evolution fuzz|deep-fuzz|limited-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
 
 #[derive(serde::Deserialize)]
@@ -172,6 +173,17 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
         ["evolve", room @ ("crowded" | "roomy"), first, count, cycles, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);
             json(&evolve::tournament(&seeds(first, count)?, *room == "crowded", number(cycles)?, out.as_deref()))
+        }
+        ["plant-evolve", room @ ("crowded" | "roomy"), first, count, cycles, rest @ ..] => {
+            let out = rest.first().map(PathBuf::from);
+            let crowded = *room == "crowded";
+            json(&evolve::tournament_in(
+                &plant::EVOLVING,
+                &seeds(first, count)?,
+                crowded,
+                number(cycles)?,
+                out.as_deref(),
+            ))
         }
         ["federate", organisations, sites, endowment @ ("even" | "uneven"), shocks, first, count, cycles, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);

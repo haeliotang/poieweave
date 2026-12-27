@@ -56,3 +56,28 @@ fn a_dry_field_is_proven_fatal_and_a_fuel_reserve_is_only_a_deeper_buffer() {
     let spec = process_plant(Plant::default());
     assert!(spec.recipes.values().filter(|r| matches!(r.effect, Effect::Transform) && r.releases > 0).count() == 1);
 }
+
+#[test]
+fn a_still_cannot_be_made_thriftier_and_the_kernel_would_refuse_it() {
+    use poie_evolution::plant::evolving_plant;
+    let spec = evolving_plant(1, true);
+    assert!(spec.kinds.iter().all(|(k, v)| v.axes.contains_key("thrift") != (k == "still")));
+    assert_eq!(spec.hidden.truth_pct.len(), 17);
+    let mut cheat = spec.clone();
+    let axis = cheat.kinds["rig"].axes["thrift"].clone();
+    cheat.kinds.get_mut("still").unwrap().axes.insert("thrift".into(), axis);
+    // Distilling stores energy in fuel: a thriftier still would create some.
+    assert!(World::new(cheat).is_err());
+    World::new(spec).expect("the evolving plant is valid");
+}
+
+#[test]
+fn a_plant_that_holds_back_keeps_fuel_the_service_would_have_sold() {
+    use poie_evolution::evolve::live_in;
+    use poie_evolution::plant::EVOLVING;
+    let policy = (EVOLVING.policy)();
+    assert!(policy.hold_back && policy.parallel && policy.batches_per_cycle == 30);
+    // Sixty cycles of unlimited demand: the plant sells heat and is still alive.
+    let o = live_in(&EVOLVING, "fixed", 970_001, true, 60, None);
+    assert!(o.goods > 0 && !o.collapsed && o.designs_tested == 0);
+}
