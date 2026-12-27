@@ -5,7 +5,7 @@
 //! counterfactual is itself replayable from tick 0.
 
 use crate::kernel::{canonical, AssetStatus, Entry, World};
-use crate::planner::{run, still_possible, CycleReport, Policy};
+use crate::planner::{possible_with, run, CycleReport, Policy};
 use crate::spec::*;
 use crate::store::Checkpoint;
 use crate::worlds::*;
@@ -227,13 +227,31 @@ fn keep(run: &Run, id: &str, out: Option<&Path>) {
 
 /// Gate 3: long background runs, plus every class at both severities.
 pub fn metabolism(strategy_name: &str, seeds: &[u64], horizon: i64, shock_cycles: i64, out: Option<&Path>) -> Vec<Row> {
-    let policy = strategy(strategy_name);
-    let mut tasks: Vec<(String, &str, u64, WorldSpec, i64)> = vec![];
-    for &seed in seeds {
+    let calm = |seed: u64| {
         let mut spec = machine_shop(Shop::default());
         spec.hidden.disturbances = background(seed, horizon * shop_policy().cycle);
-        tasks.push((format!("background-{seed}"), "background", seed, spec, horizon));
-        for class in CLASSES {
+        spec
+    };
+    metabolism_in(&strategy(strategy_name), &CLASSES, &calm, &shock, seeds, horizon, shock_cycles, out)
+}
+
+/// The same suite for any world: `calm` gives the long run of a seed, `shock`
+/// one disturbance of a class.
+#[allow(clippy::too_many_arguments)]
+pub fn metabolism_in(
+    policy: &Policy,
+    classes: &[&str],
+    calm: &dyn Fn(u64) -> WorldSpec,
+    shock: &dyn Fn(&str, bool, u64) -> WorldSpec,
+    seeds: &[u64],
+    horizon: i64,
+    shock_cycles: i64,
+    out: Option<&Path>,
+) -> Vec<Row> {
+    let mut tasks: Vec<(String, &str, u64, WorldSpec, i64)> = vec![];
+    for &seed in seeds {
+        tasks.push((format!("background-{seed}"), "background", seed, calm(seed), horizon));
+        for class in classes {
             for severe in [false, true] {
                 let suite = if severe { "total" } else { "partial" };
                 tasks.push((format!("{class}-{suite}-{seed}"), suite, seed, shock(class, severe, seed), shock_cycles));
@@ -241,7 +259,7 @@ pub fn metabolism(strategy_name: &str, seeds: &[u64], horizon: i64, shock_cycles
         }
     }
     parallel(&tasks, |(id, suite, seed, spec, cycles)| {
-        let run = execute(spec.clone(), &policy, *cycles);
+        let run = execute(spec.clone(), policy, *cycles);
         keep(&run, id, out);
         row(id.clone(), suite, *seed, &run)
     })
@@ -319,12 +337,24 @@ fn destroy(kind: &str, generation: i64) -> Disturbance {
 
 /// Rerun a world in which `what` strikes right after `tick`.
 fn removal(world: &WorldSpec, id: String, n: i64, tick: i64, what: Vec<Disturbance>, out: Option<&Path>) -> Removal {
-    let policy = shop_policy();
+    removal_in(world, &shop_policy(), id, n, tick, what, out)
+}
+
+fn removal_in(
+    world: &WorldSpec,
+    policy: &Policy,
+    id: String,
+    n: i64,
+    tick: i64,
+    what: Vec<Disturbance>,
+    out: Option<&Path>,
+) -> Removal {
     let mut spec = world.clone();
-    spec.hidden.disturbances = what.into_iter().map(|w| at(tick + 1, w)).collect();
-    let run = execute(spec, &policy, tick / policy.cycle + 200);
+    let strike = |what| Scheduled { tick: tick + 1, site: policy.site.clone(), what };
+    spec.hidden.disturbances = what.into_iter().map(strike).collect();
+    let run = execute(spec, policy, tick / policy.cycle + 200);
     keep(&run, &id, out);
-    let possible = still_possible(&run.world, "shop");
+    let possible = possible_with(&run.world, &policy.site, policy.exact_commissioning);
     Removal {
         id,
         parent_generation: n,
@@ -389,21 +419,50 @@ pub fn causality(seeds: &[u64], depth: i64, out: Option<&Path>) -> Causality {
 
 /// Gate 4: ten causal generations, six reproduction classes, removals.
 pub fn generations(depth: i64, cycles: i64, out: Option<&Path>) -> Generations {
-    let policy = shop_policy();
-    let (main, m) = milestones(machine_shop(Shop::default()), &policy, cycles, depth);
+    let base = Shop::default();
+    let shop = Lineage {
+        make: &|copy_delta, finite| {
+            let (ore, ore_regen) = if finite { (100, 0) } else { (base.ore, base.ore_regen) };
+            machine_shop(Shop { copy_delta, ore, ore_regen })
+        },
+        policy: shop_policy(),
+        unbuildable: "build-gauge",
+        makers: vec!["lathe", "assembler"],
+        kinds: machine_kinds(),
+        improving_cycles: 400,
+    };
+    generations_in(&shop, depth, cycles, out)
+}
+
+/// A world whose machines can be rebuilt, in the variants Gate 4 compares.
+pub struct Lineage<'a> {
+    /// `(precision gained per copy, finite reserves)`.
+    pub make: &'a (dyn Fn(i64, bool) -> WorldSpec + Sync),
+    pub policy: Policy,
+    /// Build recipe withheld in the `partial` variant.
+    pub unbuildable: &'a str,
+    /// Kinds whose loss stops all building.
+    pub makers: Vec<&'a str>,
+    pub kinds: Vec<&'a str>,
+    /// Cycles over which the improving world is followed.
+    pub improving_cycles: i64,
+}
+
+pub fn generations_in(world: &Lineage, depth: i64, cycles: i64, out: Option<&Path>) -> Generations {
+    let policy = world.policy.clone();
+    let site = policy.site.clone();
+    let (main, m) = milestones((world.make)(0, false), &policy, cycles, depth);
     keep(&main, "full", out);
     let initial_assets_alive = main.world.state.assets.values().filter(|a| a.generation == 0).count();
     let complete_replacements = main.report.min_generation.values().copied().min().unwrap_or(0);
 
-    let shop = |copy_delta, ore, ore_regen| machine_shop(Shop { copy_delta, ore, ore_regen });
-    let base = Shop::default();
-    let mut partial = shop(0, base.ore, base.ore_regen);
-    partial.sites.get_mut("shop").expect("shop").authorized.remove("build-gauge");
+    let mut partial = (world.make)(0, false);
+    partial.sites.get_mut(&site).expect("the site").authorized.remove(world.unbuildable);
     let variants = [
-        ("functionally-equivalent", shop(0, base.ore, base.ore_regen), 400),
-        ("degrading", shop(-40, base.ore, base.ore_regen), cycles),
+        ("functionally-equivalent", (world.make)(0, false), 400),
+        ("degrading", (world.make)(-40, false), cycles),
         ("partial", partial, cycles),
-        ("failing", shop(0, 100, 0), 400),
+        ("failing", (world.make)(0, true), 400),
     ];
     let mut classes = vec![row("full".into(), "full", 0, &main)];
     classes.extend(parallel(&variants, |(name, spec, cycles)| {
@@ -414,27 +473,28 @@ pub fn generations(depth: i64, cycles: i64, out: Option<&Path>) -> Generations {
     // Improvement: after 400 ordinary cycles, contract a service that no seed
     // lathe is precise enough to perform. The control inherits precision only.
     classes.extend(parallel(&[("enhancing", 20), ("enhancing-control", 0)], |(name, delta)| {
-        let mut world = World::new(shop(*delta, base.ore, base.ore_regen)).expect("valid");
-        assert!(world.state.assets.values().all(|a| a.precision < 900), "no seed asset may qualify");
+        let mut w = World::new((world.make)(*delta, false)).expect("valid");
+        assert!(w.state.assets.values().all(|a| a.precision < 900), "no seed asset may qualify");
         let mut entries = vec![];
-        run(&mut world, &policy, 400, &mut entries, &mut |_| {});
+        run(&mut w, &policy, 400, &mut entries, &mut |_| {});
         let fine = Policy { service: "serve-fine".into(), since: 400, ..policy.clone() };
-        let report = run(&mut world, &fine, 200, &mut entries, &mut |_| {});
-        let run = Run { world, entries, report };
+        let report = run(&mut w, &fine, 200, &mut entries, &mut |_| {});
+        let run = Run { world: w, entries, report };
         keep(&run, name, out);
         row(name.to_string(), name, 0, &run)
     }));
 
-    let better = shop(20, base.ore, base.ore_regen);
-    let (_, improving) = milestones(better.clone(), &policy, 400, IMPROVED);
-    let remove = |world: &WorldSpec, label: &str, ticks: &BTreeMap<i64, i64>, depth: i64, kinds: &[&str]| {
+    let better = (world.make)(20, false);
+    let (_, improving) = milestones(better.clone(), &policy, world.improving_cycles, IMPROVED);
+    let remove = |spec: &WorldSpec, label: &str, ticks: &BTreeMap<i64, i64>, depth: i64, kinds: &[&str]| {
         let tasks: Vec<(i64, i64)> = ticks.iter().filter(|(n, _)| **n < depth).map(|(n, t)| (*n, *t)).collect();
         parallel(&tasks, |(n, tick)| {
-            removal(world, format!("{label}-{n}"), *n, *tick, kinds.iter().map(|k| destroy(k, *n)).collect(), out)
+            let what = kinds.iter().map(|k| destroy(k, *n)).collect();
+            removal_in(spec, &policy, format!("{label}-{n}"), *n, *tick, what, out)
         })
     };
-    let (makers, everything) = (["lathe", "assembler"], machine_kinds());
-    let main_world = machine_shop(Shop::default());
+    let (makers, everything) = (world.makers.clone(), world.kinds.clone());
+    let main_world = (world.make)(0, false);
     Generations {
         parent_removal: remove(&main_world, "parent-removal", &m.conceived, depth, &makers),
         successor_independence: remove(&main_world, "successor-independence", &m.succeeded, depth, &everything),
