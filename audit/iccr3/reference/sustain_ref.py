@@ -17,6 +17,7 @@ Written against audit/iccr3/round54/DEFINITIONS.md; shares no code with
 """
 import hashlib
 import json
+from collections import Counter
 import pickle
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -72,14 +73,68 @@ def shape(p):
                 assets=assets, jobs=jobs, shipments=trips, orders=orders, designs=p.designs)
 
 
-def stocks_apart(form):
-    """(the shape without its stocks, the stocks)."""
+def countable(spec):
+    """Stocks that are only numbers (DEFINITIONS.md, section 3a).
+
+    resource -> None if every consumer is blind to its grade, or the one grade
+    every producer yields.
+    """
+    designed = {r for k in spec["kinds"].values() for a in k.get("axes", {}).values() for r in a["added_inputs"]}
+    top = lambda r: r.get("max_grade", 1000)
+    always, fixed = {}, {}
+    while True:
+        before = (len(always), len(fixed))
+        for name, r in spec["recipes"].items():
+            delta = r.get("grade_delta", 0)
+            if delta >= top(r):
+                always[name] = top(r)
+            elif not any(u["sets_grade"] for u in r["uses"]):
+                needed = [i for i, n in r["inputs"].items() if n > 0]
+                if all(i in fixed for i in needed):
+                    always[name] = max(0, min(min([fixed[i] for i in needed], default=1000) + delta, top(r)))
+        for resource in spec["resources"]:
+            makers = [n for n, r in spec["recipes"].items() if not r.get("exports") and r["outputs"].get(resource, 0) > 0]
+            if makers and all(m in always for m in makers) and len({always[m] for m in makers}) == 1:
+                fixed[resource] = always[makers[0]]
+        if (len(always), len(fixed)) == before:
+            break
+    out = {}
+    for resource in spec["resources"]:
+        if resource in designed:
+            continue
+        users = [r for r in spec["recipes"].values() if r["inputs"].get(resource, 0) > 0]
+        if all(r.get("min_grade", 0) <= 0 and r.get("grade_delta", 0) >= top(r) for r in users):
+            out[resource] = None
+        elif resource in fixed:
+            out[resource] = fixed[resource]
+    return out
+
+
+def stocks_apart(form, numbers):
+    """(the shape without the stocks that are numbers, those stocks)."""
     rest, stocks = json.loads(canon(form)), {}
     for name, site in rest["sites"].items():
-        for resource, piles in site["lots"].items():
+        for resource, grade in numbers.items():
+            piles = site["lots"].pop(resource, None)
+            if piles is None:
+                continue
+            if grade is not None and any(g != grade for _, g in piles):
+                raise Rejected(f"{resource} at {name} is not all of grade {grade}")
             stocks[f"{name}/{resource}"] = sum(ANY if q == "w" else q for q, _ in piles)
-        site["lots"] = None
     return rest, stocks
+
+
+def carries_apart(rest, spec, numbers):
+    """Remove from `rest` and return the fractions of a piece carried over,
+    where the product is a number or leaves the site (section 3b):
+    (site, recipe, product) -> parts per million."""
+    out = {}
+    for name, site in rest["sites"].items():
+        for key in list(site["yield_carry"]):
+            recipe, _, product = key.rpartition("/")
+            if spec["recipes"][recipe].get("exports") or product in numbers:
+                out[name, recipe, product] = site["yield_carry"].pop(key)
+    return out
 
 
 def why_not_plain(spec):
@@ -130,24 +185,47 @@ def need_asset(n):
 def check(spec, lasso, laps, strict=True):
     """Replay; return the proof summary or raise Rejected."""
     kind = lasso["kind"]
-    if kind not in ("exact", "dominating"):
+    if kind not in ("exact", "dominating", "drifting"):
         raise Rejected("unknown kind")
-    if kind == "dominating" and strict and why_not_plain(spec):
-        raise Rejected(f"a dominating lasso proves nothing here: {why_not_plain(spec)}")
+    everything = {r: None for r in spec["resources"]}
+    if kind == "exact":
+        numbers = {}  # every lot must come back
+    elif not strict or (kind == "dominating" and why_not_plain(spec) is None):
+        numbers = everything
+    else:
+        numbers = countable(spec)
     p = Plant(spec)
     for move in lasso["prefix"]:
         play(p, move)
     start, began = shape(p), p.now
     if start["pending"]:
         raise Rejected("disturbances are still to come")
-    control, base = stocks_apart(start)
+    try:
+        control, base = stocks_apart(start, numbers)
+    except Rejected as why:
+        raise Rejected(f"a dominating lasso proves nothing here: {why}")
+    movable = countable(spec) if kind == "drifting" else {}
+    owed = carries_apart(control, spec, movable) if kind == "drifting" else {}
+    exports = lambda key: spec["recipes"][key[1]].get("exports")
+    home = lambda key: "exported" if exports(key) else f"{key[0]}/{key[2]}"
+
+    def mass(stocks, carry):
+        """Whole pieces and fractions together."""
+        total = Counter({k: n * 1_000_000 for k, n in stocks.items()})
+        total["exported"] = exported(p) * 1_000_000
+        for key, part in carry.items():
+            total[home(key)] += part
+        return total
+
+    origin, first, fell = mass(base, owed), None, {}
     growth = units = ticks = None
     for n in range(1, max(laps, 1) + 1):
         try:
             got = sum(play(p, move) for move in lasso["cycle"])
         except (Rejected, KeyError) as why:
             raise Rejected(f"lap {n} refused: {why}")
-        rest, stocks = stocks_apart(shape(p))
+        rest, stocks = stocks_apart(shape(p), numbers)
+        carry = carries_apart(rest, spec, movable) if kind == "drifting" else {}
         if rest != control:
             raise Rejected(f"lap {n} does not return to its shape")
         gain = {k: stocks.get(k, 0) - base.get(k, 0) for k in sorted(set(base) | set(stocks))}
@@ -158,9 +236,21 @@ def check(spec, lasso, laps, strict=True):
                 raise Rejected("the cycle exports nothing")
             if any(g < 0 for g in growth.values()) or (kind == "exact" and growth):
                 raise Rejected(f"the cycle does not close: {growth}")
+            for key, part in owed.items():
+                if carry.get(key, 0) < part and not exports(key):
+                    fell[home(key)] = fell.get(home(key), 0) + 1
+            if strict and any(growth.get(k, 0) < n for k, n in fell.items()):
+                raise Rejected(f"the cycle does not close: {fell} carried fractions fell, stocks change by {growth}")
+            first = mass(stocks, carry)
+        elif kind == "drifting":
+            there = mass(stocks, carry)
+            steady = all(there[k] - origin[k] == n * (first[k] - origin[k]) for k in {*origin, *first, *there})
+            if not steady or (strict and any(g < 0 for g in gain.values())):
+                raise Rejected(f"lap {n} breaks the drift lemma")
         elif got != units or gain != {k: g * n for k, g in growth.items()}:
             raise Rejected(f"lap {n} differs from lap 1")
-    return dict(kind=kind, units_per_lap=units, laps_replayed=max(laps, 1), lap_ticks=ticks, growth=growth)
+    out = dict(kind=kind, units_per_lap=units, laps_replayed=max(laps, 1), lap_ticks=ticks, growth=growth)
+    return out | ({"fell": fell} if fell else {})
 
 
 def endure(spec, lasso, most):

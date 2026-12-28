@@ -29,6 +29,7 @@ use std::collections::{BTreeMap, HashMap, VecDeque};
 pub const OMEGA: i64 = 1 << 40;
 
 type Res<T> = Result<T, String>;
+type Numbers = BTreeMap<String, i64>;
 
 /// One step of a schedule. Assets are named by their place in the order of
 /// their ids, which is all of an identity that the kernel acts on.
@@ -50,7 +51,9 @@ pub enum Move {
 #[serde(deny_unknown_fields)]
 pub struct Lasso {
     /// `exact`: the cycle returns to the same shape. `dominating`: to the same
-    /// shape with at least as much of every stock, in a plain world.
+    /// shape with at least as much of every stock that is only a number.
+    /// `drifting`: the fractions of good pieces carried over may differ too,
+    /// if every stock gains one piece for each that fell.
     pub kind: String,
     pub prefix: Vec<Move>,
     pub cycle: Vec<Move>,
@@ -149,17 +152,125 @@ pub fn shape(world: &World) -> Value {
     })
 }
 
-/// The stocks of a shape, and the shape without them.
-fn split(shape: &Value) -> (Value, BTreeMap<String, i64>) {
+/// Which stocks are only numbers, in any world.
+///
+/// `None`: every recipe that consumes the resource is blind to its grade (it
+/// accepts any grade and its product has the top grade whatever went in), so
+/// the lots may be of any grade. `Some(c)`: every recipe that yields it yields
+/// grade `c`, so the stock is a number as long as all of it has grade `c`.
+/// Resources not listed keep their lots in the shape.
+pub fn free_stocks(spec: &WorldSpec) -> BTreeMap<String, Option<i64>> {
+    let designed: Vec<&String> =
+        spec.kinds.values().flat_map(|k| k.axes.values()).flat_map(|a| a.added_inputs.keys()).collect();
+    let blind = |r: &RecipeSpec| r.min_grade <= 0 && r.grade_delta >= r.max_grade;
+    // Least fixed point: the grade each recipe is known always to yield.
+    let mut grade: BTreeMap<&String, i64> = BTreeMap::new();
+    let mut fixed: BTreeMap<&String, i64> = BTreeMap::new();
+    loop {
+        let before = (grade.len(), fixed.len());
+        for (name, r) in &spec.recipes {
+            let known = if r.grade_delta >= r.max_grade {
+                Some(r.max_grade)
+            } else if r.uses.iter().any(|u| u.sets_grade) {
+                None
+            } else {
+                let inputs: Option<Vec<i64>> =
+                    r.inputs.iter().filter(|(_, n)| **n > 0).map(|(i, _)| fixed.get(i).copied()).collect();
+                inputs.map(|g| (g.into_iter().min().unwrap_or(1000) + r.grade_delta).clamp(0, r.max_grade))
+            };
+            if let Some(g) = known {
+                grade.insert(name, g);
+            }
+        }
+        for resource in spec.resources.keys() {
+            let makers: Vec<&String> = spec
+                .recipes
+                .iter()
+                .filter(|(_, r)| !r.exports && r.outputs.get(resource).is_some_and(|n| *n > 0))
+                .map(|(n, _)| n)
+                .collect();
+            let grades: Option<Vec<i64>> = makers.iter().map(|m| grade.get(m).copied()).collect();
+            if let Some(grades) = grades {
+                if !grades.is_empty() && grades.iter().all(|g| *g == grades[0]) {
+                    fixed.insert(resource, grades[0]);
+                }
+            }
+        }
+        if (grade.len(), fixed.len()) == before {
+            break;
+        }
+    }
+    let mut out = BTreeMap::new();
+    for resource in spec.resources.keys().filter(|r| !designed.contains(r)) {
+        let users: Vec<&RecipeSpec> =
+            spec.recipes.values().filter(|r| r.inputs.get(resource).is_some_and(|n| *n > 0)).collect();
+        if users.iter().all(|r| blind(r)) {
+            out.insert(resource.clone(), None);
+        } else if let Some(c) = fixed.get(resource) {
+            out.insert(resource.clone(), Some(*c));
+        }
+    }
+    out
+}
+
+/// The free stocks of a shape as numbers, and the shape without them. Fails
+/// if a stock that must be of one grade is not.
+pub fn split_free(shape: &Value, free: &BTreeMap<String, Option<i64>>) -> Res<(Value, BTreeMap<String, i64>)> {
     let (mut rest, mut stocks) = (shape.clone(), BTreeMap::new());
     for (name, site) in rest["sites"].as_object_mut().expect("sites") {
-        for (resource, heaps) in site["lots"].as_object().expect("lots") {
-            let total = heaps.as_array().expect("heaps").iter().map(|h| h[0].as_i64().unwrap_or(OMEGA)).sum();
-            stocks.insert(format!("{name}/{resource}"), total);
+        let lots = site["lots"].as_object_mut().expect("lots");
+        for (resource, wanted) in free {
+            let Some(heaps) = lots.remove(resource) else { continue };
+            let heaps = heaps.as_array().expect("heaps");
+            if wanted.is_some_and(|c| heaps.iter().any(|h| h[1] != json!(c))) {
+                return Err(format!("{resource} at {name} is not all of grade {}", wanted.expect("checked")));
+            }
+            stocks.insert(format!("{name}/{resource}"), heaps.iter().map(|h| h[0].as_i64().unwrap_or(OMEGA)).sum());
         }
-        site["lots"] = Value::Null;
     }
-    (rest, stocks)
+    Ok((rest, stocks))
+}
+
+/// Take the fractions carried over to the next batch out of a shape, where the
+/// product is a free stock or leaves the site.
+pub fn split_carry(rest: &mut Value, spec: &WorldSpec, free: &BTreeMap<String, Option<i64>>) -> BTreeMap<String, i64> {
+    let mut out = BTreeMap::new();
+    for (name, site) in rest["sites"].as_object_mut().expect("sites") {
+        let carry = site["yield_carry"].as_object_mut().expect("yield_carry");
+        carry.retain(|key, owed| {
+            let (recipe, product) = key.rsplit_once('/').expect("recipe/product");
+            let drifts = spec.recipes[recipe].exports || free.contains_key(product);
+            if drifts {
+                out.insert(format!("{name}/{key}"), owed.as_i64().expect("parts per million"));
+            }
+            !drifts
+        });
+    }
+    out
+}
+
+/// How many carried fractions of a free stock are smaller in `now` than in
+/// `was`, per stock (`site/resource`).
+pub fn fell(spec: &WorldSpec, was: &BTreeMap<String, i64>, now: &BTreeMap<String, i64>) -> BTreeMap<String, i64> {
+    let mut out = BTreeMap::new();
+    for (key, owed) in was {
+        let (site, rest) = key.split_once('/').expect("site/recipe/product");
+        let (recipe, product) = rest.rsplit_once('/').expect("recipe/product");
+        if now.get(key).copied().unwrap_or(0) < *owed && !spec.recipes[recipe].exports {
+            *out.entry(format!("{site}/{product}")).or_default() += 1;
+        }
+    }
+    out
+}
+
+/// The stocks of a shape, and the shape without them: all of them in a plain
+/// world, the free ones elsewhere.
+fn split(shape: &Value, spec: &WorldSpec) -> Res<(Value, BTreeMap<String, i64>)> {
+    if plain(spec).is_ok() {
+        let all = spec.resources.keys().map(|r| (r.clone(), None)).collect();
+        return split_free(shape, &all);
+    }
+    split_free(shape, &free_stocks(spec))
 }
 
 /// Why a world is not plain, if it is not. In a plain world every lot and
@@ -194,7 +305,7 @@ pub fn plain(spec: &WorldSpec) -> Res<()> {
     Ok(())
 }
 
-fn exported(world: &World) -> i64 {
+pub(crate) fn exported(world: &World) -> i64 {
     world.state.sites.values().flat_map(|s| s.exported.values()).sum()
 }
 
@@ -219,7 +330,7 @@ pub fn play(world: &mut World, step: &Move) -> Res<i64> {
 
 /// Every job that could be asked for now, and waiting. Research, validation,
 /// orders and shipments are not moves: see the contract for what that costs.
-fn moves(world: &World) -> Vec<Move> {
+pub(crate) fn moves(world: &World) -> Vec<Move> {
     let (s, spec) = (&world.state, &world.spec);
     let ids: Vec<(usize, &crate::kernel::Asset)> = s.assets.values().enumerate().collect();
     let mut out = vec![Move::Wait];
@@ -293,6 +404,9 @@ pub struct Proof {
     pub lap_ticks: i64,
     /// Stock gained per lap; empty for an exact lasso.
     pub growth: BTreeMap<String, i64>,
+    /// Carried fractions that fell in the first lap, per stock.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub fell: BTreeMap<String, i64>,
 }
 
 /// Replay a lasso on a fresh world and check that it closes. This is the
@@ -305,14 +419,12 @@ pub fn check_lasso(spec: &WorldSpec, lasso: &Lasso, laps: i64) -> Res<Proof> {
 /// As [`check_lasso`]; with `strict` off a dominating lasso is replayed even
 /// where it proves nothing, to show what goes wrong there.
 pub fn replay(spec: &WorldSpec, lasso: &Lasso, laps: i64, strict: bool) -> Res<Proof> {
-    let dominating = match lasso.kind.as_str() {
-        "exact" => false,
-        "dominating" => true,
+    let (dominating, drifting) = match lasso.kind.as_str() {
+        "exact" => (false, false),
+        "dominating" => (true, false),
+        "drifting" => (true, true),
         other => return Err(format!("unknown kind of lasso: {other}")),
     };
-    if dominating && strict {
-        plain(spec).map_err(|why| format!("a dominating lasso proves nothing here: {why}"))?;
-    }
     let mut world = World::new(spec.clone())?;
     for step in &lasso.prefix {
         play(&mut world, step).map_err(|e| format!("prefix refused: {e}"))?;
@@ -321,14 +433,44 @@ pub fn replay(spec: &WorldSpec, lasso: &Lasso, laps: i64, strict: bool) -> Res<P
     if start["pending"] != json!(0) {
         return Err("disturbances are still to come".into());
     }
-    let (control, base) = split(&start);
-    let lap = |world: &mut World, n: i64| -> Res<(i64, BTreeMap<String, i64>)> {
+    // What must come back exactly, and which stocks may come back larger.
+    // An exact lasso keeps every lot in what must come back.
+    let apart = |form: &Value| -> Res<(Value, BTreeMap<String, i64>)> {
+        if !dominating {
+            Ok((form.clone(), BTreeMap::new()))
+        } else if strict {
+            split(form, spec).map_err(|why| format!("a dominating lasso proves nothing here: {why}"))
+        } else {
+            split_free(form, &spec.resources.keys().map(|r| (r.clone(), None)).collect())
+        }
+    };
+    let free = if drifting { free_stocks(spec) } else { BTreeMap::new() };
+    let apart = |form: &Value| -> Res<(Value, Numbers, Numbers)> {
+        let (mut rest, stocks) = if drifting && strict { split_free(form, &free)? } else { apart(form)? };
+        let carry = if drifting { split_carry(&mut rest, spec, &free) } else { BTreeMap::new() };
+        Ok((rest, stocks, carry))
+    };
+    // Pieces and fractions together, which a lap must change by the same
+    // amount every time: per stock, and for what is exported.
+    let potential = |world: &World, stocks: &BTreeMap<String, i64>, carry: &BTreeMap<String, i64>| {
+        let mut sum: BTreeMap<String, i64> = stocks.iter().map(|(k, n)| (k.clone(), n * PPM)).collect();
+        sum.insert("exported".into(), exported(world) * PPM);
+        for (key, owed) in carry {
+            let (site, rest) = key.split_once('/').expect("site/recipe/product");
+            let (recipe, product) = rest.rsplit_once('/').expect("recipe/product");
+            let at = if spec.recipes[recipe].exports { "exported".into() } else { format!("{site}/{product}") };
+            *sum.entry(at).or_default() += owed;
+        }
+        sum
+    };
+    let (control, base, owed) = apart(&start)?;
+    let origin = potential(&world, &base, &owed);
+    let lap = |world: &mut World, n: i64| -> Res<(i64, Numbers, Numbers)> {
         let mut units = 0;
         for step in &lasso.cycle {
             units += play(world, step).map_err(|e| format!("lap {n} refused: {e}"))?;
         }
-        let now = shape(world);
-        let (rest, stocks) = split(&now);
+        let (rest, stocks, carry) = apart(&shape(world))?;
         if rest != control {
             return Err(format!("lap {n} does not return to its shape"));
         }
@@ -339,9 +481,9 @@ pub fn replay(spec: &WorldSpec, lasso: &Lasso, laps: i64, strict: bool) -> Res<P
                 gain.insert(key.clone(), is - was);
             }
         }
-        Ok((units, gain))
+        Ok((units, gain, carry))
     };
-    let (units, growth) = lap(&mut world, 1)?;
+    let (units, growth, carry) = lap(&mut world, 1)?;
     let lap_ticks = world.state.tick - tick;
     if units < 1 {
         return Err("the cycle exports nothing".into());
@@ -349,14 +491,36 @@ pub fn replay(spec: &WorldSpec, lasso: &Lasso, laps: i64, strict: bool) -> Res<P
     if growth.values().any(|g| *g < 0) || (!dominating && !growth.is_empty()) {
         return Err(format!("the cycle does not close: stocks change by {growth:?}"));
     }
+    let fell = fell(spec, &owed, &carry);
+    if strict && fell.iter().any(|(stock, n)| growth.get(stock).copied().unwrap_or(0) < *n) {
+        return Err(format!("the cycle does not close: {fell:?} carried fractions fell, stocks change by {growth:?}"));
+    }
+    let now = |stocks: &BTreeMap<String, i64>| -> BTreeMap<String, i64> {
+        base.keys()
+            .chain(stocks.keys())
+            .map(|k| (k.clone(), base.get(k).unwrap_or(&0) + stocks.get(k).unwrap_or(&0)))
+            .collect()
+    };
+    let first = potential(&world, &now(&growth), &carry);
     for n in 2..=laps {
-        let (again, total) = lap(&mut world, n)?;
+        let (again, total, carry) = lap(&mut world, n)?;
+        if drifting {
+            let there = potential(&world, &now(&total), &carry);
+            let keys: std::collections::BTreeSet<&String> =
+                origin.keys().chain(first.keys()).chain(there.keys()).collect();
+            let at = |sums: &BTreeMap<String, i64>, key: &String| sums.get(key).copied().unwrap_or(0);
+            let steady = keys.iter().all(|k| at(&there, k) - at(&origin, k) == n * (at(&first, k) - at(&origin, k)));
+            if !steady || (strict && total.values().any(|g| *g < 0)) {
+                return Err(format!("lap {n} breaks the drift lemma"));
+            }
+            continue;
+        }
         let expected: BTreeMap<String, i64> = growth.iter().map(|(r, g)| (r.clone(), g * n)).collect();
         if again != units || total != expected {
             return Err(format!("lap {n} differs from lap 1; the invariance lemma is refuted"));
         }
     }
-    Ok(Proof { kind: lasso.kind.clone(), units_per_lap: units, laps_replayed: laps.max(1), lap_ticks, growth })
+    Ok(Proof { kind: lasso.kind.clone(), units_per_lap: units, laps_replayed: laps.max(1), lap_ticks, growth, fell })
 }
 
 /// How long a schedule keeps going when its cycle is simply repeated: laps
@@ -418,16 +582,16 @@ pub fn lemmas(spec: &WorldSpec, k: i64, limit: usize) -> Res<(usize, usize, Vec<
             continue;
         }
         if is_plain && !name.contains("\"w\"") {
-            let (control, stocks) = split(&shape(&world));
+            let (control, stocks) = split(&shape(&world), spec)?;
             let mut more = world.clone();
             for (n, lots) in more.state.sites.values_mut().flat_map(|s| s.lots.values_mut()).enumerate() {
                 lots[0].qty += 1 + n as i64 % 3;
             }
-            let (_, raised) = split(&shape(&more));
+            let (_, raised) = split(&shape(&more), spec)?;
             for (step, _, units) in &next {
                 let (mut poor, mut rich) = (world.clone(), more.clone());
-                let low = play(&mut poor, step).map(|_| split(&shape(&poor)));
-                let high = play(&mut rich, step).map(|n| (n, split(&shape(&rich))));
+                let low = play(&mut poor, step).and_then(|_| split(&shape(&poor), spec));
+                let high = play(&mut rich, step).and_then(|n| Ok((n, split(&shape(&rich), spec)?)));
                 richer += 1;
                 let same = match (&low, &high) {
                     (Ok((c, a)), Ok((n, (d, b)))) => {
@@ -457,6 +621,72 @@ pub fn lemmas(spec: &WorldSpec, k: i64, limit: usize) -> Res<(usize, usize, Vec<
         }
     }
     Ok((pairs, richer, bad))
+}
+
+/// Test, not prove, the lemma behind dominating and drifting lassos: run
+/// the cycle beside a twin that enters it with more of every free stock, of
+/// any grade where grades do not matter, and with more of a piece already
+/// carried over. After every tick the twin must hold at least as much, and otherwise
+/// be the same. With `every` the twin gets more of all stocks, poor ones,
+/// which where grades matter must make a difference.
+///
+/// Returns the ticks compared and the first difference, if any.
+pub fn twin(spec: &WorldSpec, lasso: &Lasso, ticks: i64, seed: u64, every: bool) -> Res<(i64, Option<String>)> {
+    let free = if every { spec.resources.keys().map(|r| (r.clone(), None)).collect() } else { free_stocks(spec) };
+    let mut rng = crate::worlds::Rng(seed);
+    let mut poor = World::new(spec.clone())?;
+    for step in &lasso.prefix {
+        play(&mut poor, step).map_err(|e| format!("prefix refused: {e}"))?;
+    }
+    let mut rich = poor.clone();
+    for (name, limits) in &spec.sites {
+        let site = rich.state.sites.get_mut(name).expect("site");
+        for (resource, grade) in &free {
+            let grade = grade.unwrap_or(if every { 0 } else { rng.range(0, 1000) });
+            let lot = crate::kernel::Lot { id: u64::MAX, qty: rng.range(1, 9), grade, origin: 0 };
+            // In front, so that it is what the next batch takes.
+            site.lots.entry(resource.clone()).or_default().insert(0, lot);
+        }
+        for recipe in &limits.authorized {
+            let r = &spec.recipes[recipe];
+            for product in r.outputs.keys().filter(|p| r.yield_ppm < PPM && (r.exports || free.contains_key(*p))) {
+                let owed = site.yield_carry.entry(format!("{recipe}/{product}")).or_default();
+                *owed = rng.range(*owed, PPM - 1);
+            }
+        }
+    }
+    let mut compared = 0;
+    for step in lasso.cycle.iter().cycle() {
+        play(&mut poor, step).map_err(|e| format!("the schedule itself is refused: {e}"))?;
+        if let Err(why) = play(&mut rich, step) {
+            return Ok((compared, Some(format!("tick {}: the twin refuses: {why}", poor.state.tick))));
+        }
+        if *step != Move::Wait {
+            continue;
+        }
+        let apart = |world: &World| -> Res<(Value, BTreeMap<String, i64>)> {
+            let (mut rest, stocks) = split_free(&shape(world), &free)?;
+            split_carry(&mut rest, spec, &free);
+            // The grade of what went into a job is of no consequence if its
+            // product has the top grade in any case.
+            for job in rest["jobs"].as_array_mut().expect("jobs") {
+                let r = &spec.recipes[job["recipe"].as_str().expect("recipe")];
+                if r.grade_delta >= r.max_grade {
+                    job["input_grade"] = json!(0);
+                }
+            }
+            Ok((rest, stocks))
+        };
+        let ((low, less), (high, more)) = (apart(&poor)?, apart(&rich)?);
+        compared += 1;
+        if low != high || less.iter().any(|(k, n)| more.get(k).unwrap_or(&0) < n) || exported(&poor) > exported(&rich) {
+            return Ok((compared, Some(format!("tick {}: the twin differs", poor.state.tick))));
+        }
+        if compared >= ticks {
+            break;
+        }
+    }
+    Ok((compared, None))
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -722,6 +952,8 @@ pub struct Bench {
     pub graded: bool,
     /// At most one service is started in any three ticks.
     pub rationed: bool,
+    /// Energy one dig takes; the machine gives one unit per tick.
+    pub dig_energy: i64,
 }
 
 impl Default for Bench {
@@ -736,6 +968,7 @@ impl Default for Bench {
             slag: false,
             graded: false,
             rationed: false,
+            dig_energy: 1,
         }
     }
 }
@@ -761,7 +994,7 @@ pub fn bench(b: Bench) -> WorldSpec {
             occupies: Amounts::new(),
         };
     let rig = || Effect::Build { kind: "rig".into() };
-    let mut dig = step(Effect::Transform, &[], &[("ore", 2)], 1, 1);
+    let mut dig = step(Effect::Transform, &[], &[("ore", 2)], b.dig_energy, 1);
     dig.extracts = amounts(&[("ore", 2)]);
     if b.slag {
         (dig.extracts, dig.outputs) = (amounts(&[("ore", 3)]), amounts(&[("ore", 2), ("slag", 1)]));
@@ -807,7 +1040,7 @@ pub fn bench(b: Bench) -> WorldSpec {
     let site = SiteSpec {
         space: b.space,
         energy: 2,
-        energy_store: 3,
+        energy_store: b.dig_energy.max(3),
         energy_inflow: 1,
         reserves: [("ore".to_string(), ReserveSpec { amount: b.reserve, capacity: b.reserve, regen: b.regen })].into(),
         inventory: amounts(&[("ore", b.stock)]),
@@ -832,8 +1065,32 @@ pub fn bench(b: Bench) -> WorldSpec {
     }
 }
 
+/// The machine shop or the process plant with every life scaled to `life` per
+/// cent, what its energy source gives to `power`, and the share of good pieces
+/// in every step that is not an export to `good`.
+pub fn scaled(base: &str, life: i64, power: i64, good: i64) -> Res<WorldSpec> {
+    let mut spec = match base {
+        "shop" => crate::worlds::machine_shop(crate::worlds::Shop::default()),
+        "plant" => crate::plant::process_plant(crate::plant::Plant::default()),
+        other => return Err(format!("no such world: {other}")),
+    };
+    spec.name = format!("{base}-l{life:03}-p{power:03}-y{good:03}");
+    for kind in spec.kinds.values_mut() {
+        kind.life = (kind.life * life / 100).max(1);
+        kind.fatigue = (kind.life / 6).max(1);
+        kind.generates = kind.generates * power / 100;
+    }
+    for recipe in spec.recipes.values_mut() {
+        recipe.releases = recipe.releases * power / 100;
+        if recipe.effect == Effect::Transform && !recipe.exports {
+            recipe.yield_ppm = recipe.yield_ppm * good / 100;
+        }
+    }
+    Ok(spec)
+}
+
 /// Named sets of worlds: `dev` for building the method, `grid` and `cases`
-/// for the registered round.
+/// for round 54; `lean`, `shop` and `plant` for round 56.
 pub fn worlds(set: &str) -> Res<Vec<(String, WorldSpec)>> {
     let d = Bench::default();
     let grid = |lives: &[i64], masses: &[i64], regens: &[i64], spaces: &[i64]| -> Vec<(String, WorldSpec)> {
@@ -868,6 +1125,38 @@ pub fn worlds(set: &str) -> Res<Vec<(String, WorldSpec)>> {
             ("hoard".into(), bench(Bench { regen: 0, stock: 4, ..d })),
             ("deep".into(), bench(Bench { regen: 0, reserve: 4_000, ..d })),
         ]),
+        "lean" => Ok([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+            .iter()
+            .flat_map(|life| [1, 2, 3, 4, 5, 6, 8].map(|e| (*life, e)))
+            .map(|(life, e)| (format!("l{life:02}-e{e}"), bench(Bench { life, dig_energy: e, ..d })))
+            .collect()),
+        // Points looked at while the method was built, for a dry run.
+        "shop-seen" | "plant-seen" | "drift" => {
+            let points: &[(i64, i64, i64)] = match set {
+                "shop-seen" => &[(100, 100, 100), (50, 100, 100), (100, 100, 80), (8, 100, 100), (100, 100, 30)],
+                "plant-seen" => &[(100, 100, 100), (50, 60, 100), (25, 100, 100), (100, 20, 100), (20, 60, 100)],
+                _ => &[(100, 100, 90)],
+            };
+            let base = if set == "plant-seen" { "plant" } else { "shop" };
+            points.iter().map(|(l, p, y)| scaled(base, *l, *p, *y).map(|spec| (spec.name.clone(), spec))).collect()
+        }
+        "shop" | "plant" => {
+            let lives = [5, 7, 9, 11, 13, 16, 19, 23, 27, 32, 37, 42, 48, 55, 65, 75, 90];
+            let steps: &[i64] = if set == "shop" {
+                &[25, 35, 45, 55, 65, 75, 85, 90, 95, 100]
+            } else {
+                &[12, 23, 27, 33, 37, 43, 47, 53, 57, 63, 75, 90]
+            };
+            let mut out = vec![];
+            for life in lives {
+                for step in steps {
+                    let (power, good) = if set == "shop" { (100, *step) } else { (*step, 100) };
+                    let spec = scaled(set, life, power, good)?;
+                    out.push((spec.name.clone(), spec));
+                }
+            }
+            Ok(out)
+        }
         other => Err(format!("unknown set of worlds: {other}")),
     }
 }

@@ -5,7 +5,7 @@
 use poie_evolution::{
     discover, evolve, experiments, federation, fuzz, goals,
     kernel::{Command, Entry},
-    plant, seeds,
+    plant, rate, renewal, seeds,
     spec::WorldSpec,
     store, sustain,
 };
@@ -33,6 +33,14 @@ const USAGE: &str = "usage:
   poie-evolution plant-generations DEPTH CYCLES [EVIDENCE_DIR]
   poie-evolution plant-evolve crowded|roomy FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
   poie-evolution plant-federate ORGANISATIONS SITES even|uneven SHOCKS FIRST_SEED COUNT CYCLES [EVIDENCE_DIR]
+  poie-evolution sustain worlds dev|grid|cases|lean|shop|plant DIR
+  poie-evolution sustain analyse|lemmas DIR K STATE_LIMIT
+  poie-evolution sustain check|replay|endure SPEC.json LASSO.json LAPS
+  poie-evolution sustain renew SPEC.json ROUND.json ROUNDS
+  poie-evolution sustain twin SPEC.json LASSO.json TICKS SEED free|every
+  poie-evolution sustain rate-check SPEC.json BOUND.json
+  poie-evolution sustain rate-audit SPEC.json LASSO.json TICKS
+  poie-evolution sustain rate-rough FIRST_SEED COUNT TICKS whole|careless
   poie-evolution fuzz|deep-fuzz|limited-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
 
 #[derive(serde::Deserialize)]
@@ -282,6 +290,38 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
             let (worlds, pairs, richer, violations) = total.into_inner().unwrap();
             json(&serde_json::json!({"worlds": worlds, "states_of_one_shape_compared": pairs,
                 "moves_replayed_with_more_stock": richer, "violations": violations}))
+        }
+        ["sustain", "rate-check", spec, bound] => {
+            json(&rate::check(&read::<WorldSpec>(spec)?, &read::<rate::Bound>(bound)?)?)
+        }
+        ["sustain", "twin", spec, lasso, ticks, seed, set @ ("free" | "every")] => {
+            let (spec, lasso) = (read::<WorldSpec>(spec)?, read::<sustain::Lasso>(lasso)?);
+            let (compared, difference) =
+                sustain::twin(&spec, &lasso, number(ticks)?, number(seed)? as u64, *set == "every")?;
+            json(&serde_json::json!({"compared": compared, "difference": difference}))
+        }
+        ["sustain", "rate-audit", spec, lasso, ticks] => {
+            json(&rate::audit(&read::<WorldSpec>(spec)?, &read::<sustain::Lasso>(lasso)?, number(ticks)?)?)
+        }
+        ["sustain", "rate-rough", first, count, ticks, slack @ ("whole" | "careless")] => {
+            let (mut sum, mut worlds) = (rate::Audit::default(), std::collections::BTreeMap::new());
+            for seed in seeds(first, count)? {
+                let one = rate::audit_rough(seed, number(ticks)?, *slack == "whole")?;
+                sum.ticks += one.ticks;
+                sum.checks += one.checks;
+                sum.exported += one.exported;
+                sum.tight.extend(one.tight);
+                for row in one.broken.into_keys() {
+                    *sum.broken.entry(row).or_default() += 1;
+                }
+                *worlds.entry("run").or_insert(0) += 1;
+            }
+            json(&serde_json::json!({"worlds": worlds["run"], "ticks": sum.ticks, "exported": sum.exported,
+                "checks": sum.checks, "tight": sum.tight, "worlds_that_break": sum.broken}))
+        }
+        ["sustain", "renew", spec, round, most, rest @ ..] => {
+            let careless = rest == ["careless"];
+            json(&renewal::search(&read(spec)?, &read(round)?, number(most)?, careless)?)
         }
         ["sustain", "endure", spec, lasso, most] => {
             let spec = read::<WorldSpec>(spec)?;

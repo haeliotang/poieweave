@@ -373,6 +373,24 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   for the scanned family only.
 - `two_implementations_agree_on_1930_spoilt_lassos`: reproduced by
   `reference/round55.sh`.
-- Not claimed: anything about the machine shop, the process plant or
-  federations; any best rate; any world with disturbances to come. A long run
-  is shown *not* to be evidence of sustainability (`deep`: 11,998 ticks).
+- Not claimed by these two rounds: anything about the machine shop, the
+  process plant or federations; any best rate; any world with disturbances to
+  come. A long run is shown *not* to be evidence of sustainability (`deep`:
+  11,998 ticks).
+
+## Round 56 (see `round56/REPORT.md`, `round56/DEFINITIONS.md`)
+
+- `shop_and_plant_sustained_or_refuted_by_certificate_in_214_of_374_worlds`:
+  with machine life, fuel heat and the share of good pieces scaled, 64 worlds
+  have a schedule that goes on for ever and 150 have none; 160 stay unknown.
+  No world has both certificates.
+- `rate_bounds_proven_by_a_second_implementation_in_609_worlds`: a linear
+  bound on the exports of every schedule, with its multipliers. A bound of
+  zero refutes worlds of any number of states.
+- `rate_bound_is_necessary_and_not_sufficient`: against exact enumeration it
+  finds 26 of 135 unsustainable small worlds and never condemns one of the 98
+  sustainable.
+- Refuted hypothesis: that at 35 per cent good pieces the shop is refuted at
+  every life; lives 75 and 90 per cent stay unknown.
+- Conditional on lemmas and a reading of the kernel that are argued and
+  tested, not mechanically proven. Reproduced by `reference/round56.sh`.

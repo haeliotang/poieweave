@@ -1,0 +1,418 @@
+{
+ "schema": "poie.iccr3-round56-score/1",
+ "verdict": "PASS",
+ "checks": {
+  "S1 every world of both planes has a bound that the other implementation proves": true,
+  "S2 every spoilt bound is refused": true,
+  "S3 no bound of zero is accepted for a world that goes on": true,
+  "S4 both implementations give every lasso the same proof over 3 laps": true,
+  "S5 no world is both refuted and sustained": true,
+  "S6 no lasso exports faster than its bound": true,
+  "S7 where every schedule was enumerated the bound never contradicts it": true,
+  "S8 the reference agrees on every world of the small family": true,
+  "S9 no real run breaks a constraint": true,
+  "S10 constraints that forget the last use are broken by real runs": true,
+  "S11 a twin with more of every free stock stays alike, one with poor stocks does not": true,
+  "S12 a cycle that loses a fraction is refused by both, and does stop": true,
+  "S13 an exact label on a cycle that leaves poorer ore is refused by both": true
+ },
+ "hypotheses": {
+  "H1 in every column all refuted lives lie below all sustained ones": true,
+  "H2 plant: at 23 per cent of the fuel's heat or less no scanned life goes on": true,
+  "H3 plant: at 47 per cent or more some scanned life goes on": true,
+  "H4 shop: at 35 per cent of good pieces or less no scanned life goes on": false,
+  "H5 shop: at 85 per cent or more some scanned life goes on": true,
+  "H6 small family: energy is critical at the longest life": true,
+  "H7 small family: the bound is necessary and not sufficient": true,
+  "H8 the world the exact method left open is refuted": true
+ },
+ "planes": {
+  "shop": {
+   "other_axis": [
+    25,
+    35,
+    45,
+    55,
+    65,
+    75,
+    85,
+    90,
+    95,
+    100
+   ],
+   "by_life": {
+    "005": "0000000000",
+    "007": "0000000000",
+    "009": "0000000...",
+    "011": "000000....",
+    "013": "00000.....",
+    "016": "0000......",
+    "019": "000.......",
+    "023": "000.......",
+    "027": "000.......",
+    "032": "000.......",
+    "037": "00.......S",
+    "042": "00......SS",
+    "048": "00....S..S",
+    "055": "00....S.SS",
+    "065": "00....S..S",
+    "075": "0....SSS.S",
+    "090": "0....SSSSS"
+   },
+   "critical_life": {
+    "25": {
+     "refuted_up_to": 90,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "35": {
+     "refuted_up_to": 65,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "45": {
+     "refuted_up_to": 32,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "55": {
+     "refuted_up_to": 16,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "65": {
+     "refuted_up_to": 13,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "75": {
+     "refuted_up_to": 11,
+     "sustained_from": 75,
+     "in_order": true
+    },
+    "85": {
+     "refuted_up_to": 9,
+     "sustained_from": 48,
+     "in_order": true
+    },
+    "90": {
+     "refuted_up_to": 7,
+     "sustained_from": 75,
+     "in_order": true
+    },
+    "95": {
+     "refuted_up_to": 7,
+     "sustained_from": 42,
+     "in_order": true
+    },
+    "100": {
+     "refuted_up_to": 7,
+     "sustained_from": 37,
+     "in_order": true
+    }
+   }
+  },
+  "plant": {
+   "other_axis": [
+    12,
+    23,
+    27,
+    33,
+    37,
+    43,
+    47,
+    53,
+    57,
+    63,
+    75,
+    90
+   ],
+   "by_life": {
+    "005": "000000000000",
+    "007": "0000000000..",
+    "009": "00000000....",
+    "011": "0000000.....",
+    "013": "000000......",
+    "016": "00000.......",
+    "019": "00000.......",
+    "023": "0000.......S",
+    "027": "0000......SS",
+    "032": "000......SSS",
+    "037": "000.....SSSS",
+    "042": "000.....SSSS",
+    "048": "000....SSSSS",
+    "055": "000...SSSSSS",
+    "065": "000...SSSSSS",
+    "075": "000..SSSSSSS",
+    "090": "00...SSSSSSS"
+   },
+   "critical_life": {
+    "12": {
+     "refuted_up_to": 90,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "23": {
+     "refuted_up_to": 90,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "27": {
+     "refuted_up_to": 75,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "33": {
+     "refuted_up_to": 27,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "37": {
+     "refuted_up_to": 19,
+     "sustained_from": null,
+     "in_order": true
+    },
+    "43": {
+     "refuted_up_to": 13,
+     "sustained_from": 75,
+     "in_order": true
+    },
+    "47": {
+     "refuted_up_to": 11,
+     "sustained_from": 55,
+     "in_order": true
+    },
+    "53": {
+     "refuted_up_to": 9,
+     "sustained_from": 48,
+     "in_order": true
+    },
+    "57": {
+     "refuted_up_to": 7,
+     "sustained_from": 37,
+     "in_order": true
+    },
+    "63": {
+     "refuted_up_to": 7,
+     "sustained_from": 32,
+     "in_order": true
+    },
+    "75": {
+     "refuted_up_to": 5,
+     "sustained_from": 27,
+     "in_order": true
+    },
+    "90": {
+     "refuted_up_to": 5,
+     "sustained_from": 23,
+     "in_order": true
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "shop": {
+   "UNSUSTAINABLE": 66,
+   "UNDECIDED": 85,
+   "SUSTAINABLE": 19
+  },
+  "plant": {
+   "UNSUSTAINABLE": 84,
+   "UNDECIDED": 75,
+   "SUSTAINABLE": 45
+  }
+ },
+ "worlds": 374,
+ "lassos": 64,
+ "lasso_kinds": {
+  "dominating": 12,
+  "drifting": 49,
+  "exact": 3
+ },
+ "lap_ticks": [
+  4000,
+  468000
+ ],
+ "certificates": {
+  "proven": 609,
+  "spoilt": 1827,
+  "borrowed": 567
+ },
+ "small": {
+  "shapes": 132847,
+  "by_energy": {
+   "l03-e1": "0",
+   "l03-e2": "0",
+   "l03-e3": "0",
+   "l03-e4": "0",
+   "l03-e5": "0",
+   "l03-e6": "0",
+   "l03-e8": "0",
+   "l04-e1": "0",
+   "l04-e2": "0",
+   "l04-e3": "0",
+   "l04-e4": "0",
+   "l04-e5": "0",
+   "l04-e6": "0",
+   "l04-e8": "0",
+   "l05-e1": "0",
+   "l05-e2": "0",
+   "l05-e3": "0",
+   "l05-e4": "0",
+   "l05-e5": "0",
+   "l05-e6": "0",
+   "l05-e8": "0",
+   "l06-e1": "u",
+   "l06-e2": "u",
+   "l06-e3": "u",
+   "l06-e4": "u",
+   "l06-e5": "0",
+   "l06-e6": "0",
+   "l06-e8": "0",
+   "l07-e1": "u",
+   "l07-e2": "u",
+   "l07-e3": "u",
+   "l07-e4": "u",
+   "l07-e5": "u",
+   "l07-e6": "u",
+   "l07-e8": "0",
+   "l08-e1": "u",
+   "l08-e2": "u",
+   "l08-e3": "u",
+   "l08-e4": "u",
+   "l08-e5": "u",
+   "l08-e6": "u",
+   "l08-e8": "u",
+   "l09-e1": "u",
+   "l09-e2": "u",
+   "l09-e3": "u",
+   "l09-e4": "u",
+   "l09-e5": "u",
+   "l09-e6": "u",
+   "l09-e8": "u",
+   "l10-e1": "S",
+   "l10-e2": "S",
+   "l10-e3": "u",
+   "l10-e4": "u",
+   "l10-e5": "u",
+   "l10-e6": "u",
+   "l10-e8": "u",
+   "l11-e1": "S",
+   "l11-e2": "S",
+   "l11-e3": "u",
+   "l11-e4": "u",
+   "l11-e5": "u",
+   "l11-e6": "u",
+   "l11-e8": "u",
+   "l12-e1": "S",
+   "l12-e2": "S",
+   "l12-e3": "S",
+   "l12-e4": "u",
+   "l12-e5": "u",
+   "l12-e6": "u",
+   "l12-e8": "u",
+   "l13-e1": "S",
+   "l13-e2": "S",
+   "l13-e3": "S",
+   "l13-e4": "u",
+   "l13-e5": "u",
+   "l13-e6": "u",
+   "l13-e8": "u",
+   "l14-e1": "S",
+   "l14-e2": "S",
+   "l14-e3": "S",
+   "l14-e4": "S",
+   "l14-e5": "u",
+   "l14-e6": "u",
+   "l14-e8": "u"
+  },
+  "verdicts": {
+   "UNSUSTAINABLE/zero bound": 25,
+   "UNSUSTAINABLE/positive bound": 45,
+   "SUSTAINABLE/positive bound": 14
+  },
+  "lives": [
+   "l03",
+   "l04",
+   "l05",
+   "l06",
+   "l07",
+   "l08",
+   "l09",
+   "l10",
+   "l11",
+   "l12",
+   "l13",
+   "l14"
+  ]
+ },
+ "round54": {
+  "UNSUSTAINABLE/positive bound": 64,
+  "SUSTAINABLE/positive bound": 84,
+  "UNDECIDED/positive bound": 1,
+  "UNSUSTAINABLE/zero bound": 1
+ },
+ "deep": {
+  "bound": "0",
+  "once": "2912",
+  "round54_run": {
+   "laps": 1999,
+   "units": 2000,
+   "ticks": 11998,
+   "stopped": true,
+   "implementations_agree": true
+  }
+ },
+ "rough": {
+  "whole": {
+   "checks": 21447000,
+   "exported": 1579,
+   "ticks": 2000000,
+   "tight": [
+    "built/rig",
+    "generators",
+    "health/rig",
+    "repairs/rig",
+    "reserve/ore",
+    "space",
+    "stock/ore",
+    "sun",
+    "time/work"
+   ],
+   "worlds": 2000,
+   "worlds_that_break": {}
+  },
+  "careless": {
+   "checks": 21447000,
+   "exported": 1579,
+   "ticks": 2000000,
+   "tight": [
+    "built/rig",
+    "generators",
+    "health/rig",
+    "repairs/rig",
+    "reserve/ore",
+    "space",
+    "stock/ore",
+    "sun",
+    "time/work"
+   ],
+   "worlds": 2000,
+   "worlds_that_break": {
+    "health/rig": 493
+   }
+  }
+ },
+ "drift": [
+  {
+   "refused_by_both": true,
+   "laps": 1,
+   "refusal": "insufficient scrap"
+  },
+  {
+   "refused_by_both": true,
+   "laps": 1,
+   "refusal": "insufficient steel"
+  }
+ ]
+}

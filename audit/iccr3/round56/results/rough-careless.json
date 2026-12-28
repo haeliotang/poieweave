@@ -1,0 +1,20 @@
+{
+  "checks": 21447000,
+  "exported": 1579,
+  "ticks": 2000000,
+  "tight": [
+    "built/rig",
+    "generators",
+    "health/rig",
+    "repairs/rig",
+    "reserve/ore",
+    "space",
+    "stock/ore",
+    "sun",
+    "time/work"
+  ],
+  "worlds": 2000,
+  "worlds_that_break": {
+    "health/rig": 493
+  }
+}
