@@ -181,6 +181,12 @@ the service leaves the fuel buffer and the last quarter of the energy store
 alone, and below that quarter no spare is built and no design developed. It is
 on in the plant's technology tournament only.
 
+**Federations of plants (round 53).** No member has sunlight; energy travels
+as fuel. For members of a federation, burning fuel in a machine is not put off
+for a repair or for energy reserved for another job, and refining one carrier
+out of another does not count as charging. The closure proof counts energy
+held in matter that is traceable to a renewing reserve as a lasting source.
+
 ## Dimension status
 
 | # | Dimension | v0.2 |

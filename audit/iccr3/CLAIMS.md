@@ -307,6 +307,8 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   simulated worlds, reproduced by `reference/round48.sh`. Negative results:
   imposed one-stage specialization produced less than autarky, and with two
   builders it was not shown to be riskier than trade among generalists.
+  `trade_raises_output_when_endowments_differ` holds **among machine shops
+  only**: among eight process plants it did not replicate (Round 53).
 
 ## Round 49 verified (see `round49/REPORT.md`)
 
@@ -343,3 +345,15 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
 - Not claimed: in the plant directed development did not significantly
   outperform expansion when crowded (21:11, p = 0.055), nor `fixed` in both
   environments, and was not shown to cost survival (4:2).
+
+## Round 53 verified (see `round53/REPORT.md`)
+
+- `no_proper_subset_of_small_specialist_plant_federations_can_last`,
+  `single_builder_loss_cascades_and_a_second_builder_protects_in_plant_federations`,
+  `uneven_endowments_raise_trade_gains_and_division_of_labour_in_plant_federations`,
+  `independent_reference_agrees_on_576_plant_federation_runs`: federations of
+  process plants, reproduced by `reference/round53.sh`.
+- Not claimed: among eight plants trade did not raise output over autarky
+  (7:9), cut roads did not cost specialists more than traders (5:11), and the
+  two comparisons of specialists with traders and with autarky were not
+  significant.
