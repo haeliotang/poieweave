@@ -1,0 +1,37 @@
+{
+ "schema": "poie.iccr3-round55-score/1",
+ "verdict": "PASS",
+ "checks": {
+  "C1 84 lassos, every listed spoiling tried on both sides": true,
+  "C2 the two implementations agree on every spoilt lasso": true,
+  "C3 whatever both accept closes for 20 laps with the same proof on both sides": true,
+  "C4 a cycle of waiting is always refused": true,
+  "C5 a cycle run twice is always accepted": true,
+  "C6 for every lasso some deletion is refused": true,
+  "C7 a lasso borrowed by a refuted world is refused, 64 of 64": true,
+  "C8 a refuted world relabelled sustainable is caught, 8 of 8": true
+ },
+ "spoilt": 1930,
+ "refused_by_both": 1838,
+ "accepted_by_both": 92,
+ "disagreements": [],
+ "deletions": {
+  "tried": 1678,
+  "still_a_lasso": 8
+ },
+ "late_start": {
+  "tried": 84,
+  "still_a_lasso": 0
+ },
+ "lassos_with_a_superfluous_move": 8,
+ "which": [
+  "l10-m2-r1-s3",
+  "l10-m2-r2-s3",
+  "l12-m4-r1-s2",
+  "l12-m4-r1-s3",
+  "l12-m4-r2-s2",
+  "l12-m5-r1-s2",
+  "l12-m5-r1-s3",
+  "l12-m5-r2-s2"
+ ]
+}

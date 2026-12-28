@@ -24,7 +24,7 @@ yields more energy than it holds and draws).
 So "not closed" is a proof about all plans, and "closed" is not a proof of
 sustained operation: that needs an execution.
 
-  closure.py DIR                 every DIR/<id>/spec.json
+  closure.py DIR [SERVICE]       every DIR/<id>/spec.json; the service is `consume` unless named
   closure.py controls SPEC.json  the verdict after removing each recipe
 """
 import json
@@ -120,7 +120,7 @@ def closed(spec, coalition, service="consume"):
     return sorted(s for s, r in lasting(spec, coalition) if r == service)
 
 
-def analyse(spec):
+def analyse(spec, service="consume"):
     sites = sorted(spec["sites"])
     minimal, counted = [], 0
     for size in range(1, len(sites) + 1):
@@ -128,10 +128,10 @@ def analyse(spec):
             if any(set(m) <= set(group) for m in minimal):
                 continue
             counted += 1
-            if closed(spec, set(group)):
+            if closed(spec, set(group), service):
                 minimal.append(list(group))
     return dict(sites=len(sites), coalitions_refuted=counted - len(minimal), minimal_closed=minimal,
-                served_jointly=len(closed(spec, set(sites))))
+                served_jointly=len(closed(spec, set(sites), service)))
 
 
 def controls(spec):
@@ -153,7 +153,7 @@ def main():
         return
     out = {}
     for path in sorted(Path(sys.argv[1]).glob("*/spec.json")):
-        out[path.parent.name] = analyse(json.loads(path.read_text()))
+        out[path.parent.name] = analyse(json.loads(path.read_text()), *sys.argv[2:3])
     print(json.dumps(out, indent=1))
 
 

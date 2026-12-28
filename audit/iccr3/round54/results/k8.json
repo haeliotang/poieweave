@@ -1,0 +1,16 @@
+{
+  "hoard": {
+    "verdict": "UNDECIDED",
+    "plain": true,
+    "k": 8,
+    "states": 6357,
+    "edges": 11233,
+    "saturated": 291,
+    "digest": "7ac3b9b61d3c68b974c18f12a52237e16dd0f721a97991cd993488034d88a37b",
+    "most_units": null,
+    "attained": false,
+    "lasso": null,
+    "proof": null,
+    "note": "46 cycles through saturated shapes did not close when replayed"
+  }
+}

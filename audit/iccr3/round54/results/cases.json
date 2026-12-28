@@ -1,0 +1,864 @@
+{
+  "base": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 8078,
+    "edges": 13936,
+    "saturated": 849,
+    "digest": "63663c5dbfffa2839d7147c7339173e213d379cd6155b87d00250a8601108876",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "graded": {
+    "verdict": "UNDECIDED",
+    "plain": false,
+    "k": 12,
+    "states": 24809,
+    "edges": 43158,
+    "saturated": 211,
+    "digest": "3d44ef40aa2f86ec8e26da3da2cc5bfd150e94eda410641186b1abb67ddd6889",
+    "most_units": null,
+    "attained": false,
+    "lasso": null,
+    "proof": null,
+    "note": "not plain, and no exact lasso among shapes with stocks under 12"
+  },
+  "hoard": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 6173,
+    "edges": 10934,
+    "saturated": 0,
+    "digest": "c6b75e1c849ddf5ed8a3ad41a1018b1bcadfce45d05ce3fb6c81aa572210fbba",
+    "most_units": 6,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "plain-twin": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 18920,
+    "edges": 34343,
+    "saturated": 894,
+    "digest": "490f1b6aac17b469b92d7f05d6550e4299244eb5e76377a2bbcd2fa53a3c0dea",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        "wait",
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "rationed": {
+    "verdict": "SUSTAINABLE",
+    "plain": false,
+    "k": 12,
+    "states": 20070,
+    "edges": 33763,
+    "saturated": 235,
+    "digest": "e13b8f776ce27c95146e9f1ea6def3be0a84970ecfefed7ed12f6236f9246bce",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "slag": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 53874,
+    "edges": 91492,
+    "saturated": 10171,
+    "digest": "0b70a73d133afc17c74a28a3b7f1f0dabb171b832c3511dcd3e881db6bcf7c2c",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "dominating",
+      "prefix": [
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "dominating",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {
+        "bench/slag": 1
+      }
+    },
+    "note": ""
+  }
+}

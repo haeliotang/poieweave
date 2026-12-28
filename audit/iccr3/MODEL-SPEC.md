@@ -187,6 +187,17 @@ for a repair or for energy reserved for another job, and refining one carrier
 out of another does not count as charging. The closure proof counts energy
 held in matter that is traceable to a renewing reserve as a lasting source.
 
+**Sustained operation (round 54).** Whether a calm world can export for ever
+is a property of all schedules. The *shape* of a state drops what the kernel
+writes and never reads (the clock beyond its phase, ids beyond their order,
+ledgers, waste, lineage). A schedule whose cycle exports and returns to its
+shape proves it can; in a *plain* world (one site, one grade, no budgets,
+designs or disturbances) so does one that returns with more stock, and a
+finite graph in which stocks of k or more count as any amount, if it has no
+exporting cycle, proves it cannot. Definitions, lemmas and proofs:
+`round54/DEFINITIONS.md`. A recipe without inputs has input grade 1000, so
+scrapping a machine returns material of grade 1000 whatever it was built of.
+
 ## Dimension status
 
 | # | Dimension | v0.2 |

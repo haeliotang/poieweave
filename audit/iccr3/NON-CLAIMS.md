@@ -10,8 +10,13 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
 
 ## ICCR-III gates
 
-- Gates 8, 9 and 11–13 are NOT STARTED: no criticality, open-ended, scale,
-  integrated-world or final-certificate claim is made.
+- Gates 9 and 11–13 are NOT STARTED: no open-ended, scale, integrated-world
+  or final-certificate claim is made.
+- Gate 8 is PARTIAL. Rounds 54 and 55 prove or refute sustained operation for
+  toy worlds with one kind of machine only, conditional on two lemmas that are
+  tested and not mechanically proven. No sustainability claim is made for the
+  machine shop, the process plant, federations or any world with disturbances
+  to come, and GENERAL INFINITE-STATE SUSTAINABILITY stays NOT ESTABLISHED.
 - The federations of round 48 are simulated in one process with cooperative,
   well-informed members. They are no evidence about hosts, networks, consensus,
   markets or incentives, and specialization as such was not shown to pay.
@@ -22,7 +27,7 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
   law, and its 100% is relative to goals a simpler oracle could solve.
 - The mutants of round 45 live in the reference executor: they measure how
   sensitive the comparison is. An error shared by both stays invisible.
-- Gates 1–7 and 10 are PARTIAL; `STATUS.json` lists what each lacks. The
+- Gates 1–8 and 10 are PARTIAL; `STATUS.json` lists what each lacks. The
   round 44 results concern one hand-built world, are bounded in time, and
   assume rather than discover how precision is inherited.
 - The successor kernel is not covered by certificates v1–v57, and its reference
