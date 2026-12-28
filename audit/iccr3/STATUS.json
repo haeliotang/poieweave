@@ -1,257 +1,278 @@
 {
-  "schema": "poie.iccr3-status/1",
-  "baseline": "e842b4a9",
-  "iccr_ii_baseline": {
-    "cert_head": "v57",
-    "phases": 113,
-    "nonclaims": 173,
-    "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
+ "schema": "poie.iccr3-status/1",
+ "baseline": "e842b4a9",
+ "iccr_ii_baseline": {
+  "cert_head": "v57",
+  "phases": 113,
+  "nonclaims": 173,
+  "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
+ },
+ "round": 55,
+ "final_target": "NOT YET ACHIEVED",
+ "gates": {
+  "gate0_independent_baseline_audit": {
+   "status": "PARTIAL",
+   "topic": "Independent baseline audit",
+   "findings": [
+    "audit/iccr3/round1/CORRECTION-ICCR2.md",
+    "audit/iccr3/round1/audit-status.md",
+    "audit/iccr3/round1/audit-planner.md"
+   ]
   },
-  "round": 53,
-  "final_target": "NOT YET ACHIEVED",
-  "gates": {
-    "gate0_independent_baseline_audit": {
-      "status": "PARTIAL",
-      "topic": "Independent baseline audit",
-      "findings": [
-        "audit/iccr3/round1/CORRECTION-ICCR2.md",
-        "audit/iccr3/round1/audit-status.md",
-        "audit/iccr3/round1/audit-planner.md"
-      ]
-    },
-    "gate1_unified_state_space": {
-      "status": "PASS",
-      "topic": "Unified industrial capability state space",
-      "scope": "successor kernel poie-evolution only",
-      "evidence": [
-        "audit/iccr3/MODEL-SPEC.md",
-        "audit/iccr3/round43/REPORT.md",
-        "audit/iccr3/round48/REPORT.md",
-        "audit/iccr3/round45/results/score.json",
-        "audit/iccr3/round49/REPORT.md",
-        "audit/iccr3/round49/results/score.json"
-      ]
-    },
-    "gate2_minimum_seed_search": {
-      "status": "PASS",
-      "topic": "Minimum industrial seed search",
-      "scope": "small workshops on the successor kernel, exhaustively enumerated",
-      "evidence": [
-        "audit/iccr3/round42/REPORT.md",
-        "audit/iccr3/round43/REPORT.md",
-        "audit/iccr3/round50/REPORT.md",
-        "audit/iccr3/round50/results/score.json",
-        "audit/iccr3/reference/seed_oracle.py"
-      ]
-    },
-    "gate3_self_maintenance_metabolism": {
-      "status": "PARTIAL",
-      "topic": "Self-maintenance and industrial metabolism",
-      "progress": [
-        "audit/iccr3/round44/results/score.json",
-        "audit/iccr3/round51/results/score.json"
-      ],
-      "open": [
-        "predictive maintenance",
-        "energy shortage management",
-        "infrastructure degradation",
-        "maintenance strategy ranking differs between worlds (round 51: H1 not replicated)",
-        "worlds by another author"
-      ]
-    },
-    "gate4_multi_generation_reproduction": {
-      "status": "PARTIAL",
-      "topic": "True multi-generation recursive reproduction",
-      "progress": [
-        "audit/iccr3/round44/results/score.json",
-        "audit/iccr3/round51/results/score.json"
-      ],
-      "open": [
-        "independent review",
-        "worlds by another author"
-      ]
-    },
-    "gate5_pathway_discovery": {
-      "status": "PARTIAL",
-      "topic": "Autonomous production pathway discovery",
-      "progress": [
-        "audit/iccr3/round46/REPORT.md",
-        "audit/iccr3/round46/results/score.json"
-      ],
-      "open": [
-        "a structurally different second family of networks",
-        "discovery under disturbances",
-        "proofs instead of search limits on infeasible goals"
-      ]
-    },
-    "gate6_endogenous_evolution": {
-      "status": "PARTIAL",
-      "topic": "Endogenous industrial technology evolution",
-      "progress": [
-        "audit/iccr3/round47/REPORT.md",
-        "audit/iccr3/round47/results/score.json",
-        "audit/iccr3/round52/REPORT.md",
-        "audit/iccr3/round52/results/score.json"
-      ],
-      "open": [
-        "material-saving, recycling, precision and process designs",
-        "causes of the remaining collapses",
-        "advantage of development over expansion did not replicate in the process plant (round 52: 21:11, p=0.055)",
-        "a strategist written for the second world",
-        "worlds by another author"
-      ]
-    },
-    "gate7_distributed_specialization": {
-      "status": "PARTIAL",
-      "topic": "Industrial ecosystem and distributed specialization",
-      "progress": [
-        "audit/iccr3/round48/REPORT.md",
-        "audit/iccr3/round48/results/score.json",
-        "audit/iccr3/round53/REPORT.md",
-        "audit/iccr3/round53/results/score.json"
-      ],
-      "open": [
-        "dependency risk of specialization with redundant suppliers (H4 not supported)",
-        "site-specific designs and knowledge transfer",
-        "members with delayed or wrong information",
-        "trade did not raise output among eight plants and open federations collapsed as a whole (round 53: H1 7:9); causes not analysed",
-        "federations of 16 and 32 plants",
-        "worlds by another author"
-      ]
-    },
-    "gate8_sustainability_criticality": {
-      "status": "NOT_STARTED",
-      "topic": "Sustainability and critical conditions"
-    },
-    "gate9_open_ended_evolution": {
-      "status": "NOT_STARTED",
-      "topic": "Open-ended evolution and capability boundary"
-    },
-    "gate10_independent_verification": {
-      "status": "PARTIAL",
-      "topic": "Independent verification and adversarial audit",
-      "progress": [
-        "audit/iccr3/reference/kernel_ref.py",
-        "audit/iccr3/round44/results/verify-fuzz.json",
-        "audit/iccr3/round45/REPORT.md",
-        "audit/iccr3/round45/results/score.json",
-        "audit/iccr3/round50/results/score.json"
-      ],
-      "open": [
-        "independent sustainability checker"
-      ]
-    },
-    "gate11_scale_usability": {
-      "status": "NOT_STARTED",
-      "topic": "Scale and engineering usability"
-    },
-    "gate12_integrated_world": {
-      "status": "NOT_STARTED",
-      "topic": "Final integrated industrial ecosystem experiment"
-    },
-    "gate13_certificates_delivery": {
-      "status": "NOT_STARTED",
-      "topic": "Certificates and research delivery"
-    }
+  "gate1_unified_state_space": {
+   "status": "PASS",
+   "topic": "Unified industrial capability state space",
+   "scope": "successor kernel poie-evolution only",
+   "evidence": [
+    "audit/iccr3/MODEL-SPEC.md",
+    "audit/iccr3/round43/REPORT.md",
+    "audit/iccr3/round48/REPORT.md",
+    "audit/iccr3/round45/results/score.json",
+    "audit/iccr3/round49/REPORT.md",
+    "audit/iccr3/round49/results/score.json"
+   ]
   },
-  "claims_verified": [
-    "iccr2_phase113_completion_claim_retracted",
-    "capacity_exact_energy_dominance_and_capability_grant_fixed",
-    "certificate_chain_completeness_pinned_manifest",
-    "iccr3_contract_files_created",
-    "iccr_user_run_postcondition_and_failure_exit",
-    "production_plan_unverified_equipment_rollback_run_budget_and_authorization_fixes",
-    "exact_plan_state_space_bfs_equipment_health_order_fixes",
-    "graph_from_model_preserves_creation_consumes_equipment_and_health",
-    "production_plan_non_integer_quantities_fail_closed",
-    "temporal_replan_absent_kind_failures_ignored",
-    "iccr_plan_check_uses_canonical_projection_and_declares_planning_only",
-    "iccr_user_run_already_satisfied_target",
-    "round9_independent_review_recorded",
-    "review_blockers_b1_b2_b3_addressed",
-    "temporal_replan_stale_failures_not_reapplied",
-    "capacity_exact_irrelevant_recipe_does_not_force_infeasible",
-    "production_plan_visiting_leak_fixed",
-    "production_plan_disallowed_created_equipment_rejected",
-    "iccr_user_run_noop_does_not_claim_executed",
-    "findings_nonclaims_round12_sync",
-    "exact_plan_dead_feasible_variant_removed",
-    "iccr_user_run_engine_resources_health_filtered",
-    "capacity_exact_grants_bound_to_provider_equipment_kind",
-    "poie_plan_opt_in_stock_accounting_preserves_legacy_plan",
-    "energy_generation_opt_in_general_module_preserves_legacy",
-    "strict_occupancy_validator_new_module",
-    "process_energy_flow_semantics_outputs_add_new_module",
-    "expansion_integration_energy_flows_use_joules",
-    "net_expansion_unit_safe_and_burden_sensitive_verdict",
-    "expansion_proposal_structure_revalidation",
-    "structural_gain_validated_opt_in_entry",
-    "group_occupancy_validation_helper",
-    "strict_runner_wrapper_rejects_failed_occupancy_before_legacy",
-    "robot_alternative_usability_validation",
-    "iccr_user_run_uses_strict_runner_precheck",
-    "minimum_equipment_seed_search_foundation",
-    "seed_pareto_frontier_small_instance",
-    "minimum_initial_resource_seed_search",
-    "seed_pareto_frontier_tradeoff_test",
-    "seed_search_100_instance_independent_oracle_crosscheck",
-    "seed_counterfactual_removal_test",
-    "seed_proven_minimal_vs_feasible_classification",
-    "seed_witness_ledger_replay",
-    "frozen_100_instance_seed_corpus_generator",
-    "seed_corpus_pinned_sha256_manifest",
-    "witness_replay_energy_budget_enforcement",
-    "seed_witness_canonical_engine_single_instance",
-    "all_feasible_corpus_seeds_execute_witness_via_canonical_engine",
-    "seed_component_irreplaceability_refuted_and_corrected",
-    "successor_kernel_ten_invariants_fail_closed",
-    "successor_kernel_120_crash_points_exactly_once",
-    "successor_kernel_matches_legacy_on_81_witnesses",
-    "bounded_metabolism_1000_cycles_32_seeds_8_classes",
-    "rebuild_kit_and_spares_outperform_lean",
-    "ten_generation_causal_reproduction_with_removals",
-    "independent_reference_agrees_on_1665_runs_and_1000_networks",
-    "differential_test_catches_418_of_425_mutants_rest_equivalent",
-    "forged_certificates_refused_by_both_verifiers",
-    "200_random_crashes_recover_exactly",
-    "no_successor_without_tools_or_material_144_removals",
-    "counterexamples_reduce_and_replay",
-    "pathway_discovery_solves_126_of_126_solvable_novel_goals",
-    "no_infeasible_goal_or_forged_plan_accepted",
-    "designs_revised_after_refuting_experiment",
-    "directed_development_outperforms_expansion_when_space_is_scarce",
-    "fully_costed_multi_generation_gain_exists",
-    "no_proper_subset_of_small_specialist_federations_can_last",
-    "trade_raises_output_when_endowments_differ",
-    "single_builder_loss_cascades_and_a_second_builder_protects",
-    "kernel_infrastructure_budgets_and_orders_match_reference_on_1000_networks",
-    "limits_mutants_76_of_80_caught_rest_equivalent",
-    "gate1_unified_state_space_on_the_successor_kernel",
-    "minimum_seeds_of_200_small_workshops_agree_with_independent_solver",
-    "removing_any_part_of_an_irreducible_seed_prevents_start_up",
-    "loss_tolerant_seeds_survive_more_accidents",
-    "gate2_minimum_seed_search_on_small_instances",
-    "bounded_metabolism_holds_in_a_second_world_32_seeds_8_classes",
-    "ten_generation_causal_reproduction_holds_in_a_second_world",
-    "independent_reference_agrees_on_2465_plant_runs",
-    "fully_costed_multi_generation_gain_exists_in_a_second_world",
-    "independent_reference_agrees_on_320_plant_tournament_runs",
-    "no_proper_subset_of_small_specialist_plant_federations_can_last",
-    "single_builder_loss_cascades_and_a_second_builder_protects_in_plant_federations",
-    "uneven_endowments_raise_trade_gains_and_division_of_labour_in_plant_federations",
-    "independent_reference_agrees_on_576_plant_federation_runs"
-  ],
-  "nonclaims": [
-    "iccr3_gates_8_9_and_11_to_13_not_started",
-    "gates_3_to_7_and_10_partial_only",
-    "successor_kernel_not_certified",
-    "remaining_gate0_audit_findings_open"
-  ],
-  "evidence_directory": "audit/iccr3",
-  "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted",
-  "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted",
-  "round17_negative_result": "generalized generator discovery changes conformance golden energy outputs; reverted",
-  "round51_negative_result": "kit-and-spares did not outperform lean in the process plant (5:6, p=0.73); fuel-reserve vs lean 7:2, p=0.09, below the registered threshold",
-  "round52_negative_result": "in the process plant directed development did not significantly outperform expansion when crowded (21:11, p=0.055) nor fixed in both environments; it did not collapse significantly more often either (4:2)",
-  "round53_negative_result": "among eight process plants trade did not raise output over autarky (7:9) and cut roads cost traders more than specialists (5:11); both round 48 findings are restricted to the machine shops"
+  "gate2_minimum_seed_search": {
+   "status": "PASS",
+   "topic": "Minimum industrial seed search",
+   "scope": "small workshops on the successor kernel, exhaustively enumerated",
+   "evidence": [
+    "audit/iccr3/round42/REPORT.md",
+    "audit/iccr3/round43/REPORT.md",
+    "audit/iccr3/round50/REPORT.md",
+    "audit/iccr3/round50/results/score.json",
+    "audit/iccr3/reference/seed_oracle.py"
+   ]
+  },
+  "gate3_self_maintenance_metabolism": {
+   "status": "PARTIAL",
+   "topic": "Self-maintenance and industrial metabolism",
+   "progress": [
+    "audit/iccr3/round44/results/score.json",
+    "audit/iccr3/round51/results/score.json"
+   ],
+   "open": [
+    "predictive maintenance",
+    "energy shortage management",
+    "infrastructure degradation",
+    "maintenance strategy ranking differs between worlds (round 51: H1 not replicated)",
+    "worlds by another author"
+   ]
+  },
+  "gate4_multi_generation_reproduction": {
+   "status": "PARTIAL",
+   "topic": "True multi-generation recursive reproduction",
+   "progress": [
+    "audit/iccr3/round44/results/score.json",
+    "audit/iccr3/round51/results/score.json"
+   ],
+   "open": [
+    "independent review",
+    "worlds by another author"
+   ]
+  },
+  "gate5_pathway_discovery": {
+   "status": "PARTIAL",
+   "topic": "Autonomous production pathway discovery",
+   "progress": [
+    "audit/iccr3/round46/REPORT.md",
+    "audit/iccr3/round46/results/score.json"
+   ],
+   "open": [
+    "a structurally different second family of networks",
+    "discovery under disturbances",
+    "proofs instead of search limits on infeasible goals"
+   ]
+  },
+  "gate6_endogenous_evolution": {
+   "status": "PARTIAL",
+   "topic": "Endogenous industrial technology evolution",
+   "progress": [
+    "audit/iccr3/round47/REPORT.md",
+    "audit/iccr3/round47/results/score.json",
+    "audit/iccr3/round52/REPORT.md",
+    "audit/iccr3/round52/results/score.json"
+   ],
+   "open": [
+    "material-saving, recycling, precision and process designs",
+    "causes of the remaining collapses",
+    "advantage of development over expansion did not replicate in the process plant (round 52: 21:11, p=0.055)",
+    "a strategist written for the second world",
+    "worlds by another author"
+   ]
+  },
+  "gate7_distributed_specialization": {
+   "status": "PARTIAL",
+   "topic": "Industrial ecosystem and distributed specialization",
+   "progress": [
+    "audit/iccr3/round48/REPORT.md",
+    "audit/iccr3/round48/results/score.json",
+    "audit/iccr3/round53/REPORT.md",
+    "audit/iccr3/round53/results/score.json"
+   ],
+   "open": [
+    "dependency risk of specialization with redundant suppliers (H4 not supported)",
+    "site-specific designs and knowledge transfer",
+    "members with delayed or wrong information",
+    "trade did not raise output among eight plants and open federations collapsed as a whole (round 53: H1 7:9); causes not analysed",
+    "federations of 16 and 32 plants",
+    "worlds by another author"
+   ]
+  },
+  "gate8_sustainability_criticality": {
+   "status": "PARTIAL",
+   "topic": "Sustainability and critical conditions",
+   "progress": [
+    "audit/iccr3/round54/DEFINITIONS.md",
+    "audit/iccr3/round54/REPORT.md",
+    "audit/iccr3/round54/results/score.json",
+    "audit/iccr3/round55/REPORT.md",
+    "audit/iccr3/round55/results/score.json"
+   ],
+   "open": [
+    "round 54 failed as registered (its control S9 was mis-specified); round 55 passes the corrected control",
+    "only a toy family with one kind of machine: the machine shop, the process plant and federations are not analysed",
+    "lemmas of invariance and monotonicity are argued and tested, not mechanically proven",
+    "refutation only for plain worlds: no grades, budgets, designs, several sites or disturbances",
+    "in the scanned family only machine life is critical; a family where material or energy is critical is missing",
+    "quantitative necessary conditions (rates) for worlds too large to enumerate",
+    "the two classes are caricatures of industrially meaningful ones",
+    "worlds and reference by another author"
+   ]
+  },
+  "gate9_open_ended_evolution": {
+   "status": "NOT_STARTED",
+   "topic": "Open-ended evolution and capability boundary"
+  },
+  "gate10_independent_verification": {
+   "status": "PARTIAL",
+   "topic": "Independent verification and adversarial audit",
+   "progress": [
+    "audit/iccr3/reference/kernel_ref.py",
+    "audit/iccr3/round44/results/verify-fuzz.json",
+    "audit/iccr3/round45/REPORT.md",
+    "audit/iccr3/round45/results/score.json",
+    "audit/iccr3/round50/results/score.json"
+   ],
+   "open": [
+    "independent sustainability checker"
+   ]
+  },
+  "gate11_scale_usability": {
+   "status": "NOT_STARTED",
+   "topic": "Scale and engineering usability"
+  },
+  "gate12_integrated_world": {
+   "status": "NOT_STARTED",
+   "topic": "Final integrated industrial ecosystem experiment"
+  },
+  "gate13_certificates_delivery": {
+   "status": "NOT_STARTED",
+   "topic": "Certificates and research delivery"
+  }
+ },
+ "claims_verified": [
+  "iccr2_phase113_completion_claim_retracted",
+  "capacity_exact_energy_dominance_and_capability_grant_fixed",
+  "certificate_chain_completeness_pinned_manifest",
+  "iccr3_contract_files_created",
+  "iccr_user_run_postcondition_and_failure_exit",
+  "production_plan_unverified_equipment_rollback_run_budget_and_authorization_fixes",
+  "exact_plan_state_space_bfs_equipment_health_order_fixes",
+  "graph_from_model_preserves_creation_consumes_equipment_and_health",
+  "production_plan_non_integer_quantities_fail_closed",
+  "temporal_replan_absent_kind_failures_ignored",
+  "iccr_plan_check_uses_canonical_projection_and_declares_planning_only",
+  "iccr_user_run_already_satisfied_target",
+  "round9_independent_review_recorded",
+  "review_blockers_b1_b2_b3_addressed",
+  "temporal_replan_stale_failures_not_reapplied",
+  "capacity_exact_irrelevant_recipe_does_not_force_infeasible",
+  "production_plan_visiting_leak_fixed",
+  "production_plan_disallowed_created_equipment_rejected",
+  "iccr_user_run_noop_does_not_claim_executed",
+  "findings_nonclaims_round12_sync",
+  "exact_plan_dead_feasible_variant_removed",
+  "iccr_user_run_engine_resources_health_filtered",
+  "capacity_exact_grants_bound_to_provider_equipment_kind",
+  "poie_plan_opt_in_stock_accounting_preserves_legacy_plan",
+  "energy_generation_opt_in_general_module_preserves_legacy",
+  "strict_occupancy_validator_new_module",
+  "process_energy_flow_semantics_outputs_add_new_module",
+  "expansion_integration_energy_flows_use_joules",
+  "net_expansion_unit_safe_and_burden_sensitive_verdict",
+  "expansion_proposal_structure_revalidation",
+  "structural_gain_validated_opt_in_entry",
+  "group_occupancy_validation_helper",
+  "strict_runner_wrapper_rejects_failed_occupancy_before_legacy",
+  "robot_alternative_usability_validation",
+  "iccr_user_run_uses_strict_runner_precheck",
+  "minimum_equipment_seed_search_foundation",
+  "seed_pareto_frontier_small_instance",
+  "minimum_initial_resource_seed_search",
+  "seed_pareto_frontier_tradeoff_test",
+  "seed_search_100_instance_independent_oracle_crosscheck",
+  "seed_counterfactual_removal_test",
+  "seed_proven_minimal_vs_feasible_classification",
+  "seed_witness_ledger_replay",
+  "frozen_100_instance_seed_corpus_generator",
+  "seed_corpus_pinned_sha256_manifest",
+  "witness_replay_energy_budget_enforcement",
+  "seed_witness_canonical_engine_single_instance",
+  "all_feasible_corpus_seeds_execute_witness_via_canonical_engine",
+  "seed_component_irreplaceability_refuted_and_corrected",
+  "successor_kernel_ten_invariants_fail_closed",
+  "successor_kernel_120_crash_points_exactly_once",
+  "successor_kernel_matches_legacy_on_81_witnesses",
+  "bounded_metabolism_1000_cycles_32_seeds_8_classes",
+  "rebuild_kit_and_spares_outperform_lean",
+  "ten_generation_causal_reproduction_with_removals",
+  "independent_reference_agrees_on_1665_runs_and_1000_networks",
+  "differential_test_catches_418_of_425_mutants_rest_equivalent",
+  "forged_certificates_refused_by_both_verifiers",
+  "200_random_crashes_recover_exactly",
+  "no_successor_without_tools_or_material_144_removals",
+  "counterexamples_reduce_and_replay",
+  "pathway_discovery_solves_126_of_126_solvable_novel_goals",
+  "no_infeasible_goal_or_forged_plan_accepted",
+  "designs_revised_after_refuting_experiment",
+  "directed_development_outperforms_expansion_when_space_is_scarce",
+  "fully_costed_multi_generation_gain_exists",
+  "no_proper_subset_of_small_specialist_federations_can_last",
+  "trade_raises_output_when_endowments_differ",
+  "single_builder_loss_cascades_and_a_second_builder_protects",
+  "kernel_infrastructure_budgets_and_orders_match_reference_on_1000_networks",
+  "limits_mutants_76_of_80_caught_rest_equivalent",
+  "gate1_unified_state_space_on_the_successor_kernel",
+  "minimum_seeds_of_200_small_workshops_agree_with_independent_solver",
+  "removing_any_part_of_an_irreducible_seed_prevents_start_up",
+  "loss_tolerant_seeds_survive_more_accidents",
+  "gate2_minimum_seed_search_on_small_instances",
+  "bounded_metabolism_holds_in_a_second_world_32_seeds_8_classes",
+  "ten_generation_causal_reproduction_holds_in_a_second_world",
+  "independent_reference_agrees_on_2465_plant_runs",
+  "fully_costed_multi_generation_gain_exists_in_a_second_world",
+  "independent_reference_agrees_on_320_plant_tournament_runs",
+  "no_proper_subset_of_small_specialist_plant_federations_can_last",
+  "single_builder_loss_cascades_and_a_second_builder_protects_in_plant_federations",
+  "uneven_endowments_raise_trade_gains_and_division_of_labour_in_plant_federations",
+  "independent_reference_agrees_on_576_plant_federation_runs",
+  "sustained_operation_proven_by_lasso_or_refuted_by_saturation_for_144_toy_worlds",
+  "critical_life_of_the_workbench_family_is_10_for_all_scanned_parameters",
+  "two_implementations_agree_on_1930_spoilt_lassos"
+ ],
+ "nonclaims": [
+  "iccr3_gates_9_and_11_to_13_not_started",
+  "gates_3_to_8_and_10_partial_only",
+  "successor_kernel_not_certified",
+  "remaining_gate0_audit_findings_open"
+ ],
+ "evidence_directory": "audit/iccr3",
+ "round8_negative_result": "resume lifecycle application to committed model breaks existing conformance/golden semantics; reverted",
+ "round15_negative_result": "joint-goal stock deduction changes frozen H2c dev replay outputs; reverted",
+ "round17_negative_result": "generalized generator discovery changes conformance golden energy outputs; reverted",
+ "round51_negative_result": "kit-and-spares did not outperform lean in the process plant (5:6, p=0.73); fuel-reserve vs lean 7:2, p=0.09, below the registered threshold",
+ "round52_negative_result": "in the process plant directed development did not significantly outperform expansion when crowded (21:11, p=0.055) nor fixed in both environments; it did not collapse significantly more often either (4:2)",
+ "round53_negative_result": "among eight process plants trade did not raise output over autarky (7:9) and cut roads cost traders more than specialists (5:11); both round 48 findings are restricted to the machine shops",
+ "round54_negative_result": "registered verdict FAIL: control S9 required a lasso with its first cycle move dropped to be refused, but 8 of 84 lassos begin with a superfluous idle tick and stay valid; checks S1-S8 and hypotheses H1-H8 hold"
 }

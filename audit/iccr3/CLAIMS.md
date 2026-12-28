@@ -357,3 +357,22 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   (7:9), cut roads did not cost specialists more than traders (5:11), and the
   two comparisons of specialists with traders and with autarky were not
   significant.
+
+## Rounds 54 and 55 (see `round54/REPORT.md`, `round55/REPORT.md`)
+
+- Round 54 is **FAIL as registered**: its negative control assumed that a
+  lasso without its first cycle move is never a lasso. Round 55 registers and
+  passes the corrected control.
+- `sustained_operation_proven_by_lasso_or_refuted_by_saturation_for_144_toy_worlds`:
+  80 workbench worlds can export for ever (a schedule that returns to its
+  shape, replayed by the reference) and 64 cannot (a finite graph without an
+  exporting cycle, rebuilt by the reference), although closure calls all 144
+  closed. Conditional on two lemmas that are argued and tested, not
+  mechanically proven; reproduced by `reference/round54.sh`.
+- `critical_life_of_the_workbench_family_is_10_for_all_scanned_parameters`:
+  for the scanned family only.
+- `two_implementations_agree_on_1930_spoilt_lassos`: reproduced by
+  `reference/round55.sh`.
+- Not claimed: anything about the machine shop, the process plant or
+  federations; any best rate; any world with disturbances to come. A long run
+  is shown *not* to be evidence of sustainability (`deep`: 11,998 ticks).
