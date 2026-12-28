@@ -89,6 +89,8 @@ def score(out, PLAN, generation=2):
 
     joint, alone = series("four", "specialist"), series("four", "isolated")
     renewed = [r["seed"] for r in joint if r["idle_sites"] == 0 and r["min_generation"] >= generation]
+    # Round 48 keeps its wording byte for byte; other thresholds are named as they are.
+    times = {1: "once", 2: "twice"}.get(generation, f"{generation} times")
     small = [v for k, v in closure.items() if k.startswith(("specialist-2-", "specialist-4-"))]
     lonely = [v for k, v in closure.items() if k.startswith("isolated-")]
     checks = {
@@ -100,7 +102,7 @@ def score(out, PLAN, generation=2):
             and len(lonely) == 64 and all(not v["minimal_closed"] for v in lonely),
         "F4 the closure proof reacts to every removed essential recipe and to no inessential one":
             all(v["closed"] != v["essential"] for v in controls.values()) and len(controls) > 20,
-        "F5 execution: cut off, every specialist stops; joined, whole federations renew every machine twice":
+        f"F5 execution: cut off, every specialist stops; joined, whole federations renew every machine {times}":
             all(r["idle_sites"] == r["sites"] for r in series("two", "isolated") + alone) and len(renewed) >= 16,
         "F6 goods, machines and energy change hands, some in atomic swaps": all(
             sum(r[k] for r in joint) > 0 for k in ("shipments", "machines_shipped", "cells_shipped", "swaps", "foreign_machines")),
@@ -131,7 +133,7 @@ def score(out, PLAN, generation=2):
         losses_after_shock={f"{o}/{x}": dict(others=interval(eight(o, x)), everyone=interval(eight(o, x, 10, True)),
                                              others_lose_half=rate(sum(v > 0.5 for v in eight(o, x)), PLAN["eight"][4]))
                             for o in PLAN["eight"][0] for x in ("hub", "other", "roads")},
-        struck_builder_site_lives_again=recovery, federations_renewed_twice=len(renewed),
+        struck_builder_site_lives_again=recovery, **{f"federations_renewed_{times.replace(' ', '_')}": len(renewed)},
         scale={f"{name}/{o}": summary(series(name, o)) for name, plan in PLAN.items() for o in plan[0]})
     return result
 

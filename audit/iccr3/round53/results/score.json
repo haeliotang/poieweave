@@ -6,7 +6,7 @@
   "F2 reference re-executes every run": true,
   "F3 proof: no proper part of 2 or 4 specialists is closed, together they are not excluded": true,
   "F4 the closure proof reacts to every removed essential recipe and to no inessential one": true,
-  "F5 execution: cut off, every specialist stops; joined, whole federations renew every machine twice": true,
+  "F5 execution: cut off, every specialist stops; joined, whole federations renew every machine once": true,
   "F6 goods, machines and energy change hands, some in atomic swaps": true
  },
  "hypotheses": {
@@ -276,7 +276,7 @@
    0.194
   ]
  },
- "federations_renewed_twice": 26,
+ "federations_renewed_once": 26,
  "scale": {
   "two/autarky": {
    "goods_per_site": [

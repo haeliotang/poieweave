@@ -61,6 +61,11 @@ against 1,592 among traders, and haulage takes 15% of their energy.
   byte-for-byte repetition is left to CI, in four parts.
 - F5 asked for one renewal of every machine, not two as in Round 48; this was
   registered. No 4-site federation reached a second renewal in 200 cycles.
+- Correction after the merge: `results/score.json` first labelled F5 and its
+  count with the Round 48 wording, "twice" and `federations_renewed_twice: 26`.
+  The count was always of one renewal: 26 of 32 federations reached one and
+  none reached two. Label and key now say "once"; no number, verdict or run
+  changed, and the Round 48 score is byte-identical.
 - Two planner deadlocks specific to burning fuel were removed during
   development, for federation members only. Others may remain, and the
   collapses of open federations may partly be the planner's and not the
