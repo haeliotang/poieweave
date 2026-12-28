@@ -198,6 +198,15 @@ exporting cycle, proves it cannot. Definitions, lemmas and proofs:
 `round54/DEFINITIONS.md`. A recipe without inputs has input grade 1000, so
 scrapping a machine returns material of grade 1000 whatever it was built of.
 
+**Beyond plain worlds (round 56).** A stock is *countable* where grades cannot
+matter; a cycle that returns with no less of the countable stocks proves
+sustained operation in any calm world, also when carried fractions of good
+pieces differ, if each stock gains a piece for every fraction that fell. For
+one site without design axes, linear rows on rates bound what every schedule
+exports; a bound of zero proves that none goes on. The rows allow for a
+machine's last use costing more health than is left, which the kernel permits.
+See `round56/DEFINITIONS.md`.
+
 ## Dimension status
 
 | # | Dimension | v0.2 |

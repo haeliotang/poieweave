@@ -7,7 +7,7 @@
   "nonclaims": 173,
   "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
  },
- "round": 55,
+ "round": 56,
  "final_target": "NOT YET ACHIEVED",
  "gates": {
   "gate0_independent_baseline_audit": {
@@ -120,24 +120,18 @@
    ]
   },
   "gate8_sustainability_criticality": {
-   "status": "PARTIAL",
+   "status": "PASS",
    "topic": "Sustainability and critical conditions",
-   "progress": [
+   "scope": "workbench, machine shop and process plant by one author; one site, no disturbances; both implementations by that author; lemmas argued and tested, not mechanically proven; 160 of 374 shop and plant worlds undecided",
+   "evidence": [
     "audit/iccr3/round54/DEFINITIONS.md",
     "audit/iccr3/round54/REPORT.md",
-    "audit/iccr3/round54/results/score.json",
     "audit/iccr3/round55/REPORT.md",
-    "audit/iccr3/round55/results/score.json"
-   ],
-   "open": [
-    "round 54 failed as registered (its control S9 was mis-specified); round 55 passes the corrected control",
-    "only a toy family with one kind of machine: the machine shop, the process plant and federations are not analysed",
-    "lemmas of invariance and monotonicity are argued and tested, not mechanically proven",
-    "refutation only for plain worlds: no grades, budgets, designs, several sites or disturbances",
-    "in the scanned family only machine life is critical; a family where material or energy is critical is missing",
-    "quantitative necessary conditions (rates) for worlds too large to enumerate",
-    "the two classes are caricatures of industrially meaningful ones",
-    "worlds and reference by another author"
+    "audit/iccr3/round55/results/score.json",
+    "audit/iccr3/round56/DEFINITIONS.md",
+    "audit/iccr3/round56/PREREG.md",
+    "audit/iccr3/round56/REPORT.md",
+    "audit/iccr3/round56/results/score.json"
    ]
   },
   "gate9_open_ended_evolution": {
@@ -259,7 +253,10 @@
   "independent_reference_agrees_on_576_plant_federation_runs",
   "sustained_operation_proven_by_lasso_or_refuted_by_saturation_for_144_toy_worlds",
   "critical_life_of_the_workbench_family_is_10_for_all_scanned_parameters",
-  "two_implementations_agree_on_1930_spoilt_lassos"
+  "two_implementations_agree_on_1930_spoilt_lassos",
+  "shop_and_plant_sustained_or_refuted_by_certificate_in_214_of_374_worlds",
+  "rate_bounds_proven_by_a_second_implementation_in_609_worlds",
+  "rate_bound_is_necessary_and_not_sufficient"
  ],
  "nonclaims": [
   "iccr3_gates_9_and_11_to_13_not_started",

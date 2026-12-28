@@ -1,0 +1,3103 @@
+{
+  "l03-e1": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 16,
+    "edges": 21,
+    "saturated": 0,
+    "digest": "71f0adb506bb381b61d38a76b1092df8df7eefdb64e10d87c225add1b2055645",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l03-e2": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 12,
+    "edges": 16,
+    "saturated": 0,
+    "digest": "21ff789aa7062d7c58815e10212d4b20ba92590b7538bd75f84362618246dd06",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l03-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 8,
+    "edges": 10,
+    "saturated": 0,
+    "digest": "be8a1790ba4ea82480d1078c17461e5c34b51ac9b6a228f02cf97e6a5b29ca90",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l03-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 7,
+    "edges": 8,
+    "saturated": 0,
+    "digest": "1d2ef12ddb02b0f72e494ef4a44e01f0e2c9fd6ff9b8e27621435a26aeba46ad",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l03-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 4,
+    "edges": 4,
+    "saturated": 0,
+    "digest": "d0212112118d07e84e67b35e12a3d22e8fea4c9300a3557938bb6074b608c024",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l03-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 4,
+    "edges": 4,
+    "saturated": 0,
+    "digest": "d0212112118d07e84e67b35e12a3d22e8fea4c9300a3557938bb6074b608c024",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l03-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 4,
+    "edges": 4,
+    "saturated": 0,
+    "digest": "d0212112118d07e84e67b35e12a3d22e8fea4c9300a3557938bb6074b608c024",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l04-e1": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 28,
+    "edges": 38,
+    "saturated": 0,
+    "digest": "739bbbfcd665b8ca88c87f1920ee87c731b47849edec85480bc625868d1eb365",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l04-e2": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 25,
+    "edges": 34,
+    "saturated": 0,
+    "digest": "c5a0a49661888f2862a558d6bbeeb3fe8c93497b2eb0c220f94618b3a91b9b13",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l04-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 14,
+    "edges": 18,
+    "saturated": 0,
+    "digest": "3631b645bea86a4d128298215b67c285b31e24fcee915dff56910ab434c10665",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l04-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 9,
+    "edges": 11,
+    "saturated": 0,
+    "digest": "d4202686d5019e688e41eadf52cc5ce3a7d9bce0b92baf98d5789ed85669bcb3",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l04-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 8,
+    "edges": 9,
+    "saturated": 0,
+    "digest": "fa2901bad83e50321d0b2be21ecc02151ed0d1a09e7f14fdf00099c638737e9f",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l04-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 5,
+    "edges": 5,
+    "saturated": 0,
+    "digest": "7e094df014f72bf09bd6f9ab7448c407f72836bf5b8841568d67b186cce68865",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l04-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 5,
+    "edges": 5,
+    "saturated": 0,
+    "digest": "7e094df014f72bf09bd6f9ab7448c407f72836bf5b8841568d67b186cce68865",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l05-e1": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 48,
+    "edges": 68,
+    "saturated": 0,
+    "digest": "ec2491755bf4cca34bacb2232a521db5a60f3998f6211d4200017d5e1dbbf365",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l05-e2": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 38,
+    "edges": 53,
+    "saturated": 0,
+    "digest": "fb3de6e84597cd2db9a16bf0c44414b082568aac2498d9f369e0d4b392dc992b",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l05-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 22,
+    "edges": 29,
+    "saturated": 0,
+    "digest": "41413828100751eeef1d1428da2c45e5cdba79d521f8bd40a874ad4efc669048",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l05-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 15,
+    "edges": 19,
+    "saturated": 0,
+    "digest": "ac3ff94d5d9811a526eacd69876bac61f8e2cc8fe3460489ebd759d1fd01dd2f",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l05-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 10,
+    "edges": 12,
+    "saturated": 0,
+    "digest": "0b920fb4597305522ecacf0ef355a97c3b240d94b7abc9dc5ca77968b2008c00",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l05-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 9,
+    "edges": 10,
+    "saturated": 0,
+    "digest": "8c3b7ff266f474a7ece7182b87c8d7db2dfa5b51fa213d3967992cdde82f7df2",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l05-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 6,
+    "edges": 6,
+    "saturated": 0,
+    "digest": "155b29c599701b3df17eb4663c39e9281f477044f884043e9f0c868dd8aea138",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l06-e1": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 80,
+    "edges": 113,
+    "saturated": 0,
+    "digest": "cb1e4b4999b1011a12b494985decffaf5f76296d1b015cdcf43a0afc592ee1a0",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l06-e2": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 56,
+    "edges": 80,
+    "saturated": 0,
+    "digest": "3882d8d008b20d610a4ccbe5dc2ace7b299e8dd6cc8213a1c3b192f67ad10c4b",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l06-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 37,
+    "edges": 50,
+    "saturated": 0,
+    "digest": "038b38e5d55f6978935fcdba10f9006896445ee5d7ef71937fead8d3b22906e8",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l06-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 23,
+    "edges": 30,
+    "saturated": 0,
+    "digest": "6fe86e2757d2b77758f310c951747b7ca15d751fa270c53f3c555b30f960d331",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l06-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 16,
+    "edges": 20,
+    "saturated": 0,
+    "digest": "44d4bde6b9af1564bb3a728d6091c1f1d6da4d46dac85f5e07878ac831461329",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l06-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 11,
+    "edges": 13,
+    "saturated": 0,
+    "digest": "a76544af678a675d102cc26f9d3541e2e82723d2ca56c285c08d17abc37a9851",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l06-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 7,
+    "edges": 7,
+    "saturated": 0,
+    "digest": "6df1d2868c7baae774542c69681f00e38125d2dfab72b4113a48353e8801340f",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l07-e1": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 124,
+    "edges": 179,
+    "saturated": 0,
+    "digest": "d78d335cae844955b17210486d99b280112cb5a07e50469cf4e4a85bd41f8a7a",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l07-e2": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 87,
+    "edges": 127,
+    "saturated": 0,
+    "digest": "6c1bfdd2da8d517f47663d796e426e144c0cf4744bef655870e5aa9673b2d875",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l07-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 51,
+    "edges": 71,
+    "saturated": 0,
+    "digest": "7d29c361c4db3ab55abd4625c16ac26fceb4c0a4cb97a78cab132915679bf137",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l07-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 36,
+    "edges": 48,
+    "saturated": 0,
+    "digest": "d6ea7058be29cb28d885887c72136369b35c80807edfb58b55416a05433a3ca7",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l07-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 24,
+    "edges": 31,
+    "saturated": 0,
+    "digest": "78fc2fa74831ec968356aa8c638ad88c29f52e3991ba22db815378d6c9b6302d",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l07-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 17,
+    "edges": 21,
+    "saturated": 0,
+    "digest": "fdfef5fe0d547f4afc6ab31a71ea760d82e0c29fe09b14160b04354742686f5a",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l07-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 11,
+    "edges": 12,
+    "saturated": 0,
+    "digest": "8cd783991da630452b7497fc822e740336361666495eb19af49a6b3ba0e7d83d",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l08-e1": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 384,
+    "edges": 584,
+    "saturated": 0,
+    "digest": "997a03b01285cffc0a299f5bf876c6d003299ab6e777ce189caffd827b4b3f26",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l08-e2": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 131,
+    "edges": 190,
+    "saturated": 0,
+    "digest": "43cadc40e2b224dd5c3cd3b26c39c2d50340bd55e47c2722ddde50d4dd7f82eb",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l08-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 73,
+    "edges": 103,
+    "saturated": 0,
+    "digest": "f105b1f9243c4287c1339584ced2032d1c843bcf3df61e1983cac3d9e29205dc",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l08-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 55,
+    "edges": 75,
+    "saturated": 0,
+    "digest": "b4930b9c64f6aaf4aa0645da3d5e477ac905294c6ab5b573564ac579b6925177",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l08-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 37,
+    "edges": 49,
+    "saturated": 0,
+    "digest": "1255188f7dcec2847fc17a396686f4d7decd1cc64ee9f50fa2e65ee6c18a6f42",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l08-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 25,
+    "edges": 32,
+    "saturated": 0,
+    "digest": "4d2ba8348a4479336d12b360150da64be3bf13ac2de943a0d76f550c39a172ca",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l08-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 13,
+    "edges": 15,
+    "saturated": 0,
+    "digest": "cf0fe06f1fe1e62bf7a4b85c62d1d94ac2b4c7074f32c5d38b0aaddb38c8858e",
+    "most_units": 0,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l09-e1": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 555,
+    "edges": 857,
+    "saturated": 0,
+    "digest": "4b96c10620472d48aa55ee8130e884099ef67278f2a00377a0559a41f7bb4bd4",
+    "most_units": 3,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l09-e2": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 187,
+    "edges": 272,
+    "saturated": 0,
+    "digest": "eaa1afdf701b9fc54f3dcaba619decf525a3a7659d9c4399e5e140e42d023989",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l09-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 98,
+    "edges": 140,
+    "saturated": 0,
+    "digest": "54b637e3eeada1d7a7a8ca01d1bee597d75c7b8b29784ddb20b394c0935c8c70",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l09-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 74,
+    "edges": 103,
+    "saturated": 0,
+    "digest": "cf8314f1d0fb6b30fb69358e7f7ef31ba195af55d20a803e670d532bdb49ba3f",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l09-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 54,
+    "edges": 73,
+    "saturated": 0,
+    "digest": "b3d4d4ecf4c977267d1f58201ea290d25fda6acb1c49448b60424ff3778e6b6f",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l09-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 38,
+    "edges": 50,
+    "saturated": 0,
+    "digest": "6589c39338f1887099412ce42664d16740b62c264860f5e3428ae0516554e6e6",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l09-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 19,
+    "edges": 23,
+    "saturated": 0,
+    "digest": "4f2b5fcd0d9ce788ff10d20208efb6cefe54933345fc14ff200fcc89f954de3d",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l10-e1": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 2731,
+    "edges": 4492,
+    "saturated": 268,
+    "digest": "2805d27ab919e441f0e3a9d49252f61c7a6c12c2a410cab4e7ec154651211c3e",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 14,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l10-e2": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 2950,
+    "edges": 4728,
+    "saturated": 285,
+    "digest": "e60b44d2fa87679c5d0d069ebaf9ada0b246ca99e9730107f36aacef9a31a360",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 15,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l10-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 143,
+    "edges": 202,
+    "saturated": 0,
+    "digest": "490cf219678bc10b47f60fa5baf70bb11b59010bde8412728b290416f6cba845",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l10-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 101,
+    "edges": 142,
+    "saturated": 0,
+    "digest": "26d170b9a1b8e9933f743c3cae44c5eb805b1be5104b1922dedf08383f4c60c0",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l10-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 78,
+    "edges": 107,
+    "saturated": 0,
+    "digest": "bc34e0df17ac2fa1392d2d40bb8121308c0eba3f089c0f74dea7a087446cb686",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l10-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 55,
+    "edges": 74,
+    "saturated": 0,
+    "digest": "734d2330ade6fef2b41541feb5abaad09d532f0591c83d3eb29ec6d2804441f1",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l10-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 27,
+    "edges": 34,
+    "saturated": 0,
+    "digest": "eca07e027c5ebbd71cbd50b87d13b366a5f579f7e6ac158b98aa04b66526bcbe",
+    "most_units": 1,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l11-e1": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 4455,
+    "edges": 7539,
+    "saturated": 457,
+    "digest": "a35fa750af2f911447958bfd6178191cb991a46ae6f0e105f7f154e9c4dd811d",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 15,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l11-e2": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 4376,
+    "edges": 7196,
+    "saturated": 427,
+    "digest": "b7127d1e98d0fbb537c26b1d275e46c8a1805422fea21b0c3f3185d9b05368cb",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 15,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l11-e3": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 191,
+    "edges": 269,
+    "saturated": 0,
+    "digest": "eebf49b8f7d9e33dcc0f29f08d324614fb385cb28899226097993440ade25ce7",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l11-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 131,
+    "edges": 186,
+    "saturated": 0,
+    "digest": "e6763cd5eb5d843dab38adb63a714762da5d4a28145a98c1017f2d68f078a5bc",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l11-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 102,
+    "edges": 142,
+    "saturated": 0,
+    "digest": "33c3b20048eb00498dcdd036441f35fbb0d51119f58eb08ed01375844c964732",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l11-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 77,
+    "edges": 105,
+    "saturated": 0,
+    "digest": "3f2d6c9421b62432ffb750390b8e915a2e95b0dc829ff54581accd6d05847a08",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l11-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 40,
+    "edges": 52,
+    "saturated": 0,
+    "digest": "f15ce7c1250b5bf1a1ef32840a35486aee9bee02a5ff29a9f53965d512e4caf5",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l12-e1": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 8078,
+    "edges": 13936,
+    "saturated": 849,
+    "digest": "63663c5dbfffa2839d7147c7339173e213d379cd6155b87d00250a8601108876",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l12-e2": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 6823,
+    "edges": 11552,
+    "saturated": 677,
+    "digest": "3515f555967e39b347283e202f0d72f7228c6aaaa9b96b9809b60be1f7871218",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l12-e3": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 5259,
+    "edges": 8691,
+    "saturated": 519,
+    "digest": "69f4ed9f16506322c23444c210b331b73402bcd7a369a2376772915e6f53a49e",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l12-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 181,
+    "edges": 254,
+    "saturated": 0,
+    "digest": "3fc9b825849c986caa070602de1d7c6ad94319bedf1534c309ab4dc97651bfcf",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l12-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 134,
+    "edges": 188,
+    "saturated": 0,
+    "digest": "c48d23c777ff9769e65b4882cf1e8f998678e953e6856cfc4ba3f026d72832e9",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l12-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 106,
+    "edges": 146,
+    "saturated": 0,
+    "digest": "82c76e3ed47562b371dbd1e929134f6cb443df6e105d69c6011b7992f9301a36",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l12-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 57,
+    "edges": 76,
+    "saturated": 0,
+    "digest": "a9a0e2b4afa449e8b333d04d644f3dca8a5ca4dac5bfc36cd2ae761f6653ea61",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l13-e1": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 13609,
+    "edges": 24083,
+    "saturated": 1442,
+    "digest": "2f12332044a64b3e4c36d1e71eac920da344ea5976a2ed81229f9e1aff26902f",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l13-e2": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 10377,
+    "edges": 17988,
+    "saturated": 1041,
+    "digest": "8c1a88946798df57b775ea868988028558e3c2044c79ef8828ee5386016c3489",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l13-e3": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 7703,
+    "edges": 13029,
+    "saturated": 771,
+    "digest": "8274cc5263cd722ec2d34149075945723ed0133be5fe8b967b99dd483a1c22ea",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l13-e4": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 242,
+    "edges": 338,
+    "saturated": 0,
+    "digest": "4e91887cb4626a2b4d4506c22e2389fbe61ea2b27bc02e81956e974d99a7305b",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l13-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 169,
+    "edges": 239,
+    "saturated": 0,
+    "digest": "7d0c2a1ace4c06680cf053c8f360d55bec0f0afb6853133a6f04d6e55db92c11",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l13-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 135,
+    "edges": 188,
+    "saturated": 0,
+    "digest": "12b352c2be4830f8bd2f413f3189850032c18efb16e509327212933a7f4f9eed",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l13-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 79,
+    "edges": 107,
+    "saturated": 0,
+    "digest": "596b4bbe38d13a02f2ee29187e03aaafc7dcc38aa39e403b164c91746dbda2fd",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l14-e1": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 21547,
+    "edges": 38866,
+    "saturated": 2256,
+    "digest": "4a4981a131910a930fe5b5b363fc805812f4b1363b710870fb751ec87e0d5349",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l14-e2": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 15527,
+    "edges": 27378,
+    "saturated": 1557,
+    "digest": "6ad9e8358a18895f2ed12c921b30f28475a5c20fe06be46b880de71205bdb374",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 6,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l14-e3": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 10919,
+    "edges": 18765,
+    "saturated": 1097,
+    "digest": "bcda0078b86ccae8e1d7526c3ac6006706b20bc625dcb979a3530e204e138420",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 8,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l14-e4": {
+    "verdict": "SUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 13321,
+    "edges": 22786,
+    "saturated": 1361,
+    "digest": "13c749c7bbc26fcb5b83b3d215ee1b8ef69519917bf0061d7f6f1e66ed8fc65e",
+    "most_units": null,
+    "attained": false,
+    "lasso": {
+      "kind": "exact",
+      "prefix": [
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ],
+      "cycle": [
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "dig",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "scrap",
+            "tools": [
+              1
+            ],
+            "target": 0
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "build",
+            "tools": [
+              0
+            ],
+            "target": null
+          }
+        },
+        "wait",
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "commission",
+            "tools": [
+              0
+            ],
+            "target": 1
+          }
+        },
+        "wait",
+        {
+          "start": {
+            "site": "bench",
+            "recipe": "serve",
+            "tools": [
+              1
+            ],
+            "target": null
+          }
+        }
+      ]
+    },
+    "proof": {
+      "kind": "exact",
+      "units_per_lap": 1,
+      "laps_replayed": 3,
+      "lap_ticks": 7,
+      "growth": {}
+    },
+    "note": ""
+  },
+  "l14-e5": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 226,
+    "edges": 316,
+    "saturated": 0,
+    "digest": "2efbaa9e87e6bd6c7f18c27e58e54c1cf43505013454ab15fc98743512784c65",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l14-e6": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 172,
+    "edges": 241,
+    "saturated": 0,
+    "digest": "bd956f715c5b7fb835f97685c4e13f90196f0b5d8fc36eee97a6fa69178092ac",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  },
+  "l14-e8": {
+    "verdict": "UNSUSTAINABLE",
+    "plain": true,
+    "k": 12,
+    "states": 106,
+    "edges": 145,
+    "saturated": 0,
+    "digest": "cf704010e14653afdf4df509e8d651566005b5e009d73567d4becdf074ed7476",
+    "most_units": 2,
+    "attained": true,
+    "lasso": null,
+    "proof": null,
+    "note": ""
+  }
+}

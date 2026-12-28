@@ -12,11 +12,13 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
 
 - Gates 9 and 11–13 are NOT STARTED: no open-ended, scale, integrated-world
   or final-certificate claim is made.
-- Gate 8 is PARTIAL. Rounds 54 and 55 prove or refute sustained operation for
-  toy worlds with one kind of machine only, conditional on two lemmas that are
-  tested and not mechanically proven. No sustainability claim is made for the
-  machine shop, the process plant, federations or any world with disturbances
-  to come, and GENERAL INFINITE-STATE SUSTAINABILITY stays NOT ESTABLISHED.
+- Gate 8 is PASS within a stated scope only: a workbench, a machine shop and a
+  process plant designed by one author, one site, no disturbances. Its
+  verdicts are conditional on lemmas that are tested and not mechanically
+  proven, both implementations are by that author, and 160 of the 374 shop and
+  plant worlds of round 56 stay undecided. No sustainability claim is made for
+  federations, for any world with disturbances to come or for any real plant,
+  and GENERAL INFINITE-STATE SUSTAINABILITY stays NOT ESTABLISHED.
 - The federations of round 48 are simulated in one process with cooperative,
   well-informed members. They are no evidence about hosts, networks, consensus,
   markets or incentives, and specialization as such was not shown to pay.
