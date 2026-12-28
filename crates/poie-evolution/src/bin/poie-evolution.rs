@@ -7,7 +7,7 @@ use poie_evolution::{
     kernel::{Command, Entry},
     plant, seeds,
     spec::WorldSpec,
-    store,
+    store, sustain,
 };
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -209,6 +209,91 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
                 out.as_deref(),
             ))
         }
+        ["sustain", "worlds", set, dir] => {
+            for (name, spec) in sustain::worlds(set)? {
+                let at = std::path::Path::new(dir).join(&name);
+                std::fs::create_dir_all(&at).map_err(|e| e.to_string())?;
+                std::fs::write(at.join("spec.json"), json(&spec)? + "\n").map_err(|e| e.to_string())?;
+            }
+            Ok(format!("wrote {set}"))
+        }
+        ["sustain", "analyse", dir, k, limit] => {
+            let mut names: Vec<_> =
+                std::fs::read_dir(dir).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
+            names.retain(|p| p.join("spec.json").exists());
+            names.sort();
+            let (k, limit) = (number(k)?, number(limit)? as usize);
+            let work = std::sync::Mutex::new(names.iter());
+            let failed = std::sync::Mutex::new(vec![]);
+            std::thread::scope(|scope| {
+                for _ in 0..6 {
+                    scope.spawn(|| loop {
+                        let Some(path) = work.lock().unwrap().next() else { break };
+                        let run = || -> Result<(), String> {
+                            let spec: WorldSpec = read(path.join("spec.json").to_str().unwrap())?;
+                            let found = sustain::analyse(&spec, k, limit)?;
+                            std::fs::write(path.join("analysis.json"), json(&found)? + "\n").map_err(|e| e.to_string())
+                        };
+                        if let Err(e) = run() {
+                            failed.lock().unwrap().push(format!("{}: {e}", path.display()));
+                        }
+                    });
+                }
+            });
+            let failed = failed.into_inner().unwrap();
+            if failed.is_empty() {
+                Ok(format!("analysed {}", names.len()))
+            } else {
+                Err(failed.join("\n"))
+            }
+        }
+        ["sustain", "check", spec, lasso, laps] => {
+            let proof =
+                sustain::check_lasso(&read::<WorldSpec>(spec)?, &read::<sustain::Lasso>(lasso)?, number(laps)?)?;
+            json(&proof)
+        }
+        ["sustain", "lemmas", dir, k, limit] => {
+            let mut names: Vec<_> =
+                std::fs::read_dir(dir).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
+            names.retain(|p| p.join("spec.json").exists());
+            names.sort();
+            let (k, limit) = (number(k)?, number(limit)? as usize);
+            let work = std::sync::Mutex::new(names.iter());
+            let total = std::sync::Mutex::new((0usize, 0usize, 0usize, vec![]));
+            std::thread::scope(|scope| {
+                for _ in 0..6 {
+                    scope.spawn(|| loop {
+                        let Some(path) = work.lock().unwrap().next() else { break };
+                        let found = read::<WorldSpec>(path.join("spec.json").to_str().unwrap())
+                            .and_then(|spec| sustain::lemmas(&spec, k, limit));
+                        let mut sum = total.lock().unwrap();
+                        match found {
+                            Ok((pairs, richer, bad)) => {
+                                sum.0 += 1;
+                                sum.1 += pairs;
+                                sum.2 += richer;
+                                sum.3.extend(bad.into_iter().map(|b| format!("{}: {b}", path.display())));
+                            }
+                            Err(e) => sum.3.push(format!("{}: {e}", path.display())),
+                        }
+                    });
+                }
+            });
+            let (worlds, pairs, richer, violations) = total.into_inner().unwrap();
+            json(&serde_json::json!({"worlds": worlds, "states_of_one_shape_compared": pairs,
+                "moves_replayed_with_more_stock": richer, "violations": violations}))
+        }
+        ["sustain", "endure", spec, lasso, most] => {
+            let spec = read::<WorldSpec>(spec)?;
+            let (laps, units, ticks, refusal) = sustain::endure(&spec, &read::<sustain::Lasso>(lasso)?, number(most)?)?;
+            json(&serde_json::json!({"laps": laps, "units": units, "ticks": ticks, "refusal": refusal}))
+        }
+        ["sustain", "replay", spec, lasso, laps] => Ok(
+            match sustain::replay(&read::<WorldSpec>(spec)?, &read::<sustain::Lasso>(lasso)?, number(laps)?, false) {
+                Ok(proof) => json(&proof)?,
+                Err(why) => format!("{{\"refused\": {:?}}}", why),
+            },
+        ),
         ["metabolism", strategy, first, count, horizon, shock, rest @ ..] => {
             let out = rest.first().map(PathBuf::from);
             json(&experiments::metabolism(
