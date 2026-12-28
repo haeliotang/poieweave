@@ -4,7 +4,11 @@
 //! finite graph without an exporting cycle, and never read off a long run.
 
 use poie_evolution::kernel::World;
-use poie_evolution::sustain::{analyse, bench, check_lasso, endure, plain, play, replay, shape, Bench, Lasso, Move};
+use poie_evolution::rate::{audit, audit_rough, check, Bound};
+use poie_evolution::renewal::{search, Round};
+use poie_evolution::sustain::{
+    analyse, bench, check_lasso, endure, plain, play, replay, scaled, shape, twin, Bench, Lasso, Move,
+};
 
 const K: i64 = 12;
 
@@ -90,4 +94,73 @@ fn ten_thousand_ticks_of_service_do_not_make_a_world_sustainable() {
     let (laps, units, ticks, refusal) = endure(&deep, &lasso, 100_000).unwrap();
     assert!(ticks > 10_000 && units >= 2_000 && laps < 100_000);
     assert!(refusal.unwrap().contains("exhausted"));
+}
+
+fn plant_round(period: i64) -> Round {
+    let fleet = [("welder", 2), ("boiler", 3), ("rig", 1), ("still", 1), ("furnace", 1), ("mill", 1)];
+    Round {
+        site: "plant".into(),
+        service: "serve".into(),
+        serves: 1,
+        fleet: fleet.map(|(k, n)| (k.to_string(), n)).into(),
+        period,
+        energy_floor: 4000,
+        mend_pct: 20,
+    }
+}
+
+#[test]
+fn an_exact_lasso_must_return_every_lot() {
+    // Round 54's checker compared only totals here: the cycle ends with as
+    // much ore as it began with, but poorer.
+    let twin = bench(Bench { stock: 6, ..Bench::default() });
+    let lasso = analyse(&twin, K, 300_000).unwrap().lasso.unwrap();
+    let graded = bench(Bench { graded: true, stock: 6, ..Bench::default() });
+    let exact = Lasso { kind: "exact".into(), ..lasso };
+    assert!(check_lasso(&twin, &exact, 3).is_ok());
+    assert!(check_lasso(&graded, &exact, 1).unwrap_err().contains("does not return to its shape"));
+}
+
+#[test]
+fn a_fleet_of_many_kinds_is_renewed_for_ever() {
+    let spec = scaled("plant", 60, 100, 100).unwrap();
+    assert!(plain(&spec).is_err());
+    let lasso = search(&spec, &plant_round(1000), 40, false).unwrap().lasso.unwrap();
+    assert!(check_lasso(&spec, &lasso, 3).unwrap().units_per_lap > 0);
+    assert_eq!(twin(&spec, &lasso, 1500, 1, false).unwrap(), (1500, None));
+    assert!(twin(&spec, &lasso, 1500, 1, true).unwrap().1.is_some());
+    assert!(audit(&spec, &lasso, 1500).unwrap().broken.is_empty());
+}
+
+#[test]
+fn a_worn_machine_may_use_more_than_it_has_left() {
+    // The rows allow for it; rows that forget it are broken by real runs.
+    for seed in 0..40 {
+        assert!(audit_rough(seed, 400, true).unwrap().broken.is_empty(), "seed {seed}");
+    }
+    assert!((0..40).any(|seed| audit_rough(seed, 400, false).unwrap().broken.contains_key("health/rig")));
+}
+
+#[test]
+fn a_bound_needs_multipliers_that_prove_it() {
+    // One rig on one unit of power: a piece takes 1 unit to dig half of and
+    // 1 to serve, so energy alone allows 2/3 of a piece per tick. Scrapping
+    // yields ore too, but no more machines than were built.
+    let spec = bench(Bench::default());
+    let of = |items: &[(&str, &str)]| items.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+    let proven = Bound {
+        schema: "poie.iccr3-rate-bound/2".into(),
+        bound: Some("2/3".into()),
+        once: Some("2".into()),
+        dual: of(&[("energy", "2/3"), ("scrapped/rig", "2/3"), ("stock/ore", "1/3"), ("sun", "2/3")]),
+        rates: of(&[]),
+    };
+    let checked = check(&spec, &proven).unwrap();
+    assert!(checked.positive && !checked.attained);
+    let lower = Bound { bound: Some("1/2".into()), ..proven.clone() };
+    assert!(check(&spec, &lower).unwrap_err().contains("another bound"));
+    let short = Bound { dual: of(&[("energy", "2/3"), ("sun", "2/3")]), ..proven.clone() };
+    assert!(check(&spec, &short).unwrap_err().contains("do not cover"));
+    let negative = Bound { dual: of(&[("energy", "-2/3")]), ..proven };
+    assert!(check(&spec, &negative).unwrap_err().contains("negative"));
 }
