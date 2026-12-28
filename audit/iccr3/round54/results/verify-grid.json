@@ -1,0 +1,10 @@
+{
+ "verdict": "AGREE",
+ "worlds": 144,
+ "shapes": 3030062,
+ "divergent": {},
+ "verdicts": {
+  "SUSTAINABLE": 80,
+  "UNSUSTAINABLE": 64
+ }
+}

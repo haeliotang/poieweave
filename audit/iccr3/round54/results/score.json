@@ -1,0 +1,707 @@
+{
+ "schema": "poie.iccr3-round54-score/1",
+ "verdict": "FAIL",
+ "checks": {
+  "S1 144 grid worlds and 6 cases analysed": true,
+  "S2 the reference rebuilds every graph and replays every lasso": true,
+  "S3 no verdict without its certificate": true,
+  "S4 the lemmas survive every comparison": true,
+  "S5 no world refuted by closure is called sustainable": true,
+  "S6 the cases behave as registered": true,
+  "S7 more stock is no proof where grades differ": true,
+  "S8 a long run is no proof": true,
+  "S9 spoilt certificates are refused by both implementations": false
+ },
+ "hypotheses": {
+  "H1 a longer life never hurts": true,
+  "H2 a faster reserve never hurts": true,
+  "H3 a lighter machine never hurts": true,
+  "H4 a third place never hurts": true,
+  "H5 closure sees no boundary: every grid world is closed": true,
+  "H6 every grid world is decided": true,
+  "H7 among refuted worlds a longer life never serves less": true,
+  "H8 the critical life lies between 8 and 11 everywhere": true
+ },
+ "grid": {
+  "SUSTAINABLE": 80,
+  "UNSUSTAINABLE": 64,
+  "UNDECIDED": 0
+ },
+ "shapes": {
+  "grid": 3030062,
+  "cases": 131924,
+  "largest": 297941,
+  "saturated": 384643
+ },
+ "lassos": {
+  "exact": 83,
+  "dominating": 1
+ },
+ "refuted_though_closed": 64,
+ "critical_life": {
+  "m2-r1-s2": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    16
+   ],
+   "undecided_below": []
+  },
+  "m2-r1-s3": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    12
+   ],
+   "undecided_below": []
+  },
+  "m2-r2-s2": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    16
+   ],
+   "undecided_below": []
+  },
+  "m2-r2-s3": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    12
+   ],
+   "undecided_below": []
+  },
+  "m3-r1-s2": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    16
+   ],
+   "undecided_below": []
+  },
+  "m3-r1-s3": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    12
+   ],
+   "undecided_below": []
+  },
+  "m3-r2-s2": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    16
+   ],
+   "undecided_below": []
+  },
+  "m3-r2-s3": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    12
+   ],
+   "undecided_below": []
+  },
+  "m4-r1-s2": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    16
+   ],
+   "undecided_below": []
+  },
+  "m4-r1-s3": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    12
+   ],
+   "undecided_below": []
+  },
+  "m4-r2-s2": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    16
+   ],
+   "undecided_below": []
+  },
+  "m4-r2-s3": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    12
+   ],
+   "undecided_below": []
+  },
+  "m5-r1-s2": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    16
+   ],
+   "undecided_below": []
+  },
+  "m5-r1-s3": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    12
+   ],
+   "undecided_below": []
+  },
+  "m5-r2-s2": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    16
+   ],
+   "undecided_below": []
+  },
+  "m5-r2-s3": {
+   "critical_life": 10,
+   "scanned": [
+    6,
+    12
+   ],
+   "undecided_below": []
+  }
+ },
+ "violations": {
+  "life": [],
+  "regen": [],
+  "mass": [],
+  "space": [],
+  "most_units": []
+ },
+ "most_units_of_refuted": {
+  "l06-m2-r1-s2": 2,
+  "l06-m2-r1-s3": 2,
+  "l06-m2-r2-s2": 2,
+  "l06-m2-r2-s3": 2,
+  "l06-m3-r1-s2": 2,
+  "l06-m3-r1-s3": 2,
+  "l06-m3-r2-s2": 2,
+  "l06-m3-r2-s3": 2,
+  "l06-m4-r1-s2": 2,
+  "l06-m4-r1-s3": 2,
+  "l06-m4-r2-s2": 2,
+  "l06-m4-r2-s3": 2,
+  "l06-m5-r1-s2": 2,
+  "l06-m5-r1-s3": 2,
+  "l06-m5-r2-s2": 2,
+  "l06-m5-r2-s3": 2,
+  "l07-m2-r1-s2": 2,
+  "l07-m2-r1-s3": 2,
+  "l07-m2-r2-s2": 2,
+  "l07-m2-r2-s3": 2,
+  "l07-m3-r1-s2": 2,
+  "l07-m3-r1-s3": 2,
+  "l07-m3-r2-s2": 2,
+  "l07-m3-r2-s3": 2,
+  "l07-m4-r1-s2": 2,
+  "l07-m4-r1-s3": 2,
+  "l07-m4-r2-s2": 2,
+  "l07-m4-r2-s3": 2,
+  "l07-m5-r1-s2": 2,
+  "l07-m5-r1-s3": 2,
+  "l07-m5-r2-s2": 2,
+  "l07-m5-r2-s3": 2,
+  "l08-m2-r1-s2": 2,
+  "l08-m2-r1-s3": 2,
+  "l08-m2-r2-s2": 2,
+  "l08-m2-r2-s3": 2,
+  "l08-m3-r1-s2": 2,
+  "l08-m3-r1-s3": 2,
+  "l08-m3-r2-s2": 2,
+  "l08-m3-r2-s3": 2,
+  "l08-m4-r1-s2": 2,
+  "l08-m4-r1-s3": 2,
+  "l08-m4-r2-s2": 2,
+  "l08-m4-r2-s3": 2,
+  "l08-m5-r1-s2": 2,
+  "l08-m5-r1-s3": 2,
+  "l08-m5-r2-s2": 2,
+  "l08-m5-r2-s3": 2,
+  "l09-m2-r1-s2": 3,
+  "l09-m2-r1-s3": 3,
+  "l09-m2-r2-s2": 3,
+  "l09-m2-r2-s3": 3,
+  "l09-m3-r1-s2": 3,
+  "l09-m3-r1-s3": 3,
+  "l09-m3-r2-s2": 3,
+  "l09-m3-r2-s3": 3,
+  "l09-m4-r1-s2": 3,
+  "l09-m4-r1-s3": 3,
+  "l09-m4-r2-s2": 3,
+  "l09-m4-r2-s3": 3,
+  "l09-m5-r1-s2": 3,
+  "l09-m5-r1-s3": 3,
+  "l09-m5-r2-s2": 3,
+  "l09-m5-r2-s3": 3
+ },
+ "lap_rate_units_per_ticks": {
+  "base": [
+   1,
+   6
+  ],
+  "l10-m2-r1-s2": [
+   1,
+   23
+  ],
+  "l10-m2-r1-s3": [
+   1,
+   22
+  ],
+  "l10-m2-r2-s2": [
+   1,
+   23
+  ],
+  "l10-m2-r2-s3": [
+   1,
+   22
+  ],
+  "l10-m3-r1-s2": [
+   1,
+   14
+  ],
+  "l10-m3-r1-s3": [
+   1,
+   14
+  ],
+  "l10-m3-r2-s2": [
+   1,
+   14
+  ],
+  "l10-m3-r2-s3": [
+   1,
+   14
+  ],
+  "l10-m4-r1-s2": [
+   1,
+   15
+  ],
+  "l10-m4-r1-s3": [
+   1,
+   15
+  ],
+  "l10-m4-r2-s2": [
+   1,
+   15
+  ],
+  "l10-m4-r2-s3": [
+   1,
+   15
+  ],
+  "l10-m5-r1-s2": [
+   1,
+   15
+  ],
+  "l10-m5-r1-s3": [
+   1,
+   15
+  ],
+  "l10-m5-r2-s2": [
+   1,
+   15
+  ],
+  "l10-m5-r2-s3": [
+   1,
+   15
+  ],
+  "l11-m2-r1-s2": [
+   1,
+   15
+  ],
+  "l11-m2-r1-s3": [
+   1,
+   14
+  ],
+  "l11-m2-r2-s2": [
+   1,
+   15
+  ],
+  "l11-m2-r2-s3": [
+   1,
+   14
+  ],
+  "l11-m3-r1-s2": [
+   1,
+   15
+  ],
+  "l11-m3-r1-s3": [
+   1,
+   15
+  ],
+  "l11-m3-r2-s2": [
+   1,
+   15
+  ],
+  "l11-m3-r2-s3": [
+   1,
+   15
+  ],
+  "l11-m4-r1-s2": [
+   1,
+   15
+  ],
+  "l11-m4-r1-s3": [
+   1,
+   15
+  ],
+  "l11-m4-r2-s2": [
+   1,
+   15
+  ],
+  "l11-m4-r2-s3": [
+   1,
+   15
+  ],
+  "l11-m5-r1-s2": [
+   1,
+   15
+  ],
+  "l11-m5-r1-s3": [
+   1,
+   15
+  ],
+  "l11-m5-r2-s2": [
+   1,
+   15
+  ],
+  "l11-m5-r2-s3": [
+   1,
+   15
+  ],
+  "l12-m2-r1-s2": [
+   1,
+   6
+  ],
+  "l12-m2-r1-s3": [
+   1,
+   6
+  ],
+  "l12-m2-r2-s2": [
+   1,
+   6
+  ],
+  "l12-m2-r2-s3": [
+   1,
+   6
+  ],
+  "l12-m3-r1-s2": [
+   1,
+   6
+  ],
+  "l12-m3-r1-s3": [
+   1,
+   6
+  ],
+  "l12-m3-r2-s2": [
+   1,
+   6
+  ],
+  "l12-m3-r2-s3": [
+   1,
+   6
+  ],
+  "l12-m4-r1-s2": [
+   1,
+   15
+  ],
+  "l12-m4-r1-s3": [
+   1,
+   15
+  ],
+  "l12-m4-r2-s2": [
+   1,
+   15
+  ],
+  "l12-m4-r2-s3": [
+   1,
+   16
+  ],
+  "l12-m5-r1-s2": [
+   1,
+   15
+  ],
+  "l12-m5-r1-s3": [
+   1,
+   15
+  ],
+  "l12-m5-r2-s2": [
+   1,
+   15
+  ],
+  "l12-m5-r2-s3": [
+   1,
+   20
+  ],
+  "l13-m2-r1-s2": [
+   1,
+   6
+  ],
+  "l13-m2-r2-s2": [
+   1,
+   6
+  ],
+  "l13-m3-r1-s2": [
+   1,
+   6
+  ],
+  "l13-m3-r2-s2": [
+   1,
+   6
+  ],
+  "l13-m4-r1-s2": [
+   1,
+   16
+  ],
+  "l13-m4-r2-s2": [
+   1,
+   7
+  ],
+  "l13-m5-r1-s2": [
+   1,
+   6
+  ],
+  "l13-m5-r2-s2": [
+   1,
+   7
+  ],
+  "l14-m2-r1-s2": [
+   1,
+   6
+  ],
+  "l14-m2-r2-s2": [
+   1,
+   6
+  ],
+  "l14-m3-r1-s2": [
+   1,
+   6
+  ],
+  "l14-m3-r2-s2": [
+   1,
+   6
+  ],
+  "l14-m4-r1-s2": [
+   1,
+   8
+  ],
+  "l14-m4-r2-s2": [
+   1,
+   7
+  ],
+  "l14-m5-r1-s2": [
+   1,
+   8
+  ],
+  "l14-m5-r2-s2": [
+   1,
+   7
+  ],
+  "l15-m2-r1-s2": [
+   1,
+   6
+  ],
+  "l15-m2-r2-s2": [
+   1,
+   6
+  ],
+  "l15-m3-r1-s2": [
+   1,
+   6
+  ],
+  "l15-m3-r2-s2": [
+   1,
+   6
+  ],
+  "l15-m4-r1-s2": [
+   1,
+   8
+  ],
+  "l15-m4-r2-s2": [
+   1,
+   7
+  ],
+  "l15-m5-r1-s2": [
+   1,
+   8
+  ],
+  "l15-m5-r2-s2": [
+   1,
+   7
+  ],
+  "l16-m2-r1-s2": [
+   1,
+   6
+  ],
+  "l16-m2-r2-s2": [
+   1,
+   6
+  ],
+  "l16-m3-r1-s2": [
+   1,
+   6
+  ],
+  "l16-m3-r2-s2": [
+   1,
+   6
+  ],
+  "l16-m4-r1-s2": [
+   2,
+   12
+  ],
+  "l16-m4-r2-s2": [
+   1,
+   7
+  ],
+  "l16-m5-r1-s2": [
+   1,
+   8
+  ],
+  "l16-m5-r2-s2": [
+   1,
+   7
+  ],
+  "plain-twin": [
+   1,
+   6
+  ],
+  "rationed": [
+   1,
+   6
+  ],
+  "slag": [
+   1,
+   6
+  ]
+ },
+ "cases": {
+  "base": {
+   "verdict": "SUSTAINABLE",
+   "plain": true,
+   "states": 8078,
+   "most_units": null,
+   "lasso": "exact"
+  },
+  "graded": {
+   "verdict": "UNDECIDED",
+   "plain": false,
+   "states": 24809,
+   "most_units": null,
+   "lasso": null
+  },
+  "hoard": {
+   "verdict": "UNSUSTAINABLE",
+   "plain": true,
+   "states": 6173,
+   "most_units": 6,
+   "lasso": null
+  },
+  "plain-twin": {
+   "verdict": "SUSTAINABLE",
+   "plain": true,
+   "states": 18920,
+   "most_units": null,
+   "lasso": "exact"
+  },
+  "rationed": {
+   "verdict": "SUSTAINABLE",
+   "plain": false,
+   "states": 20070,
+   "most_units": null,
+   "lasso": "exact"
+  },
+  "slag": {
+   "verdict": "SUSTAINABLE",
+   "plain": true,
+   "states": 53874,
+   "most_units": null,
+   "lasso": "dominating"
+  }
+ },
+ "hoard_at_k8": "UNDECIDED",
+ "demonstrations": {
+  "graded": {
+   "kernel_refuses_certificate": true,
+   "reference_refuses_certificate": true,
+   "first_lap_looks_closed": true,
+   "kernel_lap_refused": 2,
+   "reference_lap_refused": 2,
+   "accepted_on_the_plain_twin": true
+  },
+  "slag": {
+   "growth": {
+    "bench/slag": 1
+   },
+   "not_exact": true
+  },
+  "deep": {
+   "laps": 1999,
+   "units": 2000,
+   "ticks": 11998,
+   "stopped": true,
+   "implementations_agree": true
+  },
+  "idle": {
+   "laps": 0,
+   "units": 0,
+   "implementations_agree": true
+  }
+ },
+ "controls": {
+  "spoilt_lassos": 336,
+  "handled_alike_and_refused": 328,
+  "borrowed_lasso_refused": true,
+  "forged_verdict_caught": true
+ },
+ "lemmas": {
+  "grid": {
+   "moves_replayed_with_more_stock": 4957583,
+   "states_of_one_shape_compared": 2628456,
+   "violations": [],
+   "worlds": 144
+  },
+  "cases": {
+   "moves_replayed_with_more_stock": 130377,
+   "states_of_one_shape_compared": 95708,
+   "violations": [],
+   "worlds": 6
+  }
+ },
+ "reference": {
+  "grid": {
+   "verdict": "AGREE",
+   "worlds": 144,
+   "shapes": 3030062,
+   "divergent": {},
+   "verdicts": {
+    "SUSTAINABLE": 80,
+    "UNSUSTAINABLE": 64
+   }
+  },
+  "cases": {
+   "verdict": "AGREE",
+   "worlds": 6,
+   "shapes": 131924,
+   "divergent": {},
+   "verdicts": {
+    "SUSTAINABLE": 4,
+    "UNDECIDED": 1,
+    "UNSUSTAINABLE": 1
+   }
+  },
+  "k8": {
+   "verdict": "AGREE",
+   "worlds": 1,
+   "shapes": 6357,
+   "divergent": {},
+   "verdicts": {
+    "UNDECIDED": 1
+   }
+  }
+ }
+}
