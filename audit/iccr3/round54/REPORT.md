@@ -11,8 +11,7 @@ with `audit/iccr3/reference/round54.sh DIR` (ten minutes on six cores).
 S9 demanded that a lasso with its first cycle move dropped be refused by both
 implementations. For 8 of the 84 lassos both implementations *accept* it, and
 rightly: the first move of those cycles is an idle tick the lap does not
-need, and the shortened cycle closes for every lap replayed (for example 21
-ticks per lap instead of 22). I had assumed, without proof, that a found
+need, and the cycle that is one tick shorter closes for every lap replayed. I had assumed, without proof, that a found
 lasso contains no superfluous move. The two implementations gave the same
 answer on all 336 spoilt lassos; 328 were refused by both, the borrowed lasso
 was refused and the forged verdict was caught.
@@ -40,7 +39,7 @@ registers a corrected control on these same certificates.
 Of 144 worlds, 80 are `SUSTAINABLE` (all by exact lassos) and 64
 `UNSUSTAINABLE`; none is undecided. **The critical life is 10 for every
 mass, seepage and floor scanned.** A machine that lives 9 ticks or fewer can
-export 2 pieces (life 6–7) or 3 (life 8–9) over all schedules and no more;
+export 2 pieces (life 6–8) or 3 (life 9) over all schedules and no more;
 one that lives 10 can go on for ever. `closure.py` calls all 144 closed: the
 64 refuted worlds lack nothing in kind, only in time.
 
@@ -54,8 +53,8 @@ predicted and limits what this family can teach: its one binding constraint
 is whether a successor is working before its maker dies. Material and energy
 are never critical here. A family in which they are is still to be built.
 
-Lap rates of the lassos found: one piece per 6 ticks at life 12 and above on
-light machines, one per 14 or 15 ticks near the boundary. These are rates
+Lap rates of the lassos found range from one piece per 6 ticks to one per
+23 ticks. These are rates
 achieved, not best rates, and S9 shows they are not even tight for the
 schedule found.
 
