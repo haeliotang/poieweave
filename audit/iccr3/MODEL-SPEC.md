@@ -175,6 +175,12 @@ on for the plant and off for every earlier world, whose results it would move
 (both proofs are sound, the exact one comes sooner). The proof still ignores
 quantities, so it does not see a store too empty to make the first fuel.
 
+**Holding back (round 52).** Under demand it cannot meet, a site that lives on
+fuel would sell its last fuel and never start again. With `Policy::hold_back`
+the service leaves the fuel buffer and the last quarter of the energy store
+alone, and below that quarter no spare is built and no design developed. It is
+on in the plant's technology tournament only.
+
 ## Dimension status
 
 | # | Dimension | v0.2 |

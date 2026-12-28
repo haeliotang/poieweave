@@ -8,7 +8,7 @@
 use crate::experiments::{background, export, parallel};
 use crate::kernel::{AssetStatus, Command, DesignStatus, Entry, Event, World};
 use crate::planner::{run, Policy, Project};
-use crate::spec::{Amounts, AxisEffect, Effect};
+use crate::spec::{Amounts, AxisEffect, Effect, Scheduled, WorldSpec};
 use crate::worlds::{evolving_shop, strategy, Rng};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -54,7 +54,28 @@ struct Ledger {
     scarce: bool,
 }
 
+/// The world a tournament is held in.
+pub struct Setting {
+    pub world: fn(u64, bool) -> WorldSpec,
+    /// Policy shared by all strategies before each adds its own.
+    pub policy: fn() -> Policy,
+    pub background: fn(u64, i64) -> Vec<Scheduled>,
+    /// Kind to add when energy, not machine time, is short.
+    pub power: &'static str,
+}
+
+pub const SHOP: Setting = Setting { world: evolving_shop, policy: shop_demand, background, power: "solar" };
+
+fn shop_demand() -> Policy {
+    let mut policy = strategy("kit-and-spares");
+    // More demand than any strategy can meet, and stocks to work ahead.
+    (policy.batches_per_cycle, policy.parallel) = (30, true);
+    policy.buffers = [("ore", 24), ("steel", 24), ("part", 20), ("module", 3)].map(|(r, n)| (r.into(), n)).into();
+    policy
+}
+
 struct Strategist {
+    power: &'static str,
     name: String,
     rng: Rng,
     policy: Policy,
@@ -62,16 +83,13 @@ struct Strategist {
 }
 
 impl Strategist {
-    fn new(name: &str, seed: u64) -> Strategist {
-        let mut policy = strategy("kit-and-spares");
-        // More demand than any strategy can meet, and stocks to work ahead.
-        (policy.batches_per_cycle, policy.parallel) = (30, true);
-        policy.buffers = [("ore", 24), ("steel", 24), ("part", 20), ("module", 3)].map(|(r, n)| (r.into(), n)).into();
+    fn new(name: &str, seed: u64, setting: &Setting) -> Strategist {
+        let mut policy = (setting.policy)();
         if name == "maintenance" {
             (policy.repair_pct, policy.renew_pct) = (60, 70);
             policy.fleet.values_mut().for_each(|n| *n += 1);
         }
-        Strategist { name: name.into(), rng: Rng(seed ^ 0x57A7), policy, started: 0 }
+        Strategist { power: setting.power, name: name.into(), rng: Rng(seed ^ 0x57A7), policy, started: 0 }
     }
 
     fn review(&self, world: &World, recent: &[Entry], ticks: i64) -> Ledger {
@@ -168,8 +186,12 @@ impl Strategist {
         if matches!(self.name.as_str(), "expansion" | "evolution") && healthy && cycle > 0 && cycle % 20 == 0 {
             let l = self.review(world, recent, ticks);
             let busiest = l.busy.iter().max_by(|a, b| a.1.total_cmp(b.1)).map(|(k, _)| k.clone());
-            let kind = if l.scarce { Some("solar".to_string()) } else { busiest };
-            if self.policy.fleet.values().sum::<i64>() + 4 < world.spec.sites[&self.policy.site].space {
+            let kind = if l.scarce { Some(self.power.to_string()) } else { busiest };
+            // Room for four more of the largest kind must stay free.
+            let space = |k: &String| world.spec.kinds[k].space;
+            let floor: i64 = self.policy.fleet.iter().map(|(k, n)| n * space(k)).sum();
+            let largest = world.spec.kinds.keys().map(space).max().unwrap_or(1);
+            if floor + 4 * largest < world.spec.sites[&self.policy.site].space {
                 if let Some(n) = kind.and_then(|k| self.policy.fleet.get_mut(&k)) {
                     *n += 1;
                 }
@@ -223,15 +245,19 @@ impl Strategist {
 }
 
 pub fn live(name: &str, seed: u64, crowded: bool, cycles: i64, out: Option<&Path>) -> Outcome {
-    let mut spec = evolving_shop(seed, crowded);
-    let mut s = Strategist::new(name, seed);
-    let cycle = s.policy.cycle;
-    spec.hidden.disturbances = background(seed, cycles * cycle);
+    live_in(&SHOP, name, seed, crowded, cycles, out)
+}
+
+pub fn live_in(setting: &Setting, name: &str, seed: u64, crowded: bool, cycles: i64, out: Option<&Path>) -> Outcome {
+    let mut spec = (setting.world)(seed, crowded);
+    let mut s = Strategist::new(name, seed, setting);
+    let (cycle, site) = (s.policy.cycle, s.policy.site.clone());
+    spec.hidden.disturbances = (setting.background)(seed, cycles * cycle);
     let mut world = World::new(spec).expect("valid world");
     let mut entries: Vec<Entry> = vec![];
     let mut marks: Vec<usize> = vec![];
     let (mut covered, mut goods_by_decade) = (0, vec![]);
-    let goods = |w: &World| w.state.sites["shop"].exported.values().sum::<i64>();
+    let goods = |w: &World| w.state.sites[&site].exported.values().sum::<i64>();
     let mut late = 0;
     for c in 0..cycles {
         let back = marks.len().saturating_sub(WINDOW as usize);
@@ -277,7 +303,10 @@ pub fn live(name: &str, seed: u64, crowded: bool, cycles: i64, out: Option<&Path
             start = to;
         }
     }
-    let shop = &world.state.sites["shop"];
+    let shop = &world.state.sites[&site];
+    let drawn = |(r, v): (&String, &crate::spec::ReserveSpec)| {
+        v.amount + shop.regenerated.get(r).unwrap_or(&0) - shop.reserves[r]
+    };
     let improved = world.state.assets.values().filter(|a| {
         a.design.is_some() && a.design.as_ref() == s.policy.standard.get(&a.kind) && a.status == AssetStatus::Available
     });
@@ -287,8 +316,7 @@ pub fn live(name: &str, seed: u64, crowded: bool, cycles: i64, out: Option<&Path
         goods: goods(&world),
         goods_by_decade,
         energy_used: shop.energy_ledger.used,
-        ore_drawn: world.spec.sites["shop"].reserves["ore"].amount + shop.regenerated.get("ore").unwrap_or(&0)
-            - shop.reserves["ore"],
+        ore_drawn: world.spec.sites[&site].reserves.iter().map(drawn).sum(),
         development_energy,
         designs_tested: world.state.designs.values().filter(|d| d.measured.is_some()).count(),
         standard: s.policy.standard.clone(),
@@ -305,6 +333,10 @@ pub fn live(name: &str, seed: u64, crowded: bool, cycles: i64, out: Option<&Path
 }
 
 pub fn tournament(seeds: &[u64], crowded: bool, cycles: i64, out: Option<&Path>) -> Vec<Outcome> {
+    tournament_in(&SHOP, seeds, crowded, cycles, out)
+}
+
+pub fn tournament_in(setting: &Setting, seeds: &[u64], crowded: bool, cycles: i64, out: Option<&Path>) -> Vec<Outcome> {
     let tasks: Vec<(&str, u64)> = seeds.iter().flat_map(|s| STRATEGIES.map(|n| (n, *s))).collect();
-    parallel(&tasks, |(name, seed)| live(name, *seed, crowded, cycles, out))
+    parallel(&tasks, |(name, seed)| live_in(setting, name, *seed, crowded, cycles, out))
 }
