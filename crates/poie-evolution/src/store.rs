@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Durable journal, checkpoint and replay.
 
+use crate::index::Index;
 use crate::kernel::{link, sha, Command, Entry, State, World};
 use crate::spec::WorldSpec;
 use serde::{Deserialize, Serialize};
@@ -47,7 +48,9 @@ impl Checkpoint {
         if self.state.digest() != self.state_sha256 {
             return Err("checkpoint state was altered".into());
         }
-        let world = World { spec: Arc::new(spec), state: self.state, seq: self.seq, chain: self.chain };
+        let mut state = self.state;
+        state.index = Index::of(&state, &spec);
+        let world = World { spec: Arc::new(spec), state, seq: self.seq, chain: self.chain };
         match crate::invariants::audit(&world).first() {
             None => Ok(world),
             Some(v) => Err(format!("checkpoint violates {:?}: {}", v.invariant, v.detail)),

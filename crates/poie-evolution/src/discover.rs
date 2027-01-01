@@ -724,7 +724,10 @@ fn observe(real: &World) -> World {
             }
         }
     }
-    World { spec: Arc::new(spec), state: real.state.clone(), seq: real.seq, chain: real.chain.clone() }
+    // What machines supply depends on the truth just changed.
+    let mut state = real.state.clone();
+    state.index = crate::index::Index::of(&state, &spec);
+    World { spec: Arc::new(spec), state, seq: real.seq, chain: real.chain.clone() }
 }
 
 #[derive(Clone, Debug, Serialize)]

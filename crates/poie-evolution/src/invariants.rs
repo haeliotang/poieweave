@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! The ten mandatory Gate 1 invariants, evaluated on a complete state.
 
+use crate::index::Index;
 use crate::kernel::{AssetStatus, Lot, State, World};
 use crate::spec::Effect;
 use serde::{Deserialize, Serialize};
@@ -30,13 +31,19 @@ pub struct Violation {
 
 pub fn audit(world: &World) -> Vec<Violation> {
     use Invariant::*;
-    let (spec, s) = (&*world.spec, &world.state);
+    // Derived here from the state alone, not taken from the kernel.
+    let mut state = world.state.clone();
+    state.index = Index::of(&state, &world.spec);
+    let (spec, s) = (&*world.spec, &state);
     let mut found = vec![];
     let mut check = |ok: bool, invariant: Invariant, detail: String| {
         if !ok {
             found.push(Violation { invariant, detail });
         }
     };
+
+    let kept = &world.state.index;
+    check(!kept.live() || kept.agrees(&s.index), CapacityAdmissibility, "the kernel's index is out of date".into());
 
     let m = &s.mass;
     let expected = m.initial_g + m.regenerated_g - m.exported_g - m.lost_g;
@@ -176,6 +183,8 @@ pub fn audit(world: &World) -> Vec<Violation> {
 /// A counterexample is `(spec, journal prefix, corruption)` and is replayable.
 pub fn corrupt(state: &mut State, invariant: Invariant) -> bool {
     use Invariant::*;
+    // A corrupt state is looked at as it is.
+    state.index = Index::default();
     let State { next_id, tick, sites, assets, jobs, .. } = state;
     let (tick, fresh) = (*tick, *next_id);
     let Some(site) = sites.values_mut().next() else { return false };

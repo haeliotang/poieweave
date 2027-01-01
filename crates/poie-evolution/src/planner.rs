@@ -69,25 +69,25 @@ impl View {
 }
 
 fn local_state(s: &State, site: &str) -> State {
-    let shipments: BTreeMap<_, _> =
-        s.shipments.iter().filter(|(_, x)| x.from == site || x.to == site).map(|(i, x)| (*i, x.clone())).collect();
-    let carried: BTreeSet<u64> = shipments.values().flat_map(|x| x.assets.iter().copied()).collect();
+    let trips: BTreeSet<u64> = if s.index.live() {
+        s.index.trips(site)
+    } else {
+        s.shipments.iter().filter(|(_, x)| x.from == site || x.to == site).map(|(i, _)| *i).collect()
+    };
+    let shipments: BTreeMap<_, _> = trips.into_iter().map(|i| (i, s.shipments[&i].clone())).collect();
+    let carried = shipments.values().flat_map(|x| &x.assets).map(|i| (*i, s.assets[i].clone()));
     State {
         tick: s.tick,
         next_id: 0,
         next_disturbance: 0,
         sites: [(site.to_string(), s.sites[site].clone())].into(),
-        assets: s
-            .assets
-            .iter()
-            .filter(|(i, a)| a.site == site || carried.contains(i))
-            .map(|(i, a)| (*i, a.clone()))
-            .collect(),
-        jobs: s.jobs.iter().filter(|(_, j)| j.site == site).map(|(i, j)| (*i, j.clone())).collect(),
+        assets: s.assets_at(site).map(|(i, a)| (i, a.clone())).chain(carried).collect(),
+        jobs: s.jobs_at(site).map(|(i, j)| (i, j.clone())).collect(),
         shipments,
         designs: s.designs.clone(),
         mass: Default::default(),
         orders: s.orders.iter().filter(|(_, o)| o.site == site).map(|(i, o)| (*i, o.clone())).collect(),
+        index: Default::default(),
     }
 }
 

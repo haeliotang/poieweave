@@ -13,6 +13,7 @@ pub mod experiments;
 pub mod federation;
 pub mod fuzz;
 pub mod goals;
+pub mod index;
 pub mod invariants;
 pub mod kernel;
 pub mod planner;
