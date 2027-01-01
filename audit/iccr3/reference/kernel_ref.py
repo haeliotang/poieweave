@@ -142,6 +142,9 @@ class Plant:
         used += sum(size(self.assets[a]["kind"]) for t in self.trips.values() if t["to"] == site for a in t["assets"])
         return self.spec["sites"][site]["space"] - used
 
+    def road(self, src, dst):
+        return next((x for x in self.spec["links"] if x["from"] == src and x["to"] == dst), None)
+
     def is_validated(self, design):
         return design is None or self.designs[design]["status"] == "validated"
 
@@ -278,7 +281,7 @@ class Plant:
     def depart(self, leg):
         src, dst, truck = leg["from"], leg["to"], leg["vehicle"]
         goods, machines = leg.get("resources", {}), leg.get("assets", [])
-        road = next((x for x in self.spec["links"] if x["from"] == src and x["to"] == dst), None)
+        road = self.road(src, dst)
         need(road, "no link")
         need(all(c["what"] != f"link:{dst}" for c in self.sites[src]["conditions"]), "link interrupted")
         vehicle = self.assets.get(truck)

@@ -5,7 +5,7 @@
 //! here follows from the state and the specification; nothing is serialized,
 //! compared or hashed, and `invariants::audit` derives it anew each time.
 
-use crate::kernel::{Asset, AssetStatus, Job, Shipment, State};
+use crate::kernel::{Asset, Job, Shipment, State};
 use crate::spec::WorldSpec;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
@@ -260,9 +260,4 @@ impl Index {
 /// Assets a job holds, each once.
 fn holds(j: &Job) -> BTreeSet<u64> {
     j.tools.iter().copied().chain(j.target).collect()
-}
-
-/// Whether an asset feeds its site.
-pub fn works(a: &Asset) -> bool {
-    a.status == AssetStatus::Available
 }
