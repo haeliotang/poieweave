@@ -1,0 +1,1330 @@
+{
+ "after_scoring": true,
+ "networks": {
+  "chain-16-5701": {
+   "machines_destroyed": 4,
+   "campaigns": [
+    {
+     "missing": 0,
+     "impossible_then": 0,
+     "impossible_by_quantity": 0,
+     "struck": {}
+    },
+    {
+     "missing": 12,
+     "impossible_then": 0,
+     "impossible_by_quantity": 12,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 15,
+     "impossible_then": 0,
+     "impossible_by_quantity": 15,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 13,
+     "impossible_then": 0,
+     "impossible_by_quantity": 13,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 14,
+     "impossible_then": 0,
+     "impossible_by_quantity": 14,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 14,
+     "impossible_then": 0,
+     "impossible_by_quantity": 14,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 13,
+     "impossible_then": 0,
+     "impossible_by_quantity": 13,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 12,
+     "impossible_then": 0,
+     "impossible_by_quantity": 12,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 11,
+     "impossible_then": 0,
+     "impossible_by_quantity": 11,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 13,
+     "impossible_then": 0,
+     "impossible_by_quantity": 13,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 16,
+     "impossible_then": 0,
+     "impossible_by_quantity": 16,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 13,
+     "impossible_then": 0,
+     "impossible_by_quantity": 13,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "ring-16-5701": {
+   "machines_destroyed": 4,
+   "campaigns": [
+    {
+     "missing": 0,
+     "impossible_then": 0,
+     "impossible_by_quantity": 0,
+     "struck": {}
+    },
+    {
+     "missing": 0,
+     "impossible_then": 0,
+     "impossible_by_quantity": 0,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 18,
+     "impossible_then": 0,
+     "impossible_by_quantity": 18,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 15,
+     "impossible_then": 0,
+     "impossible_by_quantity": 15,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 17,
+     "impossible_then": 0,
+     "impossible_by_quantity": 17,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 18,
+     "impossible_then": 0,
+     "impossible_by_quantity": 18,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 15,
+     "impossible_then": 0,
+     "impossible_by_quantity": 15,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 15,
+     "impossible_then": 0,
+     "impossible_by_quantity": 15,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 15,
+     "impossible_then": 0,
+     "impossible_by_quantity": 15,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 19,
+     "impossible_then": 0,
+     "impossible_by_quantity": 19,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 20,
+     "impossible_then": 0,
+     "impossible_by_quantity": 20,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 17,
+     "impossible_then": 0,
+     "impossible_by_quantity": 17,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "star-16-5701": {
+   "machines_destroyed": 4,
+   "campaigns": [
+    {
+     "missing": 0,
+     "impossible_then": 0,
+     "impossible_by_quantity": 0,
+     "struck": {}
+    },
+    {
+     "missing": 0,
+     "impossible_then": 0,
+     "impossible_by_quantity": 0,
+     "struck": {}
+    },
+    {
+     "missing": 0,
+     "impossible_then": 0,
+     "impossible_by_quantity": 0,
+     "struck": {}
+    },
+    {
+     "missing": 10,
+     "impossible_then": 0,
+     "impossible_by_quantity": 10,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 14,
+     "impossible_then": 0,
+     "impossible_by_quantity": 14,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 14,
+     "impossible_then": 0,
+     "impossible_by_quantity": 14,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 13,
+     "impossible_then": 0,
+     "impossible_by_quantity": 13,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 12,
+     "impossible_then": 0,
+     "impossible_by_quantity": 12,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 11,
+     "impossible_then": 0,
+     "impossible_by_quantity": 11,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 13,
+     "impossible_then": 0,
+     "impossible_by_quantity": 13,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 16,
+     "impossible_then": 0,
+     "impossible_by_quantity": 16,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 13,
+     "impossible_then": 0,
+     "impossible_by_quantity": 13,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "random-16-5701": {
+   "machines_destroyed": 4,
+   "campaigns": [
+    {
+     "missing": 0,
+     "impossible_then": 0,
+     "impossible_by_quantity": 0,
+     "struck": {}
+    },
+    {
+     "missing": 0,
+     "impossible_then": 0,
+     "impossible_by_quantity": 0,
+     "struck": {}
+    },
+    {
+     "missing": 23,
+     "impossible_then": 0,
+     "impossible_by_quantity": 23,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 18,
+     "impossible_then": 0,
+     "impossible_by_quantity": 18,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 19,
+     "impossible_then": 0,
+     "impossible_by_quantity": 19,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 17,
+     "impossible_then": 0,
+     "impossible_by_quantity": 17,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 21,
+     "impossible_then": 0,
+     "impossible_by_quantity": 21,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 16,
+     "impossible_then": 0,
+     "impossible_by_quantity": 16,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 11,
+     "impossible_then": 0,
+     "impossible_by_quantity": 11,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 17,
+     "impossible_then": 0,
+     "impossible_by_quantity": 17,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 13,
+     "impossible_then": 0,
+     "impossible_by_quantity": 13,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "missing": 15,
+     "impossible_then": 0,
+     "impossible_by_quantity": 15,
+     "struck": {
+      "etch-chip": {
+       "glass": [
+        2,
+        1
+       ]
+      },
+      "make-board": {
+       "chip": [
+        2,
+        0
+       ]
+      },
+      "make-controller": {
+       "board": [
+        1,
+        0
+       ]
+      },
+      "make-robot": {
+       "controller": [
+        1,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "pieces": {
+  "unresolved then": 601,
+  "unresolved now": 0
+ }
+}

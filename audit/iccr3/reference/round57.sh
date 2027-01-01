@@ -25,6 +25,10 @@ else
   if [[ $part == all ]]; then parts="controls small 1024 4096 16384"; fi
   for p in $parts; do
     python3 $ref/score57.py run "$p" "$out" "$out.measured" "$work" "$target/release/poie-evolution"
+    # Added after scoring, scores nothing: what was behind the unresolved.
+    if [[ $p == small ]]; then
+      python3 $ref/after57.py "$out" "$work" "$target/release/poie-evolution" > "$out/after.json"
+    fi
     echo "$(date +%T) $p done" >> "$out.measured/progress"
   done
   [[ $part == all ]] || exit 0

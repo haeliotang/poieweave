@@ -1,0 +1,4 @@
+{
+ "grid-16384-5701": {"total": {"cpu": 219.0, "memory_mb": 2907}, "stages": {"checkpoint": 0.537, "closure": 1.404, "execute": 10.54, "generate": 0.059, "load": 0.355, "long run": 138.549, "plan": 53.203, "recover": 13.559, "replan": 41.219, "replay": 18.864, "resume": 0.54}, "judge": {"cpu": 219.68, "memory_mb": 677}},
+ "scale-free-16384-5701": {"total": {"cpu": 253.97, "memory_mb": 2143}, "stages": {"checkpoint": 2.099, "closure": 1.688, "execute": 8.561, "generate": 0.045, "load": 0.352, "long run": 180.448, "plan": 60.549, "recover": 7.239, "replan": 78.902, "replay": 11.47, "resume": 0.541}, "judge": {"cpu": 209.12, "memory_mb": 862}}
+}

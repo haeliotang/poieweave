@@ -1,0 +1,382 @@
+{
+ "checks": {
+  "S1 every planned network ran to the end": true,
+  "S2 judge and trial agree on everything": true,
+  "S3 no invariant broken": true,
+  "S4 resumed, torn and replayed worlds are the same world": true,
+  "S5 every control refused, untouched evidence accepted": true,
+  "S6 at least eight topologies at 16 to 4096 sites": true
+ },
+ "hypotheses": {
+  "H1 nothing unresolved up to 1024 sites": false,
+  "H2 median gap at most 2, none above 3, up to 1024 sites": true,
+  "H3 at 1024 sites at most 0.8 of the time of a crowd-blind plan, in the median": true,
+  "H4 nothing unresolved at 4096 and 16384 sites": true,
+  "H5 median gap at most 3 at 4096 and 16384 sites": true
+ },
+ "by_size": {
+  "16": {
+   "worlds": 50,
+   "topologies": 10,
+   "assets": [
+    70,
+    96
+   ],
+   "processes": 36,
+   "resource_types": 22,
+   "dependency_edges": [
+    719,
+    1582
+   ],
+   "states": 352,
+   "limits": [
+    78,
+    83
+   ],
+   "jobs_at_once": [
+    11,
+    19
+   ],
+   "trips_at_once": [
+    12,
+    22
+   ],
+   "entries": [
+    4449,
+    16661
+   ],
+   "gap": {
+    "median": 1.566,
+    "worst": 2.411,
+    "best": 1.215
+   },
+   "bound_from_prices": 49,
+   "quiet": {
+    "wanted": 1490,
+    "met": 1490,
+    "impossible": 0,
+    "unresolved": 0
+   },
+   "search_limited": 0,
+   "long": {
+    "wanted": 17498,
+    "met": 16022,
+    "impossible": 875,
+    "unresolved": 601,
+    "plans": 907,
+    "disturbed": 200,
+    "limited_plans": 0,
+    "repairs": 600,
+    "aborted": 86
+   },
+   "against_crowd_blind": {
+    "median": 0.803,
+    "better": 45,
+    "worse": 5
+   }
+  },
+  "64": {
+   "worlds": 50,
+   "topologies": 10,
+   "assets": [
+    278,
+    403
+   ],
+   "processes": 36,
+   "resource_types": 22,
+   "dependency_edges": [
+    2995,
+    7131
+   ],
+   "states": 1408,
+   "limits": [
+    308,
+    328
+   ],
+   "jobs_at_once": [
+    14,
+    41
+   ],
+   "trips_at_once": [
+    15,
+    54
+   ],
+   "entries": [
+    8013,
+    19807
+   ],
+   "gap": {
+    "median": 1.667,
+    "worst": 2.32,
+    "best": 1.118
+   },
+   "bound_from_prices": 0,
+   "quiet": {
+    "wanted": 1362,
+    "met": 1316,
+    "impossible": 46,
+    "unresolved": 0
+   },
+   "search_limited": 0,
+   "long": {
+    "wanted": 17900,
+    "met": 17393,
+    "impossible": 507,
+    "unresolved": 0,
+    "plans": 819,
+    "disturbed": 200,
+    "limited_plans": 0,
+    "repairs": 206,
+    "aborted": 31
+   },
+   "against_crowd_blind": {
+    "median": 0.678,
+    "better": 48,
+    "worse": 2
+   }
+  },
+  "256": {
+   "worlds": 50,
+   "topologies": 10,
+   "assets": [
+    1137,
+    1648
+   ],
+   "processes": 36,
+   "resource_types": 22,
+   "dependency_edges": [
+    12109,
+    30867
+   ],
+   "states": 5632,
+   "limits": [
+    1260,
+    1278
+   ],
+   "jobs_at_once": [
+    58,
+    129
+   ],
+   "trips_at_once": [
+    73,
+    200
+   ],
+   "entries": [
+    25338,
+    79320
+   ],
+   "gap": {
+    "median": 1.779,
+    "worst": 2.339,
+    "best": 1.255
+   },
+   "bound_from_prices": 0,
+   "quiet": {
+    "wanted": 5540,
+    "met": 5387,
+    "impossible": 153,
+    "unresolved": 0
+   },
+   "search_limited": 0,
+   "long": {
+    "wanted": 69710,
+    "met": 67986,
+    "impossible": 1724,
+    "unresolved": 0,
+    "plans": 825,
+    "disturbed": 200,
+    "limited_plans": 0,
+    "repairs": 820,
+    "aborted": 82
+   },
+   "against_crowd_blind": {
+    "median": 0.402,
+    "better": 45,
+    "worse": 5
+   }
+  },
+  "1024": {
+   "worlds": 20,
+   "topologies": 10,
+   "assets": [
+    4574,
+    6641
+   ],
+   "processes": 62,
+   "resource_types": 43,
+   "dependency_edges": [
+    91255,
+    244550
+   ],
+   "states": 44032,
+   "limits": [
+    5076,
+    5108
+   ],
+   "jobs_at_once": [
+    228,
+    402
+   ],
+   "trips_at_once": [
+    346,
+    722
+   ],
+   "entries": [
+    53243,
+    205931
+   ],
+   "gap": {
+    "median": 1.858,
+    "worst": 2.244,
+    "best": 1.253
+   },
+   "bound_from_prices": 0,
+   "quiet": {
+    "wanted": 9342,
+    "met": 9095,
+    "impossible": 247,
+    "unresolved": 0
+   },
+   "search_limited": 0,
+   "long": {
+    "wanted": 53534,
+    "met": 52239,
+    "impossible": 1295,
+    "unresolved": 0,
+    "plans": 217,
+    "disturbed": 76,
+    "limited_plans": 0,
+    "repairs": 1207,
+    "aborted": 99
+   },
+   "against_crowd_blind": {
+    "median": 0.227,
+    "better": 17,
+    "worse": 3
+   }
+  },
+  "4096": {
+   "worlds": 10,
+   "topologies": 10,
+   "assets": [
+    18387,
+    26750
+   ],
+   "processes": 114,
+   "resource_types": 85,
+   "dependency_edges": [
+    706684,
+    1952784
+   ],
+   "states": 348160,
+   "limits": [
+    20453,
+    20480
+   ],
+   "jobs_at_once": [
+    738,
+    1567
+   ],
+   "trips_at_once": [
+    412,
+    2840
+   ],
+   "entries": [
+    65962,
+    491342
+   ],
+   "gap": {
+    "median": 1.886,
+    "worst": 3.362,
+    "best": 1.455
+   },
+   "bound_from_prices": 0,
+   "quiet": {
+    "wanted": 18179,
+    "met": 17729,
+    "impossible": 450,
+    "unresolved": 0
+   },
+   "search_limited": 0,
+   "long": {
+    "wanted": 35832,
+    "met": 34873,
+    "impossible": 959,
+    "unresolved": 0,
+    "plans": 55,
+    "disturbed": 28,
+    "limited_plans": 0,
+    "repairs": 1784,
+    "aborted": 158
+   }
+  },
+  "16384": {
+   "worlds": 2,
+   "topologies": 2,
+   "assets": [
+    89570,
+    91440
+   ],
+   "processes": 218,
+   "resource_types": 169,
+   "dependency_edges": [
+    10705012,
+    10902235
+   ],
+   "states": 2768896,
+   "limits": [
+    81886,
+    81907
+   ],
+   "jobs_at_once": [
+    4951,
+    5184
+   ],
+   "trips_at_once": [
+    7939,
+    11697
+   ],
+   "entries": [
+    609783,
+    1028309
+   ],
+   "gap": {
+    "median": 2.036,
+    "worst": 2.233,
+    "best": 1.838
+   },
+   "bound_from_prices": 0,
+   "quiet": {
+    "wanted": 14629,
+    "met": 14175,
+    "impossible": 454,
+    "unresolved": 0
+   },
+   "search_limited": 2,
+   "long": {
+    "wanted": 29058,
+    "met": 28157,
+    "impossible": 901,
+    "unresolved": 0,
+    "plans": 10,
+    "disturbed": 6,
+    "limited_plans": 0,
+    "repairs": 1511,
+    "aborted": 103
+   }
+  }
+ },
+ "disagreements": {},
+ "controls": {
+  "untouched, 16 sites": "accepted",
+  "untouched, 64 sites": "accepted",
+  "bound one tick later": "refused: bound: True is False",
+  "machines free, same bound": "refused: bound: True is False; bound ticks: 113 is 63",
+  "a negative price": "refused: AssertionError: negative price",
+  "one more delivery claimed": "refused: met: 23 is 22; accounted for: 22 is 23",
+  "a delivery called impossible": "refused: campaigns: [[21, 1, 0], [25, 0, 0], [29, 0, 0], [23, 0, 0]] is [[22, 0, 0], [25, 0, 0], [29, 0, 0], [23, 0, 0]]",
+  "finished a tick sooner": "refused: ticks: 72 is 73",
+  "one entry missing": "refused: entry 1589: events diverge",
+  "cargo nobody made": "refused: entry 26: the reference refuses: short cargo"
+ }
+}

@@ -10,8 +10,10 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
 
 ## ICCR-III gates
 
-- Gates 9 and 11–13 are NOT STARTED: no open-ended, scale, integrated-world
-  or final-certificate claim is made.
+- Gates 9, 12 and 13 are NOT STARTED: no open-ended, integrated-world or
+  final-certificate claim is made.
+- Gate 11 is PASS within a stated scope only: generated networks of one family
+  of processes, by one author, on one computer. Gaps are against a lower bound.
 - Gate 8 is PASS within a stated scope only: a workbench, a machine shop and a
   process plant designed by one author, one site, no disturbances. Its
   verdicts are conditional on lemmas that are tested and not mechanically
@@ -45,6 +47,9 @@ CORRECTNESS; INDUSTRIAL SAFETY CERTIFICATION.
   expansion cost/failure-aware gain; independent oracle/sustainability proofs.
 - The earlier ICCR-II phase113 `ESTABLISHED (SCOPED)` claim is retracted; no
   ICCR-II gate is currently claimed complete.
+
+- Gate 11 does not claim optimal plans, resemblance to any real network,
+  networks that renew their machines, or a world shared by several computers.
 
 ## Historical registry
 
