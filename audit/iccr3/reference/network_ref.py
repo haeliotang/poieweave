@@ -59,8 +59,15 @@ class Network(K.Plant):
     def holders(self, asset):
         return self.jobs.count[asset] + self.trips.count[asset]
 
-    def road(self, src, dst):
-        return self.roads.get((src, dst))
+    def depart(self, leg):
+        # Same rules, shown the one road asked for. kernel_ref.py stays as it
+        # is: Round 45 names its mutants by line of that file.
+        whole, road = self.spec, self.roads.get((leg["from"], leg["to"]))
+        self.spec = {**whole, "links": [road] if road else []}
+        try:
+            return super().depart(leg)
+        finally:
+            self.spec = whole
 
     def standing(self, site):
         return [self.assets[i] for i in self.here[site] if i in self.assets]
