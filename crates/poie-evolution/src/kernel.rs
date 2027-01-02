@@ -3,6 +3,7 @@
 //! Deterministic event-sourced kernel. A command either applies completely and
 //! is journalled, or is rejected and leaves the state byte-identical.
 
+use crate::index::Index;
 use crate::spec::{Amounts, BudgetSpec, Disturbance, Effect, Performance, WorldSpec, PPM};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -155,6 +156,9 @@ pub struct State {
     pub mass: MassLedger,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub orders: BTreeMap<u64, Order>,
+    /// Derived; absent from anything stored, compared or hashed.
+    #[serde(skip)]
+    pub index: Index,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -283,6 +287,9 @@ impl State {
 
     /// Number of active jobs holding an asset as tool or target.
     pub fn load(&self, asset: u64) -> i64 {
+        if self.index.live() {
+            return self.index.held(asset);
+        }
         let jobs = self.jobs.values().filter(|j| j.tools.contains(&asset) || j.target == Some(asset)).count();
         let trips = self.shipments.values().filter(|s| s.vehicle == asset).count();
         (jobs + trips) as i64
@@ -295,45 +302,92 @@ impl State {
             .map_or(0, |lots| lots.iter().filter(|l| l.grade >= min_grade).map(|l| l.qty).sum())
     }
 
+    /// The assets at a site, by identity.
+    pub fn assets_at<'a>(&'a self, site: &'a str) -> Box<dyn Iterator<Item = (u64, &'a Asset)> + 'a> {
+        if self.index.live() {
+            return Box::new(self.index.assets(site).map(|id| (id, &self.assets[&id])));
+        }
+        Box::new(self.assets.iter().filter(move |(_, a)| a.site == site).map(|(id, a)| (*id, a)))
+    }
+
+    /// The jobs at a site, by identity.
+    pub fn jobs_at<'a>(&'a self, site: &'a str) -> Box<dyn Iterator<Item = (u64, &'a Job)> + 'a> {
+        if self.index.live() {
+            return Box::new(self.index.jobs(site).map(|id| (id, &self.jobs[&id])));
+        }
+        Box::new(self.jobs.iter().filter(move |(_, j)| j.site == site).map(|(id, j)| (*id, j)))
+    }
+
     pub fn space_used(&self, spec: &WorldSpec, site: &str) -> i64 {
-        let built: i64 = self.assets.values().filter(|a| a.site == site).map(|a| spec.kinds[&a.kind].space).sum();
+        let built: i64 = self.assets_at(site).map(|(_, a)| spec.kinds[&a.kind].space).sum();
         let building: i64 = self
-            .jobs
-            .values()
-            .filter(|j| j.site == site)
-            .filter_map(|j| match &spec.recipes.get(&j.recipe)?.effect {
+            .jobs_at(site)
+            .filter_map(|(_, j)| match &spec.recipes.get(&j.recipe)?.effect {
                 Effect::Build { kind } => Some(spec.kinds[kind].space),
                 _ => None,
             })
             .sum();
-        let arriving: i64 = self
-            .shipments
-            .values()
-            .filter(|s| s.to == site)
-            .flat_map(|s| &s.assets)
-            .map(|a| spec.kinds[&self.assets[a].kind].space)
-            .sum();
+        let room = |s: &Shipment| s.assets.iter().map(|a| spec.kinds[&self.assets[a].kind].space).sum::<i64>();
+        let arriving: i64 = if self.index.live() {
+            self.index.inbound(site).map(|id| room(&self.shipments[&id])).sum()
+        } else {
+            self.shipments.values().filter(|s| s.to == site).map(room).sum()
+        };
         built + building + arriving
     }
 
     /// Units of a service that exist at a site now.
     pub fn capacity(&self, spec: &WorldSpec, site: &str, service: &str) -> i64 {
         let own = spec.sites[site].infrastructure.get(service).copied().unwrap_or(0);
-        let live = self.assets.values().filter(|a| a.site == site && a.status == AssetStatus::Available);
-        own + live.filter_map(|a| spec.kinds[&a.kind].provides.get(service)).sum::<i64>()
+        let live = self.assets_at(site).filter(|(_, a)| a.status == AssetStatus::Available);
+        own + live.filter_map(|(_, a)| spec.kinds[&a.kind].provides.get(service)).sum::<i64>()
     }
 
     /// Units of a service held by running jobs.
     pub fn occupied(&self, spec: &WorldSpec, site: &str, service: &str) -> i64 {
-        let here = self.jobs.values().filter(|j| j.site == site);
-        here.filter_map(|j| spec.recipes.get(&j.recipe)?.occupies.get(service)).sum()
+        self.jobs_at(site).filter_map(|(_, j)| spec.recipes.get(&j.recipe)?.occupies.get(service)).sum()
     }
 
     /// First service, by name, of which more is held than exists.
     pub fn overloaded(&self, spec: &WorldSpec, site: &str) -> Option<String> {
-        let held = self.jobs.values().filter(|j| j.site == site).filter_map(|j| spec.recipes.get(&j.recipe));
+        let held = self.jobs_at(site).filter_map(|(_, j)| spec.recipes.get(&j.recipe));
         let services: BTreeSet<&String> = held.flat_map(|r| r.occupies.keys()).collect();
         services.into_iter().find(|x| self.occupied(spec, site, x) > self.capacity(spec, site, x)).cloned()
+    }
+
+    // Everything that comes, goes or changes hands passes through here.
+
+    fn add_asset(&mut self, id: u64, a: Asset) {
+        self.index.asset_in(id, &a);
+        self.assets.insert(id, a);
+    }
+
+    fn add_job(&mut self, id: u64, j: Job) {
+        self.index.job_in(id, &j);
+        self.jobs.insert(id, j);
+    }
+
+    fn end_job(&mut self, id: u64) -> Option<Job> {
+        let j = self.jobs.remove(&id)?;
+        self.index.job_out(id, &j);
+        Some(j)
+    }
+
+    fn add_trip(&mut self, id: u64, x: Shipment) {
+        self.index.trip_in(id, &x);
+        self.shipments.insert(id, x);
+    }
+
+    fn end_trip(&mut self, id: u64) -> Option<Shipment> {
+        let x = self.shipments.remove(&id)?;
+        self.index.trip_out(id, &x);
+        Some(x)
+    }
+
+    fn set_status(&mut self, id: u64, status: AssetStatus) {
+        let a = self.assets.get_mut(&id).expect("known asset");
+        a.status = status;
+        self.index.changed(&a.site);
     }
 }
 
@@ -367,6 +421,7 @@ impl World {
             designs: BTreeMap::new(),
             mass: MassLedger::default(),
             orders: BTreeMap::new(),
+            index: Index::default(),
         };
         for (name, s) in &spec.sites {
             let mut lots = BTreeMap::new();
@@ -406,6 +461,7 @@ impl World {
             };
             state.sites.insert(name.clone(), site);
         }
+        state.index = Index::of(&state, &spec);
         let chain = sha(canonical(&spec).as_bytes());
         let mut world = World { spec: Arc::new(spec), state, seq: 0, chain };
         world.state.mass.initial_g = world.present_mass();
@@ -605,7 +661,7 @@ impl World {
             if a.precision < u.min_precision {
                 return deny(format!("tool {id} precision {} is below {}", a.precision, u.min_precision));
             }
-            if self.state.jobs.values().any(|j| j.target == Some(*id)) {
+            if self.state.index.is_target(*id) {
                 return deny(format!("tool {id} is itself being worked on"));
             }
             if self.state.load(*id) >= k.slots {
@@ -724,20 +780,43 @@ impl World {
             input_grade: if input_grade == i64::MAX { 1000 } else { input_grade },
             input_lots,
         };
-        self.state.jobs.insert(id, job);
+        self.state.add_job(id, job);
         Ok(vec![Event::JobStarted { job: id, end, energy }])
     }
 
     fn ship(&mut self, legs: &[Consignment]) -> Res<Vec<Event>> {
-        // Legs may interact, so stage them on a copy and commit all or nothing.
-        let mut staged = self.state.clone();
-        let mut events = vec![];
         if legs.is_empty() {
             return deny("no consignment");
         }
+        // Legs may interact, so they run on the state itself, and what they
+        // touch is put back if one is refused.
+        let s = &self.state;
+        let sites: Vec<(String, Site)> =
+            legs.iter().filter_map(|l| Some((l.from.clone(), s.sites.get(&l.from)?.clone()))).collect();
+        let cargo = legs.iter().flat_map(|l| &l.assets);
+        let assets: Vec<(u64, Asset)> = cargo.filter_map(|id| Some((*id, s.assets.get(id)?.clone()))).collect();
+        let (last, mut sent) = (s.next_id, vec![]);
+        let done = self.ship_legs(legs, &mut sent);
+        if done.is_err() {
+            let s = &mut self.state;
+            for id in sent {
+                s.end_trip(id);
+            }
+            for (id, a) in assets {
+                s.add_asset(id, a);
+            }
+            s.sites.extend(sites);
+            s.next_id = last;
+        }
+        done
+    }
+
+    fn ship_legs(&mut self, legs: &[Consignment], sent: &mut Vec<u64>) -> Res<Vec<Event>> {
+        let staged = &mut self.state;
+        let mut events = vec![];
         for leg in legs {
             let spec = &self.spec;
-            let l = spec.links.iter().find(|l| l.from == leg.from && l.to == leg.to).ok_or("no such link")?;
+            let l = staged.index.road(&leg.from, &leg.to).map(|i| &spec.links[i]).ok_or("no such link")?;
             let blocked = format!("link:{}", leg.to);
             if staged.sites[&leg.from].conditions.iter().any(|c| c.what == blocked) {
                 return deny("link is interrupted");
@@ -789,7 +868,8 @@ impl World {
             for id in &leg.assets {
                 let a = staged.assets.get_mut(id).expect("validated asset");
                 a.status = AssetStatus::InTransit;
-                a.site = String::new();
+                let site = std::mem::take(&mut a.site);
+                staged.index.asset_out(*id, &site);
             }
             if let Some(service) = staged.overloaded(spec, &leg.from) {
                 return deny(format!("running jobs still need the {service} to be shipped"));
@@ -808,10 +888,10 @@ impl World {
                 lots,
                 assets: leg.assets.clone(),
             };
-            staged.shipments.insert(id, shipment);
+            staged.add_trip(id, shipment);
+            sent.push(id);
             events.push(Event::Shipped { shipment: id, arrives });
         }
-        self.state = staged;
         Ok(events)
     }
 
@@ -819,15 +899,13 @@ impl World {
         let s = &self.state;
         let epoch = (s.tick / self.spec.epoch + 1) * self.spec.epoch;
         let scheduled = self.spec.hidden.disturbances.get(s.next_disturbance).map(|d| d.tick);
-        let renewals = self.spec.sites.values().flat_map(|x| x.budgets.values()).filter(|b| b.period > 0);
-        let renewals = renewals.map(|b| (s.tick / b.period + 1) * b.period);
+        let renewals = s.index.periods().map(|p| (s.tick / p + 1) * p);
         // Waiting orders are looked at every tick, however time is advanced.
         let waiting = (!s.orders.is_empty()).then_some(s.tick + 1);
-        s.jobs
-            .values()
-            .map(|j| j.end)
-            .chain(s.shipments.values().map(|x| x.arrives))
-            .chain(s.sites.values().flat_map(|x| x.conditions.iter().map(|c| c.until)))
+        let lapses = s.index.with_conditions().flat_map(|x| s.sites[x].conditions.iter().map(|c| c.until));
+        (s.index.first_end().into_iter())
+            .chain(s.index.first_arrival())
+            .chain(lapses)
             .chain(scheduled)
             .chain(renewals)
             .chain(waiting)
@@ -844,10 +922,14 @@ impl World {
             let t = self.next_event(to);
             self.accrue(t - self.state.tick);
             self.state.tick = t;
-            for site in self.state.sites.values_mut() {
+            let State { sites, index, .. } = &mut self.state;
+            index.conditioned().retain(|name| {
+                let site = sites.get_mut(name).expect("declared site");
                 site.conditions.retain(|c| c.until > t);
-            }
-            for (name, limits) in &self.spec.sites {
+                !site.conditions.is_empty()
+            });
+            for name in &self.state.index.metered() {
+                let limits = &self.spec.sites[name];
                 let renewed = |meter: &String| {
                     let period = limits.budgets[meter].period;
                     period > 0 && t % period == 0
@@ -857,12 +939,10 @@ impl World {
             while self.spec.hidden.disturbances.get(self.state.next_disturbance).is_some_and(|d| d.tick == t) {
                 self.disturb(&mut events);
             }
-            let due: Vec<u64> = self.state.shipments.iter().filter(|(_, x)| x.arrives == t).map(|(i, _)| *i).collect();
-            for id in due {
+            for id in self.state.index.arriving(t) {
                 self.arrive(id, &mut events);
             }
-            let due: Vec<u64> = self.state.jobs.iter().filter(|(_, j)| j.end == t).map(|(i, _)| *i).collect();
-            for id in due {
+            for id in self.state.index.ending(t) {
                 // An earlier completion at this instant may have aborted it.
                 if self.state.jobs.contains_key(&id) {
                     self.complete(id, &mut events);
@@ -882,13 +962,22 @@ impl World {
 
     fn accrue(&mut self, dt: i64) {
         let spec = self.spec.clone();
-        for (name, limits) in &spec.sites {
-            let (mut rate, mut cap) = (0, limits.energy_store);
-            for a in self.state.assets.values().filter(|a| a.site == *name && a.status == AssetStatus::Available) {
-                rate += self.performance(&a.kind, a.design.as_deref()).generates;
-                cap += spec.kinds[&a.kind].stores;
+        for place in 0..spec.sites.len() {
+            if self.state.index.supply(place).is_none() {
+                let here = self.state.index.assets_by_place(place).iter().map(|id| &self.state.assets[id]);
+                let (mut rate, mut room) = (0, 0);
+                for a in here.filter(|a| a.status == AssetStatus::Available) {
+                    rate += self.performance(&a.kind, a.design.as_deref()).generates;
+                    room += spec.kinds[&a.kind].stores;
+                }
+                *self.state.index.supply(place) = Some((rate, room));
             }
-            let site = self.state.sites.get_mut(name).expect("declared site");
+        }
+        // A world has exactly the sites of its specification, in one order.
+        let State { sites, index, mass, .. } = &mut self.state;
+        for (place, (limits, site)) in spec.sites.values().zip(sites.values_mut()).enumerate() {
+            let (mut rate, room) = index.supply(place).expect("just computed");
+            let cap = limits.energy_store + room;
             let drop = |what: &str| site.conditions.iter().filter(|c| c.what == what).map(|c| c.ppm).max().unwrap_or(0);
             let (dark, dry) = (drop("energy"), drop("regen"));
             rate = rate.min(limits.energy_inflow) * (PPM - dark) / PPM;
@@ -901,14 +990,14 @@ impl World {
                 *have += gained;
                 if gained > 0 {
                     *site.regenerated.entry(r.clone()).or_default() += gained;
-                    self.state.mass.regenerated_g += gained * spec.resources[r].mass_g;
+                    mass.regenerated_g += gained * spec.resources[r].mass_g;
                 }
             }
         }
     }
 
     fn arrive(&mut self, id: u64, events: &mut Vec<Event>) {
-        let x = self.state.shipments.remove(&id).expect("due shipment");
+        let x = self.state.end_trip(id).expect("due shipment");
         let site = self.state.sites.get_mut(&x.to).expect("linked site");
         for (r, lots) in x.lots {
             site.lots.entry(r).or_default().extend(lots);
@@ -918,7 +1007,9 @@ impl World {
             let a = self.state.assets.get_mut(&id).expect("shipped asset");
             a.status = AssetStatus::Available;
             a.site = x.to.clone();
-            if a.health == 0 {
+            let dead = a.health == 0;
+            self.state.index.asset_in(id, &self.state.assets[&id]);
+            if dead {
                 self.fail(id, "ageing", events);
             }
         }
@@ -944,8 +1035,9 @@ impl World {
         a.status = AssetStatus::Failed;
         a.health = 0;
         let site = a.site.clone();
+        self.state.index.changed(&site);
         events.push(Event::AssetFailed { asset: id, tick, cause: cause.into() });
-        let hit: Vec<u64> = self.state.jobs.iter().filter(|(_, j)| j.tools.contains(&id)).map(|(i, _)| *i).collect();
+        let hit: Vec<u64> = self.state.jobs_at(&site).filter(|(_, j)| j.tools.contains(&id)).map(|(i, _)| i).collect();
         for job in hit {
             self.abort(job, id, events);
         }
@@ -957,13 +1049,13 @@ impl World {
     fn shed(&mut self, site: &str, lost: u64, events: &mut Vec<Event>) {
         while let Some(service) = self.state.overloaded(&self.spec, site) {
             let holds = |j: &Job| j.site == site && self.spec.recipes[&j.recipe].occupies.get(&service) > Some(&0);
-            let newest = self.state.jobs.iter().rfind(|(_, j)| holds(j)).map(|(i, _)| *i);
+            let newest = self.state.jobs_at(site).filter(|(_, j)| holds(j)).last().map(|(i, _)| i);
             self.abort(newest.expect("an overload has a holder"), lost, events);
         }
     }
 
     fn abort(&mut self, id: u64, asset: u64, events: &mut Vec<Event>) {
-        let j = self.state.jobs.remove(&id).expect("aborting job");
+        let j = self.state.end_job(id).expect("aborting job");
         self.state.sites.get_mut(&j.site).expect("job site").waste_g += j.mass_g;
         if matches!(self.spec.recipes[&j.recipe].effect, Effect::Research { .. }) {
             self.state.designs.remove(j.design.as_ref().expect("research has a design"));
@@ -973,6 +1065,7 @@ impl World {
 
     fn retire(&mut self, id: u64, cause: &str, events: &mut Vec<Event>) -> i64 {
         let a = self.state.assets.remove(&id).expect("retiring asset");
+        self.state.index.asset_out(id, &a.site);
         events.push(Event::AssetRetired { asset: id, tick: self.state.tick, cause: cause.into() });
         self.shed(&a.site, id, events);
         a.mass_g
@@ -980,7 +1073,7 @@ impl World {
 
     fn complete(&mut self, id: u64, events: &mut Vec<Event>) {
         let tick = self.state.tick;
-        let j = self.state.jobs.remove(&id).expect("due job");
+        let j = self.state.end_job(id).expect("due job");
         let spec = self.spec.clone();
         let r = &spec.recipes[&j.recipe];
         events.push(Event::JobCompleted { job: id, recipe: j.recipe.clone(), tick });
@@ -1025,15 +1118,15 @@ impl World {
                     mass_g,
                 };
                 left_g -= mass_g;
-                self.state.assets.insert(asset, made);
+                self.state.add_asset(asset, made);
                 events.push(Event::AssetCreated { asset, job: id, generation, precision: grade });
             }
             Effect::Commission { .. } => {
                 let asset = j.target.expect("commission target");
-                let a = self.state.assets.get_mut(&asset).expect("target");
+                let a = &self.state.assets[&asset];
                 // It may have aged out while being inspected.
                 if a.status == AssetStatus::Uncommissioned {
-                    a.status = AssetStatus::Available;
+                    self.state.set_status(asset, AssetStatus::Available);
                     events.push(Event::AssetCommissioned { asset, tick });
                 }
             }
@@ -1042,8 +1135,9 @@ impl World {
                 let a = self.state.assets.get_mut(&asset).expect("target");
                 a.max_health -= spec.kinds[kind].fatigue;
                 a.health = (a.health + restore).min(a.max_health);
-                a.status = AssetStatus::Available;
-                events.push(Event::AssetRepaired { asset, health: a.health, max_health: a.max_health });
+                let repaired = Event::AssetRepaired { asset, health: a.health, max_health: a.max_health };
+                self.state.set_status(asset, AssetStatus::Available);
+                events.push(repaired);
             }
             Effect::Scrap { .. } => left_g += self.retire(j.target.expect("scrap target"), "scrapped", events),
             Effect::Research { .. } => {
@@ -1072,8 +1166,8 @@ impl World {
                 self.state.sites.get_mut(&j.site).expect("job site").lots.entry(res.clone()).or_default().push(lot);
             }
         }
-        let live = |a: &&Asset| a.site == j.site && a.status == AssetStatus::Available;
-        let stores: i64 = self.state.assets.values().filter(live).map(|a| spec.kinds[&a.kind].stores).sum();
+        let live = self.state.assets_at(&j.site).filter(|(_, a)| a.status == AssetStatus::Available);
+        let stores: i64 = live.map(|(_, a)| spec.kinds[&a.kind].stores).sum();
         let place = self.state.sites.get_mut(&j.site).expect("job site");
         place.waste_g += left_g;
         let room = (spec.sites[&j.site].energy_store + stores - place.energy).max(0);
@@ -1093,16 +1187,17 @@ impl World {
         let d = self.spec.hidden.disturbances[index].clone();
         events.push(Event::Disturbed { tick, index });
         let pick = |s: &State, kind: &str, count: i64, failed: bool, oldest: Option<i64>| -> Vec<u64> {
-            s.assets
-                .iter()
-                .filter(|(_, a)| a.site == d.site && a.kind == *kind && (failed || a.status != AssetStatus::Failed))
+            s.assets_at(&d.site)
+                .filter(|(_, a)| a.kind == *kind && (failed || a.status != AssetStatus::Failed))
                 .filter(|(_, a)| oldest.is_none_or(|g| a.generation <= g))
-                .map(|(i, _)| *i)
+                .map(|(i, _)| i)
                 .take(count.max(0) as usize)
                 .collect()
         };
         let mut condition = |what: String, ppm: i64, duration: i64| {
-            let site = self.state.sites.get_mut(&d.site).expect("declared site");
+            let State { sites, index, .. } = &mut self.state;
+            let site = sites.get_mut(&d.site).expect("declared site");
+            index.conditioned().insert(d.site.clone());
             site.conditions.push(Condition { what, ppm: ppm.max(0), until: tick + duration.max(1) });
         };
         match &d.what {
@@ -1113,13 +1208,8 @@ impl World {
             }
             Disturbance::AssetDestruction { kind, count, max_generation } => {
                 for id in pick(&self.state, kind, *count, true, *max_generation) {
-                    let held: Vec<u64> = self
-                        .state
-                        .jobs
-                        .iter()
-                        .filter(|(_, j)| j.tools.contains(&id) || j.target == Some(id))
-                        .map(|(i, _)| *i)
-                        .collect();
+                    let uses = |j: &Job| j.tools.contains(&id) || j.target == Some(id);
+                    let held: Vec<u64> = self.state.jobs_at(&d.site).filter(|(_, j)| uses(j)).map(|(i, _)| i).collect();
                     for job in held {
                         self.abort(job, id, events);
                     }

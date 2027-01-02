@@ -7,7 +7,7 @@
   "nonclaims": 173,
   "acceptance": "audit/iccr2/phase113/ACCEPTANCE.json"
  },
- "round": 56,
+ "round": 57,
  "final_target": "NOT YET ACHIEVED",
  "gates": {
   "gate0_independent_baseline_audit": {
@@ -153,8 +153,17 @@
    ]
   },
   "gate11_scale_usability": {
-   "status": "NOT_STARTED",
-   "topic": "Scale and engineering usability"
+   "status": "PASS",
+   "topic": "Scale and engineering usability",
+   "scope": "182 generated networks of 16 to 16384 sites from one family of processes, two topologies at 16384; one author, one computer, one process per network; gaps against a lower bound, not against the optimum; no machine building at scale",
+   "evidence": [
+    "audit/iccr3/round57/DEFINITIONS.md",
+    "audit/iccr3/round57/PREREG.md",
+    "audit/iccr3/round57/REPORT.md",
+    "audit/iccr3/round57/results/score.json",
+    "audit/iccr3/round57/results/after.json",
+    "audit/iccr3/round57/measured/measured-16384.json"
+   ]
   },
   "gate12_integrated_world": {
    "status": "NOT_STARTED",
@@ -256,11 +265,14 @@
   "two_implementations_agree_on_1930_spoilt_lassos",
   "shop_and_plant_sustained_or_refuted_by_certificate_in_214_of_374_worlds",
   "rate_bounds_proven_by_a_second_implementation_in_609_worlds",
-  "rate_bound_is_necessary_and_not_sufficient"
+  "rate_bound_is_necessary_and_not_sufficient",
+  "networks_up_to_16384_sites_through_a_whole_life_agreed_by_a_second_kernel",
+  "lower_bounds_on_campaign_time_recomputed_by_a_second_implementation_in_182_networks",
+  "indexed_kernel_reproduces_all_earlier_rounds"
  ],
  "nonclaims": [
-  "iccr3_gates_9_and_11_to_13_not_started",
-  "gates_3_to_8_and_10_partial_only",
+  "iccr3_gates_9_12_and_13_not_started",
+  "gates_0_3_to_7_and_10_partial_only",
   "successor_kernel_not_certified",
   "remaining_gate0_audit_findings_open"
  ],
@@ -271,5 +283,6 @@
  "round51_negative_result": "kit-and-spares did not outperform lean in the process plant (5:6, p=0.73); fuel-reserve vs lean 7:2, p=0.09, below the registered threshold",
  "round52_negative_result": "in the process plant directed development did not significantly outperform expansion when crowded (21:11, p=0.055) nor fixed in both environments; it did not collapse significantly more often either (4:2)",
  "round53_negative_result": "among eight process plants trade did not raise output over autarky (7:9) and cut roads cost traders more than specialists (5:11); both round 48 findings are restricted to the machine shops",
- "round54_negative_result": "registered verdict FAIL: control S9 required a lasso with its first cycle move dropped to be refused, but 8 of 84 lassos begin with a superfluous idle tick and stay valid; checks S1-S8 and hypotheses H1-H8 hold"
+ "round54_negative_result": "registered verdict FAIL: control S9 required a lasso with its first cycle move dropped to be refused, but 8 of 84 lassos begin with a superfluous idle tick and stay valid; checks S1-S8 and hypotheses H1-H8 hold",
+ "round57_negative_result": "H1 refuted: 601 pieces unresolved in four networks of 16 sites; the registered closure ignores quantities; proven impossible only after scoring"
 }

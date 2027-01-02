@@ -7,7 +7,7 @@ use poie_evolution::{
     kernel::{Command, Entry},
     plant, rate, renewal, seeds,
     spec::WorldSpec,
-    store, sustain,
+    store, sustain, trial,
 };
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -41,6 +41,8 @@ const USAGE: &str = "usage:
   poie-evolution sustain rate-check SPEC.json BOUND.json
   poie-evolution sustain rate-audit SPEC.json LASSO.json TICKS
   poie-evolution sustain rate-rough FIRST_SEED COUNT TICKS whole|careless
+  poie-evolution scale TOPOLOGY NODES SEED CAMPAIGNS DIR
+  poie-evolution scale TOPOLOGY NODES SEED quiet QUEUE_PERCENT
   poie-evolution fuzz|deep-fuzz|limited-fuzz FIRST_SEED COUNT STEPS EVIDENCE_DIR";
 
 #[derive(serde::Deserialize)]
@@ -103,6 +105,22 @@ fn dispatch(args: &[&str]) -> Result<String, String> {
             let entries: Result<Vec<Entry>, _> = text.lines().map(serde_json::from_str).collect();
             let world = store::replay(read(spec)?, &entries.map_err(|e| e.to_string())?)?;
             Ok(format!("replayed {} entries, state {}", world.seq, world.state.digest()))
+        }
+        ["scale", kind, nodes, seed, rest @ ..] => {
+            let mut of = trial::Trial {
+                topology: kind.to_string(),
+                nodes: number(nodes)? as usize,
+                seed: number(seed)? as u64,
+                campaigns: 0,
+            };
+            match rest {
+                ["quiet", queue] => json(&trial::quiet(&of, number(queue)?)?),
+                [campaigns, dir] => {
+                    of.campaigns = number(campaigns)? as u64;
+                    json(&trial::trial(&of, Path::new(dir))?)
+                }
+                _ => Err(USAGE.into()),
+            }
         }
         ["verify", path] => {
             let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;

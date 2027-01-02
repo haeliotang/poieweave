@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Durable journal, checkpoint and replay.
 
+use crate::index::Index;
 use crate::kernel::{link, sha, Command, Entry, State, World};
 use crate::spec::WorldSpec;
 use serde::{Deserialize, Serialize};
@@ -47,7 +48,9 @@ impl Checkpoint {
         if self.state.digest() != self.state_sha256 {
             return Err("checkpoint state was altered".into());
         }
-        let world = World { spec: Arc::new(spec), state: self.state, seq: self.seq, chain: self.chain };
+        let mut state = self.state;
+        state.index = Index::of(&state, &spec);
+        let world = World { spec: Arc::new(spec), state, seq: self.seq, chain: self.chain };
         match crate::invariants::audit(&world).first() {
             None => Ok(world),
             Some(v) => Err(format!("checkpoint violates {:?}: {}", v.invariant, v.detail)),
@@ -88,10 +91,14 @@ pub enum Delivery {
     Duplicate,
 }
 
-/// Write-ahead world: a command is durable before it is acknowledged.
+/// Journalled world: a command is durable before it is acknowledged.
 pub struct DurableWorld {
+    /// Ahead of the file by what is staged.
     pub world: World,
     file: File,
+    staged: Vec<u8>,
+    /// Writing failed: what is in memory may be lost, so nothing more is taken.
+    broken: bool,
 }
 
 impl DurableWorld {
@@ -117,7 +124,18 @@ impl DurableWorld {
             chain = e.chain.clone();
             entries.push(e);
         }
-        Ok(DurableWorld { world: replay(spec, &entries)?, file })
+        Ok(DurableWorld { world: replay(spec, &entries)?, file, staged: vec![], broken: false })
+    }
+
+    /// The journal, after its world is gone.
+    pub fn into_file(self) -> File {
+        self.file
+    }
+
+    /// Goes on with a world resumed from a checkpoint, appending to the
+    /// journal it was taken from.
+    pub fn go_on(world: World, file: File) -> DurableWorld {
+        DurableWorld { world, file, staged: vec![], broken: false }
     }
 
     /// `seq` identifies the request, so redelivery cannot create an asset twice.
@@ -128,12 +146,33 @@ impl DurableWorld {
         if seq != self.world.seq + 1 {
             return Err(format!("expected sequence {}, got {seq}", self.world.seq + 1));
         }
-        let mut next = self.world.clone();
-        let entry = next.apply(command)?;
-        let mut line = serde_json::to_string(&entry).map_err(|e| e.to_string())?;
-        line.push('\n');
-        self.file.write_all(line.as_bytes()).and_then(|_| self.file.sync_data()).map_err(|e| e.to_string())?;
-        self.world = next;
+        let entry = self.stage(command)?;
+        self.commit()?;
         Ok(Delivery::Applied(entry))
+    }
+
+    /// Executes a command without making it durable: nobody may be told of
+    /// it before the next `commit`.
+    pub fn stage(&mut self, command: Command) -> Result<Entry, String> {
+        if self.broken {
+            return Err("the journal could not be written; reopen it".into());
+        }
+        let entry = self.world.apply(command)?;
+        serde_json::to_writer(&mut self.staged, &entry).map_err(|e| e.to_string())?;
+        self.staged.push(b'\n');
+        Ok(entry)
+    }
+
+    /// Bytes waiting to be made durable.
+    pub fn staged(&self) -> usize {
+        self.staged.len()
+    }
+
+    /// Makes everything staged durable, or refuses all further work.
+    pub fn commit(&mut self) -> Result<(), String> {
+        let done = self.file.write_all(&self.staged).and_then(|_| self.file.sync_data());
+        self.staged.clear();
+        self.broken |= done.is_err();
+        done.map_err(|e| e.to_string())
     }
 }

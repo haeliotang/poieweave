@@ -1,0 +1,12 @@
+{
+ "untouched, 16 sites": "accepted",
+ "untouched, 64 sites": "accepted",
+ "bound one tick later": "refused: bound: True is False",
+ "machines free, same bound": "refused: bound: True is False; bound ticks: 113 is 63",
+ "a negative price": "refused: AssertionError: negative price",
+ "one more delivery claimed": "refused: met: 23 is 22; accounted for: 22 is 23",
+ "a delivery called impossible": "refused: campaigns: [[21, 1, 0], [25, 0, 0], [29, 0, 0], [23, 0, 0]] is [[22, 0, 0], [25, 0, 0], [29, 0, 0], [23, 0, 0]]",
+ "finished a tick sooner": "refused: ticks: 72 is 73",
+ "one entry missing": "refused: entry 1589: events diverge",
+ "cargo nobody made": "refused: entry 26: the reference refuses: short cargo"
+}

@@ -207,6 +207,12 @@ exports; a bound of zero proves that none goes on. The rows allow for a
 machine's last use costing more health than is left, which the kernel permits.
 See `round56/DEFINITIONS.md`.
 
+**Networks (round 57).** The rules are unchanged at 16,384 sites. What a world
+must know all the time (who holds a machine, what stands at a site, what
+happens next) comes from an index that is derived, never stored or hashed, and
+checked by the invariants. Plans for networks say how much, not when; prices
+of everything limited prove how soon at best. See `round57/DEFINITIONS.md`.
+
 ## Dimension status
 
 | # | Dimension | v0.2 |

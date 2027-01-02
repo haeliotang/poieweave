@@ -394,3 +394,18 @@ Everything in `NON-CLAIMS.md` and all `NOT_STARTED` Gates.
   every life; lives 75 and 90 per cent stay unknown.
 - Conditional on lemmas and a reading of the kernel that are argued and
   tested, not mechanically proven. Reproduced by `reference/round56.sh`.
+
+## Round 57 (see `round57/REPORT.md`, `round57/DEFINITIONS.md`)
+
+- `networks_up_to_16384_sites_through_a_whole_life_agreed_by_a_second_kernel`:
+  182 generated networks of ten topologies planned, carried out, disturbed,
+  planned again, stopped, resumed, torn and replayed; 12.2 million entries
+  re-executed by the Python kernel without a difference.
+- `lower_bounds_on_campaign_time_recomputed_by_a_second_implementation_in_182_networks`:
+  schedules take 1.6 to 2.0 times the bound in the median of every size, 3.4
+  at worst. This bounds the distance from the optimum, it does not measure it.
+- `indexed_kernel_reproduces_all_earlier_rounds`: byte for byte.
+- Refuted hypothesis: that nothing stays unresolved up to 1,024 sites. Four
+  networks of 16 sites leave 601 pieces; they were proven impossible only
+  after scoring.
+- Reproduced by `reference/round57.sh`.
